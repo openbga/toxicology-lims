@@ -5,7 +5,7 @@ import { renderRoutes } from "@/lib/test/router";
 import { sessionWith } from "../testData";
 import { MaterialConfigurationPage } from "./MaterialConfigurationPage";
 
-describe("Material configuration", () => {
+describe("Printers and storage", () => {
   it("completes empty printer setup using an explicit local destination", async () => {
     const save = vi.fn(() => ({}));
     mockCommands({

@@ -27,7 +27,7 @@ The navigation and route definitions are maintained in [`navigation.ts`](../../u
 | Quality and audit | Audit trail, Audit anchors |
 | Interfaces | Connections, Logs, Unrouted messages |
 | Test catalog | Tests and panels, Methods, Analytes, Specimen types |
-| Laboratory setup | Material configuration, Laboratory profile, Catalog review, Clients, Practitioners, Delivery destinations, Instruments, Users, Starter data |
+| Laboratory setup | Printers and storage, Laboratory profile, Catalog review, Clients, Practitioners, Delivery destinations, Instruments, Users, Starter data |
 | System | Host health, Backups, Recovery kit, Versions and updates, Operations settings, Media disposals, Exit export |
 
 Record routes, such as the exact deviation page, are reached through their owning records or work items and need not have a separate navigation entry. Help is available from the application shell. The component gallery is available only in development builds.
@@ -50,7 +50,7 @@ A **panel** opens beside its directory or workspace; a **page** has its own reco
 | Instrument | Laboratory setup › Instruments → panel | Connection, listener configuration and outcome of the last change; service status and approved source read from Bench setup, linked to the same instrument there |
 | User | Laboratory setup › Users → panel | Roles, active state and permitted sign-in recovery actions |
 | Laboratory profile | Laboratory setup › Laboratory profile → page | Versioned reporting and performing-laboratory facts |
-| Material configuration | Laboratory setup › Material configuration → page | Label profiles and storage configuration |
+| Printers and storage | Laboratory setup › Printers and storage → page | Label profiles and storage configuration |
 | Catalog Preview | Laboratory setup › Catalog review → panel; PDF in report window | Generate, view, save and approve an exact reviewed catalog snapshot ([contract](../planning/starter-data-brief.md#catalog-preview-and-approval)) |
 | Billing class mapping | Billing › Billing class mappings → versioned page | Mapping versions and entries |
 

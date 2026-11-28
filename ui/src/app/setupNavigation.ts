@@ -78,7 +78,7 @@ export const setupSections: readonly NavSection[] = [
     screens: [
       {
         path: "/setup/material",
-        label: "Material configuration",
+        label: "Printers and storage",
         icon: PackageCheck,
         page: () =>
           import("@/features/accessioning/material-config/MaterialConfigurationPage").then(

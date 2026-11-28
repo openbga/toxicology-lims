@@ -143,7 +143,7 @@ describe("Side navigation", () => {
     ]);
     await user.click(screen.getByRole("button", { name: "Laboratory setup" }));
     expect(linksIn("Laboratory setup")).toEqual([
-      "Material configuration",
+      "Printers and storage",
       "Laboratory profile",
       "Catalog review",
       "Clients",

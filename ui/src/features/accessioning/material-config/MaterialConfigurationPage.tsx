@@ -27,7 +27,7 @@ export function MaterialConfigurationPage() {
         actions={(accession || quality) && <Link to="/specimens/storage">Storage excursions</Link>}
       />
       <Tabs
-        label="Material configuration"
+        label="Printers and storage sections"
         selectedId={tab}
         tabs={[
           { id: "printers", label: "Label printers", href: "/setup/material?tab=printers" },

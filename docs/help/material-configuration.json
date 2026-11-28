@@ -2,7 +2,7 @@
   "id": "material-configuration",
   "title": "Printers, storage and excursions",
   "summary": "Configure local label printers and storage locations, then record and assess observed storage incidents.",
-  "reviewedOn": "2026-10-22",
+  "reviewedOn": "2026-11-28",
   "routes": ["/setup/material", "/specimens/storage"],
   "sections": [
     {
@@ -51,7 +51,7 @@
     {
       "title": "Printers and storage",
       "routes": ["/setup/material"],
-      "purpose": "Maintain local label destinations and named storage locations.",
+      "purpose": "Maintain local label destinations and named storage locations. Opened from Laboratory setup \u203a Printers and storage.",
       "access": "Manage configuration changes records; receiving staff can follow configuration links when their role permits opening setup.",
       "fields": [
         {
