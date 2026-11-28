@@ -1,5 +1,6 @@
-// Laboratory wording for the Interfaces codes the engine returns. Tones follow meaning: a
-// written file whose use the folder cannot confirm is neutral, never success (REQ-RPT-011).
+// Laboratory wording for the Interfaces codes the engine returns. Tones follow meaning: Written,
+// Uploaded, Sent and Received are green for what the channel did; the wording never claims the
+// partner processed the message (REQ-RPT-011).
 import type { Tone } from "@/components/tones";
 import type { ConnectionChange } from "@/generated/ConnectionChange";
 import type { ConnectionStatus } from "@/generated/ConnectionStatus";
@@ -301,7 +302,7 @@ const RESOLVED: Record<UnroutedResolution, string> = {
 export function transportOf(row: PartnerMessageRow): Labelled {
   switch (row.transport) {
     case "written":
-      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "neutral" };
+      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "success" };
     case "failed":
       return { label: "Failed", tone: "danger" };
     case "not_sent":
@@ -309,7 +310,7 @@ export function transportOf(row: PartnerMessageRow): Labelled {
       if (row.unrouted) return { label: "Not sent", tone: row.resolution ? "neutral" : "warning" };
       return { label: "Not sent", tone: "hold" };
     case "received":
-      return { label: "Received", tone: "neutral" };
+      return { label: "Received", tone: "success" };
   }
 }
 

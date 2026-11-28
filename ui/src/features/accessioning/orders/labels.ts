@@ -94,10 +94,10 @@ export const ORDER_FILTERS: readonly Choice<OrderFilter>[] = [
 
 const ORDER_STATUSES: Record<OrderStatus, { label: string; tone: Tone }> = {
   received: { label: "Received, not yet accepted", tone: "warning" },
-  // An accepted order is green, as Active and Approved are; a rejected one needs nothing more,
-  // so it stays neutral (ui-standards).
+  // An accepted order is green, as Active and Approved are; Rejected is red everywhere
+  // (ui-standards, Status badge colors).
   accepted: { label: "Accepted", tone: "success" },
-  rejected: { label: "Rejected", tone: "neutral" },
+  rejected: { label: "Rejected", tone: "danger" },
 };
 
 export function orderStatus(status: OrderStatus): { label: string; tone: Tone } {

@@ -697,7 +697,7 @@
         {
           "name": "Transport",
           "meaning": "Did it leave: what the folder, SFTP server, MLLP connection or patient portal can prove.",
-          "values": "Written (to a folder); Uploaded (to an SFTP server); Sent (over MLLP, also while its acknowledgement is awaited; to the LIMSiq Patient Portal, once it answered); Failed; Not sent (not written yet, or replaced by a newer revision and never written; an unrouted message: a yellow warning while it waits in Unrouted messages, neutral once someone decided); Received (an incoming order message read from a file or received over MLLP, and stored).",
+          "values": "Written (to a folder); Uploaded (to an SFTP server); Sent (all three green; over MLLP, also while its acknowledgement is awaited; to the LIMSiq Patient Portal, once it answered); Failed; Not sent (not written yet, or replaced by a newer revision and never written; an unrouted message: a yellow warning while it waits in Unrouted messages, neutral once someone decided); Received (an incoming order message read from a file or received over MLLP, and stored).",
           "rules": "Never Delivered."
         },
         {

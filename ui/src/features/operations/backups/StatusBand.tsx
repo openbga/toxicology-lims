@@ -15,7 +15,7 @@ export function StatusBand({ status }: { status: BackupStatus }) {
         {
           label: "Data",
           value: status.upToDate ? (
-            <StatusBadge tone="neutral">Every change is in a verified copy</StatusBadge>
+            <StatusBadge tone="success">Every change is in a verified copy</StatusBadge>
           ) : (
             <StatusBadge tone="warning">Changes not yet in a verified copy</StatusBadge>
           ),

@@ -70,7 +70,7 @@ const TONES = {
   accepted: "success",
   accepted_conditionally: "success",
   held: "hold",
-  rejected: "neutral",
+  rejected: "danger",
 } as const;
 
 function DecidedStep({

@@ -13,8 +13,8 @@ export interface ConflictRow extends QcConflictView {
 
 export const CONFLICT_STATES: Record<QcConflictState, Status> = {
   open: { label: "Awaits a decision", tone: "warning" },
-  accepted: { label: "Accepted as correction", tone: "neutral" },
-  rejected: { label: "Rejected", tone: "neutral" },
+  accepted: { label: "Accepted as correction", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
 };
 
 /** The run's changed QC rows in the engine's order, open ones first. */
