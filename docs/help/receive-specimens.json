@@ -341,9 +341,9 @@
           "rules": "Oldest first; earlier decisions remain retained."
         },
         {
-          "name": "Container label",
-          "meaning": "Physical label check before receipt or aliquot entry.",
-          "values": "Scan or type the actual barcode; surrounding spaces are ignored.",
+          "name": "Label of … (container label check)",
+          "meaning": "Physical label check before receipt or aliquot entry. The field names whose label it is: Label of C00000002 when creating an aliquot, Label of a container of Specimen 1 (…) for a receipt decision.",
+          "values": "Scan or type the actual barcode of the container named in the field's label; surrounding spaces are ignored. For an aliquot the hint says: scan or type the label of the container you are taking the aliquot from, to confirm it is that container; the new aliquot gets its own label from the application.",
           "rules": "Must exactly match a container of the specimen for receipt, or the selected parent for aliquoting. A mismatch clears the input and does not continue."
         },
         {

@@ -370,7 +370,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     const check = await screen.findByRole("dialog", {
       name: "Receipt decision for Specimen 1 (urine)",
     });
-    const field = within(check).getByRole("textbox", { name: /^Container label/ });
+    // The field says whose label it is and why (#4999).
+    const field = within(check).getByRole("textbox", {
+      name: /^Label of a container of Specimen 1 \(urine\)/,
+    });
+    expect(
+      within(check).getByText(/Scan or type the label of one of this specimen's containers/),
+    ).toBeTruthy();
     expect(document.activeElement).toBe(field);
     expect(screen.queryByRole("button", { name: "Record decision" })).toBeNull();
 
@@ -466,7 +472,15 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     await user.click(within(menu).getByRole("menuitem", { name: "Create aliquot" }));
     const check = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     expect(within(check).queryByRole("button", { name: "Create aliquot" })).toBeNull();
-    await user.type(within(check).getByRole("textbox", { name: /^Container label/ }), "C00000001");
+    // The label to scan is the container the aliquot is taken from, not the new aliquot's.
+    expect(
+      within(check).getByText(/taking the aliquot from, to confirm it is C00000001/),
+    ).toBeTruthy();
+    expect(within(check).getByText(/The new aliquot gets its own label/)).toBeTruthy();
+    await user.type(
+      within(check).getByRole("textbox", { name: /^Label of C00000001/ }),
+      "C00000001",
+    );
     await user.click(within(check).getByRole("button", { name: "Check label" }));
     const dialog = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     await user.type(within(dialog).getByRole("textbox", { name: /^Volume taken/ }), "1.50");

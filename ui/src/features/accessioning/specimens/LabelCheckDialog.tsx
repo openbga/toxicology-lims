@@ -6,6 +6,10 @@ import { TextField } from "@/components/TextField";
 interface LabelCheckDialogProps {
   /** The title of the action the check leads to, such as "Create aliquot from C00000001". */
   title: string;
+  /** The field's label, naming whose label it is: "Label of C00000002". */
+  fieldLabel: string;
+  /** The hint: which container to scan and why, and what the action leaves to the app. */
+  hint: string;
   /** What a matching label is, for the mismatch message: "a container of Specimen 1 (urine)". */
   expected: string;
   /** The label codes the engine sent for the containers that may be scanned. */
@@ -23,6 +27,8 @@ interface LabelCheckDialogProps {
  */
 export function LabelCheckDialog({
   title,
+  fieldLabel,
+  hint,
   expected,
   labelCodes,
   onConfirmed,
@@ -38,7 +44,7 @@ export function LabelCheckDialog({
     }
     setMismatch(
       scanned === ""
-        ? "Scan or type the container label."
+        ? `${fieldLabel}: scan or type it.`
         : `${scanned} is not ${expected}. Check the container in your hand.`,
     );
     setEntry("");
@@ -61,14 +67,14 @@ export function LabelCheckDialog({
       }
     >
       <TextField
-        label="Container label"
+        label={fieldLabel}
         name="labelCode"
         value={entry}
         onChange={(value) => {
           setEntry(value);
           setMismatch(null);
         }}
-        description="Scan the label on the container, or type it."
+        description={hint}
         errorMessage={mismatch ?? undefined}
         isRequired
         autoFocus
