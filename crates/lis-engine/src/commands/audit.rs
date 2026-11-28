@@ -160,6 +160,13 @@ pub struct AuditEventView {
     /// How it ended.
     #[ts(type = r#""succeeded" | "denied" | "failed""#)]
     pub outcome: String,
+    /// What the event recorded when that is not how the recording ended: a label outcome
+    /// event succeeded in recording a failed hand-off to the printer.
+    #[ts(optional)]
+    pub result_label: Option<String>,
+    /// Whether `result_label` is a failure.
+    #[ts(optional)]
+    pub result_failed: Option<bool>,
     /// Type of the affected record.
     pub record_type: Option<String>,
     /// Plain wording for `record_type`.

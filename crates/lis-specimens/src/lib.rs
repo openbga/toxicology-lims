@@ -79,7 +79,10 @@ mod views;
 
 use lis_core::{Migration, ModuleSchema};
 
-pub use audit_records::{audit_record_label, audit_record_search};
+pub use audit_records::{
+    LabelJobAuditFacts, audit_detail_label, audit_record_label, audit_record_search,
+    label_job_audit_facts,
+};
 pub use collection_history::{
     CollectionCorrectionId, CollectionCorrectionView, CollectionHistory, CollectionReviewQueueItem,
     collection_corrections_for_specimen, get_collection_history, pending_collection_reviews,

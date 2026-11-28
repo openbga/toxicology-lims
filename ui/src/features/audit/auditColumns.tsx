@@ -32,7 +32,8 @@ export function principalText(event: AuditEventView): string {
 
 /** What was done, in the engine's words; an action without them shows as recorded. */
 export function actionText(event: AuditEventView): string {
-  return event.actionLabel ?? event.action;
+  const action = event.actionLabel ?? event.action;
+  return event.resultLabel ? `${action}: ${event.resultLabel}` : action;
 }
 
 /**
@@ -46,11 +47,23 @@ export function recordText(event: AuditEventView): string {
   return id === null ? type : `${type} ${id}`;
 }
 
-/** Every outcome badge has the same width, so a column of them lines up. */
-export function OutcomeBadge({ outcome }: { outcome: AuditEventView["outcome"] }) {
+type Outcome = Pick<AuditEventView, "outcome" | "resultLabel" | "resultFailed">;
+
+/**
+ * Every outcome badge has the same width, so a column of them lines up. A label outcome event
+ * succeeded in recording what the printer answered, so its badge shows that answer, not
+ * "Succeeded" (the action says it in full); the recorded outcome stays in the event panel.
+ */
+export function OutcomeBadge({ event }: { event: Outcome }) {
+  const badge =
+    event.resultLabel === undefined
+      ? OUTCOMES[event.outcome]
+      : event.resultFailed
+        ? { tone: "danger" as const, label: "Failed" }
+        : { tone: "neutral" as const, label: "Handed off" };
   return (
     <span className={styles.outcome}>
-      <StatusBadge tone={OUTCOMES[outcome].tone}>{OUTCOMES[outcome].label}</StatusBadge>
+      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
     </span>
   );
 }
@@ -89,8 +102,8 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
   {
     id: "outcome",
     header: "Outcome",
-    cell: (event) => <OutcomeBadge outcome={event.outcome} />,
-    sortValue: (event) => event.outcome,
+    cell: (event) => <OutcomeBadge event={event} />,
+    sortValue: (event) => event.resultLabel ?? event.outcome,
     width: 130,
   },
   { id: "record", header: "Record", cell: recordText, sortValue: recordText },

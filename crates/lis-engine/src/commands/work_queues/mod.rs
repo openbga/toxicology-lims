@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 pub use self::catalog::WorkQueueArea;
+pub(crate) use self::catalog::state_label;
 use self::catalog::{QUEUES, QueueDefinition, queue_definition};
 use self::order::sort_items;
 use crate::engine::Engine;

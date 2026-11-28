@@ -19,6 +19,7 @@ const VALUES: Readonly<Record<string, string>> = {
   accession: "Accession number",
   specimen: "Accession number",
   container: "Container label or accession",
+  label_job: "Container label or accession",
   practitioner: "Name or NPI",
   client: "Name or code",
   specimen_type: "Code or name",
