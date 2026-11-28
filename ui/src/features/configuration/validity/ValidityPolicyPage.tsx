@@ -1,4 +1,5 @@
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { Button } from "@/components/Button";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import type { ApproveValidityPolicyVersion } from "@/generated/ApproveValidityPolicyVersion";
 import type { CatalogVersionSummary } from "@/generated/CatalogVersionSummary";
@@ -7,7 +8,7 @@ import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import type { ValidityCategory } from "@/generated/ValidityCategory";
 import type { ValidityPolicyView } from "@/generated/ValidityPolicyView";
 import { labelOf } from "@/lib/choices";
-import { useCommandQuery } from "@/lib/commands";
+import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { specimenTypePath } from "../catalogColumns";
 import {
   GET_VALIDITY_POLICY,
@@ -19,6 +20,7 @@ import { VALIDITY_ACTIONS } from "../labels";
 import type { VersionWorkflow } from "../VersionActions";
 import { VersionedRecordPage } from "../VersionedRecordPage";
 import type { VersionDetailQuery } from "../VersionPanel";
+import { PolicyState } from "./policyState";
 import { ValidityDraftDialog } from "./ValidityDraftDialog";
 
 const VALIDITY_WORKFLOW: VersionWorkflow<
@@ -54,6 +56,8 @@ const DETAIL: VersionDetailQuery = {
  */
 export function ValidityPolicyPage() {
   const { specimenTypeId = "" } = useParams();
+  const navigate = useNavigate();
+  const canAudit = useHasCapability("view_audit");
   const specimenTypes = useCommandQuery<SpecimenTypeView[]>(LIST_SPECIMEN_TYPES);
   const versions = useCommandQuery<CatalogVersionSummary[]>(LIST_VALIDITY_POLICY_VERSIONS, {
     input: { specimenTypeId },
@@ -71,6 +75,20 @@ export function ValidityPolicyPage() {
       genericTitle="Specimen type"
       description="Validity policy versions: the validity categories of this specimen type, each with the action the laboratory approved."
       versions={versions}
+      status={(record) => <PolicyState record={record} />}
+      headerActions={
+        canAudit && (
+          <Button
+            onPress={() =>
+              void navigate(
+                `/audit?${new URLSearchParams({ recordType: "specimen_type", recordId: specimenTypeId })}`,
+              )
+            }
+          >
+            View in audit trail
+          </Button>
+        )
+      }
       workflow={VALIDITY_WORKFLOW}
       detail={DETAIL}
       renderContent={(view) => (
@@ -103,5 +121,5 @@ const CATEGORY_COLUMNS: readonly DataGridColumn<ValidityCategory>[] = [
     cell: (row) => labelOf(VALIDITY_ACTIONS, row.action),
     width: 220,
   },
-  { id: "qualifier", header: "Qualifier text", cell: (row) => row.qualifierText ?? "None" },
+  { id: "qualifier", header: "Qualifier text", cell: (row) => row.qualifierText ?? "—" },
 ];

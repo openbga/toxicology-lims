@@ -47,7 +47,32 @@ describe("ValidityPolicyPage (REQ-SPC-008)", { timeout: WALKTHROUGH_TIMEOUT_MS }
     const panel = await screen.findByRole("region", { name: "Version 1" });
     expect(await within(panel).findByText("Report with a qualifier")).toBeTruthy();
     expect(within(panel).getByText("Dilute specimen")).toBeTruthy();
+    expect(within(panel).getByText("—")).toBeTruthy();
+    expect(within(panel).queryByText("None")).toBeNull();
     await expectNoA11yViolations(container, { wholePage: true });
+  });
+
+  it("offers View in audit trail with View audit, and the state badge", async () => {
+    const { user } = renderPage({ current_session: () => sessionWith([...MANAGER, "view_audit"]) });
+    expect(await screen.findByText("v1 in effect")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "View in audit trail" }));
+    expect(
+      await screen.findByText(`Navigated to /audit?recordType=specimen_type&recordId=${URINE.id}`),
+    ).toBeTruthy();
+  });
+
+  it("opens the new draft dialog from ?draft=new and clears the parameter", async () => {
+    mockCommands({
+      current_session: () => sessionWith(MANAGER),
+      list_specimen_types: () => [{ ...URINE, versionInEffect: 1 }],
+      list_validity_policy_versions: () => [APPROVED_VERSION],
+      get_validity_policy: () => POLICY,
+    });
+    renderRoutes(
+      [{ path: "/configuration/specimen-types/:specimenTypeId", element: <ValidityPolicyPage /> }],
+      `/configuration/specimen-types/${URINE.id}?draft=new`,
+    );
+    expect(await screen.findByRole("dialog", { name: "New draft version" })).toBeTruthy();
   });
 
   it("drafts a policy whose qualifier category carries its text", async () => {
