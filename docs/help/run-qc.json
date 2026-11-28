@@ -236,7 +236,7 @@
         {
           "name": "Select rows / Select all rows / Accept QC / Clear",
           "does": "Selects analytes whose Accept with others reads Available and accepts their QC at once. Each analyte gets its own assessment, citing its current observations, with the same reason, and its own audit event.",
-          "availableWhen": "Quality-management authority; at least one Available analyte selected. Rejection is not offered here: reject one scope at a time with Assess QC.",
+          "availableWhen": "Quality-management authority; at least one Available analyte selected. While no analyte is Available, the header check box is grayed out and not clickable; hover it for why, and read Accept with others in each row. Rejection is not offered here: reject one scope at a time with Assess QC.",
           "result": "Analytes are recorded one after another. If the engine refuses one (for example its evidence changed), the dialog names it and shows its reason; those already recorded stay recorded, and Accept the rest continues with the others. On success the selection clears."
         },
         {

@@ -158,6 +158,7 @@ export function AssessmentsTab({ view }: { view: RunQcView }) {
             selectedIds,
             onChange: setSelectedIds,
             isSelectable,
+            unavailableText: "No analyte can be selected: Accept with others says why for each one",
             actions: (
               <Button variant="primary" onPress={() => setAccepting(selected)}>
                 Accept QC

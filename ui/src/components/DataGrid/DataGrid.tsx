@@ -44,6 +44,8 @@ const FLEX_COLUMN_REM = 8;
  * names stay readable when the grid is squeezed beside a side panel (it scrolls sideways).
  */
 const IDENTIFIER_COLUMN_REM = 12;
+/** Said on the disabled select-all box when no row may be selected and the grid gives no reason. */
+const NO_ROW_SELECTABLE = "No row can be selected";
 /** Up to this many rows render at once; above it only the visible window does. */
 const VIRTUALIZE_ABOVE = 100;
 const OVERSCAN = 10;
@@ -152,6 +154,11 @@ export function DataGrid<Row extends RowData>(props: DataGridProps<Row>) {
           columns={props.columns}
           layout={shape.layout}
           selectAll={selection ? select.allState : undefined}
+          selectAllDisabled={
+            selection && !select.canSelect
+              ? (selection.unavailableText ?? NO_ROW_SELECTABLE)
+              : undefined
+          }
           actionsColumn={props.rowActions !== undefined}
           sortDirection={(id) => table.getColumn(id)?.getIsSorted() ?? false}
           tabStopCol={cells.tabStop.row === HEADER_ROW ? cells.tabStop.col : undefined}

@@ -39,3 +39,8 @@
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
+
+.mark[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
