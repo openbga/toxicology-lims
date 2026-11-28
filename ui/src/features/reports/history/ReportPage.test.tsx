@@ -299,14 +299,14 @@ describe("ReportPage (REQ-RPT-002, REQ-RPT-003, REQ-RPT-013)", () => {
     };
     const { user, router } = renderPage({ get_report: () => withImpact });
     expect(await moreActions(user)).toEqual([
-      "Prepare next revision",
+      "Open report workspace",
       "Add destination",
       "Withdraw report",
     ]);
     await user.keyboard("{Escape}");
     expect(screen.getByRole("tab", { name: "Impact 1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Record impact assessment" })).toBeNull();
-    await chooseMoreAction(user, "Prepare next revision");
+    await chooseMoreAction(user, "Open report workspace");
     expect(await screen.findByText("Report workspace")).toBeTruthy();
     expect(router.state.location.pathname).toBe(`/reports/specimens/${SPECIMEN_ID}`);
   });

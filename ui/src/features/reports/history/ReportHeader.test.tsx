@@ -118,11 +118,11 @@ describe("Report page status chips and actions (#4831)", () => {
     expect(
       await within(header).findByRole("button", { name: "Export PDF (revision 1, current)" }),
     ).toBeTruthy();
-    expect(within(header).queryByRole("button", { name: "Prepare next revision" })).toBeNull();
+    expect(within(header).queryByRole("button", { name: "Open report workspace" })).toBeNull();
     await user.click(within(header).getByRole("button", { name: "More actions" }));
     const items = within(await screen.findByRole("menu")).getAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      "Prepare next revision",
+      "Open report workspace",
       "Add destination",
       "Withdraw report",
     ]);
