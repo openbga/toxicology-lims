@@ -18,7 +18,7 @@ const accessionNumbers = (order: OrderSummary) =>
  */
 function listStatus(order: OrderSummary): { label: string; tone: Tone } {
   if (order.status === "received") return { label: "Received – not yet accepted", tone: "warning" };
-  if (order.status === "rejected") return { label: orderStatus("rejected").label, tone: "neutral" };
+  if (order.status === "rejected") return orderStatus("rejected");
   return order.accessions.length === 0
     ? { label: "Accepted – waiting for specimens", tone: "info" }
     : { label: "Accepted – specimens received", tone: "success" };
