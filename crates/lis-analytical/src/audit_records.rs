@@ -101,7 +101,7 @@ pub fn audit_record_label(
         return Ok(None);
     };
     Ok(conn
-        .prepare(&sql)?
+        .prepare_cached(&sql)?
         .query_row([record_id], |row| row.get::<_, Option<String>>(0))
         .optional()?
         .flatten())
