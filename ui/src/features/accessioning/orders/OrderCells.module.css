@@ -1,0 +1,19 @@
+/* Two-line cells: the first line is what people read, the second line adds detail. */
+.name {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.line {
+  display: block;
+}
+
+.none {
+  color: var(--color-text-muted);
+}

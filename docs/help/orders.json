@@ -2,13 +2,13 @@
   "id": "orders",
   "title": "Orders and decisions",
   "summary": "Review the supplied request, its tests, evidence, holds and specimen progress.",
-  "reviewedOn": "2026-11-18",
+  "reviewedOn": "2026-11-28",
   "routes": ["/orders", "/orders/:orderId"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Use Orders to locate a request and open its record. The order page brings together its source details, ordered tests, supporting evidence, clarification holds and associated accessions. Available actions reflect the current order state and your authority.",
+        "Use Orders to locate a request and open its record. The order page brings together its source details, ordered tests, supporting evidence, clarification holds and associated accessions. Available actions reflect the current order state and your authority. The list has seven columns. Order received shows a short date and time (today, yesterday or a date such as 19 Nov; hover for the full time), with the clinic's order number under it when one was supplied; the laboratory time zone is named once in the column header. Patient shows the name with the birth date and identifiers under it. Accession · container links each accession with its container under it, or a gray dash before receipt. Holds is empty unless a hold is open (for example 1 open). Status says where the order is: Received – not yet accepted, Accepted – waiting for specimens, Accepted – specimens received or Rejected. Hovering the test count lists the ordered tests; identical tests are listed once with their count, such as Synthetic drug screen (SYN-DS) × 4, and a test ordered once keeps its own line.",
         "A newly saved request still needs an explicit acceptance decision before specimen receipt can continue. When continuing intake, review the saved request and any holds, then use the offered action to receive specimens or continue an existing accession."
       ]
     },
@@ -81,7 +81,8 @@
     "crates/lis-orders/src/order_list.rs",
     "crates/lis-identity/src/search.rs",
     "ui/src/components/FindField/FindField.tsx",
-    "ui/src/components/FindField/NoResults.tsx"
+    "ui/src/components/FindField/NoResults.tsx",
+    "ui/src/features/accessioning/orders/OrderCells.tsx"
   ],
   "pages": [
     {

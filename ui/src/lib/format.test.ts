@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   formatBirthDate,
   formatRecentTime,
+  formatShortReceived,
   formatTimestamp,
   isCalendarDate,
   labDayStart,
   wallClockAtOffset,
   wallClockNow,
+  zoneName,
 } from "./format";
 
 describe("formatTimestamp", () => {
@@ -135,5 +137,30 @@ describe("wallClockNow and wallClockAtOffset (#4953)", () => {
   it("reads the clock at a fixed UTC offset", () => {
     expect(wallClockAtOffset(now, "+02:00")).toEqual({ day: "2026-11-28", time: "00:54" });
     expect(wallClockAtOffset(now, "-05:30")).toEqual({ day: "2026-11-27", time: "17:24" });
+  });
+});
+
+describe("formatShortReceived and zoneName (#4960)", () => {
+  const now = new Date("2026-11-28T10:00:00Z");
+
+  it("says today, yesterday or the date, in the zone's days", () => {
+    expect(formatShortReceived("2026-11-28T09:02:00Z", "UTC", now)).toBe("today 09:02");
+    expect(formatShortReceived("2026-11-27T14:31:00Z", "UTC", now)).toBe("yesterday 14:31");
+    expect(formatShortReceived("2026-11-19T21:49:00Z", "UTC", now)).toBe("19 Nov 21:49");
+    // 23:30 UTC the day before is already today in Bucharest.
+    expect(formatShortReceived("2026-11-27T23:30:00Z", "Europe/Bucharest", now)).toBe(
+      "today 01:30",
+    );
+  });
+
+  it("adds the year for another year, and keeps a value that does not parse", () => {
+    expect(formatShortReceived("2025-01-05T10:00:00Z", null, now)).toBe("5 Jan 2025 10:00");
+    expect(formatShortReceived("not a time", null, now)).toBe("not a time");
+  });
+
+  it("names the zone once", () => {
+    expect(zoneName(now, "Europe/Bucharest")).toBe("GMT+2");
+    expect(zoneName(now, "America/Chicago")).toBe("CST");
+    expect(zoneName(now, null)).toBe("UTC");
   });
 });

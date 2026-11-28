@@ -94,6 +94,41 @@ export function formatRecentTime(timestamp: string, timeZone: string | null, now
   }
 }
 
+/**
+ * An order's receipt for a list row: `today 12:02`, `yesterday 14:31`, `19 Nov 21:49`, with the
+ * year (`19 Nov 2025 21:49`) when it is not this year's; the zone is named once, in the list's
+ * header (see `zoneName`). A value that does not parse is shown as received.
+ */
+export function formatShortReceived(timestamp: string, timeZone: string | null, now: Date): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  const shortIn = (zone: string) => {
+    const { day, time } = zonedParts(date, zone, false);
+    const today = zonedParts(now, zone, false).day;
+    if (day === today) return `today ${time}`;
+    if (day === dayBefore(today)) return `yesterday ${time}`;
+    const [year = "", month = "1", dayOfMonth = "1"] = day.split("-");
+    const named = `${Number(dayOfMonth)} ${MONTHS[Number(month) - 1]}`;
+    return `${named}${year === today.slice(0, 4) ? "" : ` ${year}`} ${time}`;
+  };
+  try {
+    return shortIn(timeZone ?? "UTC");
+  } catch {
+    return shortIn("UTC");
+  }
+}
+
+/** The short name of `timeZone` at `now`, such as `GMT+2` or `CDT`; `UTC` for an unknown one. */
+export function zoneName(now: Date, timeZone: string | null): string {
+  const nameIn = (zone: string) =>
+    zonedParts(now, zone, false).timeAndZone.split(" ").slice(1).join(" ");
+  try {
+    return nameIn(timeZone ?? "UTC");
+  } catch {
+    return nameIn("UTC");
+  }
+}
+
 /** The `YYYY-MM-DD` day before `day`, counted on the calendar, not in hours. */
 function dayBefore(day: string): string | null {
   const date = parseCalendarDate(day);
