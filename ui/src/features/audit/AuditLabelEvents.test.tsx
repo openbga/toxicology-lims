@@ -30,6 +30,11 @@ const BASE: AuditEventView = {
   availableActions: [],
   availableRecordTypes: [["label_job", "Label job"]],
   availableUsers: [],
+  // The engine sends `null`, not an absent field, for an event without a recorded result.
+  ...({ resultLabel: null, resultFailed: null } as unknown as Pick<
+    AuditEventView,
+    "resultLabel" | "resultFailed"
+  >),
 };
 
 const EVENTS: AuditEventView[] = [
@@ -80,6 +85,8 @@ describe("AuditTrailPage label events (#4997)", () => {
       name: "Record label outcome: Failed – Printer refused the connection",
     });
     expect(failed).toBeTruthy();
+    // Events with `null` result fields keep their own outcome badge.
+    expect(screen.getAllByRole("gridcell", { name: "Succeeded" }).length).toBe(2);
     const badge = screen.getByRole("gridcell", { name: "Failed" });
     expect(badge.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("danger");
     expect(screen.getAllByText(/Label job for C00000002 · reprint/).length).toBeGreaterThan(0);

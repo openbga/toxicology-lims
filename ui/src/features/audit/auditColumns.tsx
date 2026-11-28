@@ -55,12 +55,12 @@ type Outcome = Pick<AuditEventView, "outcome" | "resultLabel" | "resultFailed">;
  * "Succeeded" (the action says it in full); the recorded outcome stays in the event panel.
  */
 export function OutcomeBadge({ event }: { event: Outcome }) {
-  const badge =
-    event.resultLabel === undefined
-      ? OUTCOMES[event.outcome]
-      : event.resultFailed
-        ? { tone: "danger" as const, label: "Failed" }
-        : { tone: "neutral" as const, label: "Handed off" };
+  // The engine sends `null` for an event with no recorded result, so test for a value.
+  const badge = !event.resultLabel
+    ? OUTCOMES[event.outcome]
+    : event.resultFailed
+      ? { tone: "danger" as const, label: "Failed" }
+      : { tone: "neutral" as const, label: "Handed off" };
   return (
     <span className={styles.outcome}>
       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
