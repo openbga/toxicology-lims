@@ -153,19 +153,19 @@
         {
           "name": "Time zone",
           "meaning": "The collection site's time zone, needed for a date and time.",
-          "values": "not set, with Use laboratory time zone (…) and Other time zone or UTC offset…; once set, the zone (laboratory) and Change. Other time zone or UTC offset… shows a Time zone field (a named zone such as America/New_York) or, with Use a UTC offset, a UTC offset field (signed HH:MM such as -05:00).",
+          "values": "not set, with Use laboratory time zone (…) and Other time zone or UTC offset…; once set, the zone (laboratory) and Change. Other time zone or UTC offset… shows a Time zone field (a named zone such as America/New_York) or, with Use a UTC offset, a UTC offset field (signed HH:MM such as -05:00). Set date and time to now also sets the laboratory's zone when none is set yet.",
           "rules": "Required with a date and time, marked * like the other required fields; hidden when the time is not on the requisition. Use the laboratory's zone only when it is the collection site's. Ambiguous or nonexistent daylight-saving clock times are refused."
         },
         {
           "name": "3 · Specimens received: Specimen type / Containers / Volume / Unit / Volume is",
           "meaning": "One row per specimen that arrived, numbered, with its count after the title.",
-          "values": "Specimen type: configured types as Name (code), filled in from the chosen tests' types and still changeable; Containers: whole number 1–10; Volume: a positive exact decimal; Unit: mL (where a row starts) or L; Volume is: Measured, Estimated or Unknown.",
+          "values": "Specimen type: configured types as Name (code), filled in from the chosen tests' types and still changeable; Containers: whole number 1–10; Volume: a positive exact decimal; Unit: mL (where a row starts), µL, L, g or mg, or Other… to type a unit as supplied (Choose from the list goes back); Volume is: Measured, Estimated or Unknown.",
           "rules": "Specimen type, Containers and Volume is are required. Measured or Estimated also needs the volume; Unknown empties and disables the volume and its unit. There must be exactly one row per specimen type the chosen tests need. The volume applies to each container of the row."
         },
         {
           "name": "Next / Order",
           "meaning": "The side column.",
-          "values": "Next lists what follows: Receive specimens creates the accession number; print and stick the labels; Finish receipt: scan each label and record the receipt decision. Order shows Tests waiting for material and Already received, with Open order.",
+          "values": "Next lists what follows, numbered 1, 2 and 3: Receive specimens creates the accession number; print and stick the labels; Finish receipt: scan each label and record the receipt decision. Order shows Tests waiting for material and Already received, with Open order.",
           "rules": "Read-only."
         },
         {
@@ -205,6 +205,12 @@
           "does": "Creates the accession, its specimens and uniquely labelled primary containers.",
           "availableWhen": "Accessioning authority, a test waiting for material, and every required entry in.",
           "result": "Opens Finish receiving for the new accession. Specimens are waiting for a receipt decision; labels and receipt decisions come next."
+        },
+        {
+          "name": "Set date and time to now",
+          "does": "Fills Collection date with today's date and Collection time with the current time on the collection site's clock, and sets the laboratory's time zone when none is set yet.",
+          "availableWhen": "In the Collection heading, while Time not on the requisition and Date not on the requisition are unchecked and a time zone is known (the laboratory's, or the one chosen).",
+          "result": "Nothing is filled in until you press it; every value can be changed afterwards."
         },
         {
           "name": "Cancel / Open order / links",
@@ -427,13 +433,13 @@
         {
           "name": "Collection date",
           "meaning": "Local calendar date at the collection site.",
-          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked.",
+          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked. The calendar's Today action fills today's date only. Set date and time to now in the Collection heading fills the date and the time together.",
           "rules": "Required except when Unknown. Date-only entry cannot exceed the current UTC date by more than one day; this accommodates timezone differences and is not permission to invent a date."
         },
         {
           "name": "Collection time",
           "meaning": "Local clock time at collection.",
-          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: pick the hour, then the minutes; the value is filled in as HH:MM.",
+          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: a panel titled Collection time, below the time zone line, shows Hour and Minute boxes. Change each with its arrows (hold to repeat), the mouse wheel, the up and down keys or typed digits. Now sets the current time on the collection site's clock; Set HH:MM fills the field; Escape or Cancel closes the panel without changing it. When the date is today, the boxes stop at the current time, so a later time cannot be picked.",
           "rules": "Required for either date-and-time choice; hidden for date-only or Unknown. The resulting instant cannot be in the future."
         },
         {
