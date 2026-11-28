@@ -331,8 +331,8 @@
         {
           "name": "Label printing",
           "meaning": "Latest requested print/reprint outcome.",
-          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed with reason.",
-          "rules": "Handed off is a transport outcome, not proof that a usable label physically printed."
+          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed. A failure shows its reason under the badge, for example Printer refused the connection, and the whole text, such as Reprint: Failed (Printer refused the connection), as the tooltip.",
+          "rules": "Handed off is a transport outcome, not proof that a usable label physically printed. The badge is always shown whole, with its icon first; Material history lists the whole text."
         },
         {
           "name": "Receipt decisions history",

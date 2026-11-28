@@ -304,7 +304,10 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     );
     expect(await screen.findByText("Print: Queued")).toBeTruthy();
     expect(screen.getByText("Print: Handed off to printer")).toBeTruthy();
-    expect(screen.getByText("Reprint: Failed (printer_unreachable)")).toBeTruthy();
+    // A failure is a whole badge, with its reason under it and the whole text as the tooltip.
+    expect(screen.getByText("Reprint: Failed")).toBeTruthy();
+    expect(screen.getByText("printer_unreachable")).toBeTruthy();
+    expect(screen.getByTitle("Reprint: Failed (printer_unreachable)")).toBeTruthy();
     expect(screen.queryByText(/printed/i)).toBeNull();
   });
 
@@ -332,9 +335,12 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         failed("c3", "synthetic_new_code"),
       ]),
     );
-    expect(await screen.findByText("Print: Failed (Printer not in service)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (Print service did not answer)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (synthetic_new_code)")).toBeTruthy();
+    expect(await screen.findByText("Printer not in service")).toBeTruthy();
+    expect(screen.getByText("Print service did not answer")).toBeTruthy();
+    expect(screen.getByText("synthetic_new_code")).toBeTruthy();
+    // The badge itself is short, so it is never cut: icon first, then Print: Failed.
+    expect(screen.getAllByText("Print: Failed")).toHaveLength(3);
+    expect(screen.getByTitle("Print: Failed (Printer not in service)")).toBeTruthy();
     expect(screen.queryByText(/printer_inactive/)).toBeNull();
   });
 
