@@ -75,3 +75,43 @@ fn a_run_and_its_positions_are_named_by_method_instrument_and_labels() {
     assert_eq!(label(&f, "run", "not-a-run".to_owned()), None);
     assert_eq!(label(&f, "container", run.run_id.to_string()), None);
 }
+
+/// Every Bench record type's label query runs against the real schema: an unknown ID gives no
+/// label, never an error that would fail the whole audit page.
+#[test]
+fn every_bench_record_type_has_a_label_query_that_runs() {
+    let f = fixture();
+    for record_type in [
+        "lot",
+        "run",
+        "run_position",
+        "prep_batch",
+        "execution",
+        "deviation",
+        "qc_observation",
+        "qc_conflict",
+        "qc_assessment",
+        "source_registration",
+    ] {
+        assert_eq!(
+            label(&f, record_type, "no-such-record".to_owned()),
+            None,
+            "{record_type}"
+        );
+    }
+}
+
+#[test]
+fn a_source_registration_is_named_by_its_sender_and_instrument_and_found_by_them() {
+    let f = fixture();
+    f.register_source(lis_analytical::RevisionIndicator::None, false);
+    let id: String = f
+        .raw()
+        .query_row("SELECT id FROM ana_source_registrations", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let name = label(&f, "source_registration", id.clone()).unwrap();
+    assert!(name.starts_with("SYNTHETIC 1.0 · "), "{name}");
+    assert!(search(&f, "synth").contains(&("source_registration", id)));
+}
