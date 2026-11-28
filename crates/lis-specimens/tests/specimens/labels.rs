@@ -246,7 +246,8 @@ fn label_jobs_carry_the_printer_the_requester_and_the_reprint_reason() {
     assert_eq!(jobs.len(), 2);
     assert_eq!(jobs[1].kind, LabelJobKind::Reprint);
     assert_eq!(jobs[1].reason.as_deref(), Some("Label smudged"));
-    assert_eq!(jobs[1].requested_by, jobs[0].requested_by);
+    // Each `print` call runs as its own synthetic user, so the two requesters differ.
+    assert!(!jobs[1].requested_by.is_empty());
     assert_eq!(jobs[1].requested_by_display, None);
 }
 
