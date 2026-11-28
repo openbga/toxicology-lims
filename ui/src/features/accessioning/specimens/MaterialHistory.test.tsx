@@ -1,12 +1,13 @@
 import { screen, within } from "@testing-library/react";
 import { useSearchParams } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContainerView } from "@/generated/ContainerView";
 import type { MaterialHistoryPage } from "@/generated/MaterialHistoryPage";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { mockCommands } from "@/lib/test/ipc";
+import { mockGridLayout } from "@/lib/test/layout";
 import { renderRoutes } from "@/lib/test/router";
-import { container, sessionWith } from "../testData";
+import { container, labelJob, sessionWith } from "../testData";
 import {
   HISTORY_TABS,
   type HistoryTab,
@@ -57,7 +58,7 @@ function Harness({ material }: { material: ContainerView }) {
 function renderHistory(page: (args: unknown) => unknown, material = container(), path = "") {
   const read = vi.fn(page);
   mockCommands({
-    current_session: () => sessionWith(["accession"]),
+    current_session: () => sessionWith(["accession", "view_audit"]),
     get_container_history: read,
   });
   const rendered = renderRoutes(
@@ -68,18 +69,23 @@ function renderHistory(page: (args: unknown) => unknown, material = container(),
 }
 
 describe("MaterialHistory (#4794)", () => {
+  beforeEach(mockGridLayout);
+
   it("shows each stream in its own tab with its true count", async () => {
     const material = container({
       labelJobs: [
-        {
-          jobId: "job-1",
-          containerId: container().containerId,
-          printerId: "printer-1",
-          kind: "print",
-          requestedAt: "2026-11-05T10:00:00.000000000Z",
-          outcome: "handed_off",
-          errorCode: null,
-        },
+        labelJob({ requestedAt: "2026-11-05T10:00:00.000000000Z" }),
+        labelJob({
+          jobId: "job-2",
+          kind: "reprint",
+          requestedAt: "2026-11-05T11:00:00.000000000Z",
+          outcome: "failed",
+          errorCode: "connection_refused",
+          reason: "Label smudged",
+          printerCode: "fake-off",
+          printerName: "QA fake printer off",
+          requestedByDisplay: "Test Accessioner",
+        }),
       ],
     });
     const { user, container: page } = renderHistory(() => PAGE, material);
@@ -87,7 +93,7 @@ describe("MaterialHistory (#4794)", () => {
     expect(await within(tabs).findByRole("tab", { name: "Location moves (0)" })).toBeTruthy();
     expect(within(tabs).getByRole("tab", { name: "Holds and releases (1)" })).toBeTruthy();
     expect(within(tabs).getByRole("tab", { name: "Terminal events (0)" })).toBeTruthy();
-    expect(within(tabs).getByRole("tab", { name: "Label jobs (1)" })).toBeTruthy();
+    expect(within(tabs).getByRole("tab", { name: "Label jobs (2)" })).toBeTruthy();
     // An empty tab says so once, without paging.
     expect(screen.getByText("No location moves recorded for this container.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /history$/ })).toBeNull();
@@ -98,8 +104,20 @@ describe("MaterialHistory (#4794)", () => {
     expect(await screen.findByText(/Recorded by Test Quality Holder/)).toBeTruthy();
     expect(screen.queryByText(new RegExp(HOLDER))).toBeNull();
 
-    await user.click(within(tabs).getByRole("tab", { name: "Label jobs (1)" }));
-    expect(await screen.findByText(/Print: Handed off to printer\./)).toBeTruthy();
+    await user.click(within(tabs).getByRole("tab", { name: "Label jobs (2)" }));
+    const grid = await screen.findByRole("grid", { name: "Label jobs of C00000001" });
+    const rows = within(grid).getAllByRole("row");
+    // Newest first: the failed reprint, then the first print.
+    expect(within(rows[1] as HTMLElement).getByText("fake-off — QA fake printer off")).toBeTruthy();
+    expect(within(rows[1] as HTMLElement).getByText("Label smudged")).toBeTruthy();
+    expect(
+      within(rows[1] as HTMLElement).getByText("Failed (Printer refused the connection)"),
+    ).toBeTruthy();
+    expect(within(rows[2] as HTMLElement).getByText("bench-1 — Bench printer")).toBeTruthy();
+    expect(within(rows[2] as HTMLElement).getByText("Handed off to printer")).toBeTruthy();
+    expect(within(grid).getAllByText("Test Accessioner")).toHaveLength(2);
+    const links = within(grid).getAllByRole("link", { name: "View in audit trail" });
+    expect(links[0]?.getAttribute("href")).toBe("/audit?recordType=label_job&recordId=job-2");
     expect(
       screen.getByText("A queued or handed-off job does not prove a label printed."),
     ).toBeTruthy();

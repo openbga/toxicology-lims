@@ -822,6 +822,11 @@ async fn labels_go_through_the_outbox_worker_and_a_reprint_needs_a_reason() {
     let jobs = &reprinted.specimens[0].containers[0].label_jobs;
     assert_eq!(jobs.len(), 2);
     assert_eq!(jobs[1].outcome, Some(LabelOutcome::HandedOff));
+    // Each job names its printer, who asked (by current display name) and the reprint reason.
+    assert_eq!(jobs[0].reason, None);
+    assert_eq!(jobs[1].reason.as_deref(), Some("Label torn"));
+    assert_eq!(jobs[1].printer_code, printer_input(port).code);
+    assert!(jobs[1].requested_by_display.is_some());
     // Both labels carry the same container code; the bytes are identical.
     let labels = printer.join().unwrap();
     assert_eq!(labels[0], labels[1]);

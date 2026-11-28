@@ -13,6 +13,7 @@ import {
   ACCESSION_ID,
   CLIENTS,
   container,
+  labelJob,
   ORDER,
   ORDER_ID,
   SUBJECT_VIEW,
@@ -63,15 +64,7 @@ function withContainers(containers: AccessionDetail["specimens"][number]["contai
   };
 }
 
-const LABEL_JOB = {
-  jobId: "job-1",
-  containerId: "00000000-0000-7000-8000-000000001401",
-  printerId: "printer-1",
-  kind: "print",
-  requestedAt: "2026-10-12T15:01:00Z",
-  outcome: "handed_off",
-  errorCode: null,
-} as const;
+const LABEL_JOB = labelJob();
 
 function renderPage(
   accession: AccessionDetail | (() => unknown),
@@ -288,15 +281,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
   });
 
   it("names label outcomes by evidence level and never as printed", async () => {
-    const jobs = (outcome: "handed_off" | "failed" | null, kind: "print" | "reprint") => ({
-      jobId: `job-${outcome}`,
-      containerId: "c",
-      printerId: "printer-1",
-      kind,
-      requestedAt: "2026-10-12T15:01:00Z",
-      outcome,
-      errorCode: outcome === "failed" ? "printer_unreachable" : null,
-    });
+    const jobs = (outcome: "handed_off" | "failed" | null, kind: "print" | "reprint") =>
+      labelJob({
+        jobId: `job-${outcome}`,
+        kind,
+        outcome,
+        errorCode: outcome === "failed" ? "printer_unreachable" : null,
+      });
     renderPage(
       withContainers([
         container({ labelCode: "C00000001", labelJobs: [jobs(null, "print")] }),
@@ -324,15 +315,12 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         containerId,
         labelCode: `C-${containerId}`,
         labelJobs: [
-          {
+          labelJob({
             jobId: `job-${containerId}`,
             containerId,
-            printerId: "printer-1",
-            kind: "print",
-            requestedAt: "2026-10-12T15:01:00Z",
             outcome: "failed",
             errorCode,
-          },
+          }),
         ],
       });
     renderPage(

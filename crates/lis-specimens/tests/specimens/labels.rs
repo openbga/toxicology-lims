@@ -220,6 +220,37 @@ fn a_second_label_is_a_reprint_with_a_reason_and_the_same_code() {
 }
 
 #[test]
+fn label_jobs_carry_the_printer_the_requester_and_the_reprint_reason() {
+    let f = fixture();
+    let created = f.accession(1);
+    let accession_id = created.accession_id;
+    let container = created.specimens[0].containers[0].container_id;
+    let printer_id = printer(&f, 9100, true);
+    let first = print(&f, vec![container], printer_id, LabelJobKind::Print, None).unwrap();
+    assert_eq!(first[0].printer_code, "bench-9100");
+    assert_eq!(first[0].printer_name, "Synthetic bench printer");
+    assert_eq!(first[0].reason, None);
+    assert!(!first[0].requested_by.is_empty());
+    print(
+        &f,
+        vec![container],
+        printer_id,
+        LabelJobKind::Reprint,
+        Some("Label smudged"),
+    )
+    .unwrap();
+    let detail = read(&f.t, move |conn| {
+        lis_specimens::get_accession(conn, accession_id)
+    });
+    let jobs = &detail.specimens[0].containers[0].label_jobs;
+    assert_eq!(jobs.len(), 2);
+    assert_eq!(jobs[1].kind, LabelJobKind::Reprint);
+    assert_eq!(jobs[1].reason.as_deref(), Some("Label smudged"));
+    assert_eq!(jobs[1].requested_by, jobs[0].requested_by);
+    assert_eq!(jobs[1].requested_by_display, None);
+}
+
+#[test]
 fn an_inactive_printer_is_refused() {
     let f = fixture();
     let container = f.accession(1).specimens[0].containers[0].container_id;

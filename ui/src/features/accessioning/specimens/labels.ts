@@ -100,11 +100,16 @@ export function hasLabelJob(container: Pick<ContainerView, "labelJobs">): boolea
   return container.labelJobs.length > 0;
 }
 
-export function labelJobStatus(job: LabelJobView): { label: string; tone: Tone } {
+/** What happened to a job, with the printer's own failure in words: "Failed (Printer refused the connection)". */
+export function labelOutcomeStatus(job: LabelJobView): { label: string; tone: Tone } {
   const outcome = OUTCOMES[job.outcome ?? "queued"];
-  const kind = job.kind === "reprint" ? "Reprint" : "Print";
   const error = job.errorCode ? ` (${LABEL_FAILURES[job.errorCode] ?? job.errorCode})` : "";
-  return { tone: outcome.tone, label: `${kind}: ${outcome.label}${error}` };
+  return { tone: outcome.tone, label: `${outcome.label}${error}` };
+}
+
+export function labelJobStatus(job: LabelJobView): { label: string; tone: Tone } {
+  const { label, tone } = labelOutcomeStatus(job);
+  return { tone, label: `${job.kind === "reprint" ? "Reprint" : "Print"}: ${label}` };
 }
 
 const CONTAINER_STATES: Record<ContainerView["state"], string> = {

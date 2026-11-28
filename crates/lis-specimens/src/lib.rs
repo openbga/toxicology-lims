@@ -65,6 +65,7 @@ mod commands;
 mod error;
 mod input;
 mod label_delivery;
+mod label_view;
 mod material;
 mod material_history;
 mod model;
