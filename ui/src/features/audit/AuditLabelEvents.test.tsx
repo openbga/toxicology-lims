@@ -97,4 +97,13 @@ describe("AuditTrailPage label events (#4997)", () => {
       "Container label or accession or record ID",
     );
   });
+
+  it("tells Find what it matches for Bench records (#5021)", () => {
+    expect(findHint("lot", false).placeholder).toContain("Lot number, product or sample label");
+    expect(findHint("run", false).label).toContain("Method or instrument");
+    expect(findHint("run_position", false).label).toContain("Position or sample label");
+    expect(findHint("source_registration", false).label).toContain("Sender or instrument");
+    // A deviation has no readable value to search by: its record ID only.
+    expect(findHint("deviation", false).placeholder).toBe("Record ID");
+  });
 });

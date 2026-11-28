@@ -200,6 +200,7 @@ fn candidates(
     records.extend(lis_orders::audit_record_search(conn, search)?);
     records.extend(lis_billing::audit_record_search(conn, search)?);
     records.extend(lis_interfaces::audit_record_search(conn, search)?);
+    records.extend(lis_analytical::audit_record_search(conn, search)?);
     let day = day.map(|day| (day.start, day.end));
     records.extend(lis_ops::audit_records::audit_record_search(
         conn, search, day,

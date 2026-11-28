@@ -8,6 +8,7 @@
 #![cfg(test)]
 
 mod au_sources;
+mod audit_records;
 mod authorization;
 mod continuity;
 mod dependencies;

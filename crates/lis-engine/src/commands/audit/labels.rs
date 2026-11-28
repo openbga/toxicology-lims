@@ -71,6 +71,9 @@ fn owner_label(
     if let Some(label) = lis_interfaces::audit_record_label(conn, record_type, record_id)? {
         return Ok(Some(label));
     }
+    if let Some(label) = lis_analytical::audit_record_label(conn, record_type, record_id)? {
+        return Ok(Some(label));
+    }
     if let Some(label) = lis_ops::audit_records::audit_record_label(conn, record_type, record_id)? {
         return Ok(Some(label));
     }
