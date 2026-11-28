@@ -268,7 +268,7 @@
           "name": "Results: Analyte / Result / Units / Limits / Comparison",
           "meaning": "Shows every result the current revision prints, without exporting the PDF.",
           "values": "The analyte; the exact printed result, such as 512.4, <5.0 or Below LOD; units, or — for a qualitative result; the printed cutoff and quantitation limits, such as Cutoff 50 ng/mL; LOQ 5 ng/mL; the comparison wording: Meets cutoff, Does not meet cutoff or Not classifiable. With more than one test, a Test column names each row's test first. Tests the revision does not report are listed under the table with their status, such as Pending.",
-          "rules": "Read-only and taken from the revision's stored content, the same data the PDF is rendered from; values are never reformatted. Meets cutoff is a neutral grey badge; the other comparisons are plain text. Results are never colored as positive or negative: only flags from the laboratory's rules color a result. A withdrawn report shows its last revision. Opening the tab reads the revision, which is recorded in the audit trail; damaged stored content shows an error instead."
+          "rules": "Read-only and taken from the revision's stored content, the same data the PDF is rendered from; values are never reformatted. Meets cutoff is shown in bold, without a badge or color, as in Result review; the other comparisons are plain text. Results are never colored as positive or negative: only flags from the laboratory's rules color a result. A withdrawn report shows its last revision. Opening the tab reads the revision, which is recorded in the audit trail; damaged stored content shows an error instead."
         },
         {
           "name": "Preview: Showing",

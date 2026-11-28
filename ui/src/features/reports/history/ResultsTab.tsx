@@ -2,7 +2,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import { QueryContent } from "@/components/QueryContent";
 import { Section } from "@/components/Section";
-import { StatusBadge } from "@/components/StatusBadge";
 import type { CommandError } from "@/generated/CommandError";
 import type { ToxReportData } from "@/generated/ToxReportData";
 import type { ToxResultRow } from "@/generated/ToxResultRow";
@@ -27,13 +26,13 @@ export const resultCount = (detail: RevisionDetail | undefined) =>
   detail && resultLines(detail.content).length;
 
 /**
- * The engine's comparison wording. Only "Meets cutoff" stands out, as a neutral badge:
- * results are colored only by the laboratory's flags (UI standards, "Result flags"), and a
- * row without a cutoff comparison has no code.
+ * The engine's comparison wording. Only "Meets cutoff" stands out, in bold, without a badge or
+ * color: results are colored only by the laboratory's flags (UI standards, "Result flags"),
+ * and a row without a cutoff comparison has no code. Result review shows it the same way.
  */
 function Comparison({ row }: { row: ResultLine }) {
   if (row.comparisonCode === "meets_cutoff") {
-    return <StatusBadge tone="neutral">{row.comparison}</StatusBadge>;
+    return <strong>{row.comparison}</strong>;
   }
   return row.comparison;
 }

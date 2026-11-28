@@ -2,6 +2,7 @@ import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { ResultLineView } from "@/generated/ResultLineView";
 import { classificationText, methodText, resultValueText, reviewStatus } from "../resultLabels";
+import { Classification } from "./Classification";
 import review from "./review.module.css";
 
 export const analyteText = (line: ResultLineView) => `${line.analyteName} (${line.analyteCode})`;
@@ -44,7 +45,7 @@ export const RESULT_COLUMNS: readonly DataGridColumn<ResultLineView>[] = [
   {
     id: "classification",
     header: "Classification",
-    cell: (line) => (line.current ? classificationText(line.current) : NO_RESULT),
+    cell: (line) => (line.current ? <Classification revision={line.current} /> : NO_RESULT),
     sortValue: (line) => (line.current ? classificationText(line.current) : ""),
     wrap: true,
   },
