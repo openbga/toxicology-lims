@@ -5,6 +5,8 @@ import {
   formatTimestamp,
   isCalendarDate,
   labDayStart,
+  wallClockAtOffset,
+  wallClockNow,
 } from "./format";
 
 describe("formatTimestamp", () => {
@@ -114,5 +116,24 @@ describe("labDayStart", () => {
     expect(labDayStart("2026-02-30", null)).toBeNull();
     expect(isCalendarDate("2026-02-28")).toBe(true);
     expect(isCalendarDate("2026-2-28")).toBe(false);
+  });
+});
+
+describe("wallClockNow and wallClockAtOffset (#4953)", () => {
+  const now = new Date("2026-11-27T22:54:00Z");
+
+  it("reads the day and time on a named zone's clock, across midnight", () => {
+    expect(wallClockNow(now, "Europe/Bucharest")).toEqual({ day: "2026-11-28", time: "00:54" });
+    expect(wallClockNow(now, "America/New_York")).toEqual({ day: "2026-11-27", time: "17:54" });
+  });
+
+  it("falls back to UTC for no zone or an unknown one", () => {
+    expect(wallClockNow(now, null)).toEqual({ day: "2026-11-27", time: "22:54" });
+    expect(wallClockNow(now, "Unknown/Zone")).toEqual({ day: "2026-11-27", time: "22:54" });
+  });
+
+  it("reads the clock at a fixed UTC offset", () => {
+    expect(wallClockAtOffset(now, "+02:00")).toEqual({ day: "2026-11-28", time: "00:54" });
+    expect(wallClockAtOffset(now, "-05:30")).toEqual({ day: "2026-11-27", time: "17:24" });
   });
 });

@@ -15,11 +15,27 @@ function DateHarness({ latest }: { latest?: string }) {
   );
 }
 
-function TimeHarness() {
+function DatePickerButtonWithToday({ today, latest }: { today: string; latest: string }) {
   const [value, setValue] = useState("");
   return (
     <>
-      <TimePickerButton label="Choose the time" value={value} onPick={setValue} />
+      <DatePickerButton label="Choose the date" today={today} latest={latest} onPick={setValue} />
+      <output>{value}</output>
+    </>
+  );
+}
+
+function TimeHarness({ clock, capAtNow }: { clock?: () => string; capAtNow?: boolean }) {
+  const [value, setValue] = useState("");
+  return (
+    <>
+      <TimePickerButton
+        label="Choose the time"
+        value={value}
+        {...(clock ? { clock } : {})}
+        {...(capAtNow ? { capAtNow } : {})}
+        onPick={setValue}
+      />
       <output>{value}</output>
     </>
   );
@@ -105,26 +121,65 @@ describe("FieldPicker", () => {
     expect(await screen.findByRole("grid", { name: /February/ })).toBeTruthy();
   });
 
-  it("fills hours then minutes as HH:MM, 24-hour", async () => {
+  it("offers Today in the calendar, which fills only that day", async () => {
+    const { user, container } = renderWithProviders(
+      <DatePickerButtonWithToday today="2026-11-24" latest="2026-11-24" />,
+    );
+    await user.click(screen.getByRole("button", { name: "Choose the date" }));
+    expect(await screen.findByText("Future dates cannot be chosen")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Today" }));
+    expect(container.querySelector("output")?.textContent).toBe("2026-11-24");
+    expect(screen.queryByRole("grid")).toBeNull();
+  });
+
+  it("fills the Hour and Minute boxes as HH:MM, 24-hour, on Set", async () => {
     const { user, container } = renderWithProviders(<TimeHarness />);
     await user.click(screen.getByRole("button", { name: "Choose the time" }));
-    await user.click(
-      within(await screen.findByRole("listbox", { name: "Hour" })).getByRole("option", {
-        name: "17",
-      }),
-    );
-    expect(container.querySelector("output")?.textContent).toBe("17:00");
-    await user.click(
-      within(screen.getByRole("listbox", { name: "Minute" })).getByRole("option", { name: "45" }),
-    );
-    expect(container.querySelector("output")?.textContent).toBe("17:45");
-    expect(screen.queryByRole("listbox", { name: "Minute" })).toBeNull();
+    const hour = await screen.findByRole("textbox", { name: "Hour" });
+    expect(screen.getByRole("textbox", { name: "Minute" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^Increase hour/i }));
+    await user.click(screen.getByRole("button", { name: /^Increase minute/i }));
+    await user.click(screen.getByRole("button", { name: /^Increase minute/i }));
+    expect(hour).toHaveProperty("value", "01");
+    await user.click(screen.getByRole("button", { name: "Set 01:02" }));
+    expect(container.querySelector("output")?.textContent).toBe("01:02");
+    expect(screen.queryByRole("textbox", { name: "Hour" })).toBeNull();
+  });
+
+  it("steps with the keyboard, takes typed digits, and closes with Escape unchanged", async () => {
+    const { user, container } = renderWithProviders(<TimeHarness />);
+    await user.click(screen.getByRole("button", { name: "Choose the time" }));
+    const hour = await screen.findByRole("textbox", { name: "Hour" });
+    await user.click(hour);
+    await user.keyboard("{ArrowUp}{ArrowUp}");
+    expect(hour).toHaveProperty("value", "02");
+    await user.clear(hour);
+    await user.keyboard("17{Enter}");
+    expect(screen.getByRole("button", { name: "Set 17:00" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox", { name: "Hour" })).toBeNull();
+    expect(container.querySelector("output")?.textContent).toBe("");
+  });
+
+  it("sets the site's clock with Now, stops there when capped, and Cancel changes nothing", async () => {
+    const { user, container } = renderWithProviders(<TimeHarness clock={() => "11:54"} capAtNow />);
+    await user.click(screen.getByRole("button", { name: "Choose the time" }));
+    await user.click(await screen.findByRole("button", { name: "Now" }));
+    expect(screen.getByRole("button", { name: "Set 11:54" })).toBeTruthy();
+    // A time later than now cannot be reached.
+    await user.click(screen.getByRole("button", { name: /^Increase minute/i }));
+    await user.click(screen.getByRole("button", { name: /^Increase hour/i }));
+    expect(screen.getByRole("button", { name: "Set 11:54" })).toBeTruthy();
+    // Stepping the hour back keeps the minutes, which may now go up to 59.
+    await user.click(screen.getByRole("button", { name: /^Decrease hour/i }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(container.querySelector("output")?.textContent).toBe("");
   });
 
   it("is accessible when open", async () => {
     const { user } = renderWithProviders(<TimeHarness />);
     await user.click(screen.getByRole("button", { name: "Choose the time" }));
-    await screen.findByRole("listbox", { name: "Hour" });
+    await screen.findByRole("textbox", { name: "Hour" });
     await expectNoA11yViolations(document.body);
   });
 });

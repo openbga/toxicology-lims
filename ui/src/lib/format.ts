@@ -150,6 +150,32 @@ export function calendarDayToday(now: Date, timeZone: string | null): string {
   }
 }
 
+/** The date (`YYYY-MM-DD`) and 24-hour time (`HH:MM`) on a wall clock. */
+interface WallClock {
+  day: string;
+  time: string;
+}
+
+/** The wall clock in `timeZone` now (UTC without one, or for a zone this engine lacks). */
+export function wallClockNow(now: Date, timeZone: string | null): WallClock {
+  try {
+    const { day, time } = zonedParts(now, timeZone ?? "UTC", false);
+    return { day, time };
+  } catch {
+    const { day, time } = zonedParts(now, "UTC", false);
+    return { day, time };
+  }
+}
+
+/** The wall clock at a fixed UTC offset (`±HH:MM`) now; UTC for a value that is not one. */
+export function wallClockAtOffset(now: Date, offset: string): WallClock {
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(offset);
+  const minutes = match ? Number(match[2]) * 60 + Number(match[3]) : 0;
+  const shifted = new Date(now.getTime() + (match?.[1] === "-" ? -minutes : minutes) * 60_000);
+  const iso = shifted.toISOString();
+  return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
 /** Whether `text` is a real `YYYY-MM-DD` calendar date. */
 export function isCalendarDate(text: string): boolean {
   return parseCalendarDate(text) !== null;

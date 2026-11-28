@@ -14,7 +14,15 @@ import { MonthsView, YearsView } from "./PeriodViews";
 type View = "days" | "months" | "years";
 
 /** The days of the focused month; its heading opens the months. */
-function DaysView({ onHeading }: { onHeading: () => void }) {
+function DaysView({
+  onHeading,
+  onToday,
+  limited,
+}: {
+  onHeading: () => void;
+  onToday?: (() => void) | undefined;
+  limited: boolean;
+}) {
   const state = useContext(CalendarStateContext);
   const { locale } = useLocale();
   if (!state) return null;
@@ -44,6 +52,16 @@ function DaysView({ onHeading }: { onHeading: () => void }) {
       <CalendarGrid className={styles.grid}>
         {(date) => <CalendarCell date={date} className={styles.day} />}
       </CalendarGrid>
+      {(onToday || limited) && (
+        <footer className={styles.calendarFooter}>
+          {onToday && (
+            <Button slot={null} onPress={onToday} className={styles.todayButton}>
+              Today
+            </Button>
+          )}
+          {limited && <span>Future dates cannot be chosen</span>}
+        </footer>
+      )}
     </>
   );
 }
@@ -56,10 +74,13 @@ function DaysView({ onHeading }: { onHeading: () => void }) {
 export function DateCalendar({
   label,
   latest,
+  today,
   onPick,
 }: {
   label: string;
-  latest?: string;
+  latest?: string | undefined;
+  /** Given, a Today action fills this day (`YYYY-MM-DD`) and nothing else. */
+  today?: string | undefined;
   onPick: (value: string) => void;
 }) {
   const [view, setView] = useState<View>("days");
@@ -71,7 +92,13 @@ export function DateCalendar({
       onChange={(date) => onPick(date.toString())}
       className={styles.calendar}
     >
-      {view === "days" && <DaysView onHeading={() => setView("months")} />}
+      {view === "days" && (
+        <DaysView
+          onHeading={() => setView("months")}
+          onToday={today ? () => onPick(today) : undefined}
+          limited={latest !== undefined}
+        />
+      )}
       {view === "months" && (
         <MonthsView onHeading={() => setView("years")} onDone={() => setView("days")} />
       )}
