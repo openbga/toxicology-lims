@@ -8,7 +8,7 @@
     {
       "title": "Printer and storage configuration",
       "paragraphs": [
-        "Administrators with Manage configuration add and edit records in the Label printers and Storage locations tabs. Find narrows the visible directory; Refresh retrieves current settings. Empty directories provide an explicit add action. Inactive records remain available for historical reference. Cancelling a dialog discards unsaved edits.",
+        "Administrators with Manage configuration add and configure records in the Label printers and Storage locations tabs; each tab has its own Find, More filters (Show retired), count and Refresh. Anyone who can open the page can open a row in the side panel; only Manage configuration shows Configure printer / Configure location. Retired records stay out of the list and its count until Show retired is chosen, and remain available for historical reference. Cancelling a dialog discards unsaved edits.",
         "Printer Code is unique, 1\u201364 lowercase letters, digits, dots, dashes or underscores. Name is operator-facing, up to 200 characters. Transport defaults to TCP: supply a numeric private or link-local IP address and TCP port 1\u201365535 (default 9100). CUPS instead requires an existing raw queue name using letters, digits, dots, dashes or underscores, without a leading dash. Only fields for the selected transport are sent. Active defaults to yes; inactive printers cannot receive new label requests.",
         "Saving records the destination and acting administrator; it does not certify physical output. Return to an accession and print a synthetic label to qualify the printer, barcode scanner, media and physical layout. Failed/unavailable destinations retain typed errors and label jobs. Check queued or handed-off jobs and physical output before a reasoned reprint; never assume a delivery acknowledgement proves printing.",
         "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves defaults to Active. Deactivation prevents selection for new moves; changing a location record does not move containers or assess an excursion. No temperature threshold is invented."
@@ -45,14 +45,18 @@
     "crates/lis-specimens/src/commands/configuration.rs",
     "ui/src/lib/person.ts",
     "crates/lis-engine/src/commands/specimens.rs",
-    "crates/lis-engine/src/commands/specimens/material.rs"
+    "crates/lis-engine/src/commands/specimens/material.rs",
+    "ui/src/features/accessioning/material-config/PrinterDirectory.tsx",
+    "ui/src/features/accessioning/material-config/LocationDirectory.tsx",
+    "ui/src/features/accessioning/material-config/setupParts.tsx",
+    "ui/src/features/configuration/Directory.tsx"
   ],
   "pages": [
     {
       "title": "Printers and storage",
       "routes": ["/setup/material"],
       "purpose": "Maintain local label destinations and named storage locations. Opened from Laboratory setup \u203a Printers and storage.",
-      "access": "Manage configuration changes records; receiving staff can follow configuration links when their role permits opening setup.",
+      "access": "Manage configuration adds and configures records; anyone who can open the page can open a row in the side panel and, with View audit, its audit trail. Receiving and quality staff see the Storage excursions link.",
       "fields": [
         {
           "name": "Label printers / Storage locations tabs",
@@ -62,9 +66,15 @@
         },
         {
           "name": "Find",
-          "meaning": "Narrows the displayed configured records.",
-          "values": "Case-insensitive code/name; printer destination also searched. Blank shows all.",
-          "rules": "Directory contains active and inactive records."
+          "meaning": "Narrows the records of the open tab; each tab has its own Find.",
+          "values": "Case-insensitive code and name; printers also by address or queue, locations also by storage condition. Blank shows all.",
+          "rules": "Retired records are hidden until Show retired is chosen under More filters."
+        },
+        {
+          "name": "More filters \u203a Show retired",
+          "meaning": "Includes retired printers or locations in the list.",
+          "values": "Off by default; kept in the address.",
+          "rules": "The count excludes retired records until shown; Clear filters switches it off."
         },
         {
           "name": "Code / Name",
@@ -93,7 +103,7 @@
         {
           "name": "Available for printing / Available for moves",
           "meaning": "Whether new actions may choose the record.",
-          "values": "Active default; Inactive.",
+          "values": "Active default; Inactive in the dialog, shown as Retired in lists and panels.",
           "rules": "Inactive records retained in history."
         },
         {
@@ -105,8 +115,14 @@
         {
           "name": "Directory columns",
           "meaning": "Current configuration evidence.",
-          "values": "Code, name, destination or storage condition, active state.",
-          "rules": "Read-only until authorized edit; no physical printer proof."
+          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge: Active or Retired.",
+          "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog."
+        },
+        {
+          "name": "Side panel",
+          "meaning": "The selected printer or location: name, transport and destination or storage condition, availability, revision, and View in audit trail with View audit.",
+          "values": "Opened from a Code, a row or the row menu; Previous and Next follow the list order.",
+          "rules": "Read-only; changes go through Configure. Last print, failed jobs, containers stored and open excursions are not shown."
         }
       ],
       "actions": [
@@ -117,10 +133,22 @@
           "result": "Save creates record; Cancel discards it."
         },
         {
-          "name": "Open directory row",
-          "does": "Edit the selected configuration.",
-          "availableWhen": "Manage configuration.",
-          "result": "Save carries expected revision and records actor/time."
+          "name": "Open directory row / Code link",
+          "does": "Open the record in the side panel.",
+          "availableWhen": "Anyone who can open the page.",
+          "result": "The panel shows the record and, with Manage configuration, Configure printer / Configure location."
+        },
+        {
+          "name": "Configure printer / Configure location",
+          "does": "Open the configuration dialog for the selected record.",
+          "availableWhen": "Manage configuration; from the side panel or the row menu.",
+          "result": "Save carries the expected revision and records actor and time."
+        },
+        {
+          "name": "Row menu (\u22ef)",
+          "does": "Open, Configure printer or location, View storage excursions (locations) and View in audit trail.",
+          "availableWhen": "Configure needs Manage configuration; excursions need Accession or Manage quality; audit needs View audit.",
+          "result": "Items you may not use are not shown."
         },
         {
           "name": "Save printer / Save location",
@@ -131,12 +159,12 @@
         {
           "name": "Refresh",
           "does": "Read current settings.",
-          "availableWhen": "Directory open.",
+          "availableWhen": "List open.",
           "result": "Updated time changes; no clinical state changed."
         },
         {
           "name": "Storage excursions",
-          "does": "Open retained storage incident directory.",
+          "does": "Open the retained storage incident directory from the page header.",
           "availableWhen": "Authorized receiving/quality role.",
           "result": "Record or assess an observed incident."
         }

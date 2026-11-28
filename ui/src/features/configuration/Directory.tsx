@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type ReactNode, useMemo } from "react";
+import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid, type DataGridColumn, type GridRowActions } from "@/components/DataGrid";
@@ -7,6 +7,8 @@ import { DetailLayout } from "@/components/DetailPanel";
 import { FindCount, FindField, findRows, NoResults } from "@/components/FindField";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
+import { RefreshControl } from "@/components/RefreshControl";
+import { Tabs } from "@/components/Tabs";
 import { Toolbar } from "@/components/Toolbar";
 import type { CommandError } from "@/generated/CommandError";
 import { useHasCapability } from "@/lib/commands";
@@ -55,6 +57,14 @@ interface DirectoryProps<Row extends object> {
   add: { label: string; emptyText: string; dialog: (onClose: () => void) => ReactNode };
   /** More header buttons for `manage_configuration`, before "Add …". */
   actions?: ReactNode;
+  /** Header links for everyone who can open the page, before the buttons. */
+  links?: ReactNode;
+  /** Peer views of one page (such as printers and locations), each a directory of its own. */
+  tabs?: Omit<ComponentProps<typeof Tabs>, "children" | "contentLayout">;
+  /** Adds "Updated …" and Refresh to the toolbar, for rows other people or devices change. */
+  refreshable?: boolean;
+  /** The grid's name when it differs from the page's `title`, such as the selected tab's. */
+  gridLabel?: string;
   onRowAction: (row: Row, order: readonly string[]) => void;
   /** The "⋯" menu of each row, from the record's `allowedActions`. */
   rowActions?: GridRowActions<Row>;
@@ -103,22 +113,34 @@ export function Directory<Row extends object>(props: DirectoryProps<Row>) {
       {add.label}
     </Button>
   );
-  const headerActions =
-    canManage && props.actions ? (
-      <>
-        {props.actions}
-        {addButton}
-      </>
-    ) : (
-      addButton
-    );
+  const manageActions = canManage && (
+    <>
+      {props.actions}
+      {addButton}
+    </>
+  );
+  const headerActions = (props.links || manageActions) && (
+    <>
+      {props.links}
+      {manageActions}
+    </>
+  );
+  const list = (
+    <DetailLayout panel={props.panel}>
+      <DirectoryList {...props} addButton={addButton} />
+    </DetailLayout>
+  );
   return (
     <Page layout="collection">
       <PageHeader title={title} description={props.description} actions={headerActions} />
       {props.notice}
-      <DetailLayout panel={props.panel}>
-        <DirectoryList {...props} addButton={addButton} />
-      </DetailLayout>
+      {props.tabs ? (
+        <Tabs {...props.tabs} contentLayout="collection">
+          {list}
+        </Tabs>
+      ) : (
+        list
+      )}
       {dialog.isOpen && add.dialog(dialog.close)}
     </Page>
   );
@@ -126,6 +148,7 @@ export function Directory<Row extends object>(props: DirectoryProps<Row>) {
 
 function DirectoryList<Row extends object>({
   title,
+  gridLabel,
   noun,
   query: collection,
   add,
@@ -135,6 +158,7 @@ function DirectoryList<Row extends object>({
   findFields,
   findPlaceholder,
   filters,
+  refreshable,
   onRowAction,
   rowActions,
   openRowId,
@@ -157,11 +181,14 @@ function DirectoryList<Row extends object>({
         variant="collection"
         moreFilters={filters?.moreFilters}
         actions={
-          filters?.isSet && (
-            <Button variant="quiet" onPress={filters.clear}>
-              Clear filters
-            </Button>
-          )
+          <>
+            {filters?.isSet && (
+              <Button variant="quiet" onPress={filters.clear}>
+                Clear filters
+              </Button>
+            )}
+            {refreshable && <RefreshControl query={collection} />}
+          </>
         }
         count={
           rows &&
@@ -203,7 +230,7 @@ function DirectoryList<Row extends object>({
             <NoResults noun={noun.many} query={query} onClear={clear} />
           ) : (
             <DataGrid
-              label={title}
+              label={gridLabel ?? title}
               columns={columns}
               rows={shown}
               getRowId={getRowId}
