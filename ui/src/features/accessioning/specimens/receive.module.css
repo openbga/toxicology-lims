@@ -19,6 +19,7 @@
 
 .nextList {
   display: grid;
+  list-style: decimal;
   gap: var(--space-1);
   margin: 0;
   padding-inline-start: var(--space-5);
