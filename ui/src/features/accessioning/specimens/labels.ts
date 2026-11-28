@@ -95,6 +95,11 @@ const LABEL_FAILURES: Partial<Record<string, string>> = {
   spooler_timeout: "Print service did not answer",
 };
 
+/** A container with a label job can only be reprinted, with a reason; the engine refuses a second print. */
+export function hasLabelJob(container: Pick<ContainerView, "labelJobs">): boolean {
+  return container.labelJobs.length > 0;
+}
+
 export function labelJobStatus(job: LabelJobView): { label: string; tone: Tone } {
   const outcome = OUTCOMES[job.outcome ?? "queued"];
   const kind = job.kind === "reprint" ? "Reprint" : "Print";

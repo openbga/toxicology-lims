@@ -63,6 +63,16 @@ function withContainers(containers: AccessionDetail["specimens"][number]["contai
   };
 }
 
+const LABEL_JOB = {
+  jobId: "job-1",
+  containerId: "00000000-0000-7000-8000-000000001401",
+  printerId: "printer-1",
+  kind: "print",
+  requestedAt: "2026-10-12T15:01:00Z",
+  outcome: "handed_off",
+  errorCode: null,
+} as const;
+
 function renderPage(
   accession: AccessionDetail | (() => unknown),
   commands: Record<string, (args: unknown) => unknown> = {},
@@ -511,6 +521,43 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     expect(within(menu).queryByRole("menuitem", { name: "Create aliquot" })).toBeNull();
   });
 
+  it("offers a reprint instead of a print once a container has a label job (#4995)", async () => {
+    const { user } = renderPage(withContainers([container({ labelJobs: [LABEL_JOB] })]));
+    expect(await screen.findByRole("button", { name: "Reprint labels" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
+    const menu = await openRowActions(user, "C00000001");
+    expect(within(menu).getByRole("menuitem", { name: "Reprint label" })).toBeTruthy();
+    expect(within(menu).queryByRole("menuitem", { name: "Print label" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Reprint labels" }));
+    const dialog = await screen.findByRole("dialog", { name: "Reprint labels" });
+    expect(within(dialog).getByText("Containers: C00000001")).toBeTruthy();
+    expect(within(dialog).getByRole("textbox", { name: /Reason/ })).toBeTruthy();
+  });
+
+  it("offers a never-labelled container only Print, and a mixed selection neither (#4995)", async () => {
+    const { user } = renderPage(
+      withContainers([
+        container(),
+        container({ containerId: "c2", labelCode: "C00000002", labelJobs: [LABEL_JOB] }),
+      ]),
+    );
+    const menu = await openRowActions(user, "C00000001");
+    expect(within(menu).getByRole("menuitem", { name: "Print label" })).toBeTruthy();
+    expect(within(menu).queryByRole("menuitem", { name: "Reprint label" })).toBeNull();
+    await user.keyboard("{Escape}");
+    // The banner prints the container never labelled; the labelled one is reprinted from its menu.
+    await user.click(screen.getByRole("button", { name: "Print labels" }));
+    const dialog = await screen.findByRole("dialog", { name: "Print labels" });
+    expect(within(dialog).getByText("Containers: C00000001")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await selectRow(user, "C00000001");
+    await selectRow(user, "C00000002");
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reprint labels" })).toBeNull();
+    expect(screen.getByText(/Select only labelled or only never-labelled/)).toBeTruthy();
+  });
+
   it("prints to an active printer, and requires a reason for a reprint", async () => {
     const print = vi.fn(() => [
       {
@@ -522,9 +569,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         errorCode: null,
       },
     ]);
-    const { user, getAccession } = renderPage(ACCESSION, { print_labels: print });
+    const { user, getAccession } = renderPage(
+      withContainers([container({ labelJobs: [LABEL_JOB] })]),
+      { print_labels: print },
+    );
     await selectRow(user, "C00000001");
     expect(screen.getByText(/^1 selected/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Reprint labels" }));
     const dialog = await screen.findByRole("dialog", { name: "Reprint labels" });
     await user.click(await within(dialog).findByRole("button", { name: /Printer$/ }));

@@ -2,7 +2,7 @@
   "id": "receive-specimens",
   "title": "Receiving specimens",
   "summary": "Register material for an accepted order, then verify labels and record receipt decisions.",
-  "reviewedOn": "2026-11-23",
+  "reviewedOn": "2026-11-28",
   "routes": ["/orders/:orderId/accession", "/accessions/:accessionId"],
   "sections": [
     {
@@ -256,7 +256,7 @@
           "name": "Scan the label on container",
           "meaning": "A specimen’s next step while it is Waiting for a receipt decision.",
           "values": "Scan the label on container followed by the specimen’s barcodes. With Accession: scanning confirms the tube matches this specimen, then choose Accept, Accept conditionally, Hold or Reject. Without it: someone who receives specimens scans the label and records the decision.",
-          "rules": "Record receipt decision is in this box, shown only with Accession and when the engine allows a decision; Print labels sits beside it while no container row is selected."
+          "rules": "Record receipt decision is in this box, shown only with Accession and when the engine allows a decision; The label button sits beside it while no container row is selected: Print labels while a container has never been labelled, Reprint labels once every container has a label job."
         },
         {
           "name": "Receipt finished / Receipt decision recorded",
@@ -387,7 +387,7 @@
         {
           "name": "Containers — printing selection",
           "meaning": "Physical container labels that will be included in a print request.",
-          "values": "Read-only barcodes from selected rows, one row menu action, or all printable containers in the specimen.",
+          "values": "Read-only barcodes from selected rows, one row menu action, or the containers the banner button acts on (never-labelled ones for Print labels; all printable ones for Reprint labels).",
           "rules": "Review selection before submitting; at most 50 labels per command."
         },
         {
@@ -706,15 +706,15 @@
         },
         {
           "name": "Print labels / Print label",
-          "does": "Requests labels for all printable, selected, or one container.",
-          "availableWhen": "Accessioning authority and container printing offered.",
+          "does": "Requests the first label for the containers that were never labelled: the banner button, one row menu action, or a selection of never-labelled rows.",
+          "availableWhen": "Accessioning authority and container printing offered, and the container has no label job yet. A container with a label job is only offered Reprint.",
           "result": "Choose a printer and submit Print labels; label jobs are queued."
         },
         {
           "name": "Reprint labels / Reprint label",
           "does": "Requests another copy of the same barcode with a reason.",
-          "availableWhen": "Selected or row container is printable.",
-          "result": "Queues an attributed reprint; inspect prior printing outcome first."
+          "availableWhen": "Accessioning authority and the container already has a label job, whatever its outcome. A selection that mixes labelled and never-labelled containers offers neither button; select one kind.",
+          "result": "Asks for the printer and a required reason, then queues an attributed reprint; inspect prior printing outcome first."
         },
         {
           "name": "Record receipt decision / Check label / Record decision",

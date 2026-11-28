@@ -14,8 +14,11 @@ interface ReceiptStepProps {
   specimen: AccessionSpecimenView;
   /** Opens the receipt decision dialog. */
   onDecide: () => void;
-  /** Opens Print labels for the specimen's containers; omitted when none can be printed. */
-  onPrint?: (() => void) | undefined;
+  /**
+   * The label action for the specimen's containers: "Print labels" for containers never
+   * labelled, "Reprint labels" once they have a label job; omitted when none can be printed.
+   */
+  labelAction?: { label: string; onPress: () => void } | undefined;
 }
 
 /**
@@ -24,11 +27,11 @@ interface ReceiptStepProps {
  * outcome, who recorded it, and where work continues. The decision is offered from the
  * engine's `allowedActions`.
  */
-export function ReceiptStep({ specimen, onDecide, onPrint }: ReceiptStepProps) {
+export function ReceiptStep({ specimen, onDecide, labelAction }: ReceiptStepProps) {
   const canDecide = useHasCapability("accession");
   const { acceptance, containers } = specimen;
   const labels = containers.map((container) => container.labelCode);
-  const print = onPrint && <Button onPress={onPrint}>Print labels</Button>;
+  const print = labelAction && <Button onPress={labelAction.onPress}>{labelAction.label}</Button>;
   if (acceptance !== "received") {
     return <DecidedStep specimen={specimen} labels={labels} print={print} />;
   }
