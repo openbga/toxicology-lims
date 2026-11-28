@@ -15,8 +15,7 @@ import { useRecordSequence } from "@/lib/recordSequence";
 import { useRouteTabs } from "@/lib/routeTabs";
 import { GET_IMPORT_ATTEMPT } from "../contract";
 import { IMPORTS_LIST, importAttemptPath } from "../paths";
-import { failureText } from "../resultLabels";
-import { failureFixFacts } from "./fixLinks";
+import { FailureAlert } from "./FailureAlert";
 import { ImportFile } from "./ImportFile";
 import { ImportOutcomeBadge } from "./ImportOutcomeBadge";
 import { ImportRows } from "./ImportRows";
@@ -24,6 +23,7 @@ import { QuarantineItems } from "./QuarantineItems";
 import { RetryImportDialog } from "./RetryImportDialog";
 import { importRowsPath } from "./rowOutcomes";
 import { SetAsideRows } from "./SetAsideRows";
+import { useInstrumentName } from "./useInstrumentName";
 
 /**
  * One import attempt (REQ-ANA-003): its counts, each opening the rows it counts, every row
@@ -46,6 +46,7 @@ export function ImportAttemptPage() {
     importAttemptPath,
   );
   const { selectedId: tab, tabs } = useRouteTabs(importAttemptPath(importAttemptId), TABS);
+  const instrumentName = useInstrumentName();
   const detail = attempt.data;
   const title = detail ? `Import attempt ${detail.attemptNo}` : "Import attempt";
   return (
@@ -73,6 +74,7 @@ export function ImportAttemptPage() {
           ) : (
             <>
               <Section title="Outcome">
+                <FailureAlert attempt={loaded} instrument={instrumentName(loaded.instrumentId)} />
                 <Facts layout="compact" items={outcomeFacts(loaded, keep)} />
               </Section>
               <ImportFile attempt={loaded} />
@@ -178,11 +180,6 @@ function outcomeFacts(attempt: ImportAttemptDetail, keep: NavigateOptions) {
   const rows = (outcome?: Parameters<typeof importRowsPath>[1]) =>
     listed ? importRowsPath(id, outcome) : null;
   const facts = [
-    {
-      label: attempt.file === null ? "Message failure" : "File failure",
-      value: failureText(attempt.failureCode),
-    },
-    ...failureFixFacts(attempt),
     countFact("Rows", attempt.rowsTotal, rows(), keep),
     countFact("New results", attempt.rowsNew, rows("new"), keep),
     countFact("Duplicates", attempt.rowsDuplicate, rows("duplicate"), keep),

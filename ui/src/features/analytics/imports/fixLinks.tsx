@@ -84,19 +84,31 @@ function rowLinks(
   }
 }
 
-/** Where a whole-message or whole-file failure is fixed; none for one fixed at the source. */
-function failureLinks(attempt: ImportAttemptDetail): FixLink[] {
+/**
+ * The action that fixes a whole-message or whole-file failure, naming the instrument: approve a
+ * source in Bench setup, or open the file template. None for one fixed at the source.
+ */
+export function failureAction(attempt: ImportAttemptDetail, instrument: string): FixLink | null {
   switch (attempt.failureCode) {
     case "unregistered_source":
     case "sender_mismatch":
-      return [
-        { label: "Instrument in Bench setup", to: benchInstrumentPath(attempt.instrumentId) },
-      ];
+      return {
+        label: `Approve a source for ${instrument} in Bench setup`,
+        to: benchInstrumentPath(attempt.instrumentId),
+      };
     case "undecodable_text":
-    case "layout_mismatch":
-      return [sourceLink(attempt)];
+    case "layout_mismatch": {
+      const { to } = sourceLink(attempt);
+      return {
+        label:
+          attempt.file !== null && attempt.registrationId !== null
+            ? `Open the file template for ${instrument}`
+            : `Open ${instrument} in Bench setup`,
+        to,
+      };
+    }
     default:
-      return [];
+      return null;
   }
 }
 
@@ -116,11 +128,6 @@ function LinkList({ links }: { links: readonly FixLink[] }) {
 export function useRowFixFacts(item: QuarantineItemView, attempt: ImportAttemptDetail) {
   const formatTime = useFormatTime();
   return fixFacts(rowLinks(item, attempt, formatTime));
-}
-
-/** The "Where to fix" fact of the attempt's failure, or none. */
-export function failureFixFacts(attempt: ImportAttemptDetail) {
-  return fixFacts(failureLinks(attempt));
 }
 
 function fixFacts(links: readonly FixLink[]) {

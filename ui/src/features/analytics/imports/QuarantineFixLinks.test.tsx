@@ -158,14 +158,28 @@ describe("Where a quarantined row is fixed (REQ-ANA-003)", {
     ]);
   });
 
-  it("links a refused message to its instrument, and offers Retry import on an open row", async () => {
+  it("shows a refused message as an alert with the fix as its action, and offers Retry import on an open row", async () => {
     const { user, retry } = renderAttempt({
       ...DETAIL,
       failureCode: "unregistered_source",
       quarantine: [ROW],
     });
-    const fix = await screen.findByRole("list", { name: "Where to fix" });
-    expect(within(fix).getByRole("link", { name: "Instrument in Bench setup" })).toBeTruthy();
+    const alert = await screen.findByRole("alert");
+    expect(
+      within(alert).getByText("The whole message was held: the instrument has no approved source"),
+    ).toBeTruthy();
+    expect(
+      within(alert).getByText(
+        `${INSTRUMENT.name} has no approved sender or file template. Approve one, then use Retry import.`,
+      ),
+    ).toBeTruthy();
+    const action = within(alert).getByRole("link", {
+      name: `Approve a source for ${INSTRUMENT.name} in Bench setup`,
+    });
+    expect(action.getAttribute("href")).toBe(
+      `/bench/setup/instruments?open=${INSTRUMENT.instrumentId}`,
+    );
+    expect(screen.queryByText("Message failure")).toBeNull();
     const menu = await openRowActions(user, "R1");
     await user.click(within(menu).getByRole("menuitem", { name: "Retry import" }));
     const confirm = await screen.findByRole("alertdialog", { name: "Retry import" });

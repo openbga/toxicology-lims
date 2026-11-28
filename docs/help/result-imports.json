@@ -293,15 +293,15 @@
           "rules": "Shown only for Duplicate – not imported, in place of the counts and rows, which a duplicate does not have; the File section still shows a duplicate file. The link opens the earlier receipt's latest attempt, so after a retry there it opens the retry. Refresh shows the link once the earlier one is imported."
         },
         {
-          "name": "Message failure / File failure",
-          "meaning": "Explains why no rows could be processed at file/message level.",
-          "values": "None or a reason such as malformed message, no approved source, sender mismatch, unreadable encoding, header mismatch or file limits.",
-          "rules": "Read-only; supplied by the current record."
+          "name": "Whole message / file held (alert)",
+          "meaning": "A red alert at the top of Outcome that explains why no rows could be processed at message or file level, and what to do next.",
+          "values": "Title \"The whole message was held\" or \"The whole file was held\", with the reason: for no approved source, \"the instrument has no approved source\", and the text names the instrument (for example \"AU simulator has no approved sender or file template. Approve one, then use Retry import.\"). Other reasons: malformed message, sender mismatch, unreadable encoding, header mismatch or file limits. Not shown when nothing failed.",
+          "rules": "Read-only; supplied by the current record. The counts below the alert stay on their own line."
         },
         {
-          "name": "Where to fix (failure)",
-          "meaning": "Links to the screen that fixes a whole-message or whole-file failure.",
-          "values": "No approved source or sender mismatch: Instrument in Bench setup. Unreadable encoding or header mismatch: File template (the template that read the file), or Instrument in Bench setup when none did. None for a malformed message or a file over the limits, which are fixed at the analyzer or in the export.",
+          "name": "Fix link (in the alert)",
+          "meaning": "The alert's action: a link, under its text, to the screen that fixes a whole-message or whole-file failure.",
+          "values": "No approved source or sender mismatch: \"Approve a source for <instrument> in Bench setup\". Unreadable encoding or header mismatch: \"Open the file template for <instrument>\" (the template that read the file), or \"Open <instrument> in Bench setup\" when none did. None for a malformed message or a file over the limits, which are fixed at the analyzer or in the export.",
           "rules": "Shown only for a failure fixed in the LIS. Fix and approve the cause there, then come back and use Retry import."
         },
         {
@@ -338,7 +338,7 @@
           "name": "Rows: Record / Sample label / Test code / Analyte / Value as received",
           "meaning": "Shows each row the attempt placed, exactly as the analyzer or file sent it, in received order.",
           "values": "Row reference, label and test code as received (— when empty), the catalog analyte the test code maps to (Not mapped when none), and the value and units as received, or (no value) and (no units reported).",
-          "rules": "Read-only. Nothing is converted, rounded or interpreted. Rows not read as results and rows set aside are counted in Outcome and are not listed here; set-aside rows are on their own tab. Attempts imported before rows were recorded on the attempt list none: the tab says so and only their counts are shown. When the whole message or file was held, no row is listed and the tab points to Message failure or File failure."
+          "rules": "Read-only. Nothing is converted, rounded or interpreted. Rows not read as results and rows set aside are counted in Outcome and are not listed here; set-aside rows are on their own tab. Attempts imported before rows were recorded on the attempt list none: the tab says so and only their counts are shown. When the whole message or file was held, no row is listed and the tab points to the alert above."
         },
         {
           "name": "Rows: What happened",
@@ -356,7 +356,7 @@
           "name": "Quarantined: Record / Sample label / Test code / Value as received",
           "meaning": "Identifies the exact source evidence held back.",
           "values": "Row reference, source label/code, original value and units, or Not reported.",
-          "rules": "Read-only. Investigate identity before attempting any resolution. When the whole message or file was refused, its rows count as quarantined but are not listed one by one: the section says the whole message or file was held, with the row count, and points to Message failure or File failure. Fix that cause, then use Retry import."
+          "rules": "Read-only. Investigate identity before attempting any resolution. When the whole message or file was refused, its rows count as quarantined but are not listed one by one: the section says the whole message or file was held, with the row count, and points to the message above (the alert). Fix that cause, then use Retry import."
         },
         {
           "name": "Why quarantined",

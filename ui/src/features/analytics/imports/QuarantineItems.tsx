@@ -124,6 +124,6 @@ export function QuarantineItems({ attempt }: { attempt: ImportAttemptDetail }) {
 function emptyText(attempt: ImportAttemptDetail): string {
   const count = attempt.rowsQuarantined;
   if (attempt.failureCode === null || count === 0) return "No rows were quarantined.";
-  const [whole, failure] = attempt.file === null ? ["message", "Message"] : ["file", "File"];
-  return `The whole ${whole} was held: ${count} ${count === 1 ? "row" : "rows"}. See ${failure} failure above.`;
+  const whole = attempt.file === null ? "message" : "file";
+  return `The whole ${whole} was held: ${count} ${count === 1 ? "row" : "rows"}. See the message above.`;
 }
