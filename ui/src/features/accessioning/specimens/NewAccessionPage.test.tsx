@@ -101,10 +101,12 @@ describe("NewAccessionPage (REQ-SPC-001, REQ-SPC-002)", { timeout: WALKTHROUGH_T
     // One summary line: the patient with the MRN, the order by when it was received, client.
     const banner = await screen.findByRole("region", { name: "Patient identity" });
     expect(within(banner).getByText("MRN-00001")).toBeTruthy();
-    expect(within(banner).getByRole("link", { name: /^Received/ })).toHaveProperty(
+    // The order is named by the clinic's order number, never "Received": nothing is yet.
+    expect(within(banner).getByRole("link", { name: "PO-0001" })).toHaveProperty(
       "href",
       expect.stringContaining(`/orders/${ORDER_ID}`),
     );
+    expect(within(banner).queryByText(/Received/)).toBeNull();
     expect(await within(banner).findByText(/Synthetic Clinic/)).toBeTruthy();
     // Nothing assumed: the date and time are empty, and Receive specimens says what is missing.
     expect(receive()).toHaveProperty("disabled", true);
@@ -145,6 +147,36 @@ describe("NewAccessionPage (REQ-SPC-001, REQ-SPC-002)", { timeout: WALKTHROUGH_T
           },
         ],
       },
+    });
+  });
+
+  it("names an order without a clinic number by when it was placed, not as received (#4914)", async () => {
+    renderPage({ get_order: () => ({ ...ACCEPTED_ORDER, placerOrderId: null }) });
+    const banner = await screen.findByRole("region", { name: "Patient identity" });
+    expect(await within(banner).findByText("Order of")).toBeTruthy();
+    expect(within(banner).getByRole("link", { name: /2026-10-12 .*:/ })).toBeTruthy();
+    expect(within(banner).queryByText(/Received/)).toBeNull();
+  });
+
+  it("offers the specimen units, and a unit typed as supplied (#4914)", async () => {
+    const create = vi.fn(() => ACCESSION);
+    const { user } = renderPage({ create_accession: create });
+    await screen.findByRole("checkbox", { name: /SYN-SCR Synthetic drug screen/ });
+    await enterCollection(user);
+    await typeInto(user, /^Containers/, "1");
+    await typeInto(user, /^Volume$/, "500");
+    await user.click(screen.getByRole("radio", { name: /Measured/ }));
+    await user.click(screen.getByRole("button", { name: /Unit$/, expanded: false }));
+    const units = within(await screen.findByRole("listbox")).getAllByRole("option");
+    expect(units.map((unit) => unit.textContent)).toEqual(["mL", "µL", "L", "g", "mg", "Other…"]);
+    await user.click(screen.getByRole("option", { name: "Other…" }));
+    await typeInto(user, /^Unit/, "cc");
+    await user.click(receive());
+    await screen.findByText(`Navigated to /accessions/${ACCESSION_ID}`);
+    expect(create).toHaveBeenCalledWith({
+      input: expect.objectContaining({
+        specimens: [expect.objectContaining({ volume: "500", volumeUnit: "cc" })],
+      }),
     });
   });
 

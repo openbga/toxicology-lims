@@ -26,6 +26,8 @@ export function AliquotDialog({ parent, onClose }: AliquotDialogProps) {
     return (
       <LabelCheckDialog
         title={aliquotTitle(parent)}
+        fieldLabel={`Label of ${parent.labelCode}`}
+        hint={`Scan or type the label of the container you are taking the aliquot from, to confirm it is ${parent.labelCode}. The new aliquot gets its own label.`}
         expected={parent.labelCode}
         labelCodes={[parent.labelCode]}
         onConfirmed={() => setLabelChecked(true)}

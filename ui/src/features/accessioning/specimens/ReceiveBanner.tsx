@@ -12,8 +12,9 @@ import { clientById, practitionerById } from "../orders/references";
 
 /**
  * The one summary line of Receive specimens: the patient (with the MRN and any identity hold),
- * the order by when it was received, as a link with its status, the client and its location,
- * and the ordering practitioner. No internal order ID is shown.
+ * the order as a link with its status, named by the clinic's order number or else "Order of"
+ * when it was received, the client and its location, and the ordering practitioner. No
+ * internal order ID is shown.
  */
 export function ReceiveBanner({ order }: { order: OrderDetail }) {
   const clients = useCommandQuery<ClientView[]>(LIST_CLIENTS);
@@ -26,11 +27,12 @@ export function ReceiveBanner({ order }: { order: OrderDetail }) {
   const client = references && clientById(references, order.clientId, order.clientLocationId);
   const details = [
     {
-      label: "Order",
+      // Not "Received": on this step no specimen has been received yet.
+      label: order.placerOrderId === null ? "Order of" : "Order",
       value: (
         <>
           <Link to={`/orders/${order.orderId}`}>
-            Received <Timestamp value={order.receivedAt} />
+            {order.placerOrderId ?? <Timestamp value={order.receivedAt} />}
           </Link>{" "}
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         </>

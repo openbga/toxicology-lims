@@ -19,6 +19,7 @@
 
 .nextList {
   display: grid;
+  list-style: decimal;
   gap: var(--space-1);
   margin: 0;
   padding-inline-start: var(--space-5);
@@ -95,6 +96,15 @@
   .collectionRow {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.sectionAction {
+  margin-inline-start: auto;
+}
+
+.collectionBelow {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .collectionChecks {

@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 
-async function rowOfCell(name: string) {
+async function rowOfCell(name: string | RegExp) {
   const cell = await screen.findByRole("gridcell", { name });
   const row = cell.closest<HTMLElement>("[role=row]");
   if (!row) throw new Error("no row");
@@ -9,7 +9,7 @@ async function rowOfCell(name: string) {
 }
 
 /** Selects the grid row holding a cell named `name`, by clicking its check cell. */
-export async function selectRow(user: UserEvent, name: string) {
+export async function selectRow(user: UserEvent, name: string | RegExp) {
   const { row } = await rowOfCell(name);
   const [check] = within(row).getAllByRole("gridcell");
   if (!check) throw new Error("no check cell");
@@ -17,13 +17,13 @@ export async function selectRow(user: UserEvent, name: string) {
 }
 
 /** Opens the grid row holding a cell named `name` with a single click on that cell. */
-export async function openRow(user: UserEvent, name: string) {
+export async function openRow(user: UserEvent, name: string | RegExp) {
   const { cell } = await rowOfCell(name);
   await user.click(cell);
 }
 
 /** Opens the grid row holding a cell named `name` with Enter, with focus on that cell. */
-export async function openRowWithEnter(user: UserEvent, name: string) {
+export async function openRowWithEnter(user: UserEvent, name: string | RegExp) {
   const { cell } = await rowOfCell(name);
   act(() => cell.focus());
   await user.keyboard("{Enter}");

@@ -305,7 +305,10 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     );
     expect(await screen.findByText("Print: Queued")).toBeTruthy();
     expect(screen.getByText("Print: Handed off to printer")).toBeTruthy();
-    expect(screen.getByText("Reprint: Failed (printer_unreachable)")).toBeTruthy();
+    // A failure is a whole badge, with its reason under it and the whole text as the tooltip.
+    expect(screen.getByText("Reprint: Failed")).toBeTruthy();
+    expect(screen.getByText("printer_unreachable")).toBeTruthy();
+    expect(screen.getByTitle("Reprint: Failed (printer_unreachable)")).toBeTruthy();
     expect(screen.queryByText(/printed/i)).toBeNull();
   });
 
@@ -330,9 +333,12 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         failed("c3", "synthetic_new_code"),
       ]),
     );
-    expect(await screen.findByText("Print: Failed (Printer not in service)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (Print service did not answer)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (synthetic_new_code)")).toBeTruthy();
+    expect(await screen.findByText("Printer not in service")).toBeTruthy();
+    expect(screen.getByText("Print service did not answer")).toBeTruthy();
+    expect(screen.getByText("synthetic_new_code")).toBeTruthy();
+    // The badge itself is short, so it is never cut: icon first, then Print: Failed.
+    expect(screen.getAllByText("Print: Failed")).toHaveLength(3);
+    expect(screen.getByTitle("Print: Failed (Printer not in service)")).toBeTruthy();
     expect(screen.queryByText(/printer_inactive/)).toBeNull();
   });
 
@@ -368,7 +374,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     const check = await screen.findByRole("dialog", {
       name: "Receipt decision for Specimen 1 (urine)",
     });
-    const field = within(check).getByRole("textbox", { name: /^Container label/ });
+    // The field says whose label it is and why (#4999).
+    const field = within(check).getByRole("textbox", {
+      name: /^Label of a container of Specimen 1 \(urine\)/,
+    });
+    expect(
+      within(check).getByText(/Scan or type the label of one of this specimen's containers/),
+    ).toBeTruthy();
     expect(document.activeElement).toBe(field);
     expect(screen.queryByRole("button", { name: "Record decision" })).toBeNull();
 
@@ -464,7 +476,15 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     await user.click(within(menu).getByRole("menuitem", { name: "Create aliquot" }));
     const check = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     expect(within(check).queryByRole("button", { name: "Create aliquot" })).toBeNull();
-    await user.type(within(check).getByRole("textbox", { name: /^Container label/ }), "C00000001");
+    // The label to scan is the container the aliquot is taken from, not the new aliquot's.
+    expect(
+      within(check).getByText(/taking the aliquot from, to confirm it is C00000001/),
+    ).toBeTruthy();
+    expect(within(check).getByText(/The new aliquot gets its own label/)).toBeTruthy();
+    await user.type(
+      within(check).getByRole("textbox", { name: /^Label of C00000001/ }),
+      "C00000001",
+    );
     await user.click(within(check).getByRole("button", { name: "Check label" }));
     const dialog = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     await user.type(within(dialog).getByRole("textbox", { name: /^Volume taken/ }), "1.50");

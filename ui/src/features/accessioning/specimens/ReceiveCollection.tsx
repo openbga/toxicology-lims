@@ -1,5 +1,5 @@
 import { Globe } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { VisuallyHidden } from "react-aria-components";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Alert } from "@/components/Alert";
@@ -11,6 +11,7 @@ import { DATE_FORMAT, TextInput } from "@/components/FormFields";
 import { Section } from "@/components/Section";
 import { LabTimeZoneContext } from "@/lib/format";
 import type { AccessionFormValues } from "./accessionValues";
+import { SetNowButton, useSiteClock } from "./collectionClock";
 import { OFFSET_FORMAT, TIME_FORMAT } from "./formats";
 import styles from "./receive.module.css";
 
@@ -36,8 +37,21 @@ export function ReceiveCollection() {
   };
   const noDate = kind === "unknown";
   const noTime = noDate || kind === "date";
+  const clock = useSiteClock();
+  const collectedDate = useWatch({ control, name: "collectedDate" });
+  // The time panel opens below the checkboxes and the time zone line, not over them.
+  const panelAnchor = useRef<HTMLDivElement>(null);
   return (
-    <Section title="2 · Collection">
+    <Section
+      title="2 · Collection"
+      actions={
+        noTime ? undefined : (
+          <div className={styles.sectionAction}>
+            <SetNowButton />
+          </div>
+        )
+      }
+    >
       <div className={styles.collectionRow}>
         {noDate ? (
           <TextInput
@@ -69,28 +83,39 @@ export function ReceiveCollection() {
             format={TIME_FORMAT}
             isRequired
             picker={(value, pick) => (
-              <TimePickerButton label="Choose the collection time" value={value} onPick={pick} />
+              <TimePickerButton
+                label="Choose the collection time"
+                title="Collection time"
+                value={value}
+                anchorRef={panelAnchor}
+                {...(clock
+                  ? { clock: () => clock().time, capAtNow: collectedDate.trim() === clock().day }
+                  : {})}
+                onPick={pick}
+              />
             )}
           />
         )}
         <TextInput name="collector" label="Collected by" />
       </div>
-      <div className={styles.collectionChecks}>
-        <Checkbox
-          isSelected={noTime}
-          isDisabled={noDate}
-          onChange={(selected) => setKind(selected ? "date" : "zoned")}
-        >
-          Time not on the requisition
-        </Checkbox>
-        <Checkbox
-          isSelected={noDate}
-          onChange={(selected) => setKind(selected ? "unknown" : "date")}
-        >
-          Date not on the requisition
-        </Checkbox>
+      <div ref={panelAnchor} className={styles.collectionBelow}>
+        <div className={styles.collectionChecks}>
+          <Checkbox
+            isSelected={noTime}
+            isDisabled={noDate}
+            onChange={(selected) => setKind(selected ? "date" : "zoned")}
+          >
+            Time not on the requisition
+          </Checkbox>
+          <Checkbox
+            isSelected={noDate}
+            onChange={(selected) => setKind(selected ? "unknown" : "date")}
+          >
+            Date not on the requisition
+          </Checkbox>
+        </div>
+        {!noTime && <TimeZoneLine />}
       </div>
-      {!noTime && <TimeZoneLine />}
       {kind === "date" && (
         <Alert tone="info" compact>
           The report will show "time not recorded".

@@ -9,7 +9,14 @@ export function LatestLabelJob({ container }: { container: ContainerView }) {
   const job = container.labelJobs.at(-1);
   if (!job) return "No label requested";
   const status = labelJobStatus(job);
-  return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
+  // The badge is always whole, icon first; a failure's reason sits under it, and the whole
+  // text is the tooltip (#4998).
+  return (
+    <span title={status.label}>
+      <StatusBadge tone={status.tone}>{status.short}</StatusBadge>
+      {status.reason !== null && <span className={styles.jobReason}>{status.reason}</span>}
+    </span>
+  );
 }
 
 /** Open container holds, which block aliquots, disposal and testing. */
@@ -77,7 +84,8 @@ export function containerColumns(
       id: "labelJob",
       header: "Label printing",
       cell: (container) => <LatestLabelJob container={container} />,
-      width: 250,
+      width: 270,
+      wrap: true,
     },
   ];
 }
