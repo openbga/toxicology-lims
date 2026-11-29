@@ -7,3 +7,16 @@
   padding: 0;
   list-style: none;
 }
+
+/* A test and, at the end of its line, how many times it was ordered. */
+.tests li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.count {
+  flex: none;
+  font-weight: var(--font-weight-semibold);
+}

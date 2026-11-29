@@ -80,6 +80,7 @@ export function TextInput({
           <DatePickerButton
             label={`Choose the ${label.toLowerCase()}`}
             latest={isPastOnly ? calendarDayToday(new Date(), labTimeZone) : undefined}
+            today={calendarDayToday(new Date(), labTimeZone)}
             onPick={pick}
           />
         )

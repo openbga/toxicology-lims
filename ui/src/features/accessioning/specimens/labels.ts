@@ -95,11 +95,27 @@ const LABEL_FAILURES: Partial<Record<string, string>> = {
   spooler_timeout: "Print service did not answer",
 };
 
-export function labelJobStatus(job: LabelJobView): { label: string; tone: Tone } {
+/**
+ * A label job as text: `label` is the whole status, `Reprint: Failed (Printer refused the
+ * connection)`; `short` is the part a badge shows, `Reprint: Failed`, with the failure's
+ * `reason` apart from it, `null` when there is none.
+ */
+export function labelJobStatus(job: LabelJobView): {
+  label: string;
+  short: string;
+  reason: string | null;
+  tone: Tone;
+} {
   const outcome = OUTCOMES[job.outcome ?? "queued"];
   const kind = job.kind === "reprint" ? "Reprint" : "Print";
-  const error = job.errorCode ? ` (${LABEL_FAILURES[job.errorCode] ?? job.errorCode})` : "";
-  return { tone: outcome.tone, label: `${kind}: ${outcome.label}${error}` };
+  const reason = job.errorCode ? (LABEL_FAILURES[job.errorCode] ?? job.errorCode) : null;
+  const short = `${kind}: ${outcome.label}`;
+  return {
+    tone: outcome.tone,
+    short,
+    reason,
+    label: reason === null ? short : `${short} (${reason})`,
+  };
 }
 
 const CONTAINER_STATES: Record<ContainerView["state"], string> = {

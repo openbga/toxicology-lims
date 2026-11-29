@@ -9,15 +9,30 @@ import styles from "./OrderedTests.module.css";
 const testsOrdered = (count: number) => `${count} ${count === 1 ? "test" : "tests"} ordered`;
 
 /**
+ * The tests of an order, in the order first ordered: identical tests (same code and name) are
+ * listed once with how many times they were ordered, `Name (CODE) × 4`; one ordered once keeps
+ * its own plain line (#4960).
+ */
+function groupTests(order: OrderSummary): { text: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const test of order.orderedTests) {
+    const text = `${test.name} (${test.code})`;
+    counts.set(text, (counts.get(text) ?? 0) + 1);
+  }
+  return [...counts].map(([text, count]) => ({ text, count }));
+}
+
+/**
  * The order's test count, marked as hoverable; hovering it or focusing its cell lists the
- * ordered tests, one per line with name and code (#4747). Screen readers hear the list
- * with the cell.
+ * ordered tests, one per line with name and code (#4747), identical ones once with their
+ * count. Screen readers hear the list with the cell.
  */
 export function OrderedTests({ order }: { order: OrderSummary }) {
   const ref = useRef<HTMLSpanElement>(null);
   const state = useCellTooltip(ref);
   const title = testsOrdered(order.itemCount);
-  const tests = order.orderedTests.map((test) => `${test.name} (${test.code})`);
+  const tests = groupTests(order);
+  const spoken = tests.map(({ text, count }) => (count > 1 ? `${text} × ${count}` : text));
   return (
     <>
       <span
@@ -29,14 +44,21 @@ export function OrderedTests({ order }: { order: OrderSummary }) {
       >
         {order.itemCount}
       </span>
-      <VisuallyHidden>{`${title}: ${tests.join("; ")}`}</VisuallyHidden>
+      <VisuallyHidden>{`${title}: ${spoken.join("; ")}`}</VisuallyHidden>
       <TooltipTriggerStateContext.Provider value={state}>
         <Tooltip triggerRef={ref} placement="bottom end" className={tooltipStyles.tooltip}>
           <div className={styles.title}>{title}</div>
           <ul className={styles.tests}>
-            {tests.map((test, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: an order can list a test twice; the list is fixed while shown.
-              <li key={index}>{test}</li>
+            {tests.map(({ text, count }) => (
+              <li key={text}>
+                <span>{text}</span>
+                {count > 1 && (
+                  <>
+                    {" "}
+                    <strong className={styles.count}>× {count}</strong>
+                  </>
+                )}
+              </li>
             ))}
           </ul>
         </Tooltip>
