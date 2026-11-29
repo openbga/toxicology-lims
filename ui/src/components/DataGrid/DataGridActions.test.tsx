@@ -176,6 +176,17 @@ describe("DataGrid bulk selection", () => {
     ).toBeNull();
   });
 
+  it("disables select all, and says why, when no row may be selected (#4979)", async () => {
+    const { user } = renderWithProviders(<BulkGrid isSelectable={() => false} />);
+    const header = screen.getByRole("columnheader", {
+      name: "Select all rows: No row can be selected",
+    });
+    expect(header.getAttribute("aria-disabled")).toBe("true");
+    expect(header.getAttribute("title")).toBe("No row can be selected");
+    await user.click(header);
+    expect(screen.getByRole("status").textContent).toBe("None selected.");
+  });
+
   it("unselects rows that leave the list, and says so", async () => {
     const { user } = renderWithProviders(<BulkGrid />);
     await selectRow(user, "SYN-A");

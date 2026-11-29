@@ -89,6 +89,7 @@ function renderPage(path: string, attempt: ImportAttemptDetail = FILE_ATTEMPT) {
     current_session: () => sessionWith(["review_results"]),
     get_import_attempt: () => attempt,
     list_source_registrations: () => [FILE_SOURCE],
+    list_instrument_readiness: () => [FILE_INSTRUMENT],
   });
   return renderRoutes(
     [{ path: "/review/imports/:importAttemptId/:tab?", element: <ImportAttemptPage /> }],
@@ -156,12 +157,23 @@ describe("Import attempt of a result file (result files brief §7)", {
         "The file's columns differ from the approved template. Fix the export or approve a new template version, then use Retry import.",
       ),
     ).toBeTruthy();
+    const alert = screen.getByRole("alert");
+    expect(within(alert).getByText("The whole file was held")).toBeTruthy();
+    expect(
+      (
+        await within(alert).findByRole("link", {
+          name: `Open the file template for ${FILE_INSTRUMENT.name}`,
+        })
+      ).getAttribute("href"),
+    ).toBe(
+      `/bench/setup/instruments/${FILE_INSTRUMENT.instrumentId}/sources/${FILE_SOURCE.registrationId}`,
+    );
     expect(screen.getByText("Picked up from the watched folder")).toBeTruthy();
     expect(screen.getByText("No rows were set aside.")).toBeTruthy();
     // Every row of the refused file counts as quarantined, without a row of its own (#4388).
     await user.click(screen.getByRole("tab", { name: "Quarantined (9)" }));
     expect(
-      await screen.findByText("The whole file was held: 9 rows. See File failure above."),
+      await screen.findByText("The whole file was held: 9 rows. See the message above."),
     ).toBeTruthy();
   });
 
@@ -203,7 +215,8 @@ describe("Import attempt of a result file (result files brief §7)", {
       registrationId: null,
       setAside: [],
     });
-    expect(await screen.findByText("Message failure")).toBeTruthy();
+    expect(await screen.findByText("Rows")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Rows (0)",
       `Quarantined (${FILE_ATTEMPT.rowsQuarantined})`,

@@ -213,7 +213,8 @@ describe("SpecimenResultsPage (REQ-RES-001, REQ-RES-005)", {
     ).toEqual(["Analyte", "Result", "Classification", "Method", "Revision", "Review", "Blocking"]);
     const amphetamine = rowOf(grid, "Synthetic amphetamine (SYN-AMP)");
     expect(within(amphetamine).getByText("512.0 ng/mL")).toBeTruthy();
-    expect(within(amphetamine).getByText("Meets cutoff")).toBeTruthy();
+    // Bold without a badge, as on the report's Results tab (#4982).
+    expect(within(amphetamine).getByText("Meets cutoff").tagName).toBe("STRONG");
     expect(within(amphetamine).getByText("Review out of date")).toBeTruthy();
     // Revision 2, blocked by 2 gates.
     expect(within(amphetamine).getAllByRole("gridcell", { name: "2" })).toHaveLength(2);

@@ -216,7 +216,7 @@
         {
           "name": "Classification",
           "meaning": "Shows the configured cutoff comparison, separate from the raw result.",
-          "values": "Meets cutoff; Does not meet cutoff; No cutoff applies; Not classifiable with reason.",
+          "values": "Meets cutoff; Does not meet cutoff; No cutoff applies; Not classifiable with reason. Meets cutoff is in bold, without a badge or color, as on the report Results tab; the others are plain text.",
           "rules": "Read-only; a cutoff comparison is not a clinical interpretation or universal statement of drug absence."
         },
         {

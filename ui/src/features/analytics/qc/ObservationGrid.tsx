@@ -57,7 +57,7 @@ function observationColumns(
         row.superseded ? (
           <StatusBadge tone="neutral">Replaced</StatusBadge>
         ) : (
-          <StatusBadge tone="neutral">Current</StatusBadge>
+          <StatusBadge tone="success">Current</StatusBadge>
         ),
       width: 130,
     },

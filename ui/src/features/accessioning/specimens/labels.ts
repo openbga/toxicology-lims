@@ -56,7 +56,7 @@ const ACCEPTANCE: Record<SpecimenAcceptance, { label: string; tone: Tone }> = {
   accepted: { label: "Accepted", tone: "success" },
   accepted_conditionally: { label: "Accepted conditionally", tone: "warning" },
   held: { label: "Held", tone: "hold" },
-  rejected: { label: "Rejected", tone: "neutral" },
+  rejected: { label: "Rejected", tone: "danger" },
 };
 
 export function acceptanceStatus(acceptance: SpecimenAcceptance): { label: string; tone: Tone } {
@@ -71,7 +71,7 @@ export function specimenTitle(specimen: { specimenTypeCode: string }, index: num
 // REQ-SPC-001: `handed_off` is never shown as "printed"; only the printer knows that.
 const OUTCOMES: Record<LabelOutcome | "queued", { label: string; tone: Tone }> = {
   queued: { label: "Queued", tone: "info" },
-  handed_off: { label: "Handed off to printer", tone: "neutral" },
+  handed_off: { label: "Handed off to printer", tone: "success" },
   failed: { label: "Failed", tone: "danger" },
 };
 

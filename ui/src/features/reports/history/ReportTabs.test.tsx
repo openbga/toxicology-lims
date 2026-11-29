@@ -62,7 +62,7 @@ describe("Report page tabs (#4834)", () => {
     await expectNoA11yViolations(container, { wholePage: true });
   });
 
-  it("shows each result exactly as printed, with only Meets cutoff as a neutral badge", async () => {
+  it("shows each result exactly as printed, with only Meets cutoff in bold, without a badge", async () => {
     renderPage();
     const grid = await screen.findByRole("grid", { name: "Results" });
     const rows = within(grid).getAllByRole("row").slice(1);
@@ -72,10 +72,13 @@ describe("Report page tabs (#4834)", () => {
     ]);
     const [meets, below] = rows as [HTMLElement, HTMLElement];
     expect(within(meets).getByText("Cutoff 50 ng/mL; LOQ 5 ng/mL")).toBeTruthy();
-    const badge = within(meets).getByText("Meets cutoff").closest("[data-tone]");
-    expect(badge?.getAttribute("data-tone")).toBe("neutral");
+    const meetsText = within(meets).getByText("Meets cutoff");
+    expect(meetsText.tagName).toBe("STRONG");
+    expect(meetsText.closest("[data-tone]")).toBeNull();
     // Not meeting the cutoff is plain text: results are colored only by lab-rule flags.
-    expect(within(below).getByText("Does not meet cutoff").closest("[data-tone]")).toBeNull();
+    const belowText = within(below).getByText("Does not meet cutoff");
+    expect(belowText.tagName).not.toBe("STRONG");
+    expect(belowText.closest("[data-tone]")).toBeNull();
     expect(screen.getByText(/Not reported in this revision: Synthetic opiate panel/)).toBeTruthy();
   });
 

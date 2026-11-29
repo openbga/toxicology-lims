@@ -134,7 +134,7 @@ export const QC_OUTCOMES: readonly Choice<QcOutcome>[] = [
 
 export function qcOutcomeStatus(outcome: QcOutcome): Status {
   return outcome === "accepted"
-    ? { label: "Accepted", tone: "neutral" }
+    ? { label: "Accepted", tone: "success" }
     : { label: "Rejected", tone: "danger" };
 }
 

@@ -50,13 +50,13 @@ export const CANDIDATE_STATE: Record<CandidateState, { label: string; tone: Tone
   rendering: { label: "Rendering", tone: "info" },
   // "ready" means rendered, not releasable: gates are shown beside it (UI review finding 4).
   ready: { label: "Prepared", tone: "neutral" },
-  released: { label: "Released", tone: "neutral" },
+  released: { label: "Released", tone: "success" },
   superseded: { label: "Superseded", tone: "neutral" },
   failed: { label: "Rendering failed", tone: "danger" },
 };
 
 export const DISPOSITION: Record<LineDisposition, { label: string; tone: Tone }> = {
-  reported: { label: "Reported", tone: "neutral" },
+  reported: { label: "Reported", tone: "success" },
   pending: { label: "Pending", tone: "info" },
   held: { label: "Held", tone: "hold" },
   cancelled: { label: "Cancelled", tone: "neutral" },

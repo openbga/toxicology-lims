@@ -196,7 +196,7 @@ describe("Result imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
     };
     renderPage(`/review/imports/${ATTEMPT_ID}/quarantine`, { get_import_attempt: () => refused });
     expect(
-      await screen.findByText("The whole message was held: 3 rows. See Message failure above."),
+      await screen.findByText("The whole message was held: 3 rows. See the message above."),
     ).toBeTruthy();
     expect(screen.queryByText("No rows were quarantined.")).toBeNull();
   });

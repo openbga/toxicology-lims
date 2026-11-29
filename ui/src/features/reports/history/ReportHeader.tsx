@@ -79,7 +79,7 @@ export function ReportActions({ report }: { report: ReportDetail }) {
   if (allows(PREPARE_REPORT_CANDIDATE)) {
     items.push({
       id: PREPARE_REPORT_CANDIDATE,
-      label: "Prepare next revision",
+      label: "Open report workspace",
       onAction: () => void navigate(workspacePath(report.specimenId)),
     });
   }

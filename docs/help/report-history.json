@@ -9,7 +9,7 @@
       "title": "How to use this page",
       "paragraphs": [
         "Open a report from Reports to see its results, its printed content, delivery obligations and attempts, revision history, exports, and any impact assessment or preservation incident, each on its own tab under the summary. Results is the tab shown first. Open a revision to inspect the content exactly as issued and its recorded provenance.",
-        "Status chips under the title show availability, completeness, the revision and delivery; the Summary card under the patient banner shows the client, practitioner, specimen, tests, collection, release, last export and impact after release. Export PDF (revision N, current) is the main button; Prepare next revision, Add destination and Withdraw report are in More actions when permitted. Impact actions appear according to the report’s state and your authority. Export PDF (revision N, current) saves the current revision; to export an earlier revision, choose it on the Preview tab and use Export revision N. Every export asks for a purpose and is listed under PDF exports; an export is not a delivery."
+        "Status chips under the title show availability, completeness, the revision and delivery; the Summary card under the patient banner shows the client, practitioner, specimen, tests, collection, release, last export and impact after release. Export PDF (revision N, current) is the main button; Open report workspace, Add destination and Withdraw report are in More actions when permitted. Impact actions appear according to the report’s state and your authority. Export PDF (revision N, current) saves the current revision; to export an earlier revision, choose it on the Preview tab and use Export revision N. Every export asks for a purpose and is listed under PDF exports; an export is not a delivery."
       ]
     },
     {
@@ -268,7 +268,7 @@
           "name": "Results: Analyte / Result / Units / Limits / Comparison",
           "meaning": "Shows every result the current revision prints, without exporting the PDF.",
           "values": "The analyte; the exact printed result, such as 512.4, <5.0 or Below LOD; units, or — for a qualitative result; the printed cutoff and quantitation limits, such as Cutoff 50 ng/mL; LOQ 5 ng/mL; the comparison wording: Meets cutoff, Does not meet cutoff or Not classifiable. With more than one test, a Test column names each row's test first. Tests the revision does not report are listed under the table with their status, such as Pending.",
-          "rules": "Read-only and taken from the revision's stored content, the same data the PDF is rendered from; values are never reformatted. Meets cutoff is a neutral grey badge; the other comparisons are plain text. Results are never colored as positive or negative: only flags from the laboratory's rules color a result. A withdrawn report shows its last revision. Opening the tab reads the revision, which is recorded in the audit trail; damaged stored content shows an error instead."
+          "rules": "Read-only and taken from the revision's stored content, the same data the PDF is rendered from; values are never reformatted. Meets cutoff is shown in bold, without a badge or color, as in Result review; the other comparisons are plain text. Results are never colored as positive or negative: only flags from the laboratory's rules color a result. A withdrawn report shows its last revision. Opening the tab reads the revision, which is recorded in the audit trail; damaged stored content shows an error instead."
         },
         {
           "name": "Preview: Showing",
@@ -411,7 +411,7 @@
         {
           "name": "Interfaces: Status",
           "meaning": "Where the message stands, as Interfaces records it.",
-          "values": "Accepted (AA) (green) or Rejected (AE) / Rejected (AR) (red), the MLLP partner's acknowledgement; Awaiting application ACK (warning); Written, Uploaded or Sent (grey), what a folder, SFTP server or MLLP connection can prove; Failed (red); Waiting (grey), not sent yet; Replaced by a newer revision (grey), never sent; for an unrouted message, Waiting in Unrouted messages (warning) or the decision: Delivery recorded another way, Sent once to a connection, Routed again by the rules or Dismissed (grey).",
+          "values": "Accepted (AA) (green) or Rejected (AE) / Rejected (AR) (red), the MLLP partner's acknowledgement; Awaiting application ACK (warning); Written, Uploaded or Sent (green), what a folder, SFTP server or MLLP connection can prove; Failed (red); Waiting (grey), not sent yet; Replaced by a newer revision (grey), never sent; for an unrouted message, Waiting in Unrouted messages (warning) or the decision: Delivery recorded another way, Sent once to a connection, Routed again by the rules or Dismissed (grey).",
           "rules": "Read-only. Written means the file is in the folder; a folder never says whether the partner used it. Delivery recorded another way is a person's record that the report went outside the LIS. Open the row in Logs for the reason of a failure, a wait or a rejection, and to send it again."
         },
         {
@@ -484,15 +484,15 @@
         },
         {
           "name": "More actions",
-          "does": "Opens the menu of the report’s other actions: Prepare next revision, Add destination and, last and below a line in red text, Withdraw report.",
+          "does": "Opens the menu of the report’s other actions: Open report workspace, Add destination and, last and below a line in red text, Withdraw report.",
           "availableWhen": "At least one of those actions is allowed to you for this report; otherwise the button is not shown.",
           "result": "Choosing an item starts that action as described below. Each item is shown only when the engine allows it."
         },
         {
-          "name": "Prepare next revision",
+          "name": "Open report workspace",
           "does": "From More actions, opens the specimen’s current report workspace.",
           "availableWhen": "Report-release authority, nonwithdrawn report and action offered.",
-          "result": "Allows a reviewed supplement/correction candidate; the old report is preserved."
+          "result": "Opens the report workspace, which says whether anything is new to release; with nothing new it reads that the revision is current. Prepare candidate stays in the workspace and is offered only when there are changes. A reviewed supplement or correction candidate leaves the old report preserved."
         },
         {
           "name": "Withdraw report",
@@ -781,7 +781,7 @@
         }
       ],
       "restrictions": [
-        "The content is read-only. Use Prepare next revision from report history to correct issued material.",
+        "The content is read-only. Use More actions > Open report workspace in report history to prepare a correction of issued material.",
         "Historical copies can remain readable for records even when their availability is Superseded or Withdrawn. Use current obligations for actual delivery.",
         "A preserved PDF that fails verification is not regenerated silently from current data."
       ],

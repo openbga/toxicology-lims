@@ -2,7 +2,8 @@ import { Facts } from "@/components/Facts";
 import type { ResultRevisionView } from "@/generated/ResultRevisionView";
 import { useFormatTime } from "@/lib/format";
 import { usePersonText } from "@/lib/person";
-import { causeText, classificationText, methodText, resultValueText } from "../resultLabels";
+import { causeText, methodText, resultValueText } from "../resultLabels";
+import { Classification } from "./Classification";
 import { MeasurementList } from "./MeasurementList";
 
 /** One immutable result revision: its value, classification, method and evidence. */
@@ -19,7 +20,7 @@ export function RevisionFacts({
     <Facts
       items={[
         { label: "Result", value: resultValueText(revision) },
-        { label: "Classification", value: classificationText(revision) },
+        { label: "Classification", value: <Classification revision={revision} /> },
         { label: "Method", value: methodText(revision) },
         {
           label: "Revision",

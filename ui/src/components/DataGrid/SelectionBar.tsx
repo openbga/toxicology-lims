@@ -38,6 +38,7 @@ export function useListedSelection(bulk: GridBulk | undefined, rowIds: readonly 
       bulk.onChange(ids);
     },
     isSelectable: bulk.isSelectable,
+    unavailableText: bulk.unavailableText,
   };
   return { selection, notice };
 }

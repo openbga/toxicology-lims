@@ -8,7 +8,7 @@ import type { Status } from "../labels";
 import { Person } from "../Person";
 
 const VERSION_STATUSES: Record<Code, Status> = {
-  accepted: { label: "Accepted", tone: "neutral" },
+  accepted: { label: "Accepted", tone: "success" },
   awaiting_acceptance: { label: "Awaiting acceptance", tone: "warning" },
   unapproved: { label: "Started without approval", tone: "danger" },
   previous: { label: "Previous", tone: "neutral" },

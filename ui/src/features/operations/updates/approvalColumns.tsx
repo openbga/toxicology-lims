@@ -8,7 +8,7 @@ import { Person } from "../Person";
 /** The engine's facts about an approval, in words; the engine still decides a withdrawal. */
 function approvalStatus(row: UpdateApprovalView): Status {
   if (row.withdrawn) return { label: "Withdrawn", tone: "neutral" };
-  if (row.installed) return { label: "Installed", tone: "neutral" };
+  if (row.installed) return { label: "Installed", tone: "success" };
   return { label: "Not yet installed", tone: "info" };
 }
 

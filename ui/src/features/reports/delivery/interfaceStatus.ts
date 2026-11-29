@@ -47,7 +47,7 @@ export function interfaceStatus(row: PartnerMessageRow): Labelled {
   if (row.awaitingAck) return { label: "Awaiting application ACK", tone: "warning" };
   switch (row.transport) {
     case "written":
-      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "neutral" };
+      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "success" };
     case "failed":
       return { label: "Failed", tone: "danger" };
     default:

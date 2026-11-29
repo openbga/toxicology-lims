@@ -5,7 +5,7 @@ import type { BackupSetView } from "@/generated/BackupSetView";
 import { backupKind, sizeText } from "./labels";
 
 function compatibility(set: BackupSetView) {
-  if (set.compatible) return <StatusBadge tone="neutral">Compatible</StatusBadge>;
+  if (set.compatible) return <StatusBadge tone="success">Compatible</StatusBadge>;
   const reason = set.incompatibleReason ? `: ${set.incompatibleReason}` : "";
   return <StatusBadge tone="danger">{`Not compatible${reason}`}</StatusBadge>;
 }

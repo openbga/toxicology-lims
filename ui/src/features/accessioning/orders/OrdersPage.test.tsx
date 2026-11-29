@@ -218,7 +218,7 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     const badge = (text: string) => within(grid).getByText(text).closest("[data-tone]");
     expect(badge("Accepted – specimens received")?.getAttribute("data-tone")).toBe("success");
     expect(badge("Accepted – waiting for specimens")?.getAttribute("data-tone")).toBe("info");
-    expect(badge("Rejected")?.getAttribute("data-tone")).toBe("neutral");
+    expect(badge("Rejected")?.getAttribute("data-tone")).toBe("danger");
   });
 
   it("shows when the order came in as short as today, yesterday or a date (#4960)", async () => {

@@ -129,7 +129,7 @@ export function measurementSource(measurement: MeasurementView): string {
 }
 
 export function reviewStatus(status: ReviewStatus): Status {
-  if (status.status === "current") return { label: "Reviewed", tone: "neutral" };
+  if (status.status === "current") return { label: "Reviewed", tone: "success" };
   if (status.status === "stale") return { label: "Review out of date", tone: "warning" };
   return { label: "Not reviewed", tone: "neutral" };
 }
@@ -165,8 +165,8 @@ export function quarantineReasonText(reason: QuarantineReason): string {
 
 const QUARANTINE_STATES: Record<QuarantineState, Status> = {
   open: { label: "Needs a decision", tone: "warning" },
-  accepted_as_reprocessing: { label: "Accepted as reprocessing", tone: "neutral" },
-  rejected: { label: "Rejected", tone: "neutral" },
+  accepted_as_reprocessing: { label: "Accepted as reprocessing", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
   superseded_by_retry: { label: "Replaced by a retry", tone: "neutral" },
 };
 

@@ -39,3 +39,10 @@
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
+
+/* Clearly out of reach: faint, dashed and with a "not allowed" pointer. */
+.mark[data-disabled] {
+  opacity: 0.4;
+  border-style: dashed;
+  cursor: not-allowed;
+}

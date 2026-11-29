@@ -115,6 +115,12 @@
   color: var(--color-text-muted);
 }
 
+/* The focus ring sits on the border, as on every other field (FindField, Form fields). */
+.scanInput[data-focused] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
 .topBarEnd {
   display: flex;
   align-items: center;
