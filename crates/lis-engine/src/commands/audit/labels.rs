@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use lis_core::{Capability, Principal, UserId};
+use lis_specimens::{LabelJobAuditFacts, LabelJobKind, LabelOutcome};
 
 use super::AuditReadError;
 use crate::registry::Access;
@@ -70,8 +71,69 @@ fn owner_label(
     if let Some(label) = lis_interfaces::audit_record_label(conn, record_type, record_id)? {
         return Ok(Some(label));
     }
+    if let Some(label) = lis_analytical::audit_record_label(conn, record_type, record_id)? {
+        return Ok(Some(label));
+    }
     if let Some(label) = lis_ops::audit_records::audit_record_label(conn, record_type, record_id)? {
         return Ok(Some(label));
     }
     Ok(lis_auth::audit_record_label(conn, record_type, record_id)?)
+}
+
+/// How the viewer words one event, beyond its action code: the action label, and what the
+/// event recorded when that differs from how the recording itself ended.
+pub(super) struct EventWording {
+    /// Plain wording for the action.
+    pub(super) action: String,
+    /// What a label outcome event recorded, and whether it is a failure.
+    pub(super) result: Option<(String, bool)>,
+}
+
+/// The label jobs among `records`, with their kind and outcome.
+pub(super) fn label_jobs(
+    conn: &rusqlite::Connection,
+    records: &BTreeSet<(String, String)>,
+) -> Result<HashMap<String, LabelJobAuditFacts>, AuditReadError> {
+    let ids: Vec<&str> = records
+        .iter()
+        .filter(|(record_type, _)| record_type == "label_job")
+        .map(|(_, id)| id.as_str())
+        .collect();
+    Ok(lis_specimens::label_job_audit_facts(conn, &ids)?)
+}
+
+/// A reprint reads "Reprint label", not "Print label"; a label outcome event says what the
+/// printer hand-off came to, since "Succeeded" only says the outcome was recorded.
+pub(super) fn wording(
+    event: &lis_audit::StoredEvent,
+    jobs: &HashMap<String, LabelJobAuditFacts>,
+) -> EventWording {
+    let job = event.record_id.as_ref().and_then(|id| jobs.get(id));
+    let mut wording = EventWording {
+        action: lis_audit::action_label(&event.action),
+        result: None,
+    };
+    let Some(job) = job else {
+        return wording;
+    };
+    if event.action == lis_specimens::actions::PRINT_LABEL && job.kind == LabelJobKind::Reprint {
+        wording.action = "Reprint label".to_owned();
+    }
+    if event.action == lis_specimens::actions::RECORD_LABEL_OUTCOME {
+        wording.result = match job.outcome {
+            Some(LabelOutcome::HandedOff) => Some(("Handed off to printer".to_owned(), false)),
+            Some(LabelOutcome::Failed) => {
+                let why = job
+                    .error_code
+                    .as_deref()
+                    .map(crate::commands::work_queues::state_label);
+                Some((
+                    why.map_or_else(|| "Failed".to_owned(), |why| format!("Failed – {why}")),
+                    true,
+                ))
+            }
+            None => None,
+        };
+    }
+    wording
 }

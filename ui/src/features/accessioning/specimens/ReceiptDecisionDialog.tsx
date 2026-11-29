@@ -40,6 +40,8 @@ export function ReceiptDecisionDialog({ specimen, title, onClose }: ReceiptDecis
     return (
       <LabelCheckDialog
         title={`Receipt decision for ${title}`}
+        fieldLabel={`Label of a container of ${title}`}
+        hint={`Scan or type the label of one of this specimen's containers, to confirm you have the right material for the decision.`}
         expected={`a container of ${title}`}
         labelCodes={specimen.containers.map((container) => container.labelCode)}
         onConfirmed={setCheckedLabel}

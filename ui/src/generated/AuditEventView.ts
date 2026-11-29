@@ -46,6 +46,15 @@ actionLabel?: string,
  */
 outcome: "succeeded" | "denied" | "failed", 
 /**
+ * What the event recorded when that is not how the recording ended: a label outcome
+ * event succeeded in recording a failed hand-off to the printer.
+ */
+resultLabel?: string, 
+/**
+ * Whether `result_label` is a failure.
+ */
+resultFailed?: boolean, 
+/**
  * Type of the affected record.
  */
 recordType: string | null, 

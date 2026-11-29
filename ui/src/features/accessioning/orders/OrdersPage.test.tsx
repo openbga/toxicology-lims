@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { OrderSummary } from "@/generated/OrderSummary";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { openRow, openRowWithEnter } from "@/lib/test/grid";
@@ -59,14 +59,23 @@ function renderPage(listOrders: (args: unknown) => unknown, path = "/orders") {
 }
 
 describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
-  beforeEach(mockGridLayout);
+  beforeEach(() => {
+    mockGridLayout();
+    // The orders were received on 12 Oct 2026; it is the 13th, in UTC.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-13T09:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it.each(["/orders", "/orders?filter=unknown"])(
     "opens %s with all orders, including accepted orders",
     async (path) => {
       const list = vi.fn(() => [{ ...SUMMARY, status: "accepted" }]);
       renderPage(list, path);
-      expect(await screen.findByRole("gridcell", { name: "Accepted" })).toBeTruthy();
+      expect(
+        await screen.findByRole("gridcell", { name: "Accepted – specimens received" }),
+      ).toBeTruthy();
       expect(screen.getByText("1 order shown")).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Clear filter" })).toBeNull();
       expect(list).toHaveBeenCalledWith({
@@ -84,7 +93,7 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
 
   it("shows an accepted order as a success badge and the whole Find text as a tooltip (#4705)", async () => {
     renderPage(vi.fn(() => [{ ...SUMMARY, status: "accepted" }]));
-    const cell = await screen.findByRole("gridcell", { name: "Accepted" });
+    const cell = await screen.findByRole("gridcell", { name: "Accepted – specimens received" });
     expect(cell.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("success");
     const find = screen.getByRole("searchbox");
     expect(find.getAttribute("placeholder")).toBe("Patient, barcode, accession, order no., client");
@@ -102,29 +111,35 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     // In the order of a laboratory's work, the status last (#4790); the receipt is the
     // order's, not a specimen's (#4748).
     expect(headers).toEqual([
-      "Order received",
-      "Order number",
+      "Order received (UTC)",
       "Patient",
-      "Birth date",
-      "Patient identifiers",
       "Client",
       "Tests",
-      "Sample barcode",
-      "Open holds",
-      "Accession",
+      "Accession · container",
+      "Holds",
       "Status",
     ]);
-    const row = within(grid).getByRole("gridcell", { name: "PO-SYN-1000" }).closest("[role=row]");
+    const row = within(grid).getByText("PO-SYN-1000").closest("[role=row]");
     if (!(row instanceof HTMLElement)) throw new Error("no row");
-    expect(within(row).getByRole("gridcell", { name: "Testpatient, Jane" })).toBeTruthy();
+    // The order number is under a short date and time; the full time is the tooltip.
+    expect(within(row).getByText("yesterday 14:05").getAttribute("title")).toBe(
+      "2026-10-12 14:05 UTC",
+    );
+    // The patient with the birth date under the name, and no separate columns for them.
+    expect(within(row).getByText("Testpatient, Jane")).toBeTruthy();
+    expect(within(row).getByText("1985-02-15")).toBeTruthy();
     expect(within(row).getByText("Synthetic Family Clinic")).toBeTruthy();
-    expect(within(row).getByText("2026-10-12 14:05 UTC")).toBeTruthy();
     expect(within(row).getByText("1 open")).toBeTruthy();
-    expect(within(row).getByText("C00000002; C00000003")).toBeTruthy();
-    expect(within(grid).getByText("Not supplied")).toBeTruthy();
-    expect(within(grid).getByText("None received")).toBeTruthy();
-    expect(within(row).getByRole("gridcell", { name: "A26000005, A26000006" })).toBeTruthy();
-    expect(within(grid).getByText("Not received yet")).toBeTruthy();
+    // Each accession links, with its container under it.
+    expect(within(row).getByRole("link", { name: "A26000005" })).toBeTruthy();
+    expect(within(row).getByText("C00000002")).toBeTruthy();
+    expect(within(row).getByText("C00000003")).toBeTruthy();
+    expect(within(row).getByText("Received – not yet accepted")).toBeTruthy();
+    // What is not there is a gray dash, never a sentence, and Holds is empty without a hold.
+    expect(within(grid).queryByText("Not supplied")).toBeNull();
+    expect(within(grid).queryByText("None received")).toBeNull();
+    expect(within(grid).getByText("Not received yet").parentElement?.textContent).toContain("—");
+    expect(within(grid).queryByText("0")).toBeNull();
     // Stable ID continuation reaches later orders even when timestamps tie.
     expect(list).toHaveBeenCalledWith({
       input: {
@@ -140,7 +155,7 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     expect(screen.getByText("2 orders shown")).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
 
-    await openRowWithEnter(user, "PO-SYN-1000");
+    await openRowWithEnter(user, /PO-SYN-1000$/);
     expect(await screen.findByText(`Navigated to /orders/${ORDER_ID}`)).toBeTruthy();
   });
 
@@ -171,26 +186,73 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   });
 
-  it("sorts orders by sample barcode in both directions", async () => {
+  it("sorts orders by accession in both directions", async () => {
+    const accession = (number: string) => [
+      { accessionId: `id-${number}`, accessionNumber: number },
+    ];
     const rows = [
-      { ...summary(1), sampleBarcodes: ["C00000005"] },
-      { ...summary(2), sampleBarcodes: ["C00000001"] },
+      { ...summary(1), accessions: accession("A26000005") },
+      { ...summary(2), accessions: accession("A26000001") },
       summary(3),
     ];
     const { user } = renderPage(() => rows);
     const grid = await screen.findByRole("grid", { name: "Orders" });
-    const header = within(grid).getByRole("columnheader", { name: "Sample barcode" });
+    const header = within(grid).getByRole("columnheader", { name: "Accession · container" });
     const placers = () =>
       within(grid)
-        .getAllByRole("gridcell")
-        .map((cell) => cell.textContent)
-        .filter((text) => text?.startsWith("PO-SYN-"));
+        .getAllByText(/^PO-SYN-/)
+        .map((cell) => cell.textContent);
     await user.click(header);
     expect(header.getAttribute("aria-sort")).toBe("ascending");
     expect(placers()).toEqual(["PO-SYN-3", "PO-SYN-2", "PO-SYN-1"]);
     await user.click(header);
     expect(header.getAttribute("aria-sort")).toBe("descending");
     expect(placers()).toEqual(["PO-SYN-1", "PO-SYN-2", "PO-SYN-3"]);
+  });
+
+  it("says where each order is, from what the list knows (#4960)", async () => {
+    const waiting = { ...summary(2), status: "accepted" as const };
+    const received = { ...summary(3), status: "rejected" as const };
+    renderPage(() => [{ ...SUMMARY, status: "accepted" }, waiting, received]);
+    const grid = await screen.findByRole("grid", { name: "Orders" });
+    const badge = (text: string) => within(grid).getByText(text).closest("[data-tone]");
+    expect(badge("Accepted – specimens received")?.getAttribute("data-tone")).toBe("success");
+    expect(badge("Accepted – waiting for specimens")?.getAttribute("data-tone")).toBe("info");
+    expect(badge("Rejected")?.getAttribute("data-tone")).toBe("danger");
+  });
+
+  it("shows when the order came in as short as today, yesterday or a date (#4960)", async () => {
+    const at = (receivedAt: string, index: number) => ({ ...summary(index), receivedAt });
+    renderPage(() => [
+      at("2026-10-13T08:30:00Z", 1),
+      at("2026-10-12T23:59:00Z", 2),
+      at("2026-09-19T21:49:00Z", 3),
+      at("2025-12-31T10:00:00Z", 4),
+    ]);
+    const grid = await screen.findByRole("grid", { name: "Orders" });
+    for (const text of ["today 08:30", "yesterday 23:59", "19 Sep 21:49", "31 Dec 2025 10:00"]) {
+      expect(within(grid).getByText(text)).toBeTruthy();
+    }
+  });
+
+  it("lists identical ordered tests once with their count (#4960)", async () => {
+    const repeated = {
+      ...summary(2),
+      itemCount: 4,
+      orderedTests: [SCREEN, SCREEN, CONFIRMATION, SCREEN],
+    };
+    const { user } = renderPage(() => [repeated]);
+    const cell = await screen.findByRole("gridcell", {
+      name: "4 tests ordered: Synthetic drug screen (SYN-DS) × 3; Synthetic opiates confirmation (SYN-OPC)",
+    });
+    await user.hover(within(cell).getByText("4"));
+    const tooltip = await screen.findByRole("tooltip");
+    expect(within(tooltip).getByText("4 tests ordered")).toBeTruthy();
+    expect(
+      within(tooltip)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Synthetic drug screen (SYN-DS) × 3", "Synthetic opiates confirmation (SYN-OPC)"]);
   });
 
   it("opens an accession from its link in the Accession column", async () => {
@@ -204,7 +266,7 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     const { user, router } = renderPage(() => [SUMMARY, second], "/orders?filter=all");
     // The patient is the identifier column, styled as a link but not a link of its own.
     expect(screen.queryByRole("link", { name: "Testpatient, Jane" })).toBeNull();
-    await openRow(user, "PO-SYN-2");
+    await openRow(user, /PO-SYN-2$/);
     expect(await screen.findByText(`Navigated to /orders/${second.orderId}`)).toBeTruthy();
     expect(router.state.location.state).toEqual({
       recordSequence: {

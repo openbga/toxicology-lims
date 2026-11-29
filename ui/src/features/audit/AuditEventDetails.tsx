@@ -23,7 +23,7 @@ export function AuditEventDetails({ event, ...navigation }: AuditEventDetailsPro
   return (
     <DetailPanel
       identifier={`${streamLabel(event.stream)} event ${event.seq}`}
-      status={<OutcomeBadge outcome={event.outcome} />}
+      status={<OutcomeBadge event={event} />}
       {...navigation}
     >
       <div className={styles.eventDetails}>
@@ -34,6 +34,12 @@ export function AuditEventDetails({ event, ...navigation }: AuditEventDetailsPro
             { label: "By", value: principalText(event) },
             { label: "Principal ID", value: event.principalId },
             { label: "Action", value: withCode(actionText(event), event.action) },
+            ...(event.resultLabel
+              ? [
+                  { label: "Recorded outcome", value: "Succeeded: the outcome was recorded" },
+                  { label: "Label result", value: event.resultLabel },
+                ]
+              : []),
             { label: "Record", value: recordText(event) },
             { label: "Record ID", value: event.recordId ?? NONE },
             { label: "Reason", value: event.reason ?? NONE },

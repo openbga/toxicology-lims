@@ -173,7 +173,11 @@ impl Engine {
         self.run(&FIND_CONTAINER, |call| async move {
             self.audited_read(
                 &call,
-                move |conn| lis_specimens::find_container(conn, &input.label_code),
+                move |conn| {
+                    let mut found = lis_specimens::find_container(conn, &input.label_code)?;
+                    names::lookup(conn, &mut found)?;
+                    Ok::<_, SpecimenError>(found)
+                },
                 |found| {
                     access(FIND_CONTAINER.action).record("container", found.container.container_id)
                 },
@@ -264,8 +268,12 @@ impl Engine {
         input: PrintLabelsInput,
     ) -> Result<Vec<LabelJobView>, CommandError> {
         self.run(&PRINT_LABELS, |call| async move {
-            self.write(&call, move |ctx| lis_specimens::print_labels(ctx, input))
-                .await
+            self.write(&call, move |ctx| {
+                let mut jobs = lis_specimens::print_labels(ctx, input)?;
+                names::label_jobs(ctx.tx(), jobs.iter_mut().collect())?;
+                Ok::<_, SpecimenError>(jobs)
+            })
+            .await
         })
         .await
     }

@@ -1,3 +1,4 @@
+import { useContext, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid } from "@/components/DataGrid";
@@ -14,13 +15,14 @@ import type { OrderSummary } from "@/generated/OrderSummary";
 import { choiceOf, optionalText } from "@/lib/choices";
 import { useCommandPages } from "@/lib/commands";
 import { useFindParam } from "@/lib/findParam";
+import { LabTimeZoneContext, zoneName } from "@/lib/format";
 import { IdentityBanner } from "@/lib/IdentityBanner";
 import { useOpenRecordPage } from "@/lib/recordSequence";
 import { useSearchParam } from "@/lib/searchParam";
 import { newOrderPath } from "../subjects";
 import { LIST_ORDERS } from "./contract";
 import { ORDER_FILTERS } from "./labels";
-import { ORDER_COLUMNS, orderPath } from "./orderColumns";
+import { orderColumns, orderPath } from "./orderColumns";
 
 /** Each explicit page holds at most 200 orders; all earlier orders remain reachable. */
 const ORDER_LIMIT = 200;
@@ -168,10 +170,12 @@ function NoOrders({
 /** The orders shown; a click or Enter on a row opens the order, with Previous and Next. */
 function OrderList({ rows }: { rows: readonly OrderSummary[] }) {
   const open = useOpenRecordPage(orderPath, "Orders");
+  const timeZone = useContext(LabTimeZoneContext);
+  const columns = useMemo(() => orderColumns(zoneName(new Date(), timeZone)), [timeZone]);
   return (
     <DataGrid
       label="Orders"
-      columns={ORDER_COLUMNS}
+      columns={columns}
       rows={rows}
       getRowId={(order) => order.orderId}
       onRowAction={(order, ids) => open(order.orderId, ids)}

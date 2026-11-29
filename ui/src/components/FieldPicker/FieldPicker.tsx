@@ -1,16 +1,9 @@
 import { CalendarDays, Clock } from "lucide-react";
-import { type ReactNode, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogTrigger,
-  ListBox,
-  ListBoxItem,
-  Popover,
-  type Selection,
-} from "react-aria-components";
+import { type ReactNode, type RefObject, useState } from "react";
+import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 import { DateCalendar } from "./DateCalendar";
 import styles from "./FieldPicker.module.css";
+import { TimePanel } from "./TimePanel";
 
 /** Called with the picked value in the field's own text format. */
 type Pick = (value: string) => void;
@@ -19,10 +12,14 @@ type Pick = (value: string) => void;
 function PickerTrigger({
   label,
   icon,
+  anchorRef,
+  placement = "bottom end",
   children,
 }: {
   label: string;
   icon: ReactNode;
+  anchorRef?: RefObject<HTMLElement | null> | undefined;
+  placement?: "bottom end" | "bottom start";
   children: (close: () => void) => ReactNode;
 }) {
   const [isOpen, setOpen] = useState(false);
@@ -31,7 +28,7 @@ function PickerTrigger({
       <Button aria-label={label} className={styles.trigger}>
         {icon}
       </Button>
-      <Popover placement="bottom end" className={styles.popover}>
+      <Popover placement={placement} triggerRef={anchorRef} className={styles.popover}>
         <Dialog aria-label={label} className={styles.dialog}>
           {children(() => setOpen(false))}
         </Dialog>
@@ -42,15 +39,18 @@ function PickerTrigger({
 
 /**
  * A calendar that fills a `YYYY-MM-DD` field. Days after `latest` (`YYYY-MM-DD`) can't be
- * picked; the field still takes typed dates, which its own validation checks.
+ * picked; `today` adds a Today action. The field still takes typed dates, which its own
+ * validation checks.
  */
 export function DatePickerButton({
   label,
   latest,
+  today,
   onPick,
 }: {
   label: string;
-  latest?: string;
+  latest?: string | undefined;
+  today?: string | undefined;
   onPick: Pick;
 }) {
   return (
@@ -59,6 +59,7 @@ export function DatePickerButton({
         <DateCalendar
           label={label}
           latest={latest}
+          today={today}
           onPick={(value) => {
             onPick(value);
             close();
@@ -69,59 +70,47 @@ export function DatePickerButton({
   );
 }
 
-const twoDigits = (count: number) =>
-  Array.from({ length: count }, (_, index) => {
-    const id = String(index).padStart(2, "0");
-    return { id, label: id };
-  });
-const HOURS = twoDigits(24);
-const first = (keys: Selection) => (keys === "all" ? "" : String([...keys][0] ?? ""));
-const MINUTES = twoDigits(60);
-
 /**
- * Hour and minute lists (24-hour) that fill an `HH:MM` field: picking the hour keeps the
- * minutes already there, and picking the minutes closes the picker.
+ * A panel that fills an `HH:MM` field: Hour and Minute boxes, Now (the site's clock, when
+ * `clock` is given), Cancel and Set. With `capAtNow` the boxes stop at the clock's time.
+ * `anchorRef` opens the panel below that element instead of below the button.
  */
 export function TimePickerButton({
   label,
+  title = label,
   value,
+  clock,
+  capAtNow,
+  anchorRef,
   onPick,
 }: {
   label: string;
+  title?: string;
   value: string;
+  clock?: () => string;
+  capAtNow?: boolean;
+  anchorRef?: RefObject<HTMLElement | null>;
   onPick: Pick;
 }) {
-  const [hour = "", minute = ""] = /^\d{2}:\d{2}$/.test(value) ? value.split(":") : [];
   return (
-    <PickerTrigger label={label} icon={<Clock aria-hidden="true" />}>
+    <PickerTrigger
+      label={label}
+      icon={<Clock aria-hidden="true" />}
+      anchorRef={anchorRef}
+      placement={anchorRef ? "bottom start" : "bottom end"}
+    >
       {(close) => (
-        <div className={styles.time}>
-          <ListBox
-            aria-label="Hour"
-            items={HOURS}
-            selectionMode="single"
-            selectedKeys={hour ? [hour] : []}
-            disallowEmptySelection
-            onSelectionChange={(keys) => onPick(`${first(keys)}:${minute || "00"}`)}
-            className={styles.column}
-          >
-            {(item) => <ListBoxItem className={styles.option}>{item.label}</ListBoxItem>}
-          </ListBox>
-          <ListBox
-            aria-label="Minute"
-            items={MINUTES}
-            selectionMode="single"
-            selectedKeys={minute ? [minute] : []}
-            disallowEmptySelection
-            onSelectionChange={(keys) => {
-              onPick(`${hour || "00"}:${first(keys)}`);
-              close();
-            }}
-            className={styles.column}
-          >
-            {(item) => <ListBoxItem className={styles.option}>{item.label}</ListBoxItem>}
-          </ListBox>
-        </div>
+        <TimePanel
+          title={title}
+          value={value}
+          clock={clock}
+          capAtNow={capAtNow}
+          onCancel={close}
+          onSet={(next) => {
+            onPick(next);
+            close();
+          }}
+        />
       )}
     </PickerTrigger>
   );

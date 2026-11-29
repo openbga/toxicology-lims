@@ -47,8 +47,9 @@ pub(crate) fn container_has_job(
 }
 
 const JOB_COLUMNS: &str = "j.id, j.container_id, j.printer_id, j.kind, j.requested_at, \
-    o.outcome, o.error_code FROM spc_label_jobs j \
-    LEFT JOIN spc_label_job_outcomes o ON o.job_id = j.id";
+    o.outcome, o.error_code, p.code, p.name, j.reason, j.requested_by FROM spc_label_jobs j \
+    LEFT JOIN spc_label_job_outcomes o ON o.job_id = j.id \
+    JOIN spc_printers p ON p.id = j.printer_id";
 
 fn job_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<LabelJobView> {
     Ok(LabelJobView {
@@ -59,6 +60,11 @@ fn job_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<LabelJobView> {
         requested_at: row.get(4)?,
         outcome: row.get(5)?,
         error_code: row.get(6)?,
+        printer_code: row.get(7)?,
+        printer_name: row.get(8)?,
+        reason: row.get(9)?,
+        requested_by: row.get(10)?,
+        requested_by_display: None,
     })
 }
 

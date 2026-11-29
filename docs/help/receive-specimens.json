@@ -2,14 +2,14 @@
   "id": "receive-specimens",
   "title": "Receiving specimens",
   "summary": "Register material for an accepted order, then verify labels and record receipt decisions.",
-  "reviewedOn": "2026-11-23",
+  "reviewedOn": "2026-11-28",
   "routes": ["/orders/:orderId/accession", "/accessions/:accessionId"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Receive specimens, titled with the patient's name, shows one summary line (patient, order, client, ordering practitioner) and three numbered boxes: 1 · Tests for this material, 2 · Collection and 3 · Specimens received, with Next and Order beside them. Keep or choose the tests, enter the collection as supplied and the specimens that arrived; Receive specimens works once the line beside it says nothing is missing, and opens Finish receiving for the new accession. New order shows this same page after Accept order and receive specimens. The box you last clicked or moved into keeps a blue border until you click outside every box.",
-        "The accession page is titled Finish receiving with the accession number. The intake steps show Finish receipt as the current step, and every step done once each specimen has a receipt decision. The breadcrumb follows where the page was opened from: Orders \u203a Order \u203a Finish receiving, or Container lookup \u203a Order \u203a Finish receiving after a scan (the Order step needs permission to enter orders). The strip under the steps names the patient (with the MRN and any identity hold), the order as a link named by the clinic\u2019s order number or, when none was supplied, Order \u00b7 patient name \u00b7 received date (the internal order ID is never shown), the client and the accession\u2019s tests, the client and the accession’s tests. Each specimen is a card: its status badge, its next step in one box and its containers. A specimen waiting for a decision has a blue border and the box says Scan the label on container with the barcode, Record receipt decision and Print labels; once recorded, the box shows the outcome, who recorded it and where work continues, and an accepted specimen’s card turns green. Specimens waiting for a decision come first. Collection and Order billing sit in the side column. A card you click keeps a blue border until you click outside every card; a specimen waiting for a decision already has one, and an accepted specimen's green border stays green. At the right end of the steps row, Updated shows when the page was last read and Refresh reads it again, with the latest printing outcome."
+        "Receive specimens, titled with the patient's name, shows one summary line (patient, order, client, ordering practitioner) and three numbered boxes: 1 · Tests for this material, 2 · Collection and 3 · Specimens received, with Next and Order beside them. Keep or choose the tests, enter the collection as supplied and the specimens that arrived; Receive specimens works once the line beside it says nothing is missing, and opens Finish receiving for the new accession. New order shows this same page after Accept order and receive specimens. The box you last clicked or moved into keeps a blue border until you click outside every box. In Collection, Set date and time to now beside the heading fills today's date and the current time on the collection site's clock, and sets the laboratory's time zone when none is chosen yet; it is hidden while Time not on the requisition or Date not on the requisition is checked, and nothing is filled in until you press it. Every value can be changed afterwards. The calendar of Collection date has a Today action that fills the date only, and offers no future day. The clock icon of Collection time opens a panel titled Collection time, below the time zone line, with Hour and Minute boxes: change each with its arrows (hold to repeat), the mouse wheel, the up and down keys or typed digits. Now sets the current time on the collection site's clock; when the date is today the boxes stop at the current time, so a later time cannot be picked. Set HH:MM fills the field; Escape or Cancel closes the panel without changing it, and typing in the field still works. The order in the summary line is named by the clinic's order number or, when none was supplied, by Order of and the date and time it was received, never as received, since no specimen has been received yet; the line breaks between facts, not inside a name. Unit offers mL, µL, L, g and mg (a new row starts at mL); choose Other… to type a unit as supplied, and Choose from the list to go back. Next lists the three steps numbered 1, 2 and 3.",
+        "The accession page is titled Finish receiving with the accession number. The intake steps show Finish receipt as the current step, and every step done once each specimen has a receipt decision. The breadcrumb follows where the page was opened from: Orders › Order › Finish receiving, or Container lookup › Order › Finish receiving after a scan (the Order step needs permission to enter orders). The strip under the steps names the patient (with the MRN and any identity hold), the order as a link named by the clinic’s order number or, when none was supplied, Order · patient name · received date (the internal order ID is never shown), the client and the accession’s tests, the client and the accession’s tests. Each specimen is a card: its status badge, its next step in one box and its containers. A specimen waiting for a decision has a blue border and the box says Scan the label on container with the barcode, Record receipt decision and Print labels; once recorded, the box shows the outcome, who recorded it and where work continues, and an accepted specimen’s card turns green. Specimens waiting for a decision come first. Collection and Order billing sit in the side column. A card you click keeps a blue border until you click outside every card; a specimen waiting for a decision already has one, and an accepted specimen's green border stays green. At the right end of the steps row, Updated shows when the page was last read and Refresh reads it again, with the latest printing outcome."
       ]
     },
     {
@@ -38,7 +38,7 @@
         "Open Material history and actions beside a container, or scan its barcode in Container lookup. The identity banner, accession, barcode, material state, volume, location and open holds identify the material. Its one Refresh reads the container and its history again before actions. The History card has one tab per evidence stream — Location moves, Holds and releases, Terminal events and Label jobs — each with its total count; Previous history and Next history appear in a tab with more than 50 events and do not require earlier work to be resolved.",
         "Move container selects an active named location and records a reason. An unresolved legacy location requires checking the physical material and recording a new attributable move; the application does not fabricate past movement order. Manage quality can place retention, legal or quality holds and release individual open holds with a reason. Excursion holds are recorded through a storage incident assessment. Open holds block testing, aliquots and disposal.",
         "Mark depleted and Dispose container require confirmation and an attributable reason. Depletion prevents further use; disposal is permanent and requires all holds released. Engine permissions and optimistic revision checks remain authoritative. On conflict, cancel, refresh, review the updated material and reopen the action.",
-        "The Label jobs tab shows every requested print/reprint, recorded time and queued, handed-off or failed outcome. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
+        "The Label jobs tab lists every requested print and reprint as a table, newest first: Requested (date and time), Kind, Printer (code and name), Requested by (current account display name), Reason (for a reprint), Outcome (queued, handed off or failed, with the printer\u2019s failure in words), and View in audit trail (with Quality and audit access), which opens the Audit trail on that job. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
       ]
     }
   ],
@@ -61,6 +61,7 @@
     "ui/src/features/accessioning/specimens/AccessionProgress.tsx",
     "ui/src/features/accessioning/specimens/SpecimenPanel.tsx",
     "ui/src/features/accessioning/specimens/ReceiptStep.tsx",
+    "ui/src/features/accessioning/specimens/LabelJobs.tsx",
     "ui/src/features/accessioning/specimens/ReceiptOutcome.tsx",
     "ui/src/features/accessioning/specimens/ReceiptDecisionDialog.tsx",
     "ui/src/features/accessioning/specimens/LabelCheckDialog.tsx",
@@ -113,7 +114,11 @@
     "ui/src/features/accessioning/specimens/MaterialActionDialog.tsx",
     "ui/src/features/accessioning/specimens/MaterialHistory.tsx",
     "ui/src/features/accessioning/specimens/ContainerLookupPage.tsx",
-    "ui/src/lib/person.ts"
+    "ui/src/lib/person.ts",
+    "ui/src/features/accessioning/specimens/collectionClock.tsx",
+    "ui/src/components/FieldPicker/TimePanel.tsx",
+    "ui/src/features/accessioning/specimens/UnitInput.tsx",
+    "ui/src/components/Banner/Banner.module.css"
   ],
   "pages": [
     {
@@ -149,19 +154,19 @@
         {
           "name": "Time zone",
           "meaning": "The collection site's time zone, needed for a date and time.",
-          "values": "not set, with Use laboratory time zone (…) and Other time zone or UTC offset…; once set, the zone (laboratory) and Change. Other time zone or UTC offset… shows a Time zone field (a named zone such as America/New_York) or, with Use a UTC offset, a UTC offset field (signed HH:MM such as -05:00).",
+          "values": "not set, with Use laboratory time zone (…) and Other time zone or UTC offset…; once set, the zone (laboratory) and Change. Other time zone or UTC offset… shows a Time zone field (a named zone such as America/New_York) or, with Use a UTC offset, a UTC offset field (signed HH:MM such as -05:00). Set date and time to now also sets the laboratory's zone when none is set yet.",
           "rules": "Required with a date and time, marked * like the other required fields; hidden when the time is not on the requisition. Use the laboratory's zone only when it is the collection site's. Ambiguous or nonexistent daylight-saving clock times are refused."
         },
         {
           "name": "3 · Specimens received: Specimen type / Containers / Volume / Unit / Volume is",
           "meaning": "One row per specimen that arrived, numbered, with its count after the title.",
-          "values": "Specimen type: configured types as Name (code), filled in from the chosen tests' types and still changeable; Containers: whole number 1–10; Volume: a positive exact decimal; Unit: mL (where a row starts) or L; Volume is: Measured, Estimated or Unknown.",
+          "values": "Specimen type: configured types as Name (code), filled in from the chosen tests' types and still changeable; Containers: whole number 1–10; Volume: a positive exact decimal; Unit: mL (where a row starts), µL, L, g or mg, or Other… to type a unit as supplied (Choose from the list goes back); Volume is: Measured, Estimated or Unknown.",
           "rules": "Specimen type, Containers and Volume is are required. Measured or Estimated also needs the volume; Unknown empties and disables the volume and its unit. There must be exactly one row per specimen type the chosen tests need. The volume applies to each container of the row."
         },
         {
           "name": "Next / Order",
           "meaning": "The side column.",
-          "values": "Next lists what follows: Receive specimens creates the accession number; print and stick the labels; Finish receipt: scan each label and record the receipt decision. Order shows Tests waiting for material and Already received, with Open order.",
+          "values": "Next lists what follows, numbered 1, 2 and 3: Receive specimens creates the accession number; print and stick the labels; Finish receipt: scan each label and record the receipt decision. Order shows Tests waiting for material and Already received, with Open order.",
           "rules": "Read-only."
         },
         {
@@ -201,6 +206,12 @@
           "does": "Creates the accession, its specimens and uniquely labelled primary containers.",
           "availableWhen": "Accessioning authority, a test waiting for material, and every required entry in.",
           "result": "Opens Finish receiving for the new accession. Specimens are waiting for a receipt decision; labels and receipt decisions come next."
+        },
+        {
+          "name": "Set date and time to now",
+          "does": "Fills Collection date with today's date and Collection time with the current time on the collection site's clock, and sets the laboratory's time zone when none is set yet.",
+          "availableWhen": "In the Collection heading, while Time not on the requisition and Date not on the requisition are unchecked and a time zone is known (the laboratory's, or the one chosen).",
+          "result": "Nothing is filled in until you press it; every value can be changed afterwards."
         },
         {
           "name": "Cancel / Open order / links",
@@ -256,7 +267,7 @@
           "name": "Scan the label on container",
           "meaning": "A specimen’s next step while it is Waiting for a receipt decision.",
           "values": "Scan the label on container followed by the specimen’s barcodes. With Accession: scanning confirms the tube matches this specimen, then choose Accept, Accept conditionally, Hold or Reject. Without it: someone who receives specimens scans the label and records the decision.",
-          "rules": "Record receipt decision is in this box, shown only with Accession and when the engine allows a decision; Print labels sits beside it while no container row is selected."
+          "rules": "Record receipt decision is in this box, shown only with Accession and when the engine allows a decision; The label button sits beside it while no container row is selected: Print labels while a container has never been labelled, Reprint labels once every container has a label job."
         },
         {
           "name": "Receipt finished / Receipt decision recorded",
@@ -321,8 +332,8 @@
         {
           "name": "Label printing",
           "meaning": "Latest requested print/reprint outcome.",
-          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed with reason.",
-          "rules": "Handed off is a transport outcome, not proof that a usable label physically printed."
+          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed. A failure shows its reason under the badge, for example Printer refused the connection, and the whole text, such as Reprint: Failed (Printer refused the connection), as the tooltip.",
+          "rules": "Handed off is a transport outcome, not proof that a usable label physically printed. The badge is always shown whole, with its icon first; Material history lists the whole text."
         },
         {
           "name": "Receipt decisions history",
@@ -331,9 +342,9 @@
           "rules": "Oldest first; earlier decisions remain retained."
         },
         {
-          "name": "Container label",
-          "meaning": "Physical label check before receipt or aliquot entry.",
-          "values": "Scan or type the actual barcode; surrounding spaces are ignored.",
+          "name": "Label of … (container label check)",
+          "meaning": "Physical label check before receipt or aliquot entry. The field names whose label it is: Label of C00000002 when creating an aliquot, Label of a container of Specimen 1 (…) for a receipt decision.",
+          "values": "Scan or type the actual barcode of the container named in the field's label; surrounding spaces are ignored. For an aliquot the hint says: scan or type the label of the container you are taking the aliquot from, to confirm it is that container; the new aliquot gets its own label from the application.",
           "rules": "Must exactly match a container of the specimen for receipt, or the selected parent for aliquoting. A mismatch clears the input and does not continue."
         },
         {
@@ -387,7 +398,7 @@
         {
           "name": "Containers — printing selection",
           "meaning": "Physical container labels that will be included in a print request.",
-          "values": "Read-only barcodes from selected rows, one row menu action, or all printable containers in the specimen.",
+          "values": "Read-only barcodes from selected rows, one row menu action, or the containers the banner button acts on (never-labelled ones for Print labels; all printable ones for Reprint labels).",
           "rules": "Review selection before submitting; at most 50 labels per command."
         },
         {
@@ -423,13 +434,13 @@
         {
           "name": "Collection date",
           "meaning": "Local calendar date at the collection site.",
-          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked.",
+          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked. The calendar's Today action fills today's date only. Set date and time to now in the Collection heading fills the date and the time together.",
           "rules": "Required except when Unknown. Date-only entry cannot exceed the current UTC date by more than one day; this accommodates timezone differences and is not permission to invent a date."
         },
         {
           "name": "Collection time",
           "meaning": "Local clock time at collection.",
-          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: pick the hour, then the minutes; the value is filled in as HH:MM.",
+          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: a panel titled Collection time, below the time zone line, shows Hour and Minute boxes. Change each with its arrows (hold to repeat), the mouse wheel, the up and down keys or typed digits. Now sets the current time on the collection site's clock; Set HH:MM fills the field; Escape or Cancel closes the panel without changing it. When the date is today, the boxes stop at the current time, so a later time cannot be picked.",
           "rules": "Required for either date-and-time choice; hidden for date-only or Unknown. The resulting instant cannot be in the future."
         },
         {
@@ -706,15 +717,15 @@
         },
         {
           "name": "Print labels / Print label",
-          "does": "Requests labels for all printable, selected, or one container.",
-          "availableWhen": "Accessioning authority and container printing offered.",
+          "does": "Requests the first label for the containers that were never labelled: the banner button, one row menu action, or a selection of never-labelled rows.",
+          "availableWhen": "Accessioning authority and container printing offered, and the container has no label job yet. A container with a label job is only offered Reprint.",
           "result": "Choose a printer and submit Print labels; label jobs are queued."
         },
         {
           "name": "Reprint labels / Reprint label",
           "does": "Requests another copy of the same barcode with a reason.",
-          "availableWhen": "Selected or row container is printable.",
-          "result": "Queues an attributed reprint; inspect prior printing outcome first."
+          "availableWhen": "Accessioning authority and the container already has a label job, whatever its outcome. A selection that mixes labelled and never-labelled containers offers neither button; select one kind.",
+          "result": "Asks for the printer and a required reason, then queues an attributed reprint; inspect prior printing outcome first."
         },
         {
           "name": "Record receipt decision / Check label / Record decision",

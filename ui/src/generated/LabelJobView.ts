@@ -34,4 +34,24 @@ outcome: LabelOutcome | null,
 /**
  * A PHI-free error code for a failed job.
  */
-errorCode: string | null, };
+errorCode: string | null, 
+/**
+ * The printer's code.
+ */
+printerCode: string, 
+/**
+ * The printer's name.
+ */
+printerName: string, 
+/**
+ * Why a reprint was requested, as entered; none for a first print.
+ */
+reason: string | null, 
+/**
+ * Who requested the job (user ID).
+ */
+requestedBy: string, 
+/**
+ * Current display name resolved by the engine from the account owner.
+ */
+requestedByDisplay?: string, };

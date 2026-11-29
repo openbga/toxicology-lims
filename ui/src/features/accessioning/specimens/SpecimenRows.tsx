@@ -8,9 +8,7 @@ import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import { type AccessionFormValues, EMPTY_SPECIMEN } from "./accessionValues";
 import { COUNT_FORMAT, VOLUME_FORMAT } from "./formats";
 import styles from "./receive.module.css";
-
-/** Units offered for a volume; mL is where a new row starts. */
-const UNITS = ["mL", "L"].map((unit) => ({ id: unit, label: unit }));
+import { UnitInput } from "./UnitInput";
 
 /** How the volume was obtained; Unknown records no volume (REQ-SPC-003). */
 const VOLUME_IS = [
@@ -123,12 +121,7 @@ function SpecimenVolume({ index }: { index: number }) {
         isRequired={kind === "measured" || kind === "estimated"}
         isDisabled={unknown}
       />
-      <ChoiceInput
-        name={`specimens.${index}.volumeUnit`}
-        label="Unit"
-        options={UNITS}
-        isDisabled={unknown}
-      />
+      <UnitInput index={index} isDisabled={unknown} />
       <div className={styles.volumeIsCell}>
         <SegmentedInput
           name={`specimens.${index}.volumeKind`}
