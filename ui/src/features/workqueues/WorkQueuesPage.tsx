@@ -42,8 +42,7 @@ const COLUMNS: readonly DataGridColumn<QueueRow>[] = [
     header: "Items",
     cell: (row) => <QueueCount row={row} checked={row.checked} />,
     sortValue: (row) => row.count ?? row.checked?.count ?? -1,
-    align: "end",
-    width: 200,
+    width: 160,
   },
   {
     id: "oldest",
@@ -52,7 +51,6 @@ const COLUMNS: readonly DataGridColumn<QueueRow>[] = [
     sortValue: (row) => row.oldestSince ?? row.checked?.oldestSince ?? undefined,
     // Most recent first; queues with nothing waiting stay at the bottom.
     defaultSort: "desc",
-    width: 320,
   },
   { id: "next", header: "Next action", cell: (row) => row.nextAction },
 ];

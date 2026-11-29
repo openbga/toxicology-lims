@@ -39,7 +39,7 @@ describe("ReportsPage (REQ-RPT-002)", () => {
     expect(list).toHaveBeenCalledWith({ input: { filter: "all", limit: 200 } });
     expect(screen.getByRole("gridcell", { name: "2026-10-12 15:00 UTC" })).toBeTruthy();
     expect(screen.getByRole("gridcell", { name: "A26000001" })).toBeTruthy();
-    expect(screen.getByRole("gridcell", { name: "2" }).getAttribute("data-align")).toBe("end");
+    expect(screen.getByRole("gridcell", { name: "2" }).getAttribute("data-align")).toBeNull();
     expect(screen.queryByText(/double-click/)).toBeNull();
     await expectNoA11yViolations(container, { wholePage: true });
     await openRowWithEnter(user, "A26000001");

@@ -36,7 +36,6 @@ function runColumns(instrumentName: (id: string) => string): DataGridColumn<RunS
       identifier: true,
       cell: (run) => <Timestamp value={run.createdAt} />,
       sortValue: (run) => run.createdAt,
-      width: 200,
     },
     {
       id: "instrument",
@@ -49,8 +48,6 @@ function runColumns(instrumentName: (id: string) => string): DataGridColumn<RunS
       header: "Positions",
       cell: (run) => run.positionCount,
       sortValue: (run) => run.positionCount,
-      align: "end",
-      width: 120,
     },
     {
       id: "state",
@@ -59,7 +56,6 @@ function runColumns(instrumentName: (id: string) => string): DataGridColumn<RunS
         const status = runStatus(run.state);
         return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
       },
-      width: 120,
     },
   ];
 }

@@ -35,23 +35,20 @@ const COLUMNS: readonly DataGridColumn<ReportSummary>[] = [
     header: "Accession",
     cell: (row) => row.accessionNumber,
     sortValue: (row) => row.accessionNumber,
-    width: 160,
   },
   {
     id: "revision",
     header: "Latest revision",
     cell: (row) => row.latestRevisionNo,
     sortValue: (row) => row.latestRevisionNo,
-    align: "end",
-    width: 140,
   },
-  ...statusColumns<ReportSummary>(),
+  // Every column shares the width equally, so the list fills its width with even gaps.
+  ...statusColumns<ReportSummary>().map((column) => ({ ...column, width: undefined })),
   {
     id: "released",
     header: "Released",
     cell: (row) => <Timestamp value={row.releasedAt} />,
     sortValue: (row) => row.releasedAt,
-    width: 190,
   },
 ];
 
