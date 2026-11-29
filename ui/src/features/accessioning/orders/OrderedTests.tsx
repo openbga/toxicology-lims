@@ -13,13 +13,13 @@ const testsOrdered = (count: number) => `${count} ${count === 1 ? "test" : "test
  * listed once with how many times they were ordered, `Name (CODE) × 4`; one ordered once keeps
  * its own plain line (#4960).
  */
-function groupTests(order: OrderSummary): string[] {
+function groupTests(order: OrderSummary): { text: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const test of order.orderedTests) {
     const text = `${test.name} (${test.code})`;
     counts.set(text, (counts.get(text) ?? 0) + 1);
   }
-  return [...counts].map(([text, count]) => (count > 1 ? `${text} × ${count}` : text));
+  return [...counts].map(([text, count]) => ({ text, count }));
 }
 
 /**
@@ -32,6 +32,7 @@ export function OrderedTests({ order }: { order: OrderSummary }) {
   const state = useCellTooltip(ref);
   const title = testsOrdered(order.itemCount);
   const tests = groupTests(order);
+  const spoken = tests.map(({ text, count }) => (count > 1 ? `${text} × ${count}` : text));
   return (
     <>
       <span
@@ -43,13 +44,21 @@ export function OrderedTests({ order }: { order: OrderSummary }) {
       >
         {order.itemCount}
       </span>
-      <VisuallyHidden>{`${title}: ${tests.join("; ")}`}</VisuallyHidden>
+      <VisuallyHidden>{`${title}: ${spoken.join("; ")}`}</VisuallyHidden>
       <TooltipTriggerStateContext.Provider value={state}>
         <Tooltip triggerRef={ref} placement="bottom end" className={tooltipStyles.tooltip}>
           <div className={styles.title}>{title}</div>
           <ul className={styles.tests}>
-            {tests.map((test) => (
-              <li key={test}>{test}</li>
+            {tests.map(({ text, count }) => (
+              <li key={text}>
+                <span>{text}</span>
+                {count > 1 && (
+                  <>
+                    {" "}
+                    <strong className={styles.count}>× {count}</strong>
+                  </>
+                )}
+              </li>
             ))}
           </ul>
         </Tooltip>

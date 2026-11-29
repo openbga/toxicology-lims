@@ -58,15 +58,13 @@ export function orderColumns(zone: string): readonly DataGridColumn<OrderSummary
       header: "Tests",
       cell: (order) => <OrderedTests order={order} />,
       sortValue: (order) => order.itemCount,
-      align: "end",
-      width: 70,
+      width: 90,
     },
     {
       id: "accessions",
       header: "Accession · container",
       cell: (order) => <AccessionCell order={order} />,
       sortValue: accessionNumbers,
-      width: 160,
       wrap: true,
     },
     {
@@ -78,7 +76,7 @@ export function orderColumns(zone: string): readonly DataGridColumn<OrderSummary
           <StatusBadge tone="hold">{`${order.openHoldCount} open`}</StatusBadge>
         ),
       sortValue: (order) => order.openHoldCount,
-      width: 90,
+      width: 100,
     },
     {
       id: "status",
@@ -88,7 +86,6 @@ export function orderColumns(zone: string): readonly DataGridColumn<OrderSummary
         return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
       },
       sortValue: (order) => listStatus(order).label,
-      width: 250,
     },
   ];
 }
