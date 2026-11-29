@@ -98,6 +98,7 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
     header: "Action",
     cell: actionText,
     sortValue: actionText,
+    wrap: true,
   },
   {
     id: "outcome",
