@@ -6,6 +6,7 @@ import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import { labelOf } from "@/lib/choices";
 import { ORDERABLE_KINDS } from "./labels";
 import { type VersionNumbers, VersionState, versionStateText } from "./VersionState";
+import { PolicyState, policyStateText } from "./validity/policyState";
 
 /**
  * Code and name, the columns every coded catalog record has. The code is the row's
@@ -52,7 +53,14 @@ export const orderablePath = (id: string) => `/configuration/orderables/${id}`;
 
 export const SPECIMEN_TYPE_COLUMNS: readonly DataGridColumn<SpecimenTypeView>[] = [
   ...codedColumns<SpecimenTypeView>(),
-  versionColumn("Validity policy"),
+  {
+    id: "versions",
+    header: "Validity policy",
+    cell: (row) => <PolicyState record={row} />,
+    sortValue: policyStateText,
+    width: 320,
+    wrap: true,
+  },
 ];
 
 export const METHOD_COLUMNS: readonly DataGridColumn<MethodView>[] = [

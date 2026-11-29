@@ -1,6 +1,7 @@
+import { useMemo } from "react";
 import { Checkbox } from "@/components/Checkbox";
 import { useSearchParam } from "@/lib/searchParam";
-import type { DirectoryFilters } from "./Directory";
+import { type DirectoryFilters, useClearParams } from "./Directory";
 
 /** The address parameter of "Show retired", `?retired=show`, for "Clear filters". */
 export const RETIRED_PARAM = "retired";
@@ -27,5 +28,29 @@ export function useShowRetired(
       applied: showRetired ? `Retired ${many} included` : undefined,
     },
     scopeLabel: showRetired ? undefined : "retired excluded",
+  };
+}
+
+const PARAMS = [RETIRED_PARAM];
+const KEEP_ALL = () => true;
+
+/**
+ * The only filter of a directory of records with an `active` flag: "Show retired" under
+ * More filters, retired records hidden and out of the count until shown.
+ */
+export function useRetiredFilter<Row extends { active: boolean }>(
+  many: string,
+): DirectoryFilters<Row> {
+  const { showRetired, moreFilters, scopeLabel } = useShowRetired(many);
+  const clear = useClearParams(PARAMS);
+  const scope = useMemo(() => (row: Row) => showRetired || row.active, [showRetired]);
+  return {
+    controls: null,
+    moreFilters,
+    scopeLabel,
+    isSet: showRetired,
+    scope,
+    keep: KEEP_ALL,
+    clear,
   };
 }
