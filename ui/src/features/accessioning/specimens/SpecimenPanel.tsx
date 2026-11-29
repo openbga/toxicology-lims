@@ -15,7 +15,7 @@ import { usePersonText } from "@/lib/person";
 import styles from "../accessioning.module.css";
 import { AliquotDialog } from "./AliquotDialog";
 import { containerColumns } from "./containerColumns";
-import { acceptanceStatus, discrepancyText, RECEIPT_DECISIONS } from "./labels";
+import { acceptanceStatus, discrepancyText, hasLabelJob, RECEIPT_DECISIONS } from "./labels";
 import { PrintLabelsDialog } from "./PrintLabelsDialog";
 import { ReceiptChronologyDialog } from "./ReceiptChronologyDialog";
 import { ReceiptDecisionDialog } from "./ReceiptDecisionDialog";
@@ -67,10 +67,7 @@ export function SpecimenPanel({ specimen, title, accessionNumber, progress }: Sp
     items: (container) => (accession ? containerActions(container, setDialog) : []),
   };
 
-  const printAll =
-    selectedIds.size === 0 && printable.length > 0
-      ? () => setDialog({ kind: "print", containers: printable })
-      : undefined;
+  const labelAction = selectedIds.size === 0 ? bannerLabelAction(printable, setDialog) : undefined;
 
   return (
     <div className={receiving.specimenCard} data-state={status.state}>
@@ -90,7 +87,7 @@ export function SpecimenPanel({ specimen, title, accessionNumber, progress }: Sp
         <ReceiptStep
           specimen={specimen}
           onDecide={() => setDialog({ kind: "receipt" })}
-          onPrint={printAll}
+          labelAction={labelAction}
         />
         <DataGrid
           label={`Containers of ${title}`}
@@ -104,14 +101,7 @@ export function SpecimenPanel({ specimen, title, accessionNumber, progress }: Sp
                   selectedIds,
                   onChange: setSelectedIds,
                   actions: selected.length > 0 && selected.every(canPrint) && (
-                    <>
-                      <Button onPress={() => setDialog({ kind: "print", containers: selected })}>
-                        Print labels
-                      </Button>
-                      <Button onPress={() => setDialog({ kind: "reprint", containers: selected })}>
-                        Reprint labels
-                      </Button>
-                    </>
+                    <BulkLabelActions selected={selected} open={setDialog} />
                   ),
                 },
               }
@@ -154,6 +144,60 @@ function cardStatus(acceptance: AccessionSpecimenView["acceptance"]) {
   return { ...status, state: status.tone === "success" ? "accepted" : undefined };
 }
 
+/**
+ * The banner's label button. A container with a label job can only be reprinted, so the
+ * button prints the containers never labelled and offers the reprint once all have a job.
+ */
+function bannerLabelAction(
+  printable: readonly ContainerView[],
+  open: (dialog: OpenDialog) => void,
+) {
+  const neverLabelled = printable.filter((container) => !hasLabelJob(container));
+  if (neverLabelled.length > 0) {
+    return {
+      label: "Print labels",
+      onPress: () => open({ kind: "print", containers: neverLabelled }),
+    };
+  }
+  if (printable.length === 0) return undefined;
+  return {
+    label: "Reprint labels",
+    onPress: () => open({ kind: "reprint", containers: printable }),
+  };
+}
+
+/**
+ * The selection's label button, matching what the engine accepts: Print for containers never
+ * labelled, Reprint (with a reason) for labelled ones. A mixed selection offers neither.
+ */
+function BulkLabelActions({
+  selected,
+  open,
+}: {
+  selected: readonly ContainerView[];
+  open: (dialog: OpenDialog) => void;
+}) {
+  const labelled = selected.filter(hasLabelJob).length;
+  if (labelled === 0) {
+    return (
+      <Button onPress={() => open({ kind: "print", containers: selected })}>Print labels</Button>
+    );
+  }
+  if (labelled === selected.length) {
+    return (
+      <Button onPress={() => open({ kind: "reprint", containers: selected })}>
+        Reprint labels
+      </Button>
+    );
+  }
+  return (
+    <span>
+      Some of these containers already have a label. Select only labelled or only never-labelled
+      containers to print.
+    </span>
+  );
+}
+
 /** One container's actions, as its row menu offers them. */
 function containerActions(
   container: ContainerView,
@@ -161,18 +205,12 @@ function containerActions(
 ): ActionItem[] {
   const items: ActionItem[] = [];
   if (canPrint(container)) {
-    items.push(
-      {
-        id: "print",
-        label: "Print label",
-        onAction: () => open({ kind: "print", containers: [container] }),
-      },
-      {
-        id: "reprint",
-        label: "Reprint label",
-        onAction: () => open({ kind: "reprint", containers: [container] }),
-      },
-    );
+    const reprint = hasLabelJob(container);
+    items.push({
+      id: reprint ? "reprint" : "print",
+      label: reprint ? "Reprint label" : "Print label",
+      onAction: () => open({ kind: reprint ? "reprint" : "print", containers: [container] }),
+    });
   }
   if (canAliquot(container)) {
     items.push({

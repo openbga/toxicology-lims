@@ -14,7 +14,7 @@ import type { MaterialHistorySnapshot } from "@/generated/MaterialHistorySnapsho
 import { useCommandQuery } from "@/lib/commands";
 import { usePersonText } from "@/lib/person";
 import { DetailsTip } from "./DetailsTip";
-import { labelJobStatus } from "./labels";
+import { LabelJobs } from "./LabelJobs";
 
 const PAGE_SIZE = 50;
 const FIRST: Cursor = { offset: 0, snapshot: null };
@@ -176,33 +176,5 @@ function HistoryList({ entries }: { entries: MaterialHistoryEntry[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Every requested print and reprint of the container, oldest first. */
-function LabelJobs({ container }: { container: ContainerView }) {
-  return (
-    <>
-      {container.labelJobs.length === 0 ? (
-        <p>No labels requested.</p>
-      ) : (
-        <ul>
-          {container.labelJobs.map((job) => (
-            <li key={job.jobId}>
-              {labelJobStatus(job).label}. <Timestamp value={job.requestedAt} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <DetailsTip
-        note="A queued or handed-off job does not prove a label printed."
-        label="About label job outcomes"
-      >
-        <p>
-          Refresh after an interruption, then check the physical printer and label before requesting
-          a reasoned reprint of the same barcode.
-        </p>
-      </DetailsTip>
-    </>
   );
 }

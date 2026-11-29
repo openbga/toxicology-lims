@@ -91,6 +91,7 @@
 
 pub mod actions;
 mod au_profile;
+mod audit_records;
 mod commands;
 mod dependency;
 mod deviation_targets;
@@ -107,6 +108,7 @@ use lis_core::{Migration, ModuleSchema};
 
 pub use au_profile::{AuSourceProfile, AuTestDefinition};
 
+pub use audit_records::{audit_record_label, audit_record_search};
 pub use commands::components::attach_served_component;
 pub use commands::conflicts::{ResolveQcConflictInput, resolve_qc_conflict};
 pub use commands::deviations::{

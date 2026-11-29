@@ -279,7 +279,7 @@ pub(super) fn queue_definition(code: &str) -> Option<QueueDefinition> {
 
 /// Plain laboratory wording for every work-queue state. Unknown gate codes
 /// still become readable words instead of leaking a machine token to the UI.
-pub(super) fn state_label(code: &str) -> String {
+pub(crate) fn state_label(code: &str) -> String {
     let known = match code {
         "received" => "Received, awaiting a decision",
         "held" => "Held",

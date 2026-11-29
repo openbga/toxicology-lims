@@ -8,7 +8,7 @@ use lis_audit::{ByFilter, EventFilter};
 use lis_core::UserId;
 use lis_store::StoreError;
 
-use super::labels::record_labels;
+use super::labels::{label_jobs, record_labels, wording};
 use super::{
     AuditActorKind, AuditEventView, AuditOutcome, AuditReadError, AuditStream, FilterOptions,
     ListAuditEventsInput,
@@ -30,6 +30,7 @@ pub(super) fn read_page(
         .filter_map(|event| event.record_type.clone().zip(event.record_id.clone()))
         .collect();
     let record_labels = record_labels(conn, &records, &names, patients)?;
+    let jobs = label_jobs(conn, &records)?;
     let (available_actions, available_record_types) = available_filters(conn, input.stream)?;
     let available_users: FilterOptions = lis_auth::user_names(conn)?
         .into_iter()
@@ -48,10 +49,13 @@ pub(super) fn read_page(
                         .get(&(record_type.clone(), record_id.clone()))
                         .cloned()
                 });
+            let words = wording(&event, &jobs);
             AuditEventView {
                 stream: event.stream.into(),
                 principal_display,
-                action_label: Some(lis_audit::action_label(&event.action)),
+                action_label: Some(words.action),
+                result_label: words.result.as_ref().map(|(label, _)| label.clone()),
+                result_failed: words.result.map(|(_, failed)| failed),
                 record_type_label: event
                     .record_type
                     .as_deref()

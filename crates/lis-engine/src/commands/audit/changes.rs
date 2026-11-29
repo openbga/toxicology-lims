@@ -134,11 +134,7 @@ pub(super) fn read_changes(
         new_revision: facts.new_revision,
         patient: None,
         fields: Vec::new(),
-        facts: facts
-            .details
-            .iter()
-            .map(|(key, value)| (lis_audit::detail_label(key), lis_audit::detail_text(value)))
-            .collect(),
+        facts: readable_facts(conn, &facts)?,
         read_capabilities: Vec::new(),
     };
     let Some(record) = record else {
@@ -184,6 +180,26 @@ pub(super) fn read_changes(
         changes,
         patient_read,
     })
+}
+
+/// The facts recorded with the event, labeled; a container or printer shows by its label code
+/// or name, as its owner module names it, instead of its ID.
+fn readable_facts(
+    conn: &rusqlite::Connection,
+    facts: &EventFacts,
+) -> Result<Vec<(String, String)>, AuditReadError> {
+    facts
+        .details
+        .iter()
+        .map(|(key, value)| -> Result<(String, String), AuditReadError> {
+            let named = match value {
+                serde_json::Value::String(id) => lis_specimens::audit_detail_label(conn, key, id)?,
+                _ => None,
+            };
+            let text = named.unwrap_or_else(|| lis_audit::detail_text(value));
+            Ok((lis_audit::detail_label(key), text))
+        })
+        .collect()
 }
 
 fn names_only(change: FieldChange) -> AuditFieldChange {

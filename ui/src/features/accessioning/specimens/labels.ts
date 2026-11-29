@@ -95,6 +95,26 @@ const LABEL_FAILURES: Partial<Record<string, string>> = {
   spooler_timeout: "Print service did not answer",
 };
 
+/** A container with a label job can only be reprinted, with a reason; the engine refuses a second print. */
+export function hasLabelJob(container: Pick<ContainerView, "labelJobs">): boolean {
+  return container.labelJobs.length > 0;
+}
+
+/** The printer's own failure in words, `null` when the job did not fail. */
+function failureReason(job: LabelJobView): string | null {
+  return job.errorCode ? (LABEL_FAILURES[job.errorCode] ?? job.errorCode) : null;
+}
+
+/** What happened to a job, with the printer's own failure in words: "Failed (Printer refused the connection)". */
+export function labelOutcomeStatus(job: LabelJobView): { label: string; tone: Tone } {
+  const outcome = OUTCOMES[job.outcome ?? "queued"];
+  const reason = failureReason(job);
+  return {
+    tone: outcome.tone,
+    label: reason === null ? outcome.label : `${outcome.label} (${reason})`,
+  };
+}
+
 /**
  * A label job as text: `label` is the whole status, `Reprint: Failed (Printer refused the
  * connection)`; `short` is the part a badge shows, `Reprint: Failed`, with the failure's
@@ -106,16 +126,10 @@ export function labelJobStatus(job: LabelJobView): {
   reason: string | null;
   tone: Tone;
 } {
-  const outcome = OUTCOMES[job.outcome ?? "queued"];
   const kind = job.kind === "reprint" ? "Reprint" : "Print";
-  const reason = job.errorCode ? (LABEL_FAILURES[job.errorCode] ?? job.errorCode) : null;
-  const short = `${kind}: ${outcome.label}`;
-  return {
-    tone: outcome.tone,
-    short,
-    reason,
-    label: reason === null ? short : `${short} (${reason})`,
-  };
+  const { label, tone } = labelOutcomeStatus(job);
+  const short = `${kind}: ${OUTCOMES[job.outcome ?? "queued"].label}`;
+  return { tone, short, reason: failureReason(job), label: `${kind}: ${label}` };
 }
 
 const CONTAINER_STATES: Record<ContainerView["state"], string> = {

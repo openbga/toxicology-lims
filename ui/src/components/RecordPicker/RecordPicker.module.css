@@ -129,6 +129,15 @@
   visibility: visible;
 }
 
+/* Stacked options start at the left edge; the check takes room only on the chosen one. */
+.option[data-layout="stacked"] .selectedIcon {
+  display: none;
+}
+
+.option[data-layout="stacked"][data-selected] .selectedIcon {
+  display: block;
+}
+
 /* Label and description side by side; stacked, the description goes under the label. */
 .texts {
   display: flex;

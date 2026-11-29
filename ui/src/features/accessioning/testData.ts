@@ -2,6 +2,7 @@ import type { AccessionDetail } from "@/generated/AccessionDetail";
 import type { ClientView } from "@/generated/ClientView";
 import type { ContainerView } from "@/generated/ContainerView";
 import type { IntakeDeferralView } from "@/generated/IntakeDeferralView";
+import type { LabelJobView } from "@/generated/LabelJobView";
 import type { OrderAccessionContext } from "@/generated/OrderAccessionContext";
 import type { OrderableVersionView } from "@/generated/OrderableVersionView";
 import type { OrderDetail } from "@/generated/OrderDetail";
@@ -284,6 +285,24 @@ export const ORDER: OrderDetail = {
   allowedActions: ["amend_evidence", "accept", "reject", "place_hold"],
   acceptanceBlockers: [],
 };
+
+export function labelJob(overrides: Partial<LabelJobView> = {}): LabelJobView {
+  return {
+    jobId: "job-1",
+    containerId: "00000000-0000-7000-8000-000000001401",
+    printerId: "printer-1",
+    kind: "print",
+    requestedAt: "2026-10-12T15:01:00Z",
+    outcome: "handed_off",
+    errorCode: null,
+    printerCode: "bench-1",
+    printerName: "Bench printer",
+    reason: null,
+    requestedBy: "00000000-0000-7000-8000-000000000e11",
+    requestedByDisplay: "Test Accessioner",
+    ...overrides,
+  };
+}
 
 export function container(overrides: Partial<ContainerView> = {}): ContainerView {
   return {
