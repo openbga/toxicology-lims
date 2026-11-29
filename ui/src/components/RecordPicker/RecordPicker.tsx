@@ -277,6 +277,7 @@ function OptionList({ isLoading, layout }: { isLoading: boolean; layout?: "stack
               id={option.id}
               textValue={optionText(option)}
               className={`${selectStyles.option} ${styles.option}`}
+              data-layout={layout}
             >
               <Check aria-hidden="true" className={styles.selectedIcon} />
               <span className={styles.texts} data-layout={layout}>
