@@ -164,7 +164,7 @@
         },
         {
           "name": "Storage excursions",
-          "does": "Open the retained storage incident directory from the page header.",
+          "does": "Open the retained storage incident directory from the link in the toolbar, after Refresh.",
           "availableWhen": "Authorized receiving/quality role.",
           "result": "Record or assess an observed incident."
         }

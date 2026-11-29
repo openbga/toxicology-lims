@@ -57,7 +57,7 @@ interface DirectoryProps<Row extends object> {
   add: { label: string; emptyText: string; dialog: (onClose: () => void) => ReactNode };
   /** More header buttons for `manage_configuration`, before "Add …". */
   actions?: ReactNode;
-  /** Header links for everyone who can open the page, before the buttons. */
+  /** Links for everyone who can open the page, in the toolbar after Refresh. */
   links?: ReactNode;
   /** Peer views of one page (such as printers and locations), each a directory of its own. */
   tabs?: Omit<ComponentProps<typeof Tabs>, "children" | "contentLayout">;
@@ -119,12 +119,7 @@ export function Directory<Row extends object>(props: DirectoryProps<Row>) {
       {addButton}
     </>
   );
-  const headerActions = (props.links || manageActions) && (
-    <>
-      {props.links}
-      {manageActions}
-    </>
-  );
+  const headerActions = manageActions || undefined;
   const list = (
     <DetailLayout panel={props.panel}>
       <DirectoryList {...props} addButton={addButton} />
@@ -159,6 +154,7 @@ function DirectoryList<Row extends object>({
   findPlaceholder,
   filters,
   refreshable,
+  links,
   onRowAction,
   rowActions,
   openRowId,
@@ -188,6 +184,7 @@ function DirectoryList<Row extends object>({
               </Button>
             )}
             {refreshable && <RefreshControl query={collection} />}
+            {links}
           </>
         }
         count={
