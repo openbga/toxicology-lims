@@ -2,7 +2,7 @@
   "id": "users",
   "title": "Users and access",
   "summary": "Manage individual accounts and roles, and maintain your own security keys, optional unlock PIN and appearance from the signed-in menu.",
-  "reviewedOn": "2026-11-23",
+  "reviewedOn": "2026-11-30",
   "routes": ["/users"],
   "sections": [
     {
@@ -86,24 +86,24 @@
         {
           "name": "Find users",
           "meaning": "Locate accounts by the person’s name or sign-in name.",
-          "values": "Name or username text; blank shows all in the selected status.",
+          "values": "Name or username text; blank shows all in the selected status and role.",
           "rules": "Optional; directory filter only."
         },
         {
           "name": "Status (filter and record)",
-          "meaning": "Distinguish enabled accounts from accounts prohibited from signing in.",
-          "values": "Filter: Any status, Active, Disabled. Record: Active or Disabled.",
-          "rules": "Read-only on the row; change using Enable user or Disable user."
+          "meaning": "Distinguish enabled accounts from accounts prohibited from signing in, and say how many accounts each choice holds.",
+          "values": "Filter: Any status, Active, Disabled, Not set up (the authenticator or security key is not set up), each followed by its count in brackets. Record: Active or Disabled.",
+          "rules": "The counts follow Find and Role, not the Status choice. Read-only on the row; change using Enable user or Disable user. Stored in the page address."
         },
         {
           "name": "Username",
-          "meaning": "Account’s sign-in identifier.",
+          "meaning": "Account’s sign-in identifier. In the list it is the first line of the User column and the link that opens the account; the person’s name sits under it, and your own account is marked You.",
           "values": "3–64 ASCII letters, digits, periods, hyphens or underscores; first character must be a letter.",
           "rules": "Required at creation; trimmed, stored lowercase and unique without regard to case. This screen offers no username edit."
         },
         {
           "name": "Display name",
-          "meaning": "Name shown in the app and audit trail.",
+          "meaning": "Name shown in the app and audit trail; in the list it is the second line of the User column.",
           "values": "Person’s name, 1–100 characters without control characters.",
           "rules": "Required at creation; use an individual identity, not a shared role name."
         },
@@ -145,9 +145,33 @@
         },
         {
           "name": "Sign-in lockout",
-          "meaning": "Whether failed sign-ins have temporarily locked the username.",
-          "values": "Locked out; None.",
-          "rules": "Read-only. Lockout is different from a disabled account."
+          "meaning": "Whether failed sign-ins have temporarily locked the username, and until when.",
+          "values": "A dash when not locked; a red “Locked until 14:15” (or “Locked until 1 Dec 14:15” on another day) while locked.",
+          "rules": "Read-only; the engine reads the end time from the lock. Lockout is different from a disabled account. Unlock sign-in clears it; so does Reset sign-in."
+        },
+        {
+          "name": "Role (filter)",
+          "meaning": "Shows only the accounts that hold one role, for example to see who can release reports.",
+          "values": "Any role, or one role of the catalog.",
+          "rules": "Defaults to Any role. Stored in the page address. Clear filters resets Status and Role."
+        },
+        {
+          "name": "Last sign-in",
+          "meaning": "When the person last signed in, for the periodic review of accounts: unused accounts and leavers’ accounts stand out.",
+          "values": "Short time (today, yesterday or the date, with the zone named once in the column header; hover for the full time), or Never for an account nobody has signed in to yet.",
+          "rules": "Read-only; the engine reads the start of the person’s latest session. Shown in the list and in the panel."
+        },
+        {
+          "name": "Created by",
+          "meaning": "Who created the account and when.",
+          "values": "The creator’s current name and the time; Not recorded when the audit trail has no creation event for the account (the first administrator is created by setup).",
+          "rules": "Read-only; panel only. Taken from the security audit trail."
+        },
+        {
+          "name": "Roles last changed by",
+          "meaning": "Who last granted or revoked a role of the account and when.",
+          "values": "The person’s current name and the time; First-run setup for the first administrator’s roles; Not recorded for an account that never had a role.",
+          "rules": "Read-only; panel only. Includes the roles given when the account was created."
         },
         {
           "name": "Also remove the authenticator app",
@@ -238,13 +262,13 @@
         {
           "name": "Edit roles / Save roles",
           "does": "Replace the authorized set of roles for another account. The wide form shows the roles side by side, then Reason and confirmation.",
-          "availableWhen": "Authority for each role granted or revoked, fresh account confirmation, reason and current revision.",
+          "availableWhen": "The engine allows it on the account (not your own); authority for each role granted or revoked, fresh account confirmation, reason and current revision.",
           "result": "New privileges are recorded; earlier grants/revocations remain in history."
         },
         {
           "name": "Disable user",
           "does": "Prevent the account from signing in while retaining attribution and records.",
-          "availableWhen": "Manage users, reason and a current active account; last active administrator/quality-manager protections must pass.",
+          "availableWhen": "The engine allows it on the account: Manage users, an active account, and not the last active administrator or quality manager. Reason and current revision.",
           "result": "Account becomes Disabled; it can be enabled again."
         },
         {
@@ -254,9 +278,27 @@
           "result": "The existing credential method and registered credentials remain in use."
         },
         {
+          "name": "Unlock sign-in",
+          "does": "Clears the lock of a username that was locked after failed sign-in attempts, so the person may try again at once. It asks for a reason and changes no password, authenticator or role.",
+          "availableWhen": "Manage users, and only while the account is locked out (the engine names it in the account’s allowed actions). A stale view is refused.",
+          "result": "The lockout ends and the account shows a dash in Sign-in lockout; the change is recorded in the audit trail with the reason."
+        },
+        {
+          "name": "Row menu (⋯)",
+          "does": "Offers Open, then the actions the engine allows on that account in this order: Edit roles, Unlock sign-in, Reset sign-in, Enable user or Disable user, and View in audit trail.",
+          "availableWhen": "Always lists Open; each other item appears only when the engine allows it for you on that account, so nothing is offered that will be refused. View in audit trail needs permission to view the audit trail. Beside an open panel the panel carries the actions.",
+          "result": "Runs the chosen action, or opens the account or its audit trail."
+        },
+        {
+          "name": "Change password / Security keys (own account panel)",
+          "does": "On your own account’s panel, changes your own password (password accounts) or manages your own security keys, as in the menu under your name.",
+          "availableWhen": "Only on your own account. The panel also says that changing your own roles or resetting your sign-in needs another administrator.",
+          "result": "Opens the same dialogs as the user menu."
+        },
+        {
           "name": "Reset sign-in",
           "does": "Replace another user’s password and optionally remove their authenticator.",
-          "availableWhen": "Manage users; also Manage quality if the target holds a clinical role; reason and confirmation with your password or security key. Password accounts only; key accounts use their spare key or saved recovery code.",
+          "availableWhen": "The engine allows it on the account: Manage users, not your own account, a password account, and also Manage quality if the target holds a clinical role. Reason and confirmation with your password or security key. Key accounts use their spare key or saved recovery code.",
           "result": "Ends the user’s sessions, invalidates sign-in steps started with the previous credentials, clears sign-in lockout and requires a new personal password; optionally requires new MFA enrollment. Also disables the user’s optional unlock PIN."
         },
         {
@@ -273,7 +315,7 @@
         },
         {
           "name": "Open row / Previous / Next / Close / Clear filters",
-          "does": "Inspect account facts, move through the list, or restore all statuses.",
+          "does": "Inspect account facts, move through the list, or restore all statuses and roles.",
           "availableWhen": "A row or applied filter is available.",
           "result": "Navigation/filtering only."
         },
@@ -392,7 +434,7 @@
         "Five incorrect submitted PIN attempts end the current session and require normal sign-in. A successful PIN unlock or confirmed PIN configuration change resets the current budget; using password or key to unlock does not reset failed PIN attempts. Credential reset and saved-code key recovery disable the PIN."
       ],
       "workflow": [
-        "Find the intended person and confirm username, display name and existing roles.",
+        "Find the intended person and confirm username, display name and existing roles. Filter by Role to see who holds one, and sort by Last sign-in to find unused accounts.",
         "Choose the action and read its consequences before entering credentials.",
         "Give only the approved roles, record the reason where required, and save.",
         "For new/reset accounts, privately deliver the temporary password and have the person complete their own sign-in setup."
@@ -514,6 +556,13 @@
     "ui/src/features/listeners/ListenerStatus.tsx",
     "ui/src/features/listeners/ListenerTable.tsx",
     "ui/src/lib/format.ts",
-    "crates/lis-engine/src/commands/sign_in.rs"
+    "crates/lis-engine/src/commands/sign_in.rs",
+    "ui/src/features/users/userFilters.tsx",
+    "ui/src/features/users/userActions.ts",
+    "ui/src/features/users/UnlockUserDialog.tsx",
+    "crates/lis-auth/src/user_actions.rs",
+    "crates/lis-auth/src/unlock.rs",
+    "crates/lis-auth/src/queries.rs",
+    "crates/lis-engine/src/commands/users.rs"
   ]
 }

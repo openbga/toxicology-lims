@@ -346,3 +346,51 @@ async fn credentials_reset_needs_the_password_and_forces_a_new_sign_in() {
         "{step:?}"
     );
 }
+
+#[tokio::test]
+async fn the_user_list_names_allowed_actions_and_the_review_facts_and_a_lock_can_be_cleared() {
+    let t = TestEngine::start().await;
+    t.admin_session().await;
+    let target = create_plain_user(&t, "locked").await;
+    t.conn()
+        .execute(
+            "INSERT INTO auth_sign_in_failures (username, failures, locked_until, updated_at) \
+             VALUES ('locked', 5, '2099-01-01T00:00:00.000000000Z', '2026-11-30T10:00:00.000000000Z')",
+            [],
+        )
+        .unwrap();
+    let me = user_named(&t, ADMIN).await;
+    // Your own account: no roles or reset, and the only administrator cannot be disabled.
+    assert!(me.allowed_actions.is_empty());
+    assert!(me.last_sign_in_at.is_some());
+    let locked = user_named(&t, "locked").await;
+    assert!(locked.locked_out && locked.locked_until.is_some());
+    assert_eq!(locked.last_sign_in_at, None);
+    assert_eq!(locked.created_by, Some(me.user_id));
+    assert_eq!(locked.created_by_display, Some(me.display_name.clone()));
+    for action in [
+        "set_user_roles",
+        "disable_user",
+        "reset_user_credentials",
+        "unlock_user",
+    ] {
+        assert!(locked.allowed_actions.iter().any(|each| each == action), "{action}");
+    }
+    let input = |revision| ChangeUserStatusInput {
+        user_id: target.user_id,
+        expected_revision: revision,
+        reason: "Forgot the code".into(),
+    };
+    let stale = t.engine.unlock_user(input(locked.revision + 1)).await;
+    assert_eq!(code_of(stale), ErrorCode::Conflict);
+    let unlocked = t.engine.unlock_user(input(locked.revision)).await.unwrap();
+    assert!(!unlocked.locked_out);
+    assert_eq!(security_events(&t, &["auth.user_unlock"]).len(), 1);
+    // Nothing is locked now, so the account no longer offers it and the engine refuses it.
+    let again = user_named(&t, "locked").await;
+    assert!(!again.allowed_actions.iter().any(|each| each == "unlock_user"));
+    assert_eq!(
+        code_of(t.engine.unlock_user(input(again.revision)).await),
+        ErrorCode::Conflict
+    );
+}

@@ -117,8 +117,10 @@ mod sign_in;
 mod sign_in_failure;
 mod throttle;
 mod totp;
+mod unlock;
 mod unlock_pin;
 mod unlock_pin_repo;
+mod user_actions;
 
 use lis_core::{Migration, ModuleSchema};
 
@@ -164,6 +166,8 @@ pub use queries::{
 };
 pub use reauthenticate::{ReauthPurpose, Reauthentication, reauthenticate};
 pub use repo::UserStatus;
+pub use unlock::unlock_user;
+pub use user_actions::set_allowed_actions;
 pub use roles::{RoleCode, RoleInfo, list_roles};
 pub use separation::{
     DEFAULT_SEPARATION_POLICY, Duty, SELF_APPROVAL_FIELD, SelfApprovalRefused, SeparationPolicy,

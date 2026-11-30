@@ -23,20 +23,25 @@ function renderPage(commands: Record<string, () => unknown> = {}, path = "/users
   return { ...renderRoutes([{ path: "/users", element: <UsersPage /> }], path), listUsers };
 }
 
+/** The user cell holds the username with the person's name under it (and "You" on one's own). */
+const userCell = (username: string) => new RegExp(`^${username}\\b`);
+
 function rowOf(username: string): HTMLElement {
-  const row = screen.getByRole("gridcell", { name: username }).closest<HTMLElement>("[role=row]");
+  const row = screen
+    .getByRole("gridcell", { name: userCell(username) })
+    .closest<HTMLElement>("[role=row]");
   if (!row) throw new Error(`no row for ${username}`);
   return row;
 }
 
 /** Opens the user's panel from its row and returns the panel. */
 async function openUser(user: User, account: UserSummary) {
-  await openRow(user, account.username);
+  await openRow(user, userCell(account.username));
   return screen.findByRole("region", { name: account.displayName });
 }
 
 async function waitForUser(username: string) {
-  await screen.findByRole("gridcell", { name: username });
+  await screen.findByRole("gridcell", { name: userCell(username) });
   return username;
 }
 
@@ -49,7 +54,18 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     const analyst = within(rowOf("analyst"));
     expect(analyst.getByText("Analyst")).toBeTruthy();
     expect(analyst.getByText("Not set up")).toBeTruthy();
-    expect(analyst.getByText("Locked out")).toBeTruthy();
+    expect(
+      analyst
+        .getByText(/^Locked until /)
+        .closest("[data-tone]")
+        ?.getAttribute("data-tone"),
+    ).toBe("danger");
+    expect(analyst.getByText("Never")).toBeTruthy();
+    expect(analyst.getByText("Test Analyst")).toBeTruthy();
+    // Your own account is marked, and the separate display name column is gone.
+    expect(within(rowOf("admin")).getByText("You")).toBeTruthy();
+    expect(screen.queryByRole("columnheader", { name: /Display name/ })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Last sign-in (UTC)" })).toBeTruthy();
     expect(within(rowOf("former")).getByText("Disabled")).toBeTruthy();
     expect(within(rowOf("former")).getByText("No roles")).toBeTruthy();
     // No action waits for a selection, and no hint explains the grid.
@@ -79,7 +95,7 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
       .mockReturnValue([ADMIN]);
     const { user } = renderPage({ list_users: listUsers });
     await user.click(await screen.findByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("gridcell", { name: "admin" })).toBeTruthy();
+    expect(await screen.findByRole("gridcell", { name: userCell("admin") })).toBeTruthy();
   });
 
   it("shows loading, then an empty state", async () => {
@@ -237,7 +253,10 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     // Another administrator is listed, as when the list is stale: the engine still refuses.
     const { user } = renderPage({
       disable_user: disable,
-      list_users: () => [ADMIN, { ...ANALYST, roles: ["administrator"] }],
+      list_users: () => [
+        { ...ADMIN, allowedActions: ["disable_user"] },
+        { ...ANALYST, roles: ["administrator"] },
+      ],
     });
     const panel = await openUser(user, ADMIN);
     await user.click(within(panel).getByRole("button", { name: "Disable user" }));
@@ -325,21 +344,69 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     const { user } = renderPage();
     const panel = within(await openUser(user, ADMIN));
     expect(
-      panel.getByText("Ask someone else to change your own roles or reset your sign-in."),
+      panel.getByText(
+        "Changing your own roles or resetting your sign-in needs another administrator.",
+      ),
     ).toBeTruthy();
+    // What one may do for oneself, as in the user menu.
+    expect(panel.getByRole("button", { name: "Change password" })).toBeTruthy();
+    expect(panel.getByRole("button", { name: "Security keys" })).toBeTruthy();
+    expect(panel.getByText("Test Administrator")).toBeTruthy();
     expect(panel.queryByRole("button", { name: "Edit roles" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Reset sign-in" })).toBeNull();
-    // The only active administrator cannot be disabled: the engine would refuse.
+    // The only active administrator cannot be disabled: the engine does not allow it.
     expect(panel.queryByRole("button", { name: "Disable user" })).toBeNull();
+  });
+
+  it("shows the review facts in the panel: last sign-in, created by, roles last changed by", async () => {
+    const { user } = renderPage();
+    const panel = within(await openUser(user, ANALYST));
+    expect(panel.getByText("Never")).toBeTruthy();
+    expect(panel.getByText("2026-10-02 09:00 UTC", { exact: false })).toBeTruthy();
+    expect(panel.getAllByText(/^Test Administrator · /)).toHaveLength(2);
+    expect(panel.getByText("Roles last changed by")).toBeTruthy();
+    expect(panel.getByText("Created by")).toBeTruthy();
+  });
+
+  it("unlocks a locked sign-in with a reason, from the panel and the row menu", async () => {
+    const unlock = vi.fn(() => ({ ...ANALYST, lockedOut: false, lockedUntil: null, revision: 2 }));
+    const { user } = renderPage({ unlock_user: unlock });
+    const menu = within(await openRowActions(user, "analyst"));
+    await user.click(menu.getByRole("menuitem", { name: "Unlock sign-in" }));
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Unlock the sign-in of Test Analyst?",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Unlock sign-in" }));
+    expect(await within(dialog).findByText("Enter the reason for this change.")).toBeTruthy();
+    expect(unlock).not.toHaveBeenCalled();
+    await user.type(within(dialog).getByRole("textbox", { name: /Reason/ }), "Forgot the code");
+    await user.click(within(dialog).getByRole("button", { name: "Unlock sign-in" }));
+    expect(await screen.findByText("Sign-in unlocked for Test Analyst")).toBeTruthy();
+    expect(unlock).toHaveBeenCalledWith({
+      input: { userId: ANALYST.userId, expectedRevision: 1, reason: "Forgot the code" },
+    });
+  });
+
+  it("offers Unlock sign-in only while the engine allows it", async () => {
+    const { user } = renderPage();
+    await waitForUser("former");
+    const menu = within(await openRowActions(user, "former"));
+    expect(menu.queryByRole("menuitem", { name: "Unlock sign-in" })).toBeNull();
   });
 
   it("offers Disable user on one's own account while another administrator is active", async () => {
     const { user } = renderPage({
-      list_users: () => [ADMIN, { ...ANALYST, roles: ["administrator"] }],
+      list_users: () => [
+        { ...ADMIN, allowedActions: ["disable_user"] },
+        { ...ANALYST, roles: ["administrator"] },
+      ],
     });
     await waitForUser("admin");
     const menu = within(await openRowActions(user, "admin"));
-    expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Disable user"]);
+    expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Open",
+      "Disable user",
+    ]);
   });
 
   it("colors Active and Set up green, and keeps Not set up in warning", async () => {
@@ -372,7 +439,7 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     );
   });
 
-  it("keeps only Username, Display name and Status while a user's panel is open", async () => {
+  it("keeps only User and Status while a user's panel is open", async () => {
     const { user } = renderPage();
     await waitForUser("analyst");
     expect(screen.getByRole("columnheader", { name: /Roles/ })).toBeTruthy();
@@ -380,16 +447,18 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     expect(screen.queryByRole("columnheader", { name: /Roles/ })).toBeNull();
     expect(screen.queryByRole("columnheader", { name: /Authenticator/ })).toBeNull();
     expect(screen.getByRole("columnheader", { name: /Status/ })).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: /Display name/ })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /User/ })).toBeTruthy();
     // No empty actions column beside the panel: the panel carries the actions.
-    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
     // No fixed pixel width on any column: they share the width in equal parts.
     const template = screen.getAllByRole("row")[0]?.style.gridTemplateColumns ?? "";
-    expect(template).toMatch(/^(minmax\([^)]*, 1fr\) ?){3}$/);
+    expect(template).toMatch(/^(minmax\([^)]*, 1fr\) ?){2}$/);
   });
 
   it("offers a quality manager role changes only", async () => {
     const { user } = renderPage({
+      // The engine allows a quality manager the role change and nothing else.
+      list_users: () => [{ ...ADMIN, allowedActions: ["set_user_roles"] }, ANALYST, FORMER],
       current_session: () => ({
         ...ADMIN_SESSION,
         userId: "00000000-0000-7000-8000-000000000199",
@@ -401,7 +470,7 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     expect(screen.queryByRole("button", { name: "Create user" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Disable user" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Reset sign-in" })).toBeNull();
-    expect(panel.queryByText(/Ask someone else/)).toBeNull();
+    expect(panel.queryByText(/another administrator/)).toBeNull();
   });
 
   it("offers the panel's actions in the row menu, enabling a disabled user", async () => {
@@ -409,6 +478,7 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     await waitForUser("former");
     const menu = within(await openRowActions(user, "former"));
     expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Open",
       "Edit roles",
       "Enable user",
       "Reset sign-in",
@@ -422,18 +492,20 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
   it("opens a user with Enter, and Escape closes the panel with focus back on the row", async () => {
     const { user, router, container } = renderPage();
     await waitForUser("analyst");
-    await openRowWithEnter(user, "analyst");
+    await openRowWithEnter(user, userCell("analyst"));
     const panel = await screen.findByRole("region", { name: "Test Analyst" });
     expect(router.state.location.search).toBe(`?open=${ANALYST.userId}`);
     expect(within(panel).getByText("Analyst")).toBeTruthy();
-    expect(within(panel).getByText("Locked out")).toBeTruthy();
+    expect(within(panel).getByText(/^Locked until /)).toBeTruthy();
     expect(rowOf("analyst").getAttribute("aria-current")).toBeTruthy();
     await expectNoA11yViolations(container);
     await user.click(within(panel).getByRole("heading", { name: "Test Analyst" }));
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("region", { name: "Test Analyst" })).toBeNull());
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole("gridcell", { name: "analyst" })),
+      expect(document.activeElement).toBe(
+        screen.getByRole("gridcell", { name: userCell("analyst") }),
+      ),
     );
   });
 
@@ -448,11 +520,11 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     await waitForUser("admin");
     await user.type(screen.getByRole("searchbox", { name: "Find users" }), "former{Enter}");
     expect(await screen.findByText("1 of 3 users")).toBeTruthy();
-    expect(screen.queryByRole("gridcell", { name: "admin" })).toBeNull();
+    expect(screen.queryByRole("gridcell", { name: userCell("admin") })).toBeNull();
     await user.clear(screen.getByRole("searchbox", { name: "Find users" }));
     await user.keyboard("{Enter}");
     await user.click(screen.getByRole("button", { name: /Status/ }));
-    await user.click(await screen.findByRole("option", { name: "Disabled" }));
+    await user.click(await screen.findByRole("option", { name: /^Disabled/ }));
     expect(router.state.location.search).toBe("?status=disabled");
     expect(await screen.findByText("1 of 3 users")).toBeTruthy();
     await user.type(screen.getByRole("searchbox", { name: "Find users" }), "admin{Enter}");
@@ -462,6 +534,21 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     if (!clearSearch) throw new Error("no Clear search in the no-results state");
     await user.click(clearSearch);
     await user.click(await screen.findByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByText("3 users")).toBeTruthy();
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("filters by role, and says how many users each status holds", async () => {
+    const { user, router } = renderPage();
+    await waitForUser("admin");
+    expect(await screen.findByText("Any status (3)")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Role/ }));
+    await user.click(await screen.findByRole("option", { name: "Analyst" }));
+    expect(router.state.location.search).toBe("?role=analyst");
+    expect(await screen.findByText("1 of 3 users")).toBeTruthy();
+    expect(await screen.findByText("Any status (1)")).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: userCell("admin") })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(await screen.findByText("3 users")).toBeTruthy();
     expect(router.state.location.search).toBe("");
   });

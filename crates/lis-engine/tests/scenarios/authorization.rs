@@ -291,6 +291,7 @@ async fn admin_call(
             .map(drop),
         "disable_user" => engine.disable_user(status()).await.map(drop),
         "enable_user" => engine.enable_user(status()).await.map(drop),
+        "unlock_user" => engine.unlock_user(status()).await.map(drop),
         "reset_user_credentials" => engine
             .reset_user_credentials(ResetUserCredentialsInput {
                 user_id: target,

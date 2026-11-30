@@ -67,7 +67,7 @@ pub struct SetUserRolesInput {
     pub password: Reauthentication,
 }
 
-/// Input of `disable_user` and `enable_user`.
+/// Input of `disable_user`, `enable_user` and `unlock_user`.
 #[derive(Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export)]
@@ -215,7 +215,7 @@ pub fn create_user(
 }
 
 /// Loads the target of an administrative change after checking the reason and revision.
-fn load_for_change(
+pub(crate) fn load_for_change(
     ctx: &CommandContext<'_>,
     user_id: UserId,
     expected_revision: i64,
@@ -228,7 +228,7 @@ fn load_for_change(
 }
 
 /// The audit event of an administrative change of `user` that produced `revision`.
-fn change_event(action: &'static str, user: &UserRow, revision: i64, reason: String) -> AuditEvent {
+pub(crate) fn change_event(action: &'static str, user: &UserRow, revision: i64, reason: String) -> AuditEvent {
     AuditEvent::new(Stream::Security, action, Outcome::Succeeded)
         .record("user", user.id)
         .old_revision(user.revision)

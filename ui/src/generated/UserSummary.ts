@@ -40,6 +40,43 @@ mfaEnrolled: boolean,
  */
 lockedOut: boolean, 
 /**
+ * When the lock ends, while the username is locked out.
+ */
+lockedUntil: string | null, 
+/**
  * For optimistic concurrency of administrative changes.
  */
-revision: number, };
+revision: number, 
+/**
+ * When the account was created.
+ */
+createdAt: string, 
+/**
+ * Who created the account, as a user ID; the engine fills it from the audit trail.
+ */
+createdBy: string | null, 
+/**
+ * That person's current name; the engine fills it on every response.
+ */
+createdByDisplay: string | null, 
+/**
+ * When the person last signed in, or `None` if they never have.
+ */
+lastSignInAt: string | null, 
+/**
+ * Who last granted or revoked a role, as a user ID; `None` when first-run setup did.
+ */
+rolesChangedBy: string | null, 
+/**
+ * That person's current name; the engine fills it on every response.
+ */
+rolesChangedByDisplay: string | null, 
+/**
+ * When a role was last granted or revoked, or `None` for an account without any grant.
+ */
+rolesChangedAt: string | null, 
+/**
+ * What the engine offers the caller on this account, as command names: `set_user_roles`,
+ * `disable_user`, `enable_user`, `reset_user_credentials`, `unlock_user`.
+ */
+allowedActions: Array<string>, };

@@ -60,6 +60,7 @@ const APP_COMMANDS: &[&str] = &[
     "set_user_roles",
     "disable_user",
     "enable_user",
+    "unlock_user",
     "reset_user_credentials",
     "designate_one_person_laboratory",
     "list_audit_events",

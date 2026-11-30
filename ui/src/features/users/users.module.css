@@ -23,3 +23,32 @@
 .panelNote {
   margin: 0 0 var(--space-2);
 }
+
+/* Two-line cells: the first line is what people read, the second line adds detail. */
+.name {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.none {
+  color: var(--color-text-muted);
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
