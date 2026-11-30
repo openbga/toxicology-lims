@@ -23,9 +23,7 @@ use lis_store::{CommandContext, StoreError, sync_dir};
 
 use crate::engine::Engine;
 use crate::pipeline::{Call, Failure, ModuleError};
-
-/// Files of one name stem in one folder, at most.
-const MAX_SAME_NAME: u32 = 100;
+use crate::same_name::candidate;
 
 /// What is exported and where: the Downloads folder the desktop shell
 /// resolves, a PHI-free name stem, and the digest of the verified bytes.
@@ -190,14 +188,11 @@ async fn blocking<T: Send + 'static>(
 }
 
 /// Reserves `<stem>.<extension>`, or `<stem>-<n>.<extension>` when that or
-/// its `.partial` exists, by creating its empty `.partial` file.
+/// its `.partial` exists (then with the date and time, see [`candidate`]), by creating its empty `.partial` file.
 fn reserve(folder: &Path, stem: &str, extension: &str) -> io::Result<Reserved> {
-    for n in 0..MAX_SAME_NAME {
-        let name = if n == 0 {
-            format!("{stem}.{extension}")
-        } else {
-            format!("{stem}-{n}.{extension}")
-        };
+    let original = format!("{stem}.{extension}");
+    for n in 0..=u32::MAX {
+        let name = candidate(&original, n);
         let target = folder.join(&name);
         if target.try_exists()? {
             continue;

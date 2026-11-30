@@ -31,7 +31,6 @@ use lis_store::{ArtifactDigest, Database};
 
 pub(crate) use self::decide::ReadFile;
 use self::inbox::Inbox;
-pub(crate) use self::inbox::candidate;
 pub(crate) use self::readings::PartnerReadings;
 use crate::engine::Engine;
 use crate::ops_worker::{Operations, locked};

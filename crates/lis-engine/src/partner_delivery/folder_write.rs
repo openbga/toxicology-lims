@@ -1,7 +1,8 @@
 //! Writing a message file into a partner's folder so the partner never reads
 //! a partial file and nothing there is replaced: the bytes go to a uniquely
 //! named `.tmp` file, are synced, and only then get their final name. A name
-//! already taken by other content gets `-1`, `-2`, … before the extension; a
+//! already taken by other content gets `-1`, `-2`, … before the extension, then the
+//! date and time ([`crate::same_name`]); a
 //! name already holding these exact bytes is the earlier write of the same
 //! delivery (after a crash before it was recorded) and is kept as it is.
 
@@ -12,8 +13,7 @@ use std::path::{Path, PathBuf};
 use lis_core::Id;
 use lis_interfaces::partner::MovedTo;
 
-/// Names tried before giving up on a free one.
-const MAX_SAME_NAME: u32 = 100;
+use crate::same_name::candidate;
 
 /// Why a file was not written; the codes are PHI-free and shown in Logs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,14 +112,8 @@ fn place(
     temporary: &Path,
     bytes: &[u8],
 ) -> Result<PathBuf, WriteProblem> {
-    let (stem, extension) = name.rsplit_once('.').unwrap_or((name, ""));
-    for n in 0..MAX_SAME_NAME {
-        let candidate = if n == 0 {
-            name.to_owned()
-        } else {
-            format!("{stem}-{n}.{extension}")
-        };
-        let target = folder.join(candidate);
+    for n in 0..=u32::MAX {
+        let target = folder.join(candidate(name, n));
         match fs::read(&target) {
             Ok(existing) if existing == bytes => return Ok(target),
             Ok(_) => continue,

@@ -261,6 +261,7 @@ pub use lis_ops::anchors::{
 // partner: begin
 mod partner_delivery;
 mod partner_intake;
+mod same_name;
 mod partner_listener;
 mod poller;
 pub use commands::partner::{

@@ -8,10 +8,7 @@ use tokio::runtime::Handle;
 
 use super::{Credential, Open, SftpProblem, folder_at, missing, open, problem};
 use crate::partner_delivery::WriteProblem;
-use crate::partner_intake::candidate;
-
-/// Names tried before giving up on a free one, as in a folder.
-const MAX_SAME_NAME: u32 = 100;
+use crate::same_name::candidate;
 
 /// A signed-in session on the server's input folder.
 pub(crate) struct RemoteInbox {
@@ -84,14 +81,14 @@ impl RemoteInbox {
     }
 }
 
-/// Renames `source` into `folder` under the first free name.
+/// Renames `source` into `folder` under the first free name (see [`candidate`]).
 async fn place(
     sftp: &SftpSession,
     source: &str,
     folder: &str,
     name: &str,
 ) -> Result<String, SftpProblem> {
-    for n in 0..MAX_SAME_NAME {
+    for n in 0..=u32::MAX {
         let target = format!("{folder}/{}", candidate(name, n));
         if sftp.try_exists(target.as_str()).await.unwrap_or(false) {
             continue;
