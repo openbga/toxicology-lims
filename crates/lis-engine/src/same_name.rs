@@ -43,7 +43,10 @@ mod tests {
     #[test]
     fn later_names_keep_the_original_name_and_add_the_time() {
         let name = candidate("order.hl7", 100);
-        assert!(name.starts_with("order-20") && name.ends_with(".hl7"), "{name}");
+        assert!(
+            name.starts_with("order-20") && name.ends_with(".hl7"),
+            "{name}"
+        );
         assert_eq!(name.len(), "order-20261124-103512.hl7".len());
         assert!(candidate("order.hl7", 105).ends_with("-5.hl7"));
     }

@@ -192,7 +192,14 @@ mod tests {
             );
         }
         assert_eq!(fs::read_dir(&folder).unwrap().count(), 150);
-        let later = moved.iter().filter(|path| path.contains("order-20")).count();
+        // A numbered name is short (`order-20.hl7`); a dated one adds `-YYYYMMDD-HHMMSS`.
+        let later = moved
+            .iter()
+            .filter(|path| {
+                let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+                name.len() > "order-99.hl7".len()
+            })
+            .count();
         assert_eq!(later, 50, "from the 101st file the date and time are used");
     }
 }
