@@ -18,15 +18,18 @@ pub(crate) mod names;
 pub(crate) mod performing_site;
 pub(crate) mod prep;
 pub(crate) mod qc;
+pub(crate) mod run_list;
 
 pub(crate) use lot_corrections::{CORRECT_LOT, LOT_HISTORY};
 pub(crate) use prep::{CREATE_PREP_BATCH, RECORD_PREP_STEP};
+pub use run_list::{CountRunsInput, ListRunsInput};
+pub(crate) use run_list::{COUNT_RUNS, LIST_RUNS};
 
 use lis_analytical::{
     AddPatientPositionInput, AddQcPositionInput, AnalyticalError, ApproveSourceInput,
     CloseRunInput, CreateRunInput, FailExecutionInput, InstrumentReadinessView, LotView,
-    RegisterLotInput, RegisterSourceInput, RunDetail, RunId, RunState, RunSummary,
-    SourceRegistrationView, WithdrawLotInput, WorklistEntry, actions,
+    RegisterLotInput, RegisterSourceInput, RunDetail, RunId, SourceRegistrationView,
+    WithdrawLotInput, WorklistEntry, actions,
 };
 use lis_audit::AuditDetail;
 use lis_catalog::MethodVersionId;
@@ -79,8 +82,6 @@ pub(crate) const CREATE_RUN: CommandSpec =
 // reach QC review through them, so any signed-in user may read them; each
 // read is audited.
 pub(crate) const GET_RUN: CommandSpec = spec("get_run", "analytical.get_run", Access::Session);
-pub(crate) const LIST_RUNS: CommandSpec =
-    spec("list_runs", "analytical.list_runs", Access::Session);
 pub(crate) const ADD_PATIENT_POSITION: CommandSpec = spec(
     "add_patient_position",
     actions::ADD_PATIENT_POSITION,
@@ -129,33 +130,6 @@ pub struct ListWorklistInput {
 pub struct GetRunInput {
     /// The run.
     pub run_id: RunId,
-}
-
-/// Input of `list_runs`.
-#[derive(Debug, Clone, Copy, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export)]
-pub struct ListRunsInput {
-    /// Only runs in this state.
-    #[serde(default)]
-    #[ts(optional)]
-    pub state: Option<RunState>,
-    /// Only runs of this instrument.
-    #[serde(default)]
-    #[ts(optional)]
-    pub instrument_id: Option<InstrumentId>,
-    /// Frozen method filter used for repeat placement.
-    #[serde(default)]
-    #[ts(optional = nullable)]
-    pub method_version_id: Option<MethodVersionId>,
-    /// Last row of the previous stable page.
-    #[serde(default)]
-    #[ts(optional = nullable)]
-    pub after_run_id: Option<RunId>,
-    /// Page size (1–500); omitted preserves the historical 500-row request.
-    #[serde(default)]
-    #[ts(optional = nullable)]
-    pub limit: Option<u32>,
 }
 
 domain_error!(
@@ -315,26 +289,6 @@ impl Engine {
                 },
                 |run| run_access(GET_RUN.action, run),
             )
-            .await
-        })
-        .await
-    }
-
-    /// `list_runs`.
-    pub async fn list_runs(&self, input: ListRunsInput) -> Result<Vec<RunSummary>, CommandError> {
-        self.run(&LIST_RUNS, |call| async move {
-            self.read(&call, move |conn| {
-                lis_analytical::list_runs_page(
-                    conn,
-                    lis_analytical::ListRunsPageInput {
-                        state: input.state,
-                        instrument_id: input.instrument_id,
-                        method_version_id: input.method_version_id,
-                        after_run_id: input.after_run_id,
-                        limit: input.limit.unwrap_or(500),
-                    },
-                )
-            })
             .await
         })
         .await

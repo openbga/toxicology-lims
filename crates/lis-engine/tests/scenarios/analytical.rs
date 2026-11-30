@@ -19,9 +19,9 @@ use lis_catalog::{
 use lis_core::{CommandError, ErrorCode, InstrumentId, UserId};
 use lis_engine::{
     AddPatientPositionInput, AddQcPositionInput, ApproveSourceInput, AssessQcInput,
-    CloseDeviationInput, CloseRunInput, CreatePrepBatchInput, CreateRunInput, DeviationTarget,
-    Engine, FailExecutionInput, GetRunInput, GetRunQcInput, ListLotsInput, ListRunsInput,
-    ListSourceRegistrationsInput, ListWorklistInput, OpenDeviationInput, RecordPrepStepInput,
+    CloseDeviationInput, CloseRunInput, CountRunsInput, CreatePrepBatchInput, CreateRunInput,
+    DeviationTarget, Engine, FailExecutionInput, GetRunInput, GetRunQcInput, ListLotsInput,
+    ListRunsInput, ListSourceRegistrationsInput, ListWorklistInput, OpenDeviationInput, RecordPrepStepInput,
     RegisterInstrument, RegisterLotInput, RegisterSourceInput, SetInstrumentStatusInput,
     WithdrawLotInput,
 };
@@ -134,10 +134,20 @@ async fn run_call(engine: &Engine, name: &str) -> Option<Result<(), CommandError
         "list_runs" => engine
             .list_runs(ListRunsInput {
                 method_version_id: None,
+                method_code: None,
+                search: None,
                 after_run_id: None,
                 limit: None,
                 state: None,
                 instrument_id: None,
+            })
+            .await
+            .map(drop),
+        "count_runs" => engine
+            .count_runs(CountRunsInput {
+                instrument_id: None,
+                method_code: None,
+                search: None,
             })
             .await
             .map(drop),

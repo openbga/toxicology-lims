@@ -129,3 +129,18 @@ fn pending_beyond_five_hundred_newer_runs_is_still_reachable() {
     }
     assert!(pending(&f, sample.execution_id));
 }
+
+#[test]
+fn run_result_counts_follow_the_runs_imports_and_their_review() {
+    let f = fixture();
+    let run = f.run;
+    let counts = move |f: &Fixture| f.read(move |conn| lis_results::run_result_counts(conn, run));
+    let before = counts(&f);
+    assert_eq!((before.imported_at, before.total), (None, 0));
+    let sample = f.sample();
+    f.import(&[row(&sample.label, "Unknown", "Morphine", "30", UNIT, "1")]);
+    let after = counts(&f);
+    assert!(after.imported_at.is_some());
+    assert_eq!(after.approved, 0);
+    assert_eq!(after.waiting, after.total);
+}

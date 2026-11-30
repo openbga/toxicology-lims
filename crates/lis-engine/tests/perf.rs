@@ -589,6 +589,8 @@ impl Perf {
             state: None,
             instrument_id: Some(self.lab.instrument),
             method_version_id: None,
+            method_code: None,
+            search: None,
             after_run_id: None,
             limit: None,
         };

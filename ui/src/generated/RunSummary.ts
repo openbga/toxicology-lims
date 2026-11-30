@@ -14,6 +14,10 @@ runId: string,
  */
 instrumentId: string, 
 /**
+ * The instrument's name.
+ */
+instrumentName: string, 
+/**
  * The method version.
  */
 methodVersionId: string, 
@@ -28,4 +32,80 @@ createdAt: string,
 /**
  * How many positions it has.
  */
-positionCount: number, };
+positionCount: number, 
+/**
+ * The method.
+ */
+methodId: string, 
+/**
+ * The method's code.
+ */
+methodCode: string, 
+/**
+ * The method version's number.
+ */
+methodVersion: number, 
+/**
+ * Who created it, as a user ID.
+ */
+createdBy: string, 
+/**
+ * That person's current name; the engine fills it on every response.
+ */
+createdByDisplay: string | null, 
+/**
+ * When it was closed, if it is closed.
+ */
+closedAt: string | null, 
+/**
+ * Optimistic-concurrency revision, for closing the run from the list.
+ */
+revision: number, 
+/**
+ * Patient positions.
+ */
+patientCount: number, 
+/**
+ * Control positions.
+ */
+controlCount: number, 
+/**
+ * Calibrator positions.
+ */
+calibratorCount: number, 
+/**
+ * Blank positions.
+ */
+blankCount: number, 
+/**
+ * How many analytes the method version measures: what run QC assesses.
+ */
+qcAnalyteCount: number, 
+/**
+ * Analytes whose current QC assessment on this run accepts the run.
+ */
+qcAcceptedCount: number, 
+/**
+ * Analytes whose current QC assessment on this run rejects the run.
+ */
+qcRejectedCount: number, 
+/**
+ * When results were last imported for the run; the engine fills the result facts.
+ */
+resultsImportedAt: string | null, 
+/**
+ * Current results taken from the run's imports.
+ */
+resultCount: number, 
+/**
+ * Of those, results whose current revision a technical review approved.
+ */
+resultsApprovedCount: number, 
+/**
+ * Of those, results whose current revision no technical review has decided yet.
+ */
+resultsWaitingCount: number, 
+/**
+ * Engine-computed actions the UI may offer on the row.
+ */
+allowedActions: Array<string>, };

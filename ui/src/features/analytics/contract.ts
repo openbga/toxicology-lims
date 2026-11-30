@@ -28,6 +28,8 @@ export const LIST_INSTRUMENTS = "list_instruments";
 export const LIST_WORKLIST = "list_worklist";
 /** `list_runs({input:{state?}}) → RunSummary[]` (`perform_analysis`). */
 export const LIST_RUNS = "list_runs";
+/** `count_runs({input:{instrumentId?, methodCode?, search?}}) → RunCounts` (signed in). */
+export const COUNT_RUNS = "count_runs";
 /** `get_run({input:{runId}}) → RunDetail` (`perform_analysis`). */
 export const GET_RUN = "get_run";
 export const LIST_PREP_BATCHES = "list_prep_batches";
@@ -68,7 +70,7 @@ export const SOURCE_QUERIES: readonly CommandName[] = [
   LIST_INSTRUMENT_READINESS,
 ];
 export const LOT_QUERIES: readonly CommandName[] = [LIST_LOTS, GET_RUN];
-export const RUN_QUERIES: readonly CommandName[] = [GET_RUN, LIST_RUNS, LIST_WORKLIST];
+export const RUN_QUERIES: readonly CommandName[] = [GET_RUN, LIST_RUNS, COUNT_RUNS, LIST_WORKLIST];
 export const QC_QUERIES: readonly CommandName[] = [GET_RUN_QC];
 export const RESULT_QUERIES: readonly CommandName[] = [GET_SPECIMEN_RESULTS, LIST_REVIEW_QUEUE];
 /** A reflex request changes the order, which the order screens show. */

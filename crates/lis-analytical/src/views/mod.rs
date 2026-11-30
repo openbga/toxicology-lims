@@ -257,6 +257,8 @@ pub struct RunSummary {
     pub run_id: RunId,
     /// The instrument.
     pub instrument_id: InstrumentId,
+    /// The instrument's name.
+    pub instrument_name: String,
     /// The method version.
     pub method_version_id: MethodVersionId,
     /// Open or closed.
@@ -266,6 +268,69 @@ pub struct RunSummary {
     /// How many positions it has.
     #[ts(type = "number")]
     pub position_count: i64,
+    /// The method.
+    pub method_id: String,
+    /// The method's code.
+    pub method_code: String,
+    /// The method version's number.
+    #[ts(type = "number")]
+    pub method_version: i64,
+    /// Who created it, as a user ID.
+    pub created_by: String,
+    /// That person's current name; the engine fills it on every response.
+    pub created_by_display: Option<String>,
+    /// When it was closed, if it is closed.
+    pub closed_at: Option<UtcTimestamp>,
+    /// Optimistic-concurrency revision, for closing the run from the list.
+    #[ts(type = "number")]
+    pub revision: i64,
+    /// Patient positions.
+    #[ts(type = "number")]
+    pub patient_count: i64,
+    /// Control positions.
+    #[ts(type = "number")]
+    pub control_count: i64,
+    /// Calibrator positions.
+    #[ts(type = "number")]
+    pub calibrator_count: i64,
+    /// Blank positions.
+    #[ts(type = "number")]
+    pub blank_count: i64,
+    /// How many analytes the method version measures: what run QC assesses.
+    #[ts(type = "number")]
+    pub qc_analyte_count: i64,
+    /// Analytes whose current QC assessment on this run accepts the run.
+    #[ts(type = "number")]
+    pub qc_accepted_count: i64,
+    /// Analytes whose current QC assessment on this run rejects the run.
+    #[ts(type = "number")]
+    pub qc_rejected_count: i64,
+    /// When results were last imported for the run; the engine fills the result facts.
+    pub results_imported_at: Option<UtcTimestamp>,
+    /// Current results taken from the run's imports.
+    #[ts(type = "number")]
+    pub result_count: i64,
+    /// Of those, results whose current revision a technical review approved.
+    #[ts(type = "number")]
+    pub results_approved_count: i64,
+    /// Of those, results whose current revision no technical review has decided yet.
+    #[ts(type = "number")]
+    pub results_waiting_count: i64,
+    /// Engine-computed actions the UI may offer on the row.
+    pub allowed_actions: Vec<String>,
+}
+
+/// How many runs are open and closed, under the list's other filters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct RunCounts {
+    /// Open runs.
+    #[ts(type = "number")]
+    pub open: i64,
+    /// Closed runs.
+    #[ts(type = "number")]
+    pub closed: i64,
 }
 
 /// A container with pending tests for a method version. No demographics.

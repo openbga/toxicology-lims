@@ -18,6 +18,15 @@ instrumentId?: string,
  */
 methodVersionId?: string | null, 
 /**
+ * Only runs of the method with this code, whatever the version.
+ */
+methodCode?: string | null, 
+/**
+ * Find text, matched anywhere in a method code, instrument name, container label or
+ * accession number, ignoring ASCII case.
+ */
+search?: string | null, 
+/**
  * Last row of the previous stable page.
  */
 afterRunId?: string | null, 

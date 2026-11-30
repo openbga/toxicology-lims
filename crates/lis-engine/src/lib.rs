@@ -124,14 +124,15 @@ pub use lis_specimens::{
 pub use commands::analytical::prep::GetPrepBatchInput;
 pub use commands::analytical::qc::GetRunQcInput;
 pub use commands::analytical::{
-    GetRunInput, ListLotsInput, ListRunsInput, ListSourceRegistrationsInput, ListWorklistInput,
+    CountRunsInput, GetRunInput, ListLotsInput, ListRunsInput, ListSourceRegistrationsInput,
+    ListWorklistInput,
 };
 pub use lis_analytical::{
     AddPatientPositionInput, AddQcPositionInput, ApproveSourceInput, AssessQcInput,
     CloseDeviationInput, CloseRunInput, CreatePrepBatchInput, CreateRunInput, DeviationTarget,
     DeviationView, FailExecutionInput, InstrumentReadinessView, LotView, OpenDeviationInput,
     PrepBatchView, QcAssessmentView, RecordPrepStepInput, RegisterLotInput, RegisterSourceInput,
-    RunDetail, RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView,
+    RunCounts, RunDetail, RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView,
     WithdrawLotInput, WorklistEntry,
 };
 pub use lis_analytical::{

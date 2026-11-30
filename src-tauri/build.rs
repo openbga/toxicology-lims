@@ -217,6 +217,7 @@ const APP_COMMANDS: &[&str] = &[
     "create_run",
     "get_run",
     "list_runs",
+    "count_runs",
     "add_patient_position",
     "add_qc_position",
     "fail_execution",

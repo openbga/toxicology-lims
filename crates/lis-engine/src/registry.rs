@@ -222,6 +222,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     crate::commands::analytical::CREATE_RUN,
     crate::commands::analytical::GET_RUN,
     crate::commands::analytical::LIST_RUNS,
+    crate::commands::analytical::COUNT_RUNS,
     crate::commands::analytical::ADD_PATIENT_POSITION,
     crate::commands::analytical::ADD_QC_POSITION,
     crate::commands::analytical::FAIL_EXECUTION,

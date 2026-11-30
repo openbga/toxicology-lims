@@ -319,6 +319,8 @@ fn run_cursor_reaches_equal_timestamp_records_without_duplicates() {
         state: Some(RunState::Open),
         instrument_id: Some(instrument),
         method_version_id: Some(method),
+        method_code: None,
+        search: None,
         after_run_id: after,
         limit: 2,
     };
@@ -337,4 +339,43 @@ fn run_cursor_reaches_equal_timestamp_records_without_duplicates() {
         last.iter().map(|r| r.run_id).collect::<Vec<_>>(),
         expected[2..]
     );
+}
+
+#[test]
+fn run_list_summarizes_positions_and_finds_by_text_method_and_counts_states() {
+    let f = fixture();
+    let run_id = f.open_run().run_id;
+    f.control(run_id, "P1");
+    let page = |search: Option<&str>, method_code: Option<&str>| lis_analytical::ListRunsPageInput {
+        state: None,
+        instrument_id: None,
+        method_version_id: None,
+        method_code: method_code.map(str::to_owned),
+        search: search.map(str::to_owned),
+        after_run_id: None,
+        limit: 10,
+    };
+    let rows = read(&f, move |conn| {
+        lis_analytical::list_runs_page(conn, page(None, None))
+    });
+    let row = &rows[0];
+    assert_eq!(row.run_id, run_id);
+    assert_eq!((row.position_count, row.control_count, row.patient_count), (1, 1, 0));
+    assert_eq!((row.qc_accepted_count, row.qc_rejected_count), (0, 0));
+    assert_eq!(row.closed_at, None);
+    assert_eq!(row.allowed_actions, ["close_run"]);
+    let by_label = read(&f, move |conn| {
+        lis_analytical::list_runs_page(conn, page(Some("qc-c-p1"), None))
+    });
+    assert_eq!(by_label.len(), 1);
+    let by_nothing = read(&f, move |conn| {
+        lis_analytical::list_runs_page(conn, page(Some("no-such-text"), None))
+    });
+    assert!(by_nothing.is_empty());
+    let other_method = read(&f, move |conn| {
+        lis_analytical::list_runs_page(conn, page(None, Some("no-such-method")))
+    });
+    assert!(other_method.is_empty());
+    let counted = read(&f, move |conn| lis_analytical::count_runs(conn, &page(None, None)));
+    assert_eq!((counted.open, counted.closed), (1, 0));
 }

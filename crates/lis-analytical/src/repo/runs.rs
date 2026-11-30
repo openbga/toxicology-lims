@@ -14,7 +14,7 @@ use crate::views::ExecutionView;
 
 mod listings;
 mod sites;
-pub(crate) use listings::{runs, runs_page};
+pub(crate) use listings::{run_counts, runs, runs_page};
 pub(crate) use sites::{insert_site_resolution, site_resolution};
 
 /// Facts pinned when a new run is created; lifecycle defaults are owned by storage.

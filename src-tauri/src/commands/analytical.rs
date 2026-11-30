@@ -6,13 +6,14 @@
 use lis_core::CommandError;
 use lis_engine::{
     AddPatientPositionInput, AddQcPositionInput, ApproveSourceInput, AssessQcInput,
-    CloseDeviationInput, CloseRunInput, CompletePrepBatchInput, CorrectLotInput,
+    CloseDeviationInput, CloseRunInput, CompletePrepBatchInput, CorrectLotInput, CountRunsInput,
     CreatePrepBatchInput, CreateRunInput, DeviationView, Engine, FailExecutionInput, GetRunInput,
     GetRunQcInput, InstrumentReadinessView, ListLotsInput, ListRunsInput,
     ListSourceRegistrationsInput, ListWorklistInput, LotHistoryEntry, LotHistoryInput, LotView,
     OpenDeviationInput, PrepBatchView, QcAssessmentView, QcConflictView, RecordPrepStepInput,
-    RegisterLotInput, RegisterSourceInput, ResolveQcConflictInput, RunDetail, RunQcView,
-    RunSummary, SetInstrumentStatusInput, SourceRegistrationView, WithdrawLotInput, WorklistEntry,
+    RegisterLotInput, RegisterSourceInput, ResolveQcConflictInput, RunCounts, RunDetail,
+    RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView, WithdrawLotInput,
+    WorklistEntry,
 };
 use tauri::State;
 
@@ -133,6 +134,14 @@ pub(crate) async fn list_runs(
     input: ListRunsInput,
 ) -> Result<Vec<RunSummary>, CommandError> {
     engine.list_runs(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn count_runs(
+    engine: State<'_, Engine>,
+    input: CountRunsInput,
+) -> Result<RunCounts, CommandError> {
+    engine.count_runs(input).await
 }
 
 #[tauri::command]

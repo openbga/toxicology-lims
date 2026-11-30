@@ -152,7 +152,9 @@ pub use queries::qc::get_run_qc;
 pub use queries::queues::{
     component_executions, get_deviation, open_deviations, qc_runs_work_queue, qc_work_queue,
 };
-pub use queries::runs::{ListRunsPageInput, get_run, list_runs, list_runs_page, run_created_at};
+pub use queries::runs::{
+    ListRunsPageInput, count_runs, get_run, list_runs, list_runs_page, run_created_at,
+};
 pub use queries::{
     active_registration, execution_components, execution_dilution_factor,
     execution_laboratory_profile, list_instrument_readiness, list_source_registrations,
@@ -164,8 +166,8 @@ pub use views::{
     LotHistoryEntry, LotView, PositionMatch, PositionRef, PrepBatchQcView, PrepBatchView,
     PrepStepView, QcAssessmentHistory, QcAssessmentView, QcConflictView, QcObservationView,
     QcRunWorkItem, QcWorkAnalyte, QcWorkItem, RegistrationSummary, RunDetail, RunPositionView,
-    RunQcAnalyteView, RunQcView, RunSummary, SourceRegistrationView, SourceTestCodeView,
-    WorklistEntry,
+    RunCounts, RunQcAnalyteView, RunQcView, RunSummary, SourceRegistrationView,
+    SourceTestCodeView, WorklistEntry,
 };
 
 /// Forward-only migrations, numbered from `0001` (coding standards).

@@ -225,6 +225,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         analytical::create_run,
         analytical::get_run,
         analytical::list_runs,
+        analytical::count_runs,
         analytical::add_patient_position,
         analytical::add_qc_position,
         analytical::fail_execution,
