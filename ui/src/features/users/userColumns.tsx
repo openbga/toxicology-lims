@@ -57,7 +57,7 @@ function None({ meaning }: { meaning: string }) {
 }
 
 /** When a lock ends, as `14:15` for today and `1 Dec 14:15` for another day. */
-export function useLockEnd(): (lockedUntil: string) => string {
+function useLockEnd(): (lockedUntil: string) => string {
   const zone = useContext(LabTimeZoneContext);
   return (lockedUntil) => formatShortReceived(lockedUntil, zone, new Date()).replace(/^today /, "");
 }

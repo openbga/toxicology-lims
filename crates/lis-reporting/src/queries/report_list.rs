@@ -103,7 +103,7 @@ pub struct ReportCounts {
 }
 
 /// How far a report's delivery has come, counted like the report page's "Handed off X of Y".
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct ReportDelivery {
@@ -348,22 +348,17 @@ fn summary(
 /// Obligations not closed, how many were handed off, and the first blocked one's reason, as
 /// the report page's delivery count takes them.
 fn delivery_of(conn: &Connection, report_id: ReportId) -> Result<ReportDelivery, ReportingError> {
-    let obligations = obligation_views(conn, report_id)?;
-    let owed = obligations
-        .iter()
-        .filter(|obligation| obligation.status.code != ObligationStatus::Closed);
-    let mut delivery = ReportDelivery {
-        owed: 0,
-        handed_off: 0,
-        blocked: None,
-    };
-    for obligation in owed {
+    let mut delivery = ReportDelivery::default();
+    for obligation in obligation_views(conn, report_id)? {
+        let code = obligation.status.code;
+        if code == ObligationStatus::Closed {
+            continue;
+        }
         delivery.owed += 1;
-        if obligation.status.code == ObligationStatus::HandedOff {
+        if code == ObligationStatus::HandedOff {
             delivery.handed_off += 1;
-        } else if obligation.status.code == ObligationStatus::Blocked && delivery.blocked.is_none()
-        {
-            delivery.blocked = Some(obligation.status.short_label.clone());
+        } else if code == ObligationStatus::Blocked && delivery.blocked.is_none() {
+            delivery.blocked = Some(obligation.status.short_label);
         }
     }
     Ok(delivery)

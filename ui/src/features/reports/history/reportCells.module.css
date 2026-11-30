@@ -6,17 +6,15 @@
 }
 
 .line {
-  display: block;
+  composes: line from "../../analytics/runs/runCells.module.css";
 }
 
 .detail {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  composes: detail from "../../analytics/runs/runCells.module.css";
 }
 
 .none {
-  color: var(--color-text-muted);
+  composes: none from "../../analytics/runs/runCells.module.css";
 }
 
 /* Badges that share a cell sit one under the other. */
