@@ -622,7 +622,7 @@ describe("SpecimenResultsPage (REQ-RES-001, REQ-RES-005)", {
     const { user } = renderPage({ record_validity_assessment: record });
     await user.click(await screen.findByRole("button", { name: "Record validity assessment" }));
     const dialog = await screen.findByRole("dialog");
-    await chooseWithKeyboard(user, /Validity policy$/, "Policy version 1");
+    await chooseWithKeyboard(user, /Validity policy$/, "urine – policy version 1");
     await screen.findByRole("button", { name: /Category$/ });
     await chooseWithKeyboard(user, /Category$/, "Within expected range");
     await user.click(
@@ -640,6 +640,43 @@ describe("SpecimenResultsPage (REQ-RES-001, REQ-RES-005)", {
         reason: null,
       },
     });
+  });
+
+  it("disables Record validity assessment, with the reason, when the tests have no validity checks", async () => {
+    renderPage({ get_specimen_results: () => ({ ...RESULTS, validityRequired: false }) });
+    const button = await screen.findByRole("button", { name: "Record validity assessment" });
+    expect(button.hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByText("These tests include no validity checks, so there is nothing to assess."),
+    ).toBeTruthy();
+  });
+
+  it("explains a specimen type with no approved validity policy, with a link to it", async () => {
+    const { user } = renderPage({
+      list_validity_policies: () => [{ ...POLICY, status: "draft" }],
+    });
+    await user.click(await screen.findByRole("button", { name: "Record validity assessment" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/has no approved validity policy/)).toBeTruthy();
+    const link = within(dialog).getByRole("link", { name: "Specimen types" });
+    expect(link.getAttribute("href")).toBe("/configuration/specimen-types");
+    expect(within(dialog).getByRole("button", { name: "Record assessment" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("explains a specimen with no validity result to rely on", async () => {
+    const { user } = renderPage({
+      get_specimen_results: () => ({
+        ...RESULTS,
+        lines: RESULTS.lines.filter((line) => line.purpose !== "validity"),
+      }),
+    });
+    await user.click(await screen.findByRole("button", { name: "Record validity assessment" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/no current validity results to rely on/)).toBeTruthy();
+    expect(within(dialog).queryByRole("group", { name: /Validity results relied on/ })).toBeNull();
   });
 
   it("offers no review without the engine's permission", async () => {

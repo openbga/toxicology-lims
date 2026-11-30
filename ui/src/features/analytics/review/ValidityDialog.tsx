@@ -1,4 +1,5 @@
 import { useFormContext, useWatch } from "react-hook-form";
+import { Link } from "react-router";
 import { CheckList, ChoiceInput, TextInput } from "@/components/FormFields";
 import type { CatalogVersionSummary } from "@/generated/CatalogVersionSummary";
 import type { RecordValidityAssessmentInput } from "@/generated/RecordValidityAssessmentInput";
@@ -30,6 +31,11 @@ export function ValidityDialog({
   onClose: () => void;
 }) {
   const current = results.currentValidity;
+  const policies = useCommandQuery<CatalogVersionSummary[]>(LIST_VALIDITY_POLICIES, {
+    input: { specimenTypeCode: results.specimenTypeCode },
+  });
+  const approved = (policies.data ?? []).filter((policy) => policy.status === "approved");
+  const noPolicy = policies.data !== undefined && approved.length === 0;
   const evidence = results.lines.flatMap((line) =>
     line.purpose === "validity" && line.current
       ? [
@@ -59,17 +65,33 @@ export function ValidityDialog({
         supersedesId: current?.assessmentId ?? null,
         reason: optionalText(values.reason),
       })}
+      canSubmit={() => !noPolicy && evidence.length > 0}
       successTitle="Validity assessment recorded"
       onClose={onClose}
     >
-      <PolicyChoice specimenTypeCode={results.specimenTypeCode} />
+      {noPolicy ? (
+        <p role="alert">
+          {results.specimenTypeCode} has no approved validity policy, so an assessment cannot be
+          recorded. Approve a policy version on the{" "}
+          <Link to="/configuration/specimen-types">Specimen types</Link> page first.
+        </p>
+      ) : (
+        <PolicyChoice specimenTypeCode={results.specimenTypeCode} approved={approved} />
+      )}
       <CategoryChoice />
-      <CheckList
-        name="evidenceRevisionIds"
-        legend="Validity results relied on"
-        options={evidence}
-        requiredMessage="Choose the validity results this assessment rests on."
-      />
+      {evidence.length === 0 ? (
+        <p role="alert">
+          This specimen has no current validity results to rely on, so an assessment cannot be
+          recorded yet.
+        </p>
+      ) : (
+        <CheckList
+          name="evidenceRevisionIds"
+          legend="Validity results relied on"
+          options={evidence}
+          requiredMessage="Choose the validity results this assessment rests on."
+        />
+      )}
       <TextInput
         name="reason"
         label="Reason"
@@ -80,13 +102,17 @@ export function ValidityDialog({
   );
 }
 
-function PolicyChoice({ specimenTypeCode }: { specimenTypeCode: string }) {
-  const policies = useCommandQuery<CatalogVersionSummary[]>(LIST_VALIDITY_POLICIES, {
-    input: { specimenTypeCode },
-  });
-  const options = (policies.data ?? [])
-    .filter((policy) => policy.status === "approved")
-    .map((policy) => ({ id: policy.id, label: `Policy version ${policy.version}` }));
+function PolicyChoice({
+  specimenTypeCode,
+  approved,
+}: {
+  specimenTypeCode: string;
+  approved: CatalogVersionSummary[];
+}) {
+  const options = approved.map((policy) => ({
+    id: policy.id,
+    label: `${specimenTypeCode} – policy version ${policy.version}`,
+  }));
   return (
     <ChoiceInput
       name="policyVersionId"

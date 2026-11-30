@@ -21,13 +21,17 @@ export function ValiditySection({ results }: { results: SpecimenResults }) {
   return (
     <Section
       title="Specimen validity"
-      actions={<Button onPress={() => setAssessing(true)}>Record validity assessment</Button>}
+      actions={
+        <Button isDisabled={!results.validityRequired} onPress={() => setAssessing(true)}>
+          Record validity assessment
+        </Button>
+      }
     >
       {isAssessing && <ValidityDialog results={results} onClose={() => setAssessing(false)} />}
       <p>
         {results.validityRequired
           ? "These tests include validity checks: an assessment is needed before review."
-          : "These tests include no validity checks."}
+          : "These tests include no validity checks, so there is nothing to assess."}
       </p>
       <AssessmentHistory
         current={results.currentValidity}
