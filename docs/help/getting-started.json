@@ -27,7 +27,8 @@
         "A dropdown in a form can be emptied again once a value is chosen: point at its arrow, which turns into an X, and click the X. With the keyboard, the X shows while the field has focus; Tab reaches it, or press Delete or Backspace on the field. The field shows Select… again and its list stays closed. A required field then asks to be chosen when you save. Dropdowns that filter a list have no X; choose their All or default option instead.",
         "The application window opens maximized the first time. After that it opens as you closed it: maximized, or with the same size and position. If it was closed on a monitor that is no longer connected, it opens centred on the main monitor, made smaller if needed to fit. The window state is kept for this computer only and holds no patient information.",
         "Long dialogs open wider and group their fields under titled sections, with short fields side by side. The dialog title stays at the top and its Save and Cancel buttons stay at the bottom while the fields scroll. On a narrow window the fields fall back to one column.",
-        "Right-clicking shows no browser menu anywhere in the window, so nothing offers to open a link in a new window, copy an internal address or save a page to disk. Text fields keep their usual Cut, Copy and Paste menu.",
+        "Pages open in tabs above the page, in the same window and session. Each tab keeps its own page, filters, scroll position and typed input while you work in another tab. A normal click on a link opens the page in the tab you are in. To open it in a new tab, hold Ctrl (Command on a Mac) while you click, click it with the middle mouse button, or right-click it and choose Open in new tab. Choose + beside the tabs, or press Ctrl+T, for a new tab on Work queues. Right-click a tab for New tab, Duplicate tab (the same page and filters), Close tab, Close other tabs (keeps the tab you right-clicked) and Close tabs to the right. Ctrl+W closes the tab you are in; Ctrl+Tab and Ctrl+Shift+Tab move to the next and previous tab. At most 10 tabs can be open; the count shows beside the tabs and + is unavailable at 10. A dot on a tab means it holds typed input that is not saved; closing that tab, alone or with Close other tabs or Close tabs to the right, first asks Close tab without saving?. Closing the last tab opens a new one on Work queues, so the window always has a page. Signing out, or signing in as someone else, closes all tabs. Locking keeps the same person's tabs; after Unlock each tab loads its page again, and pages whose viewing is recorded in the audit trail are recorded again. Typed input in a tab is not kept through a lock.",
+        "Right-clicking shows no browser menu anywhere in the window, so nothing offers to open a link in a new window, copy an internal address or save a page to disk. A link offers the application’s Open in new tab, a tab offers its own menu, and text fields keep their usual Cut, Copy and Paste menu. A right-click on a table row keeps the row’s actions menu.",
         "This help describes the software. Follow your laboratory’s approved procedures for laboratory decisions. A page guide does not supply clinical interpretations, assay settings or authorization to perform a task."
       ]
     },
@@ -138,6 +139,30 @@
           "does": "Sets the navigation to its narrowest width, its first-start width or its widest width.",
           "availableWhen": "The navigation is expanded. Use the … button at the top of the navigation.",
           "result": "The navigation changes width at once and the chosen option is checked. The choice is remembered on this computer. Dragging the right edge or using the arrow keys on it sets any width in between and checks no option."
+        },
+        {
+          "name": "New tab (+, Ctrl+T)",
+          "does": "Opens a new tab on Work queues, after the last tab, and shows it.",
+          "availableWhen": "Fewer than 10 tabs are open; at 10 the + button is unavailable and Ctrl+T shows a notice.",
+          "result": "The tab you left keeps its page, filters, scroll position and typed input."
+        },
+        {
+          "name": "Open in new tab",
+          "does": "Opens a link’s page in a new tab beside the tab you are in, instead of replacing the page you are on.",
+          "availableWhen": "Right-click an application link and choose Open in new tab, hold Ctrl (Command on a Mac) while you click it, or click it with the middle mouse button. Fewer than 10 tabs are open. Links inside table rows open in a new tab with Ctrl+click or the middle button; a right-click there opens the row’s actions.",
+          "result": "The new tab is shown. The earlier tab stays as it was."
+        },
+        {
+          "name": "Tab menu (right-click a tab, or Shift+F10 on a focused tab)",
+          "does": "Offers New tab, Duplicate tab (a new tab on the same page and filters, without typed input), Close tab (Ctrl+W), Close other tabs (keeps only the tab you right-clicked) and Close tabs to the right.",
+          "availableWhen": "Duplicate tab and New tab need fewer than 10 tabs; Close other tabs needs two or more; Close tabs to the right needs a tab to the right.",
+          "result": "If any tab to be closed has typed input that is not saved (shown by a dot on the tab), Close tab without saving? asks first; Cancel keeps every tab. Closing the last tab opens a new tab on Work queues."
+        },
+        {
+          "name": "Move between tabs (Ctrl+Tab, Ctrl+Shift+Tab)",
+          "does": "Shows the next or the previous tab, going round from the last to the first.",
+          "availableWhen": "Two or more tabs are open. With a tab focused, the arrow keys, Home and End also move between tabs, and Delete closes the focused tab.",
+          "result": "The tab’s page appears as you left it."
         },
         {
           "name": "Escape",

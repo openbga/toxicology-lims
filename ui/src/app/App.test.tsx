@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { createMemoryRouter, matchRoutes, RouterProvider } from "react-router";
+import { matchRoutes } from "react-router";
 import { describe, expect, it } from "vitest";
 import { TEST_SESSION } from "@/features/auth/testSession";
 import { changeGroups, entryKey, groupEntries, readSeen } from "@/features/whats-new/changelog";
@@ -9,7 +9,7 @@ import { renderWithProviders } from "@/lib/test/render";
 import { detailScreens } from "./detailScreens";
 import { LAB_PROFILE, LISTENER, renderApp } from "./frameTestData";
 import { navigation } from "./navigation";
-import { routes } from "./routes";
+import { SessionRoot } from "./SessionRoot";
 
 describe("App frame", () => {
   it("lands on the work queues after sign-in, with the top bar and the navigation", async () => {
@@ -135,9 +135,7 @@ describe("App frame", () => {
       setup_status: () => ({ needsAdministrator: false }),
       list_listener_status: () => [LISTENER],
     });
-    renderWithProviders(
-      <RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/orders"] })} />,
-    );
+    renderWithProviders(<SessionRoot initialPath="/orders" />);
     expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeTruthy();
     const analyzers = await screen.findByRole("region", { name: "Analyzers" });
     expect(await within(analyzers).findByText("1 analyzer: 1 receiving")).toBeTruthy();

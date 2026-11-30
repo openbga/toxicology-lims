@@ -146,12 +146,15 @@
   font-size: var(--font-size-sm);
 }
 
-/* Positioned, so visually hidden inputs inside stay in its scroll area and never stretch the window. */
+/* The tab bar above and, below it, each tab's page, which scrolls on its own (`.panel` in
+   `tabs/TabBar.module.css`). */
 .main {
   position: relative;
   grid-area: main;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 /* Focus lands here only from the skip link; the next Tab continues inside the screen. */

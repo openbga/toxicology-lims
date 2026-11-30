@@ -5,7 +5,7 @@ const EDITABLE =
   'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]), textarea, [contenteditable]:not([contenteditable="false"])';
 
 /** Whether a right click on `target` is on a text field, where the field's own menu is useful. */
-export function isTextField(target: EventTarget | null): boolean {
+function isTextField(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(EDITABLE) !== null;
 }
 
