@@ -32,13 +32,10 @@ export function AuditTrailPage() {
   // The engine sends the actions, record types and users to offer on every event.
   const first = events.data?.pages[0]?.[0];
   const apply = (next: AuditFilter) => setParams(paramsFromFilter(next));
-  // A record picked in Find also chooses its record type; clearing Find keeps the type.
+  // A record picked in Find also chooses its record type; clearing the pick clears both, so the
+  // next search is not limited to that type.
   const find = (record: PickedRecord | undefined) =>
-    apply({
-      ...filter,
-      recordType: record?.recordType ?? filter.recordType,
-      recordId: record?.recordId,
-    });
+    apply({ ...filter, recordType: record?.recordType, recordId: record?.recordId });
   const pickedLabel = filter.recordId
     ? events.data?.pages[0]?.find((event) => event.recordId === filter.recordId)?.recordLabel
     : undefined;
