@@ -2,7 +2,7 @@
   "id": "report-history",
   "title": "Reports and revisions",
   "summary": "Inspect issued reports, preserved revisions, delivery history and post-release work.",
-  "reviewedOn": "2026-11-18",
+  "reviewedOn": "2026-11-30",
   "routes": ["/reports", "/reports/:reportId/:tab?", "/reports/revisions/:revisionId"],
   "sections": [
     {
@@ -94,56 +94,84 @@
     "ui/src/lib/securityKeyAuthenticationField.tsx",
     "ui/src/lib/securityKeyPrompt.tsx",
     "ui/src/lib/commands.ts",
-    "crates/lis-auth/src/key_proofs.rs"
+    "crates/lis-auth/src/key_proofs.rs",
+    "ui/src/features/reports/history/reportColumns.tsx",
+    "ui/src/features/reports/history/reportList.ts",
+    "ui/src/lib/TestsTooltip.tsx",
+    "crates/lis-reporting/src/queries/report_list.rs"
   ],
   "pages": [
     {
       "title": "Reports",
       "routes": ["/reports"],
-      "purpose": "Find released reports and identify their latest revision, completeness and availability.",
-      "access": "Requires report-delivery authority or quality-management authority.",
+      "purpose": "Find released reports by patient, client, accession or test, see which are not yet delivered or have impact to assess, and act on a report without opening it.",
+      "access": "Requires report-delivery authority or quality-management authority. The list names the patient, so every listing and count is recorded in the audit trail.",
       "fields": [
         {
-          "name": "Find by report or accession number",
-          "meaning": "Finds reports whose report number or accession number contains the entered text.",
-          "values": "Any part of a report number (for example DEMO-UR) or of an accession number (for example A26000015); upper and lower case match alike. The placeholder reads Report or accession number.",
-          "rules": "Optional; leading and trailing spaces are ignored and blank shows all reports matching Show. The list loads after a short pause in typing or on Enter. Patient names and other patient details are not searched."
+          "name": "Find reports by patient, client, accession, report number or test",
+          "meaning": "Finds reports by what a person remembers about them.",
+          "values": "Any part of a report number (for example DEMO-UR), an accession number (A26000015) or the name or code of an ordered test or panel; or the start of a patient's name or identifier, a patient's exact birth date, or the client's name. Upper and lower case match alike.",
+          "rules": "Optional; leading and trailing spaces are ignored and blank shows all reports matching Show. The list loads after a short pause in typing or on Enter. The text is sent to the engine, which searches every report, not only the loaded ones. A short fragment such as 260 can match many reports."
         },
         {
           "name": "Show",
-          "meaning": "Limits the report directory.",
-          "values": "All reports, Partial reports, Withdrawn reports.",
-          "rules": "Defaults to All reports; selection and search stay in the address."
+          "meaning": "Limits the report directory and says how many reports each choice holds.",
+          "values": "All reports, Current reports, Not yet delivered, Partial reports, Withdrawn reports, each followed by its count in brackets. Not yet delivered means a current report with a delivery obligation that no hand-off has met yet.",
+          "rules": "Defaults to All reports; the counts follow the find text, not the Show choice. Selection and search stay in the address."
         },
         {
-          "name": "Report / Accession",
-          "meaning": "Identifies the issued report and received material.",
-          "values": "Report and accession numbers.",
-          "rules": "Read-only; open the report to see patient identity."
+          "name": "Report",
+          "meaning": "Identifies the issued report and, under it, the received material.",
+          "values": "Report number, with the accession number under it.",
+          "rules": "Read-only; supplied by the current record. The row opens the report."
         },
         {
-          "name": "Latest revision",
-          "meaning": "Shows the latest issued revision number.",
-          "values": "Positive sequential number.",
+          "name": "Patient",
+          "meaning": "Names the patient the report is about, as the Orders list does.",
+          "values": "Family and given names, with the birth date and each identifier (such as MR HL7-00001) under the name.",
+          "rules": "Read-only; supplied by the patient record. Only people with report authority see it."
+        },
+        {
+          "name": "Client",
+          "meaning": "Names the ordering client.",
+          "values": "Client organization name.",
+          "rules": "Read-only; taken from the order."
+        },
+        {
+          "name": "Tests",
+          "meaning": "Names the tests or panels ordered.",
+          "values": "The first test or panel by name; with several, “+2 more” after it. Hovering “+2 more” or focusing the cell lists every test or panel ordered with its code, identical ones once with their count.",
+          "rules": "Read-only; taken from the order's items in request order, whatever their later state."
+        },
+        {
+          "name": "Revision",
+          "meaning": "Shows the latest issued revision number and what it is.",
+          "values": "“1 · Initial report”, “2 · Correction” or “2 · Supplement”.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Availability",
-          "meaning": "Distinguishes current from historical or withdrawn content.",
-          "values": "Current (green badge): the revision to rely on. Superseded (gray badge): a later revision replaced it. Withdrawn (red-tinted badge): the report must no longer be relied on.",
-          "rules": "Read-only; an earlier readable revision may be superseded."
+          "meaning": "Distinguishes current from withdrawn content, and flags impact still to assess.",
+          "values": "Current (green badge): the revision to rely on. Withdrawn (red-tinted badge): the report must no longer be relied on. “Impact to assess” (yellow badge, under Current): the current revision has open impact after release.",
+          "rules": "Read-only; open impact is computed from the stored results and cleared by recording an impact assessment on the report."
         },
         {
           "name": "Completeness",
-          "meaning": "States whether expected reporting is complete.",
-          "values": "Final or Partial.",
+          "meaning": "Shows Partial only when expected reporting is not complete.",
+          "values": "Partial (yellow badge), or empty for a Final report.",
           "rules": "Read-only; inspect unreported tests on a Partial report."
+        },
+        {
+          "name": "Delivery",
+          "meaning": "Says how far delivery of the report has come, counted as on the report page.",
+          "values": "“1 of 1 handed off” (green) once every delivery obligation still owed has a hand-off; “0 of 1 handed off” (yellow) until then; a red reason such as “Blocked: destination reported wrong” when an obligation cannot be used; a dash when nothing is owed, such as a withdrawn report.",
+          "rules": "Read-only. “Handed off” is staff attestation, never proof of receipt."
         },
         {
           "name": "Released",
           "meaning": "Dates the latest release.",
-          "values": "Recorded date/time.",
-          "rules": "Read-only; the directory is initially ordered latest release first."
+          "values": "Short time (today, yesterday or the date); hover for the full time and zone.",
+          "rules": "Read-only; the time zone is named once in the column header. The directory is initially ordered latest release first."
         },
         {
           "name": "Report count",
@@ -156,8 +184,38 @@
         {
           "name": "Open report row",
           "does": "Opens the report’s revisions and operational history.",
-          "availableWhen": "A report is loaded.",
+          "availableWhen": "A report is loaded; click the row or press Enter on it.",
           "result": "Shows patient identity, delivery obligations, exports, impact and incidents."
+        },
+        {
+          "name": "Row menu: Open",
+          "does": "Opens the report, like the row.",
+          "availableWhen": "Always, on every row.",
+          "result": "Opens the report with Previous and Next through the current list order."
+        },
+        {
+          "name": "Row menu: Export PDF (current revision)",
+          "does": "Opens the export dialog for the revision to rely on.",
+          "availableWhen": "The report is current and your account has report-delivery authority.",
+          "result": "Saves the issued PDF to the Downloads folder after you choose a purpose. An export is recorded and is not a delivery."
+        },
+        {
+          "name": "Row menu: Open report workspace",
+          "does": "Opens the specimen's report workspace to prepare the next revision.",
+          "availableWhen": "Your account may release reports and the report is not withdrawn.",
+          "result": "Shows the workspace's candidates and gates."
+        },
+        {
+          "name": "Row menu: View delivery",
+          "does": "Opens the report's Delivery tab.",
+          "availableWhen": "Always, on every row.",
+          "result": "Shows each obligation, its status and attempts."
+        },
+        {
+          "name": "Row menu: View in audit trail",
+          "does": "Opens the audit trail filtered to this report.",
+          "availableWhen": "Your account may view the audit trail.",
+          "result": "Shows the report's audit records."
         },
         {
           "name": "Load older reports",
@@ -172,25 +230,27 @@
           "result": "Restores the unfiltered directory."
         },
         {
-          "name": "Find by report or accession number / Show",
-          "does": "Changes the directory query.",
+          "name": "Find / Show",
+          "does": "Changes the directory query and recounts.",
           "availableWhen": "The page is open.",
           "result": "Loads the latest matching page."
         },
         {
-          "name": "Refresh current record",
-          "does": "Re-read the currently opened record or list and display updated read time.",
+          "name": "Refresh",
+          "does": "Re-reads the list and shows the updated read time.",
           "availableWhen": "Page is open; wait for any pending request.",
           "result": "Review refreshed state before resubmitting stale work; existing issued report content remains immutable."
         }
       ],
       "restrictions": [
         "This directory contains released reports. An unreleased candidate belongs to the specimen’s report workspace.",
-        "Find searches report and accession numbers only, never patient details. A short fragment such as 260 can match many reports; type more of the number to narrow the list."
+        "The list names the patient, so it is an audited read: the audit trail records that reports were listed and whether the find text was used, never the text itself.",
+        "Not yet delivered counts a current report with at least one obligation that is not closed and has no hand-off attempt. A destination blocked after a hand-off still shows its red reason in Delivery."
       ],
       "workflow": [
-        "Set Show and, if known, enter any part of the report or accession number in Find.",
-        "Verify accession, latest revision, completeness and availability; open the intended report.",
+        "Set Show and, if known, enter the patient, client, accession, report number or test in Find.",
+        "Check the patient, tests, revision, availability and delivery; open the intended report, or use its row menu.",
+        "To follow up deliveries, choose Not yet delivered and open each report's delivery tab.",
         "Load older reports if the needed release is beyond the loaded pages."
       ],
       "troubleshooting": [

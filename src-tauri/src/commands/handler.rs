@@ -261,6 +261,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         reporting::release_report,
         reporting::withdraw_report,
         reporting::list_reports,
+        reporting::count_reports,
         reporting::get_report,
         reporting::get_report_revision,
         reporting::export_report_pdf,

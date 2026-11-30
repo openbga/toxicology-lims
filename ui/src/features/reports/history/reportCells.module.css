@@ -1,0 +1,28 @@
+/* Two-line cells: the first line is what people read, the second line adds detail. */
+.name {
+  display: block;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.line {
+  display: block;
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.none {
+  color: var(--color-text-muted);
+}
+
+/* Badges that share a cell sit one under the other. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}

@@ -3,4 +3,4 @@
 /**
  * Report list filter.
  */
-export type ReportListFilter = "all" | "partial" | "withdrawn";
+export type ReportListFilter = "all" | "current" | "not_delivered" | "partial" | "withdrawn";

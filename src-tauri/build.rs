@@ -253,6 +253,7 @@ const APP_COMMANDS: &[&str] = &[
     "release_report",
     "withdraw_report",
     "list_reports",
+    "count_reports",
     "get_report",
     "get_report_revision",
     "export_report_pdf",

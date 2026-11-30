@@ -1,7 +1,7 @@
-import { useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { useContext, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/Button";
-import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
+import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { ErrorState } from "@/components/ErrorState";
 import { FindField } from "@/components/FindField";
 import { ListCount } from "@/components/ListLimit";
@@ -9,63 +9,59 @@ import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
 import { RefreshControl } from "@/components/RefreshControl";
 import { Select } from "@/components/Select";
-import { Timestamp } from "@/components/Timestamp";
 import { Toolbar } from "@/components/Toolbar";
-import { choiceOf, optionalText } from "@/lib/choices";
+import { type Choice, choiceOf, optionalText } from "@/lib/choices";
+import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useFindParam } from "@/lib/findParam";
+import { LabTimeZoneContext, zoneName } from "@/lib/format";
 import { useOpenRecordPage } from "@/lib/recordSequence";
 import { useSearchParam } from "@/lib/searchParam";
 import { useCursorPages } from "@/lib/useCursorPages";
 import styles from "@/styles/layout.module.css";
-import { LIST_LIMIT, LIST_REPORTS, type ReportSummary } from "../contract";
+import {
+  COUNT_REPORTS,
+  LIST_LIMIT,
+  LIST_REPORTS,
+  type ReportCounts,
+  type ReportListFilter,
+  type ReportSummary,
+} from "../contract";
+import { ExportDialog } from "../delivery/ExportDialog";
 import { REPORT_FILTERS } from "../labels";
-import { reportPath } from "../paths";
-import { statusColumns } from "./columns";
+import { reportPath, reportTabPath, workspacePath } from "../paths";
+import { reportColumns } from "./reportColumns";
 
-const COLUMNS: readonly DataGridColumn<ReportSummary>[] = [
-  {
-    id: "number",
-    header: "Report",
-    cell: (row) => row.reportNumber,
-    sortValue: (row) => row.reportNumber,
-    identifier: true,
-  },
-  {
-    id: "accession",
-    header: "Accession",
-    cell: (row) => row.accessionNumber,
-    sortValue: (row) => row.accessionNumber,
-  },
-  {
-    id: "revision",
-    header: "Latest revision",
-    cell: (row) => row.latestRevisionNo,
-    sortValue: (row) => row.latestRevisionNo,
-  },
-  // Every column shares the width equally, so the list fills its width with even gaps.
-  ...statusColumns<ReportSummary>().map((column) => ({ ...column, width: undefined })),
-  {
-    id: "released",
-    header: "Released",
-    cell: (row) => <Timestamp value={row.releasedAt} />,
-    sortValue: (row) => row.releasedAt,
-  },
-];
+/** The count each Show choice holds, as the engine counted it under the find text. */
+const COUNT_OF: Record<ReportListFilter, (counts: ReportCounts) => number> = {
+  all: (counts) => counts.all,
+  current: (counts) => counts.current,
+  not_delivered: (counts) => counts.notDelivered,
+  partial: (counts) => counts.partial,
+  withdrawn: (counts) => counts.withdrawn,
+};
+
+/** The Show choices, each followed by its count in brackets once the engine has counted. */
+function shownOptions(counts: ReportCounts | undefined): readonly Choice<ReportListFilter>[] {
+  return counts
+    ? REPORT_FILTERS.map(({ id, label }) => ({ id, label: `${label} (${COUNT_OF[id](counts)})` }))
+    : REPORT_FILTERS;
+}
 
 /**
- * Released reports (REQ-RPT-002), latest release first: partial, withdrawn or all, searchable
- * by any part of the report or accession number. The filter and the find text (`?q=`) stay in the address. The list
- * carries no patient details. Older releases load on request, a page at a time, from where
- * the engine's last page ended.
+ * Released reports (REQ-RPT-002), latest release first: each with its patient, client, tests,
+ * revision, availability, delivery and release time. Show says how many reports each choice
+ * holds. The engine finds reports by report or accession number, patient, client or test, so
+ * the find text may name a patient: each listing and count is an audited read. The filter and
+ * the find text (`?q=`) stay in the address. Older releases load on request, a page at a
+ * time, from where the engine's last page ended.
  */
 export function ReportsPage() {
-  const openReport = useOpenRecordPage(reportPath, "Reports");
   const [, setParams] = useSearchParams();
   const [filterParam, setFilter] = useSearchParam("filter");
   const filter = choiceOf(REPORT_FILTERS, filterParam) ?? "all";
-  // The engine finds reports whose report or accession number contains the text, kept in `?q=`.
   const [search, setSearch] = useFindParam();
   const searched = optionalText(search) ?? undefined;
+  const counts = useCommandQuery<ReportCounts>(COUNT_REPORTS, { input: { search: searched } });
   const reports = useCursorPages<ReportSummary[]>(LIST_REPORTS, {
     key: { filter, search: searched },
     pageArgs: (cursor) => {
@@ -85,7 +81,6 @@ export function ReportsPage() {
   return (
     <Page layout="collection">
       <PageHeader title="Reports" />
-      <RefreshControl query={reports} />
       <Toolbar
         variant="collection"
         count={
@@ -95,8 +90,9 @@ export function ReportsPage() {
         }
       >
         <FindField
-          label="Find by report or accession number"
-          placeholder="Report or accession number"
+          label="Find reports by patient, client, accession, report number or test"
+          placeholder="Patient, client, accession, report no., test"
+          isWide
           value={search}
           onChange={setSearch}
         />
@@ -104,10 +100,11 @@ export function ReportsPage() {
           layout="inline"
           label="Show"
           name="filter"
-          options={REPORT_FILTERS}
+          options={shownOptions(counts.data)}
           value={filter}
           onChange={(next) => setFilter(choiceOf(REPORT_FILTERS, next) ?? "all")}
         />
+        <RefreshControl query={reports} />
       </Toolbar>
       {reports.hasNextPage && (
         <p className={styles.hint}>
@@ -128,21 +125,27 @@ export function ReportsPage() {
           action: filtered && <Button onPress={() => setParams({})}>Show all reports</Button>,
         }}
       >
-        {() => (
-          <ReportList pages={reports} onOpen={(row, order) => openReport(row.reportId, order)} />
-        )}
+        {() => <ReportList pages={reports} />}
       </QueryContent>
     </Page>
   );
 }
 
-interface ReportListProps {
-  pages: ReturnType<typeof useCursorPages<ReportSummary[]>>;
-  onOpen: (row: ReportSummary, order: readonly string[]) => void;
-}
-
-/** The loaded pages as one list, then "Load older reports" while the engine has more. */
-function ReportList({ pages, onOpen }: ReportListProps) {
+/**
+ * The loaded pages as one list, then "Load older reports" while the engine has more. A row
+ * opens the report; its "⋯" menu opens it, exports the current revision (`deliver_reports`),
+ * opens the report workspace (`release_reports`, not for a withdrawn report), the delivery
+ * tab, and the audit trail (`view_audit`).
+ */
+function ReportList({ pages }: { pages: ReturnType<typeof useCursorPages<ReportSummary[]>> }) {
+  const navigate = useNavigate();
+  const open = useOpenRecordPage(reportPath, "Reports");
+  const timeZone = useContext(LabTimeZoneContext);
+  const columns = useMemo(() => reportColumns(zoneName(new Date(), timeZone)), [timeZone]);
+  const canExport = useHasCapability("deliver_reports");
+  const canRelease = useHasCapability("release_reports");
+  const canAudit = useHasCapability("view_audit");
+  const [exporting, setExporting] = useState<ReportSummary | null>(null);
   const rows = useMemo(
     () =>
       Array.from(
@@ -150,14 +153,57 @@ function ReportList({ pages, onOpen }: ReportListProps) {
       ),
     [pages.data],
   );
+  const rowActions: GridRowActions<ReportSummary> = {
+    label: (report) => report.reportNumber,
+    hasItems: () => true,
+    items: (report) => [
+      { id: "open", label: "Open", onAction: () => open(report.reportId, []) },
+      ...(canExport && report.availability === "current"
+        ? [
+            {
+              id: "export",
+              label: "Export PDF (current revision)",
+              onAction: () => setExporting(report),
+            },
+          ]
+        : []),
+      ...(canRelease && report.availability !== "withdrawn"
+        ? [
+            {
+              id: "workspace",
+              label: "Open report workspace",
+              onAction: () => navigate(workspacePath(report.specimenId)),
+            },
+          ]
+        : []),
+      {
+        id: "delivery",
+        label: "View delivery",
+        onAction: () => navigate(reportTabPath(report.reportId, "delivery")),
+      },
+      ...(canAudit
+        ? [
+            {
+              id: "audit",
+              label: "View in audit trail",
+              onAction: () =>
+                navigate(
+                  `/audit?${new URLSearchParams({ recordType: "report", recordId: report.reportId })}`,
+                ),
+            },
+          ]
+        : []),
+    ],
+  };
   return (
     <>
       <DataGrid
         label="Reports"
-        columns={COLUMNS}
+        columns={columns}
         rows={rows}
         getRowId={(row) => row.reportId}
-        onRowAction={onOpen}
+        onRowAction={(report, order) => open(report.reportId, order)}
+        rowActions={rowActions}
         fill
       />
       {pages.isFetchNextPageError && (
@@ -169,6 +215,13 @@ function ReportList({ pages, onOpen }: ReportListProps) {
             Load older reports
           </Button>
         </Toolbar>
+      )}
+      {exporting && (
+        <ExportDialog
+          revisionId={exporting.latestRevisionId}
+          reportNumber={exporting.reportNumber}
+          onClose={() => setExporting(null)}
+        />
       )}
     </>
   );

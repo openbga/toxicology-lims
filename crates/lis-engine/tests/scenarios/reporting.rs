@@ -20,10 +20,10 @@ use lis_auth::{
     DEFAULT_SEPARATION_POLICY, RoleCode, SeparationPolicy, SetSeparationPolicyInput,
     SetUserRolesInput,
 };
-use lis_core::{CommandError, ErrorCode, UserId};
+use lis_core::{CommandError, ErrorCode, Phi, UserId};
 use lis_engine::{
     AddDeliveryObligationInput, AmendOrderEvidenceInput, AuthorityEvidenceInput,
-    AuthorityEvidenceKind, CandidateView, ClosePreservationIncidentInput,
+    AuthorityEvidenceKind, CandidateView, ClosePreservationIncidentInput, CountReportsInput,
     CreateDeliveryDestinationInput, DeliveryQueueFilter, Engine, EvidenceInput,
     ExportReportPdfInput, GetOrderInput, GetReportCandidateInput, GetReportInput,
     GetReportRevisionInput, GetReportWorkspaceInput, ListDeliveryDestinationsInput,
@@ -132,6 +132,10 @@ async fn report_call(engine: &Engine, name: &str) -> Option<Result<(), CommandEr
                 limit: 10,
                 before_released_at: None,
             })
+            .await
+            .map(drop),
+        "count_reports" => engine
+            .count_reports(CountReportsInput { search: None })
             .await
             .map(drop),
         "get_report" => engine
@@ -593,14 +597,14 @@ async fn refuse_without_acknowledgement_or_password(desk: &Desk, candidate: &Can
     );
 }
 
-/// The report list holds identifiers only; content reads leave access events.
+/// The report list names the patient, client and ordered tests; reads leave access events.
 async fn assert_listed_and_audited(desk: &Desk) {
     let listed = desk
         .engine()
         .list_reports(ListReportsInput {
             before_report_id: None,
             filter: ReportListFilter::Partial,
-            search: Some("A".to_owned()),
+            search: Some(Phi::new("A".to_owned())),
             limit: 10,
             before_released_at: None,
         })
@@ -612,6 +616,8 @@ async fn assert_listed_and_audited(desk: &Desk) {
             .report_number
             .starts_with(&listed[0].accession_number)
     );
+    assert!(!listed[0].client_name.is_empty());
+    assert!(!listed[0].ordered_tests.is_empty());
     desk.engine()
         .list_delivery_obligations(ListDeliveryObligationsInput {
             filter: DeliveryQueueFilter::All,

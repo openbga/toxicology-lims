@@ -1,9 +1,8 @@
-import { useContext } from "react";
 import { VisuallyHidden } from "react-aria-components";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Timestamp } from "@/components/Timestamp";
 import type { RunSummary } from "@/generated/RunSummary";
-import { formatShortReceived, LabTimeZoneContext, useFormatTime } from "@/lib/format";
 import { usePersonText } from "@/lib/person";
 import { runStatus } from "../labels";
 import styles from "./runCells.module.css";
@@ -24,23 +23,14 @@ function None({ meaning }: { meaning: string }) {
   );
 }
 
-/** A time for a list row: short, the zone named once in the column header. */
-function ShortTime({ value, className }: { value: string; className?: string }) {
-  const zone = useContext(LabTimeZoneContext);
-  const formatTime = useFormatTime();
-  return (
-    <time dateTime={value} title={formatTime(value)} className={className}>
-      {formatShortReceived(value, zone, new Date())}
-    </time>
-  );
-}
-
 /** When the run was created, with who created it under it. */
 function CreatedCell({ run }: { run: RunSummary }) {
   const person = usePersonText();
   return (
     <>
-      <ShortTime value={run.createdAt} className={styles.line} />
+      <span className={styles.line}>
+        <Timestamp short value={run.createdAt} />
+      </span>
       <span className={styles.detail}>
         {person(run.createdBy, run.createdByDisplay ?? undefined)}
       </span>
@@ -63,7 +53,7 @@ function ResultsCell({ run }: { run: RunSummary }) {
   return (
     <>
       <span className={styles.line}>
-        Imported <ShortTime value={run.resultsImportedAt} />
+        Imported <Timestamp short value={run.resultsImportedAt} />
       </span>
       <span className={styles.detail}>{resultsDetail(run)}</span>
     </>
@@ -78,7 +68,7 @@ function StateCell({ run }: { run: RunSummary }) {
       <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
       {run.closedAt !== null && (
         <span className={styles.detail}>
-          Closed <ShortTime value={run.closedAt} />
+          Closed <Timestamp short value={run.closedAt} />
         </span>
       )}
     </>

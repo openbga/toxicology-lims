@@ -333,26 +333,6 @@ pub struct RevisionDetail {
     pub provenance: RevisionProvenance,
 }
 
-/// One report in a list: identifiers and states only, no PHI.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct ReportSummary {
-    pub report_id: ReportId,
-    pub report_number: String,
-    pub specimen_id: SpecimenId,
-    pub accession_number: String,
-    #[ts(type = "number")]
-    pub latest_revision_no: i64,
-    pub availability: RevisionAvailability,
-    pub completeness: ReportCompleteness,
-    pub released_at: UtcTimestamp,
-    /// The query found another row beyond the requested limit. Identical on
-    /// every returned row; an empty answer necessarily has no more rows.
-    #[ts(optional)]
-    pub has_more: Option<bool>,
-}
-
 /// A verification of a destination.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]

@@ -171,13 +171,14 @@ pub use commands::reporting::{
 };
 pub use lis_reporting::{
     AddDeliveryObligationInput, ApproveReportLayoutInput, CandidateView,
-    ClosePreservationIncidentInput, CreateDeliveryDestinationInput, DeliveryQueueFilter,
+    ClosePreservationIncidentInput, CountReportsInput, CreateDeliveryDestinationInput,
+    DeliveryQueueFilter,
     DeliveryQueuePage, DestinationState, DestinationView, DraftReportLayoutInput,
     ExportReportPdfInput, ImpactView, ListDeliveryDestinationsInput, ListDeliveryObligationsInput,
     ListReportsInput, ObligationView, PrepareReportCandidateInput, PreservationIncidentView,
     RecordDeliveryAttemptInput, RecordImpactAssessmentInput, RedirectDeliveryObligationInput,
     RejectReportLayoutInput, ReleaseReportInput, ReplaceDeliveryDestinationInput, ReportDetail,
-    ReportLayoutsView, ReportListFilter, ReportSummary, ReportWorkspace,
+    ReportCounts, ReportLayoutsView, ReportListFilter, ReportSummary, ReportWorkspace,
     RetireDeliveryDestinationInput, RevisionDetail, RevisionSummary,
     VerifyDeliveryDestinationInput, WithdrawReportInput,
 };

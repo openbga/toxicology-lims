@@ -259,6 +259,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     crate::commands::reporting::RELEASE_REPORT,
     crate::commands::reporting::WITHDRAW_REPORT,
     crate::commands::reporting::LIST_REPORTS,
+    crate::commands::reporting::COUNT_REPORTS,
     crate::commands::reporting::GET_REPORT,
     crate::commands::reporting::GET_REPORT_REVISION,
     crate::commands::reporting::EXPORT_REPORT_PDF,

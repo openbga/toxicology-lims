@@ -41,6 +41,8 @@ pub(crate) const WITHDRAW_REPORT: CommandSpec = spec("withdraw_report", actions:
 // `require_report_reader` (quality staff open the reports they assess).
 pub(crate) const LIST_REPORTS: CommandSpec =
     spec("list_reports", "report.list_reports", Access::Session);
+pub(crate) const COUNT_REPORTS: CommandSpec =
+    spec("count_reports", "report.count_reports", Access::Session);
 pub(crate) const GET_REPORT: CommandSpec = spec("get_report", "report.get_report", Access::Session);
 pub(crate) const GET_REPORT_REVISION: CommandSpec = spec(
     "get_report_revision",
