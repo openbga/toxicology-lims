@@ -19,8 +19,24 @@ pub(crate) fn run(program: &'static str, args: &[&str]) -> Option<String> {
     run_with_timeout(program, args, TIMEOUT)
 }
 
+/// `CREATE_NO_WINDOW`: a console tool started by a program without a console shows no window.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Makes `command` start without a visible console window on Windows; nothing elsewhere.
+pub(crate) fn hide_window(command: &mut Command) -> &mut Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
 fn run_with_timeout(program: &'static str, args: &[&str], timeout: Duration) -> Option<String> {
-    let mut child = Command::new(program)
+    let mut command = Command::new(program);
+    hide_window(&mut command);
+    let mut child = command
         .args(args)
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
