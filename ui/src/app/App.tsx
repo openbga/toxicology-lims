@@ -10,6 +10,7 @@ import { DemoFrame } from "@/features/demo/DemoFrame";
 import { DemoSetupProgress } from "@/features/demo/DemoSetupProgress";
 import { ExploreDemo } from "@/features/demo/ExploreDemo";
 import { createQueryClient } from "@/lib/commands";
+import { useNoBrowserMenu } from "@/lib/noBrowserMenu";
 import { routes } from "./routes";
 import { StartupGate } from "./StartupFailure";
 
@@ -23,6 +24,7 @@ import { StartupGate } from "./StartupFailure";
 export function App() {
   const [queryClient] = useState(createQueryClient);
   const [router] = useState(() => createHashRouter(routes));
+  useNoBrowserMenu();
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>

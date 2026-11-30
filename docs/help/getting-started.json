@@ -2,7 +2,7 @@
   "id": "getting-started",
   "title": "Using page help",
   "summary": "Read the user manual beside your work, look up individual fields and actions, and adjust the panel to the space you need.",
-  "reviewedOn": "2026-11-20",
+  "reviewedOn": "2026-11-30",
   "routes": [],
   "sections": [
     {
@@ -27,6 +27,7 @@
         "A dropdown in a form can be emptied again once a value is chosen: point at its arrow, which turns into an X, and click the X. With the keyboard, the X shows while the field has focus; Tab reaches it, or press Delete or Backspace on the field. The field shows Select… again and its list stays closed. A required field then asks to be chosen when you save. Dropdowns that filter a list have no X; choose their All or default option instead.",
         "The application window opens maximized the first time. After that it opens as you closed it: maximized, or with the same size and position. If it was closed on a monitor that is no longer connected, it opens centred on the main monitor, made smaller if needed to fit. The window state is kept for this computer only and holds no patient information.",
         "Long dialogs open wider and group their fields under titled sections, with short fields side by side. The dialog title stays at the top and its Save and Cancel buttons stay at the bottom while the fields scroll. On a narrow window the fields fall back to one column.",
+        "Right-clicking shows no browser menu anywhere in the window, so nothing offers to open a link in a new window, copy an internal address or save a page to disk. Text fields keep their usual Cut, Copy and Paste menu.",
         "This help describes the software. Follow your laboratory’s approved procedures for laboratory decisions. A page guide does not supply clinical interpretations, assay settings or authorization to perform a task."
       ]
     },
