@@ -166,8 +166,6 @@ pub use queries::{
 };
 pub use reauthenticate::{ReauthPurpose, Reauthentication, reauthenticate};
 pub use repo::UserStatus;
-pub use unlock::unlock_user;
-pub use user_actions::set_allowed_actions;
 pub use roles::{RoleCode, RoleInfo, list_roles};
 pub use separation::{
     DEFAULT_SEPARATION_POLICY, Duty, SELF_APPROVAL_FIELD, SelfApprovalRefused, SeparationPolicy,
@@ -189,10 +187,12 @@ pub use sign_in::{
     unlock,
 };
 pub use totp::TotpEnrollment;
+pub use unlock::unlock_user;
 pub use unlock_pin::{
     DisableUnlockPinInput, SetUnlockPinInput, UnlockPinStatus, UnlockWithPinInput,
     disable_unlock_pin, get_unlock_pin_status, set_unlock_pin, unlock_with_pin,
 };
+pub use user_actions::set_allowed_actions;
 
 /// This module's migrations, in version order.
 pub const MIGRATIONS: &[Migration] = &[

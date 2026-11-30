@@ -228,7 +228,12 @@ pub(crate) fn load_for_change(
 }
 
 /// The audit event of an administrative change of `user` that produced `revision`.
-pub(crate) fn change_event(action: &'static str, user: &UserRow, revision: i64, reason: String) -> AuditEvent {
+pub(crate) fn change_event(
+    action: &'static str,
+    user: &UserRow,
+    revision: i64,
+    reason: String,
+) -> AuditEvent {
     AuditEvent::new(Stream::Security, action, Outcome::Succeeded)
         .record("user", user.id)
         .old_revision(user.revision)

@@ -39,6 +39,7 @@ const ENTRY: ReportSummary = {
         active: true,
         addedAt: "2026-10-01T10:00:00Z",
         deactivatedAt: null,
+        deactivationReason: null,
       },
     ],
     openIdentityHolds: 0,

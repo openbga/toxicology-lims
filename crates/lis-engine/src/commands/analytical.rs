@@ -22,8 +22,8 @@ pub(crate) mod run_list;
 
 pub(crate) use lot_corrections::{CORRECT_LOT, LOT_HISTORY};
 pub(crate) use prep::{CREATE_PREP_BATCH, RECORD_PREP_STEP};
-pub use run_list::{CountRunsInput, ListRunsInput};
 pub(crate) use run_list::{COUNT_RUNS, LIST_RUNS};
+pub use run_list::{CountRunsInput, ListRunsInput};
 
 use lis_analytical::{
     AddPatientPositionInput, AddQcPositionInput, AnalyticalError, ApproveSourceInput,

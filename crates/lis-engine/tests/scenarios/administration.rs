@@ -374,7 +374,10 @@ async fn the_user_list_names_allowed_actions_and_the_review_facts_and_a_lock_can
         "reset_user_credentials",
         "unlock_user",
     ] {
-        assert!(locked.allowed_actions.iter().any(|each| each == action), "{action}");
+        assert!(
+            locked.allowed_actions.iter().any(|each| each == action),
+            "{action}"
+        );
     }
     let input = |revision| ChangeUserStatusInput {
         user_id: target.user_id,
@@ -388,7 +391,12 @@ async fn the_user_list_names_allowed_actions_and_the_review_facts_and_a_lock_can
     assert_eq!(security_events(&t, &["auth.user_unlock"]).len(), 1);
     // Nothing is locked now, so the account no longer offers it and the engine refuses it.
     let again = user_named(&t, "locked").await;
-    assert!(!again.allowed_actions.iter().any(|each| each == "unlock_user"));
+    assert!(
+        !again
+            .allowed_actions
+            .iter()
+            .any(|each| each == "unlock_user")
+    );
     assert_eq!(
         code_of(t.engine.unlock_user(input(again.revision)).await),
         ErrorCode::Conflict

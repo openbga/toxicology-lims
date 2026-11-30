@@ -22,10 +22,7 @@ pub struct RunResultCounts {
 
 /// The counts for one run. A result counts once, however many measurements of the run support
 /// it; a rejected result is in `total` only.
-pub fn run_result_counts(
-    conn: &Connection,
-    run_id: RunId,
-) -> Result<RunResultCounts, ResultError> {
+pub fn run_result_counts(conn: &Connection, run_id: RunId) -> Result<RunResultCounts, ResultError> {
     let (imported_at, total, approved, waiting) = conn
         .prepare_cached(
             "SELECT (SELECT max(created_at) FROM res_processing_revisions WHERE run_id = ?1), \

@@ -359,12 +359,11 @@ fn delivery_of(conn: &Connection, report_id: ReportId) -> Result<ReportDelivery,
     };
     for obligation in owed {
         delivery.owed += 1;
-        match obligation.status.code {
-            ObligationStatus::HandedOff => delivery.handed_off += 1,
-            ObligationStatus::Blocked if delivery.blocked.is_none() => {
-                delivery.blocked = Some(obligation.status.short_label.clone());
-            }
-            _ => {}
+        if obligation.status.code == ObligationStatus::HandedOff {
+            delivery.handed_off += 1;
+        } else if obligation.status.code == ObligationStatus::Blocked && delivery.blocked.is_none()
+        {
+            delivery.blocked = Some(obligation.status.short_label.clone());
         }
     }
     Ok(delivery)
@@ -438,7 +437,9 @@ mod paging_tests {
             before_released_at: None,
             before_report_id: None,
         };
-        listed_revision_ids(conn, &input, &Matches::default()).unwrap().len()
+        listed_revision_ids(conn, &input, &Matches::default())
+            .unwrap()
+            .len()
     }
 
     #[test]
@@ -492,11 +493,20 @@ mod paging_tests {
         assert_eq!(searched(&conn, "opiates"), 0);
         let counted = |conn: &Connection| {
             let counts = count_reports(conn, &CountReportsInput { search: None }).unwrap();
-            (counts.all, counts.current, counts.not_delivered, counts.partial, counts.withdrawn)
+            (
+                counts.all,
+                counts.current,
+                counts.not_delivered,
+                counts.partial,
+                counts.withdrawn,
+            )
         };
         assert_eq!(counted(&conn), (1, 1, 1, 0, 0));
-        conn.execute("INSERT INTO rpt_delivery_attempts VALUES ('obl','handed_off')", [])
-            .unwrap();
+        conn.execute(
+            "INSERT INTO rpt_delivery_attempts VALUES ('obl','handed_off')",
+            [],
+        )
+        .unwrap();
         assert_eq!(counted(&conn), (1, 1, 0, 0, 0));
     }
 
@@ -522,7 +532,12 @@ mod paging_tests {
             before_released_at: None,
             before_report_id: None,
         };
-        assert_eq!(listed_revision_ids(&conn, &input, &Matches::default()).unwrap().len(), 201);
+        assert_eq!(
+            listed_revision_ids(&conn, &input, &Matches::default())
+                .unwrap()
+                .len(),
+            201
+        );
         input.before_released_at = Some(at);
         input.before_report_id = Some(ids[199]);
         conn.execute("DELETE FROM rpt_v_revisions WHERE report_id=?1", [ids[199]])
@@ -543,7 +558,9 @@ mod paging_tests {
         assert_eq!(reports, &ids[200..]);
         input.before_report_id = None;
         assert!(
-            listed_revision_ids(&conn, &input, &Matches::default()).unwrap().is_empty(),
+            listed_revision_ids(&conn, &input, &Matches::default())
+                .unwrap()
+                .is_empty(),
             "Legacy timestamp-only cursor keeps its historical strict-time semantics"
         );
     }

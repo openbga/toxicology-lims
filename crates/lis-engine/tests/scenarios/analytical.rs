@@ -21,9 +21,9 @@ use lis_engine::{
     AddPatientPositionInput, AddQcPositionInput, ApproveSourceInput, AssessQcInput,
     CloseDeviationInput, CloseRunInput, CountRunsInput, CreatePrepBatchInput, CreateRunInput,
     DeviationTarget, Engine, FailExecutionInput, GetRunInput, GetRunQcInput, ListLotsInput,
-    ListRunsInput, ListSourceRegistrationsInput, ListWorklistInput, OpenDeviationInput, RecordPrepStepInput,
-    RegisterInstrument, RegisterLotInput, RegisterSourceInput, SetInstrumentStatusInput,
-    WithdrawLotInput,
+    ListRunsInput, ListSourceRegistrationsInput, ListWorklistInput, OpenDeviationInput,
+    RecordPrepStepInput, RegisterInstrument, RegisterLotInput, RegisterSourceInput,
+    SetInstrumentStatusInput, WithdrawLotInput,
 };
 use lis_interfaces::ConnectionSettings;
 use lis_store::testing::local_port;

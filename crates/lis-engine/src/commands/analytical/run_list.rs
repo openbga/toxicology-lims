@@ -74,6 +74,21 @@ pub struct CountRunsInput {
     pub search: Option<String>,
 }
 
+/// Each run's imports counted: when they came and how many results wait or are approved.
+fn add_result_counts(
+    conn: &rusqlite::Connection,
+    runs: &mut [RunSummary],
+) -> Result<(), ResultError> {
+    for run in runs {
+        let results = lis_results::run_result_counts(conn, run.run_id)?;
+        run.results_imported_at = results.imported_at;
+        run.result_count = results.total;
+        run.results_approved_count = results.approved;
+        run.results_waiting_count = results.waiting;
+    }
+    Ok(())
+}
+
 impl Engine {
     /// `list_runs`: the page of runs, with who created each named and the result facts of
     /// each run's imports counted.
@@ -98,13 +113,7 @@ impl Engine {
                     |run| Some(run.created_by.as_str()),
                     |run, name| run.created_by_display = name,
                 )?;
-                for run in &mut runs {
-                    let results = lis_results::run_result_counts(conn, run.run_id)?;
-                    run.results_imported_at = results.imported_at;
-                    run.result_count = results.total;
-                    run.results_approved_count = results.approved;
-                    run.results_waiting_count = results.waiting;
-                }
+                add_result_counts(conn, &mut runs)?;
                 Ok::<_, ResultError>(runs)
             })
             .await

@@ -346,21 +346,25 @@ fn run_list_summarizes_positions_and_finds_by_text_method_and_counts_states() {
     let f = fixture();
     let run_id = f.open_run().run_id;
     f.control(run_id, "P1");
-    let page = |search: Option<&str>, method_code: Option<&str>| lis_analytical::ListRunsPageInput {
-        state: None,
-        instrument_id: None,
-        method_version_id: None,
-        method_code: method_code.map(str::to_owned),
-        search: search.map(str::to_owned),
-        after_run_id: None,
-        limit: 10,
-    };
+    let page =
+        |search: Option<&str>, method_code: Option<&str>| lis_analytical::ListRunsPageInput {
+            state: None,
+            instrument_id: None,
+            method_version_id: None,
+            method_code: method_code.map(str::to_owned),
+            search: search.map(str::to_owned),
+            after_run_id: None,
+            limit: 10,
+        };
     let rows = read(&f, move |conn| {
         lis_analytical::list_runs_page(conn, page(None, None))
     });
     let row = &rows[0];
     assert_eq!(row.run_id, run_id);
-    assert_eq!((row.position_count, row.control_count, row.patient_count), (1, 1, 0));
+    assert_eq!(
+        (row.position_count, row.control_count, row.patient_count),
+        (1, 1, 0)
+    );
     assert_eq!((row.qc_accepted_count, row.qc_rejected_count), (0, 0));
     assert_eq!(row.closed_at, None);
     assert_eq!(row.allowed_actions, ["close_run"]);
@@ -376,6 +380,8 @@ fn run_list_summarizes_positions_and_finds_by_text_method_and_counts_states() {
         lis_analytical::list_runs_page(conn, page(None, Some("no-such-method")))
     });
     assert!(other_method.is_empty());
-    let counted = read(&f, move |conn| lis_analytical::count_runs(conn, &page(None, None)));
+    let counted = read(&f, move |conn| {
+        lis_analytical::count_runs(conn, &page(None, None))
+    });
     assert_eq!((counted.open, counted.closed), (1, 0));
 }

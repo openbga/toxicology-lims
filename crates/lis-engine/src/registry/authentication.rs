@@ -58,8 +58,7 @@ pub(crate) const SET_USER_ROLES: CommandSpec =
 pub(crate) const DISABLE_USER: CommandSpec =
     spec("disable_user", actions::USER_DISABLE, MANAGE_USERS);
 pub(crate) const ENABLE_USER: CommandSpec = spec("enable_user", actions::USER_ENABLE, MANAGE_USERS);
-pub(crate) const UNLOCK_USER: CommandSpec =
-    spec("unlock_user", actions::USER_UNLOCK, MANAGE_USERS);
+pub(crate) const UNLOCK_USER: CommandSpec = spec("unlock_user", actions::USER_UNLOCK, MANAGE_USERS);
 pub(crate) const RESET_USER_CREDENTIALS: CommandSpec = spec(
     "reset_user_credentials",
     actions::CREDENTIALS_RESET,

@@ -5,9 +5,9 @@
 use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
-    DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
-    CountReportsInput, ListDeliveryObligationsInput, ListReportsInput, ReportCounts, ReportId,
-    ReportSummary, ReportingError,
+    CountReportsInput, DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
+    ListDeliveryObligationsInput, ListReportsInput, ReportCounts, ReportId, ReportSummary,
+    ReportingError,
 };
 use rusqlite::Connection;
 

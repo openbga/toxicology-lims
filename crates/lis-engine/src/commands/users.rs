@@ -30,7 +30,9 @@ fn account_creators(conn: &rusqlite::Connection) -> Result<HashMap<String, Strin
              AND action IN ('auth.user_create', 'auth.first_administrator_create') \
              ORDER BY seq DESC",
         )?
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows.into_iter().collect())
 }
@@ -55,7 +57,9 @@ fn name_account_history(
         .collect();
     let names = display_names(conn, ids.iter().map(String::as_str))?;
     for user in users.iter_mut() {
-        user.created_by_display = user.created_by.and_then(|id| name_of(&names, &id.to_string()));
+        user.created_by_display = user
+            .created_by
+            .and_then(|id| name_of(&names, &id.to_string()));
         user.roles_changed_by_display = user
             .roles_changed_by
             .and_then(|id| name_of(&names, &id.to_string()));

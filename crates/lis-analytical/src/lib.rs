@@ -165,8 +165,8 @@ pub use views::{
     ComponentExecution, DependencySnapshot, DeviationView, ExecutionView, InstrumentReadinessView,
     LotHistoryEntry, LotView, PositionMatch, PositionRef, PrepBatchQcView, PrepBatchView,
     PrepStepView, QcAssessmentHistory, QcAssessmentView, QcConflictView, QcObservationView,
-    QcRunWorkItem, QcWorkAnalyte, QcWorkItem, RegistrationSummary, RunDetail, RunPositionView,
-    RunCounts, RunQcAnalyteView, RunQcView, RunSummary, SourceRegistrationView,
+    QcRunWorkItem, QcWorkAnalyte, QcWorkItem, RegistrationSummary, RunCounts, RunDetail,
+    RunPositionView, RunQcAnalyteView, RunQcView, RunSummary, SourceRegistrationView,
     SourceTestCodeView, WorklistEntry,
 };
 
