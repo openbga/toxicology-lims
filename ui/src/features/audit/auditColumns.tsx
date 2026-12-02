@@ -74,7 +74,6 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
     header: "Seq.",
     cell: (event) => event.seq,
     sortValue: (event) => event.seq,
-    align: "end",
     width: 90,
     identifier: true,
   },
@@ -98,6 +97,7 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
     header: "Action",
     cell: actionText,
     sortValue: actionText,
+    wrap: true,
   },
   {
     id: "outcome",

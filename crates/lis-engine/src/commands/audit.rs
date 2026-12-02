@@ -156,6 +156,7 @@ pub struct AuditEventView {
     pub action: String,
     /// Plain wording for `action`; the code remains the filter value.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub action_label: Option<String>,
     /// How it ended.
     #[ts(type = r#""succeeded" | "denied" | "failed""#)]
@@ -163,19 +164,23 @@ pub struct AuditEventView {
     /// What the event recorded when that is not how the recording ended: a label outcome
     /// event succeeded in recording a failed hand-off to the printer.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub result_label: Option<String>,
     /// Whether `result_label` is a failure.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub result_failed: Option<bool>,
     /// Type of the affected record.
     pub record_type: Option<String>,
     /// Plain wording for `record_type`.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub record_type_label: Option<String>,
     /// ID of the affected record.
     pub record_id: Option<String>,
     /// Human identifier beside `record_id`, when its owner has one.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub record_label: Option<String>,
     /// Why, as entered.
     pub reason: Option<String>,
@@ -185,14 +190,17 @@ pub struct AuditEventView {
     pub correlation_id: String,
     /// Every action code present in the stream or streams read, for the filter control.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(type = "Array<[string, string]>")]
     pub available_actions: Option<Vec<(String, String)>>,
     /// Every record type present in the stream or streams read, for the filter control.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(type = "Array<[string, string]>")]
     pub available_record_types: Option<Vec<(String, String)>>,
     /// Every user's ID and name, for the "By" filter control.
     #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(type = "Array<[string, string]>")]
     pub available_users: Option<Vec<(String, String)>>,
 }

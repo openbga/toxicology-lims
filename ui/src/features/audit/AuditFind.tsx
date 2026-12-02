@@ -42,7 +42,12 @@ export function AuditFind({ filter, pickedLabel, onPick }: AuditFindProps) {
   const [text, setText] = useState("");
   const ordersPatients = useHasCapability("enter_orders");
   const reviewsPatients = useHasCapability("manage_quality");
-  const found = useFoundRecords(text.trim(), filter);
+  // With a record picked, its type is the pick's, not a choice: search all types so the other
+  // matches stay reachable.
+  const found = useFoundRecords(
+    text.trim(),
+    filter.recordId === undefined ? filter : { ...filter, recordType: undefined },
+  );
   const formatTime = useFormatTime();
   const hint = findHint(filter.recordType, ordersPatients || reviewsPatients);
   const records = found.data?.records ?? [];
