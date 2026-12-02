@@ -19,6 +19,7 @@
     "allow-create-run",
     "allow-get-run",
     "allow-list-runs",
+    "allow-count-runs",
     "allow-add-patient-position",
     "allow-add-qc-position",
     "allow-fail-execution",

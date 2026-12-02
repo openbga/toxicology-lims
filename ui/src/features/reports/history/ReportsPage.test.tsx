@@ -58,7 +58,7 @@ function renderPage(path: string, list: (args: unknown) => unknown) {
   mockCommands({
     current_session: () => sessionWith(["deliver_reports"]),
     list_reports: list,
-    count_reports: () => ({ all: 9, current: 7, notDelivered: 3, partial: 1, withdrawn: 1 }),
+    count_reports: () => ({ all: 9, current: 7, undelivered: 3, partial: 1, withdrawn: 1 }),
   });
   return renderRoutes([{ path: "/reports", element: <ReportsPage /> }], path);
 }
@@ -209,7 +209,9 @@ describe("ReportsPage (REQ-RPT-002)", () => {
     const list = vi.fn(() => [ENTRY]);
     const { user, router } = renderPage("/reports", list);
     await screen.findByText("A26000001-URN");
-    await chooseWithKeyboard(user, /Show$/, "Partial reports");
+    // The choices carry the engine's counts once they have arrived.
+    await screen.findByRole("button", { name: /All reports \(9\)/ });
+    await chooseWithKeyboard(user, /Show$/, "Partial reports (1)");
     expect(list).toHaveBeenLastCalledWith({ input: { filter: "partial", limit: 200 } });
     await user.type(screen.getByRole("searchbox", { name: FIND }), "A26000001{Enter}");
     expect(router.state.location.search).toBe("?filter=partial&q=A26000001");
@@ -238,14 +240,14 @@ describe("ReportsPage (REQ-RPT-002)", () => {
 
   it("says how many reports each Show choice holds and offers the new choices", async () => {
     renderPage("/reports", () => [ENTRY]);
-    expect(await screen.findByText("All reports (9)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /All reports \(9\)/ })).toBeTruthy();
   });
 
   it("offers each action the session allows in the row menu", async () => {
     mockCommands({
       current_session: () => sessionWith(["deliver_reports", "release_reports", "view_audit"]),
       list_reports: () => [ENTRY],
-      count_reports: () => ({ all: 1, current: 1, notDelivered: 1, partial: 0, withdrawn: 0 }),
+      count_reports: () => ({ all: 1, current: 1, undelivered: 1, partial: 0, withdrawn: 0 }),
     });
     const { user, router } = renderRoutes(
       [{ path: "/reports", element: <ReportsPage /> }],
@@ -273,7 +275,7 @@ describe("ReportsPage (REQ-RPT-002)", () => {
     mockCommands({
       current_session: () => sessionWith(["deliver_reports", "release_reports"]),
       list_reports: () => [{ ...ENTRY, availability: "withdrawn" }],
-      count_reports: () => ({ all: 1, current: 0, notDelivered: 0, partial: 0, withdrawn: 1 }),
+      count_reports: () => ({ all: 1, current: 0, undelivered: 0, partial: 0, withdrawn: 1 }),
     });
     const { user } = renderRoutes([{ path: "/reports", element: <ReportsPage /> }], "/reports");
     const menu = await openRowActions(user, "A26000001-URN");

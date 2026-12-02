@@ -35,7 +35,7 @@ import { reportColumns } from "./reportColumns";
 const COUNT_OF: Record<ReportListFilter, (counts: ReportCounts) => number> = {
   all: (counts) => counts.all,
   current: (counts) => counts.current,
-  not_delivered: (counts) => counts.notDelivered,
+  not_delivered: (counts) => counts.undelivered,
   partial: (counts) => counts.partial,
   withdrawn: (counts) => counts.withdrawn,
 };

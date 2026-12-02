@@ -93,7 +93,7 @@ pub struct ReportCounts {
     pub current: i64,
     /// Current reports with a delivery obligation that no hand-off has met yet.
     #[ts(type = "number")]
-    pub not_delivered: i64,
+    pub undelivered: i64,
     /// Reports whose current revision is partial.
     #[ts(type = "number")]
     pub partial: i64,
@@ -273,7 +273,7 @@ pub fn count_reports(
             Ok(ReportCounts {
                 all: row.get(0)?,
                 current: row.get(1)?,
-                not_delivered: row.get(2)?,
+                undelivered: row.get(2)?,
                 partial: row.get(3)?,
                 withdrawn: row.get(4)?,
             })
@@ -491,7 +491,7 @@ mod paging_tests {
             (
                 counts.all,
                 counts.current,
-                counts.not_delivered,
+                counts.undelivered,
                 counts.partial,
                 counts.withdrawn,
             )

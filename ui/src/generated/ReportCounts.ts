@@ -15,7 +15,7 @@ current: number,
 /**
  * Current reports with a delivery obligation that no hand-off has met yet.
  */
-notDelivered: number, 
+undelivered: number, 
 /**
  * Reports whose current revision is partial.
  */

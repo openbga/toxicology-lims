@@ -23,8 +23,11 @@ function renderPage(commands: Record<string, () => unknown> = {}, path = "/users
   return { ...renderRoutes([{ path: "/users", element: <UsersPage /> }], path), listUsers };
 }
 
-/** The user cell holds the username with the person's name under it (and "You" on one's own). */
-const userCell = (username: string) => new RegExp(`^${username}\\b`);
+/**
+ * The user cell holds the username with the person's name under it (and "You" on one's own).
+ * Its text has no space between those parts, so the name ends where a capital begins.
+ */
+const userCell = (username: string) => new RegExp(`^${username}(?![a-z0-9._-])`);
 
 function rowOf(username: string): HTMLElement {
   const row = screen
@@ -207,7 +210,17 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
 
   it("disables a user after confirmation with a reason", async () => {
     const disable = vi.fn(() => ({ ...ANALYST, status: "disabled", revision: 2 }));
-    const { user } = renderPage({ disable_user: disable });
+    // Three actions show as buttons; a fourth would go under More.
+    const { user } = renderPage({
+      disable_user: disable,
+      list_users: () => [
+        ADMIN,
+        {
+          ...ANALYST,
+          allowedActions: ["set_user_roles", "reset_user_credentials", "disable_user"],
+        },
+      ],
+    });
     const panel = await openUser(user, ANALYST);
     await user.click(within(panel).getByRole("button", { name: "Disable user" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Disable Test Analyst?" });
@@ -362,7 +375,8 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     const { user } = renderPage();
     const panel = within(await openUser(user, ANALYST));
     expect(panel.getByText("Never")).toBeTruthy();
-    expect(panel.getByText("2026-10-02 09:00 UTC", { exact: false })).toBeTruthy();
+    // Created and roles last changed, both on the same day.
+    expect(panel.getAllByText("2026-10-02 09:00 UTC", { exact: false })).toHaveLength(2);
     expect(panel.getAllByText(/^Test Administrator · /)).toHaveLength(2);
     expect(panel.getByText("Roles last changed by")).toBeTruthy();
     expect(panel.getByText("Created by")).toBeTruthy();
@@ -480,8 +494,8 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "Open",
       "Edit roles",
-      "Enable user",
       "Reset sign-in",
+      "Enable user",
     ]);
     await user.click(menu.getByRole("menuitem", { name: "Enable user" }));
     expect(
@@ -541,12 +555,12 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
   it("filters by role, and says how many users each status holds", async () => {
     const { user, router } = renderPage();
     await waitForUser("admin");
-    expect(await screen.findByText("Any status (3)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /Any status \(3\)/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /Role/ }));
     await user.click(await screen.findByRole("option", { name: "Analyst" }));
     expect(router.state.location.search).toBe("?role=analyst");
     expect(await screen.findByText("1 of 3 users")).toBeTruthy();
-    expect(await screen.findByText("Any status (1)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /Any status \(1\)/ })).toBeTruthy();
     expect(screen.queryByRole("gridcell", { name: userCell("admin") })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(await screen.findByText("3 users")).toBeTruthy();

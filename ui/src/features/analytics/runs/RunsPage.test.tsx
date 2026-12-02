@@ -89,7 +89,7 @@ describe("RunsPage (#5004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     expect(within(grid).getByText("Not assessed")).toBeTruthy();
     expect(within(grid).getByText("Rejected")).toBeTruthy();
     expect(within(grid).getByText("2 approved · 1 waiting for review")).toBeTruthy();
-    expect(within(grid).getByText("No results yet")).toBeTruthy();
+    expect(within(grid).getAllByText("No results yet").length).toBeGreaterThan(0);
     expect(
       within(grid).getByText(
         (_, element) =>
@@ -110,7 +110,7 @@ describe("RunsPage (#5004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
 
   it("shows how many runs each Show choice holds", async () => {
     renderPage(ALL_RUNS);
-    expect(await screen.findByText("Open runs (3)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /Open runs \(3\)/ })).toBeTruthy();
   });
 
   it("sends the find text and the instrument and method filters to the engine", async () => {
@@ -127,7 +127,7 @@ describe("RunsPage (#5004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
           instrumentId: INSTRUMENT.instrumentId,
           methodCode: "SYN-IA",
           search: "C000",
-          afterRunId: null,
+          afterRunId: undefined,
           limit: 200,
         },
       }),

@@ -6,7 +6,7 @@ import type { RoleInfo } from "@/generated/RoleInfo";
 import type { UserSummary } from "@/generated/UserSummary";
 import { type Choice, choiceOf } from "@/lib/choices";
 import { useFindParam } from "@/lib/findParam";
-import { useSearchParam } from "@/lib/searchParam";
+import { useClearSearchParams, useSearchParam } from "@/lib/searchParam";
 
 const ALL = "all";
 type StatusFilter = typeof ALL | "active" | "disabled" | "not_set_up";
@@ -35,6 +35,7 @@ export function useUserFilters(users: readonly UserSummary[], roles: readonly Ro
   const [query, setQuery] = useFindParam();
   const [statusParam, setStatusParam] = useSearchParam("status");
   const [roleParam, setRoleParam] = useSearchParam("role");
+  const clear = useClearSearchParams("status", "role");
   const status = choiceOf(STATUS_FILTERS, statusParam) ?? ALL;
   const role = roles.find((each) => each.code === roleParam)?.code ?? null;
   const base = useMemo(
@@ -65,10 +66,7 @@ export function useUserFilters(users: readonly UserSummary[], roles: readonly Ro
     counts,
     shown,
     isFiltered: status !== ALL || role !== null,
-    clear: () => {
-      setStatusParam(null);
-      setRoleParam(null);
-    },
+    clear,
   };
 }
 

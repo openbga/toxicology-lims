@@ -8,7 +8,7 @@ import type { RunState } from "@/generated/RunState";
 import { type Choice, choiceOf, optionalText } from "@/lib/choices";
 import { useCommandQuery } from "@/lib/commands";
 import { useFindParam } from "@/lib/findParam";
-import { useSearchParam } from "@/lib/searchParam";
+import { useClearSearchParams, useSearchParam } from "@/lib/searchParam";
 import { LIST_INSTRUMENT_READINESS, LIST_METHODS } from "../contract";
 
 const ALL = "all";
@@ -36,6 +36,7 @@ export function useRunFilters() {
   const [stateParam, setState] = useSearchParam("state");
   const [instrumentParam, setInstrument] = useSearchParam("instrument");
   const [methodParam, setMethod] = useSearchParam("method");
+  const clear = useClearSearchParams("instrument", "method");
   const [search, setSearch] = useFindParam();
   const instruments = useCommandQuery<InstrumentReadinessView[]>(LIST_INSTRUMENT_READINESS);
   const methods = useCommandQuery<MethodView[]>(LIST_METHODS);
@@ -52,6 +53,7 @@ export function useRunFilters() {
     methods: methods.data ?? [],
     methodCode,
     setMethod,
+    clear,
     search,
     searched: optionalText(search),
     setSearch,
@@ -68,11 +70,7 @@ export function RunFilterControls({
   filters: RunFilters;
   counts: RunCounts | undefined;
 }) {
-  const { instrumentId, methodCode, setInstrument, setMethod } = filters;
-  const clear = () => {
-    setInstrument(null);
-    setMethod(null);
-  };
+  const { instrumentId, methodCode, setInstrument, setMethod, clear } = filters;
   return (
     <>
       <FindField
