@@ -36,6 +36,7 @@ mod read_context;
 mod release;
 mod review;
 mod review_chronology;
+mod run_counts;
 mod snapshot;
 mod specimen;
 
@@ -60,6 +61,7 @@ pub use release::{current_validity, out_of_scope_detections, specimen_release_li
 use review::{component_active, components_require_validity, current_validity_id};
 pub(crate) use review::{current_result, reflex_parent};
 pub use review::{review_gates, review_status};
+pub use run_counts::{RunResultCounts, run_result_counts};
 pub(crate) use snapshot::dependency_snapshots;
 pub(crate) use specimen::specimen_components;
 pub use specimen::{get_specimen_results, review_queue};

@@ -43,7 +43,18 @@ export const ADMIN: UserSummary = {
   authenticationMethod: "password_totp",
   mfaEnrolled: true,
   lockedOut: false,
+  lockedUntil: null,
   revision: 3,
+  createdAt: "2026-10-01T09:00:00Z",
+  createdBy: null,
+  createdByDisplay: null,
+  lastSignInAt: "2026-11-29T08:15:00Z",
+  rolesChangedBy: null,
+  rolesChangedByDisplay: null,
+  rolesChangedAt: "2026-10-01T09:00:00Z",
+  // The signed-in administrator's own account: no roles or reset, and the only active
+  // administrator cannot be disabled.
+  allowedActions: [],
 };
 
 export const ANALYST: UserSummary = {
@@ -55,7 +66,16 @@ export const ANALYST: UserSummary = {
   authenticationMethod: "password_totp",
   mfaEnrolled: false,
   lockedOut: true,
+  lockedUntil: "2026-11-30T14:15:00Z",
   revision: 1,
+  createdAt: "2026-10-02T09:00:00Z",
+  createdBy: ADMIN.userId,
+  createdByDisplay: "Test Administrator",
+  lastSignInAt: null,
+  rolesChangedBy: ADMIN.userId,
+  rolesChangedByDisplay: "Test Administrator",
+  rolesChangedAt: "2026-10-02T09:00:00Z",
+  allowedActions: ["set_user_roles", "unlock_user", "reset_user_credentials", "disable_user"],
 };
 
 export const FORMER: UserSummary = {
@@ -67,7 +87,16 @@ export const FORMER: UserSummary = {
   authenticationMethod: "password_totp",
   mfaEnrolled: true,
   lockedOut: false,
+  lockedUntil: null,
   revision: 5,
+  createdAt: "2026-10-03T09:00:00Z",
+  createdBy: ADMIN.userId,
+  createdByDisplay: "Test Administrator",
+  lastSignInAt: "2026-11-01T10:00:00Z",
+  rolesChangedBy: ADMIN.userId,
+  rolesChangedByDisplay: "Test Administrator",
+  rolesChangedAt: "2026-11-02T10:00:00Z",
+  allowedActions: ["set_user_roles", "enable_user", "reset_user_credentials"],
 };
 
 /** The signed-in administrator, as `current_session` answers. */

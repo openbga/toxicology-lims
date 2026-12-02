@@ -1,38 +1,30 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Button } from "@/components/Button";
+import { useContext, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { DetailLayout } from "@/components/DetailPanel";
-import { FindCount, FindField, findRows, NoResults } from "@/components/FindField";
+import { FindCount, NoResults } from "@/components/FindField";
 import { QueryContent } from "@/components/QueryContent";
-import type { ActionItem } from "@/components/RowActions";
-import { Select } from "@/components/Select";
 import { Toolbar } from "@/components/Toolbar";
 import type { CommandError } from "@/generated/CommandError";
 import type { RoleInfo } from "@/generated/RoleInfo";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import type { UserSummary } from "@/generated/UserSummary";
-import { type Choice, choiceOf } from "@/lib/choices";
-import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
-import { useFindParam } from "@/lib/findParam";
+import { allowedActionItems } from "@/lib/allowedActions";
+import { CURRENT_SESSION, useCommandQuery, useHasCapability } from "@/lib/commands";
+import { LabTimeZoneContext, zoneName } from "@/lib/format";
 import type { OpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
-import { useSearchParam } from "@/lib/searchParam";
 import { EditRolesDialog } from "./EditRolesDialog";
 import { ResetCredentialsDialog } from "./ResetCredentialsDialog";
+import { UnlockUserDialog } from "./UnlockUserDialog";
 import { UserPanel } from "./UserPanel";
 import { UserStatusDialog } from "./UserStatusDialog";
+import { DIALOG_OF, USER_ACTIONS, type UserAction, type UserDialog } from "./userActions";
 import { roleNamesOf, userColumns } from "./userColumns";
+import { UserFilterControls, useUserFilters } from "./userFilters";
 
-type Pending = { kind: "roles" | "status" | "reset"; userId: string } | null;
-
-type StatusFilter = "all" | "active" | "disabled";
-
-const STATUS_FILTERS: readonly Choice<StatusFilter>[] = [
-  { id: "all", label: "Any status" },
-  { id: "active", label: "Active" },
-  { id: "disabled", label: "Disabled" },
-];
+type Pending = { kind: UserDialog; userId: string } | null;
 
 interface UserAdministrationProps {
   users: UseQueryResult<UserSummary[], CommandError>;
@@ -47,17 +39,18 @@ const NO_USERS: readonly UserSummary[] = [];
 const NO_ROLES: readonly RoleInfo[] = [];
 
 /**
- * The user directory, its side panel and the account actions. `UserSummary` has no
- * `allowedActions` yet, so the offers follow the session as before: account actions need
- * `manage_users`, and nobody is offered changes to their own roles or sign-in. Presentation
- * only: the engine refuses both anyway.
+ * The user directory, its side panel and the account actions. Each user carries the actions
+ * the engine allows the signed-in person (`allowedActions`), so a menu or panel offers only
+ * those; the engine still checks every command.
  */
 export function UserAdministration({ users, roles, record, onReload }: UserAdministrationProps) {
   const [pending, setPending] = useState<Pending>(null);
+  const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION).data ?? null;
   const userRows = users.data ?? NO_USERS;
   const roleRows = roles.data ?? NO_ROLES;
   const roleNames = useMemo(() => roleNamesOf(roleRows), [roleRows]);
-  const actionsOf = useUserActions(setPending, userRows);
+  const ask = (action: UserAction, user: UserSummary) =>
+    setPending({ kind: DIALOG_OF[action], userId: user.userId });
   return (
     <DetailLayout
       // Looked up in the latest list, so a dialog always sends the current revision.
@@ -67,23 +60,14 @@ export function UserAdministration({ users, roles, record, onReload }: UserAdmin
           <UserPanel
             user={open}
             roleNames={roleNames}
-            actions={actionsOf.of(open)}
-            own={actionsOf.isOwn(open)}
+            actions={allowedActionItems(USER_ACTIONS, open.allowedActions, (id) => ask(id, open))}
+            own={open.userId === session?.userId ? session : null}
             record={record}
           />
         ))
       }
     >
-      <UserList
-        users={users}
-        roles={roles}
-        record={record}
-        rowActions={{
-          label: (user) => user.username,
-          hasItems: (user) => actionsOf.of(user).length > 0,
-          items: actionsOf.of,
-        }}
-      />
+      <UserList users={users} roles={roles} record={record} ownId={session?.userId} ask={ask} />
       <UserDialogs
         pending={pending}
         users={userRows}
@@ -99,26 +83,53 @@ interface UserListProps {
   users: UseQueryResult<UserSummary[], CommandError>;
   roles: UseQueryResult<RoleInfo[], CommandError>;
   record: OpenRecord;
-  rowActions: GridRowActions<UserSummary>;
+  ownId: string | undefined;
+  ask: (action: UserAction, user: UserSummary) => void;
 }
 
-/** Find, the status filter and the one grid, whose rows open the user's panel. */
-function UserList({ users, roles, record, rowActions }: UserListProps) {
-  const [query, setQuery] = useFindParam();
-  const [status, setStatus] = useStatusFilter();
+/**
+ * The row menu of each user: Open, the actions the engine allows on the account (Edit roles,
+ * Unlock sign-in while locked, Reset sign-in, Disable or Enable user) and, for people who
+ * may view the audit trail, View in audit trail.
+ */
+function useRowActions(record: OpenRecord, ask: UserListProps["ask"]): GridRowActions<UserSummary> {
+  const navigate = useNavigate();
+  const canAudit = useHasCapability("view_audit");
+  return {
+    label: (user) => user.username,
+    hasItems: () => true,
+    items: (user) => [
+      { id: "open", label: "Open", onAction: () => record.open(user.userId, []) },
+      ...allowedActionItems(USER_ACTIONS, user.allowedActions, (id) => ask(id, user)),
+      ...(canAudit
+        ? [
+            {
+              id: "audit",
+              label: "View in audit trail",
+              onAction: () =>
+                navigate(
+                  `/audit?${new URLSearchParams({ recordType: "user", recordId: user.userId })}`,
+                ),
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
+/** Find, Status with counts, Role and the one grid, whose rows open the user's panel. */
+function UserList({ users, roles, record, ownId, ask }: UserListProps) {
   const userRows = users.data ?? NO_USERS;
   const roleRows = roles.data ?? NO_ROLES;
+  const filters = useUserFilters(userRows, roleRows);
+  const timeZone = useContext(LabTimeZoneContext);
   const compact = record.openId !== null;
-  const columns = useMemo(() => userColumns(roleRows, compact), [roleRows, compact]);
-  const shown = useMemo(
-    () =>
-      findRows(
-        userRows.filter((user) => status === "all" || user.status === status),
-        query,
-        (user) => [user.displayName, user.username],
-      ),
-    [userRows, status, query],
+  const columns = useMemo(
+    () => userColumns(roleRows, zoneName(new Date(), timeZone), ownId, compact),
+    [roleRows, timeZone, ownId, compact],
   );
+  const rowActions = useRowActions(record, ask);
+  const { shown } = filters;
   return (
     <>
       <Toolbar
@@ -130,25 +141,7 @@ function UserList({ users, roles, record, rowActions }: UserListProps) {
           )
         }
       >
-        <FindField
-          label="Find users"
-          placeholder="Name or user name"
-          value={query}
-          onChange={setQuery}
-        />
-        <Select
-          layout="inline"
-          label="Status"
-          name="status"
-          options={STATUS_FILTERS}
-          value={status}
-          onChange={(next) => setStatus(choiceOf(STATUS_FILTERS, next) ?? "all")}
-        />
-        {status !== "all" && (
-          <Button variant="quiet" onPress={() => setStatus("all")}>
-            Clear filters
-          </Button>
-        )}
+        <UserFilterControls filters={filters} roles={roleRows} />
       </Toolbar>
       <QueryContent
         query={users}
@@ -166,8 +159,8 @@ function UserList({ users, roles, record, rowActions }: UserListProps) {
               shown.length === 0 ? (
                 <NoResults
                   noun="users"
-                  query={query}
-                  onClear={() => (query.trim() ? setQuery("") : setStatus("all"))}
+                  query={filters.query}
+                  onClear={() => (filters.query.trim() ? filters.setQuery("") : filters.clear())}
                 />
               ) : (
                 <DataGrid
@@ -207,77 +200,14 @@ function UserDialogs({ pending, users, roles, onClose, onReload }: UserDialogsPr
     onReload();
     onClose();
   };
-  if (pending.kind === "roles") {
-    return <EditRolesDialog user={target} roles={roles} onClose={onClose} onReload={reload} />;
+  switch (pending.kind) {
+    case "roles":
+      return <EditRolesDialog user={target} roles={roles} onClose={onClose} onReload={reload} />;
+    case "status":
+      return <UserStatusDialog user={target} onClose={onClose} onReload={reload} />;
+    case "unlock":
+      return <UnlockUserDialog user={target} onClose={onClose} />;
+    case "reset":
+      return <ResetCredentialsDialog user={target} onClose={onClose} onReload={reload} />;
   }
-  if (pending.kind === "status") {
-    return <UserStatusDialog user={target} onClose={onClose} onReload={reload} />;
-  }
-  return <ResetCredentialsDialog user={target} onClose={onClose} onReload={reload} />;
-}
-
-/** The status filter, kept in the address with the find text and the open user. */
-function useStatusFilter(): [StatusFilter, (next: StatusFilter) => void] {
-  const [status, setStatus] = useSearchParam("status");
-  return [
-    choiceOf(STATUS_FILTERS, status) ?? "all",
-    (next) => setStatus(next === "all" ? null : next),
-  ];
-}
-
-const KEPT_ROLES = ["administrator", "quality_manager"] as const;
-
-/**
- * Whether the user is the only active holder of a role that must stay held, so the engine
- * would refuse to disable the account ("At least one active administrator must remain").
- */
-function isLastHolder(user: UserSummary, users: readonly UserSummary[]): boolean {
-  return KEPT_ROLES.some(
-    (role) =>
-      user.roles.includes(role) &&
-      !users.some(
-        (other) =>
-          other.userId !== user.userId && other.status === "active" && other.roles.includes(role),
-      ),
-  );
-}
-
-/**
- * The account actions offered on one user, as before this screen had a panel: Edit roles
- * to anyone but the person themselves (a quality manager assigns clinical roles), and
- * Disable or Enable and Reset sign-in to `manage_users`, Reset never on one's own account.
- *
- * INTERIM, until `UserSummary` carries `allowedActions`: the engine also refuses Reset
- * sign-in for a user with a clinical role unless the administrator holds `manage_quality`
- * (`lis-auth` duties), and this screen cannot know that without copying the rule. The offer
- * is shown anyway and the engine's refusal is displayed. Engine request: `allowedActions`
- * on `UserSummary` (edit roles, enable, disable, reset sign-in), computed for the caller.
- */
-function useUserActions(setPending: (pending: Pending) => void, users: readonly UserSummary[]) {
-  const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION).data;
-  const managesAccounts = session?.capabilities.includes("manage_users") ?? false;
-  const isOwn = (user: UserSummary) => user.userId === session?.userId;
-  const of = (user: UserSummary): ActionItem[] => {
-    const own = isOwn(user);
-    const ask = (kind: "roles" | "status" | "reset") => () =>
-      setPending({ kind, userId: user.userId });
-    const items: ActionItem[] = [];
-    if (!own) items.push({ id: "roles", label: "Edit roles", onAction: ask("roles") });
-    if (managesAccounts) {
-      if (user.status === "disabled") {
-        items.push({ id: "status", label: "Enable user", onAction: ask("status") });
-      } else if (!isLastHolder(user, users)) {
-        items.push({
-          id: "status",
-          label: "Disable user",
-          variant: "danger",
-          onAction: ask("status"),
-        });
-      }
-      if (!own && user.authenticationMethod !== "security_key")
-        items.push({ id: "reset", label: "Reset sign-in", onAction: ask("reset") });
-    }
-    return items;
-  };
-  return { of, isOwn };
 }

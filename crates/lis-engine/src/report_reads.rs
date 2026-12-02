@@ -5,13 +5,14 @@
 use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
-    DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
-    ListDeliveryObligationsInput, ListReportsInput, ReportId, ReportSummary, ReportingError,
+    CountReportsInput, DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
+    ListDeliveryObligationsInput, ListReportsInput, ReportCounts, ReportId, ReportSummary,
+    ReportingError,
 };
 use rusqlite::Connection;
 
 use crate::commands::reporting::{
-    LIST_DELIVERY_DESTINATIONS, LIST_DELIVERY_OBLIGATIONS, LIST_REPORTS,
+    COUNT_REPORTS, LIST_DELIVERY_DESTINATIONS, LIST_DELIVERY_OBLIGATIONS, LIST_REPORTS,
 };
 use crate::engine::Engine;
 use crate::pipeline::{Call, Failure, access};
@@ -50,6 +51,29 @@ impl Engine {
                         .detail("filter", AuditDetail::code(filter))
                         .detail("search_used", AuditDetail::boolean(has_search))
                         .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
+            .await
+        })
+        .await
+    }
+
+    /// `count_reports`: how many reports each Show choice of the list holds, with one access
+    /// event. The find text may name a patient, so only its use is audited.
+    pub async fn count_reports(
+        &self,
+        input: CountReportsInput,
+    ) -> Result<ReportCounts, CommandError> {
+        self.run(&COUNT_REPORTS, |call| async move {
+            let capability = self.require_report_reader(&call).await?;
+            let has_search = input.search.is_some();
+            self.audited_report_read(
+                &call,
+                capability,
+                move |conn| lis_reporting::count_reports(conn, &input),
+                move |_| {
+                    access(COUNT_REPORTS.action)
+                        .detail("search_used", AuditDetail::boolean(has_search))
                 },
             )
             .await

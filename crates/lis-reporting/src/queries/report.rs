@@ -3,10 +3,8 @@
 //! identifiers and states only.
 
 use crate::queries::obligation::obligation_view;
-use lis_core::{Capability, Principal, UtcTimestamp};
-use rusqlite::{Connection, params};
-use serde::Deserialize;
-use ts_rs::TS;
+use lis_core::{Capability, Principal};
+use rusqlite::Connection;
 
 use crate::delivery::labels::export_label;
 use crate::error::ReportingError;
@@ -23,7 +21,7 @@ use crate::repo::reports::{self, RevisionRow};
 use crate::stored::stored_content;
 use crate::views::{
     ExportView, ImpactAssessmentView, ImpactReasonView, ImpactView, ObligationView, ReportDetail,
-    ReportSummary, RevisionDetail, RevisionSummary, WithdrawalView,
+    RevisionDetail, RevisionSummary, WithdrawalView,
 };
 
 /// A revision as listed.
@@ -117,7 +115,7 @@ pub fn get_report(
 /// The impact on the current revision, or `None` while its stored content
 /// fails its digest: the report stays readable, with its incidents, and
 /// the content is never shown (NFR-07).
-fn current_impact(
+pub(crate) fn current_impact(
     conn: &Connection,
     revision: &RevisionRow,
 ) -> Result<Option<ImpactView>, ReportingError> {
@@ -128,7 +126,7 @@ fn current_impact(
     }
 }
 
-fn obligation_views(
+pub(crate) fn obligation_views(
     conn: &Connection,
     report_id: ReportId,
 ) -> Result<Vec<ObligationView>, ReportingError> {
@@ -250,227 +248,4 @@ pub fn get_revision(
         content,
         provenance: provenance(&candidate)?,
     })
-}
-
-lis_core::text_enum! {
-    /// Report list filter.
-    #[ts(export)]
-    ReportListFilter {
-        /// Every report with a released revision.
-        All = "all",
-        /// Reports whose current revision is partial.
-        Partial = "partial",
-        /// Withdrawn reports.
-        Withdrawn = "withdrawn",
-    }
-}
-
-/// Input of `list_reports`.
-#[derive(Debug, Clone, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export)]
-pub struct ListReportsInput {
-    /// Which reports.
-    pub filter: ReportListFilter,
-    /// Text found anywhere in the report number or the specimen's accession
-    /// number, ignoring ASCII case. Both are PHI-free; blank finds every report.
-    #[serde(default)]
-    #[ts(optional)]
-    pub search: Option<String>,
-    /// At most this many.
-    pub limit: u32,
-    /// Only reports whose latest release is before this time (paging).
-    #[serde(default)]
-    #[ts(optional)]
-    pub before_released_at: Option<UtcTimestamp>,
-    /// Tie-breaker for a continuation at the same release timestamp.
-    #[serde(default)]
-    #[ts(optional)]
-    pub before_report_id: Option<ReportId>,
-}
-
-/// Reports with a released revision, latest release first. No PHI.
-pub fn list_reports(
-    conn: &Connection,
-    input: &ListReportsInput,
-) -> Result<Vec<ReportSummary>, ReportingError> {
-    if input.before_report_id.is_some() && input.before_released_at.is_none() {
-        return Err(crate::error::invalid(
-            "beforeReportId",
-            "missing_cursor_time",
-            "A report cursor needs its release timestamp.",
-        ));
-    }
-    let latest = listed_revision_ids(conn, input)?
-        .into_iter()
-        .map(|id| {
-            reports::revision(conn, id)?.ok_or(ReportingError::Inconsistent("listed revision"))
-        })
-        .collect::<Result<Vec<_>, ReportingError>>()?;
-    let mut summaries = latest
-        .into_iter()
-        .map(|revision| summary(conn, revision))
-        .collect::<Result<Vec<_>, _>>()?;
-    let has_more = summaries.len() > usize::try_from(input.limit).unwrap_or(usize::MAX);
-    summaries.truncate(usize::try_from(input.limit).unwrap_or(usize::MAX));
-    for summary in &mut summaries {
-        summary.has_more = Some(has_more);
-    }
-    Ok(summaries)
-}
-
-fn summary(conn: &Connection, revision: RevisionRow) -> Result<ReportSummary, ReportingError> {
-    let report = reports::report(conn, revision.report_id)?
-        .ok_or(ReportingError::Inconsistent("revision report"))?;
-    let accession = lis_specimens::specimen_accession(conn, report.specimen_id)?;
-    Ok(ReportSummary {
-        report_id: report.id,
-        report_number: report.report_number,
-        specimen_id: report.specimen_id,
-        accession_number: lis_specimens::get_accession(conn, accession)?.accession_number,
-        latest_revision_no: revision.revision_no,
-        availability: revision.availability,
-        completeness: revision.completeness,
-        released_at: revision.released_at,
-        has_more: Some(false),
-    })
-}
-
-fn listed_revision_ids(
-    conn: &Connection,
-    input: &ListReportsInput,
-) -> Result<Vec<ReportRevisionId>, ReportingError> {
-    let pattern = input
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|text| !text.is_empty())
-        .map(|text| format!("%{}", lis_core::like_prefix(text)));
-    let query_limit = input.limit.saturating_add(1);
-    let ids = conn
-        .prepare_cached(
-            "SELECT v.revision_id FROM rpt_v_revisions v \
-             WHERE v.revision_no = (SELECT max(o.revision_no) FROM rpt_v_revisions o \
-                                    WHERE o.report_id = v.report_id) \
-               AND (?1 = 'all' OR (?1 = 'withdrawn' AND v.availability = 'withdrawn') \
-                    OR (?1 = 'partial' AND v.availability = 'current' AND v.completeness = 'partial')) \
-               AND (?2 IS NULL OR v.report_number LIKE ?2 ESCAPE '\\' \
-                    OR EXISTS (SELECT 1 FROM spc_specimens s \
-                               JOIN spc_collections c ON c.id = s.collection_id \
-                               JOIN spc_accessions a ON a.id = c.accession_id \
-                               WHERE s.id = v.specimen_id AND a.accession_number LIKE ?2 ESCAPE '\\')) \
-               AND (?3 IS NULL OR v.released_at < ?3 OR (v.released_at = ?3 AND ?5 IS NOT NULL AND v.report_id > ?5)) \
-             ORDER BY v.released_at DESC, v.report_id LIMIT ?4",
-        )?
-        .query_map(
-            params![input.filter, pattern, input.before_released_at, query_limit, input.before_report_id],
-            |row| row.get(0),
-        )?
-        .collect::<rusqlite::Result<Vec<ReportRevisionId>>>()?;
-    Ok(ids)
-}
-
-#[cfg(test)]
-mod paging_tests {
-    use super::*;
-
-    /// The listed view and the specimen tables the search reads, reduced to
-    /// the columns the list query uses.
-    fn list_tables() -> Connection {
-        let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(
-            "CREATE TABLE rpt_v_revisions(revision_id TEXT, report_id TEXT, specimen_id TEXT, \
-             report_number TEXT, revision_no INTEGER, availability TEXT, completeness TEXT, released_at TEXT); \
-             CREATE TABLE spc_specimens(id TEXT, collection_id TEXT); \
-             CREATE TABLE spc_collections(id TEXT, accession_id TEXT); \
-             CREATE TABLE spc_accessions(id TEXT, accession_number TEXT);",
-        )
-        .unwrap();
-        conn
-    }
-
-    fn searched(conn: &Connection, text: &str) -> usize {
-        let input = ListReportsInput {
-            filter: ReportListFilter::All,
-            search: Some(text.to_owned()),
-            limit: 10,
-            before_released_at: None,
-            before_report_id: None,
-        };
-        listed_revision_ids(conn, &input).unwrap().len()
-    }
-
-    #[test]
-    fn find_matches_any_part_of_the_report_or_accession_number() {
-        // The listed ID is read back as a typed revision ID, so it is a real UUID.
-        let conn = list_tables();
-        conn.execute_batch(
-            "INSERT INTO spc_accessions VALUES ('acc','A26000015'); \
-             INSERT INTO spc_collections VALUES ('col','acc'); \
-             INSERT INTO spc_specimens VALUES ('spe','col'); \
-             INSERT INTO rpt_v_revisions VALUES \
-             ('01a1efa2-0000-7000-8000-000000000001','rep','spe','A26000015-DEMO-UR',1,'current','final','2026-10-14T12:00:00.000000000Z');",
-        )
-        .unwrap();
-        for text in ["A26000015", "demo-ur", "  0015-D ", "", "6000"] {
-            assert_eq!(searched(&conn, text), 1, "{text:?} finds the report");
-        }
-        conn.execute("UPDATE rpt_v_revisions SET report_number = 'R-1'", [])
-            .unwrap();
-        assert_eq!(
-            searched(&conn, "a2600"),
-            1,
-            "the accession number alone matches"
-        );
-        for text in ["A26000016", "R_1", "R%", "\\"] {
-            assert_eq!(searched(&conn, text), 0, "{text:?} is literal text");
-        }
-    }
-    #[test]
-    fn equal_release_times_continue_after_retained_cursor_even_if_prior_row_disappears() {
-        let conn = list_tables();
-        let at: UtcTimestamp = "2026-10-14T12:00:00.000000000Z".parse().unwrap();
-        let mut ids = Vec::new();
-        for _ in 0..205 {
-            let id = ReportId::generate();
-            ids.push(id);
-            conn.execute(
-                "INSERT INTO rpt_v_revisions VALUES (?1,?2,NULL,?3,1,'current','final',?4)",
-                params![ReportRevisionId::generate(), id, id.to_string(), at],
-            )
-            .unwrap();
-        }
-        ids.sort_unstable();
-        let mut input = ListReportsInput {
-            filter: ReportListFilter::All,
-            search: None,
-            limit: 200,
-            before_released_at: None,
-            before_report_id: None,
-        };
-        assert_eq!(listed_revision_ids(&conn, &input).unwrap().len(), 201);
-        input.before_released_at = Some(at);
-        input.before_report_id = Some(ids[199]);
-        conn.execute("DELETE FROM rpt_v_revisions WHERE report_id=?1", [ids[199]])
-            .unwrap();
-        let tail = listed_revision_ids(&conn, &input).unwrap();
-        assert_eq!(tail.len(), 5);
-        let reports: Vec<ReportId> = tail
-            .iter()
-            .map(|id| {
-                conn.query_row(
-                    "SELECT report_id FROM rpt_v_revisions WHERE revision_id=?1",
-                    [id],
-                    |row| row.get(0),
-                )
-                .unwrap()
-            })
-            .collect();
-        assert_eq!(reports, &ids[200..]);
-        input.before_report_id = None;
-        assert!(
-            listed_revision_ids(&conn, &input).unwrap().is_empty(),
-            "Legacy timestamp-only cursor keeps its historical strict-time semantics"
-        );
-    }
 }

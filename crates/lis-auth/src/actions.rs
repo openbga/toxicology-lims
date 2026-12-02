@@ -32,6 +32,8 @@ pub const USER_ROLES_SET: &str = "auth.user_roles_set";
 pub const USER_DISABLE: &str = "auth.user_disable";
 /// A user account enabled again.
 pub const USER_ENABLE: &str = "auth.user_enable";
+/// A sign-in locked after failed attempts unlocked by an administrator.
+pub const USER_UNLOCK: &str = "auth.user_unlock";
 /// A temporary password set, and optionally the authenticator removed, by an administrator.
 pub const CREDENTIALS_RESET: &str = "auth.credentials_reset";
 /// This computer registered as a workstation on first start.

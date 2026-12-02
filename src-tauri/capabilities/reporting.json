@@ -11,6 +11,7 @@
     "allow-release-report",
     "allow-withdraw-report",
     "allow-list-reports",
+    "allow-count-reports",
     "allow-get-report",
     "allow-get-report-revision",
     "allow-export-report-pdf",

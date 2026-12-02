@@ -3,6 +3,7 @@ import type { LotView } from "@/generated/LotView";
 import type { MeasurementView } from "@/generated/MeasurementView";
 import type { ResultRevisionView } from "@/generated/ResultRevisionView";
 import type { RunDetail } from "@/generated/RunDetail";
+import type { RunSummary } from "@/generated/RunSummary";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import type { SourceRegistrationView } from "@/generated/SourceRegistrationView";
 import type { SubjectSummary } from "@/generated/SubjectSummary";
@@ -219,6 +220,39 @@ export function revision(overrides: Partial<ResultRevisionView> = {}): ResultRev
     createdBy: "system",
     createdAt: "2026-10-12T11:00:00Z",
     evidence: [measurement()],
+    ...overrides,
+  };
+}
+
+/** A run as the list shows it: one patient and one control, no results imported yet. */
+export function runSummary(run: RunDetail, overrides: Partial<RunSummary> = {}): RunSummary {
+  return {
+    runId: run.runId,
+    instrumentId: run.instrumentId,
+    instrumentName: run.instrumentName,
+    methodVersionId: run.methodVersionId,
+    state: run.state,
+    createdAt: run.createdAt,
+    positionCount: run.positions.length,
+    methodId: "method-1",
+    methodCode: run.methodCode,
+    methodVersion: run.methodVersion,
+    createdBy: run.createdBy,
+    createdByDisplay: "Test Analyst",
+    closedAt: run.closedAt,
+    revision: run.revision,
+    patientCount: 1,
+    controlCount: 1,
+    calibratorCount: 0,
+    blankCount: 0,
+    qcAnalyteCount: 3,
+    qcAcceptedCount: 0,
+    qcRejectedCount: 0,
+    resultsImportedAt: null,
+    resultCount: 0,
+    resultsApprovedCount: 0,
+    resultsWaitingCount: 0,
+    allowedActions: run.state === "open" ? ["close_run"] : [],
     ...overrides,
   };
 }

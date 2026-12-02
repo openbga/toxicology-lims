@@ -124,14 +124,15 @@ pub use lis_specimens::{
 pub use commands::analytical::prep::GetPrepBatchInput;
 pub use commands::analytical::qc::GetRunQcInput;
 pub use commands::analytical::{
-    GetRunInput, ListLotsInput, ListRunsInput, ListSourceRegistrationsInput, ListWorklistInput,
+    CountRunsInput, GetRunInput, ListLotsInput, ListRunsInput, ListSourceRegistrationsInput,
+    ListWorklistInput,
 };
 pub use lis_analytical::{
     AddPatientPositionInput, AddQcPositionInput, ApproveSourceInput, AssessQcInput,
     CloseDeviationInput, CloseRunInput, CreatePrepBatchInput, CreateRunInput, DeviationTarget,
     DeviationView, FailExecutionInput, InstrumentReadinessView, LotView, OpenDeviationInput,
     PrepBatchView, QcAssessmentView, RecordPrepStepInput, RegisterLotInput, RegisterSourceInput,
-    RunDetail, RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView,
+    RunCounts, RunDetail, RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView,
     WithdrawLotInput, WorklistEntry,
 };
 pub use lis_analytical::{
@@ -170,15 +171,15 @@ pub use commands::reporting::{
 };
 pub use lis_reporting::{
     AddDeliveryObligationInput, ApproveReportLayoutInput, CandidateView,
-    ClosePreservationIncidentInput, CreateDeliveryDestinationInput, DeliveryQueueFilter,
-    DeliveryQueuePage, DestinationState, DestinationView, DraftReportLayoutInput,
-    ExportReportPdfInput, ImpactView, ListDeliveryDestinationsInput, ListDeliveryObligationsInput,
-    ListReportsInput, ObligationView, PrepareReportCandidateInput, PreservationIncidentView,
-    RecordDeliveryAttemptInput, RecordImpactAssessmentInput, RedirectDeliveryObligationInput,
-    RejectReportLayoutInput, ReleaseReportInput, ReplaceDeliveryDestinationInput, ReportDetail,
-    ReportLayoutsView, ReportListFilter, ReportSummary, ReportWorkspace,
-    RetireDeliveryDestinationInput, RevisionDetail, RevisionSummary,
-    VerifyDeliveryDestinationInput, WithdrawReportInput,
+    ClosePreservationIncidentInput, CountReportsInput, CreateDeliveryDestinationInput,
+    DeliveryQueueFilter, DeliveryQueuePage, DestinationState, DestinationView,
+    DraftReportLayoutInput, ExportReportPdfInput, ImpactView, ListDeliveryDestinationsInput,
+    ListDeliveryObligationsInput, ListReportsInput, ObligationView, PrepareReportCandidateInput,
+    PreservationIncidentView, RecordDeliveryAttemptInput, RecordImpactAssessmentInput,
+    RedirectDeliveryObligationInput, RejectReportLayoutInput, ReleaseReportInput,
+    ReplaceDeliveryDestinationInput, ReportCounts, ReportDetail, ReportLayoutsView,
+    ReportListFilter, ReportSummary, ReportWorkspace, RetireDeliveryDestinationInput,
+    RevisionDetail, RevisionSummary, VerifyDeliveryDestinationInput, WithdrawReportInput,
 };
 pub use report_rendering::ExportedReportFile;
 // reporting: end

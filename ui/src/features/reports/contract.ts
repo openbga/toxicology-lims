@@ -25,6 +25,11 @@ export const WITHDRAW_REPORT = "withdraw_report";
  * release first; `hasMore` on every row says whether an older page exists.
  */
 export const LIST_REPORTS = "list_reports";
+/**
+ * `count_reports({input:{search?}}) → ReportCounts`: how many reports each Show choice holds
+ * under the find text (audited read).
+ */
+export const COUNT_REPORTS = "count_reports";
 /** `get_report({input:{reportId}}) → ReportDetail` (audited read). */
 export const GET_REPORT = "get_report";
 /** `get_report_revision({input:{revisionId}}) → RevisionDetail` (audited read). */
@@ -78,6 +83,7 @@ export const CANDIDATE_QUERIES: readonly CommandName[] = [
 export const REPORT_QUERIES: readonly CommandName[] = [
   ...CANDIDATE_QUERIES,
   LIST_REPORTS,
+  COUNT_REPORTS,
   GET_REPORT,
   GET_REPORT_REVISION,
   LIST_DELIVERY_OBLIGATIONS,
@@ -117,6 +123,7 @@ export type { RecordDeliveryAttemptInput } from "@/generated/RecordDeliveryAttem
 export type { RecordImpactAssessmentInput } from "@/generated/RecordImpactAssessmentInput";
 export type { ReleaseReportInput } from "@/generated/ReleaseReportInput";
 export type { ReportCompleteness } from "@/generated/ReportCompleteness";
+export type { ReportCounts } from "@/generated/ReportCounts";
 export type { ReportDetail } from "@/generated/ReportDetail";
 export type { ReportListFilter } from "@/generated/ReportListFilter";
 export type { ReportRelationship } from "@/generated/ReportRelationship";

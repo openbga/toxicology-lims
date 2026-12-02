@@ -127,6 +127,8 @@ export const DELIVERY_FILTERS: readonly Choice<DeliveryQueueFilter>[] = [
 
 export const REPORT_FILTERS: readonly Choice<ReportListFilter>[] = [
   { id: "all", label: "All reports" },
+  { id: "current", label: "Current reports" },
+  { id: "not_delivered", label: "Not yet delivered" },
   { id: "partial", label: "Partial reports" },
   { id: "withdrawn", label: "Withdrawn reports" },
 ];

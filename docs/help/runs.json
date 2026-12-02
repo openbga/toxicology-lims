@@ -2,7 +2,7 @@
   "id": "runs",
   "title": "Runs and positions",
   "summary": "Track a run’s instrument, method version, materials and sample positions.",
-  "reviewedOn": "2026-10-29",
+  "reviewedOn": "2026-11-30",
   "routes": ["/bench/runs", "/bench/runs/:runId"],
   "sections": [
     {
@@ -46,43 +46,86 @@
     "ui/src/features/analytics/runs/PerformingSite.tsx",
     "ui/src/features/analytics/runs/PrepBatchChoice.tsx",
     "crates/lis-analytical/src/commands/performing_site.rs",
-    "crates/lis-analytical/src/queries/runs.rs"
+    "crates/lis-analytical/src/queries/runs.rs",
+    "ui/src/features/analytics/runs/runColumns.tsx",
+    "ui/src/features/analytics/runs/runFilters.tsx",
+    "ui/src/features/analytics/runs/runList.ts",
+    "ui/src/features/analytics/runs/CloseRunDialog.tsx",
+    "crates/lis-analytical/src/repo/runs/listings.rs",
+    "crates/lis-engine/src/commands/analytical/run_list.rs",
+    "crates/lis-results/src/queries/run_counts.rs"
   ],
   "pages": [
     {
       "title": "Runs",
       "routes": ["/bench/runs"],
-      "purpose": "Find and reopen analytical runs by instrument, creation time and state.",
+      "purpose": "Find and reopen analytical runs by method, instrument, container label or accession number, see which still need QC review or have no results, and act on a run without opening it.",
       "access": "Requires authority to perform analysis.",
       "fields": [
         {
-          "name": "Show",
-          "meaning": "Limits the runs shown.",
-          "values": "Open runs, Closed runs, All runs.",
-          "rules": "Defaults to Open runs. Stored in the page address."
+          "name": "Find",
+          "meaning": "Finds runs by text.",
+          "values": "Part of a method code, an instrument name, the label of a container placed on the run, or the accession number of that container; any case.",
+          "rules": "Searched by the engine across all runs that match the other filters, not only the loaded rows. Stored in the page address. Blank shows every run."
         },
         {
-          "name": "Created",
-          "meaning": "Identifies a run by its start time.",
-          "values": "Recorded date/time.",
-          "rules": "Read-only; supplied by the current record."
+          "name": "Show",
+          "meaning": "Limits the runs shown by state and says how many runs each choice holds.",
+          "values": "Open runs, Closed runs, All runs, each followed by its count in brackets.",
+          "rules": "Defaults to Open runs. The counts follow Find, Instrument and Method, not the Show choice. Stored in the page address."
         },
         {
           "name": "Instrument",
+          "meaning": "Limits the runs to one instrument.",
+          "values": "All instruments, or one configured instrument.",
+          "rules": "Defaults to All instruments. Stored in the page address. Clear filters resets Instrument and Method."
+        },
+        {
+          "name": "Method",
+          "meaning": "Limits the runs to one method, whatever the version.",
+          "values": "All methods, or one method code from the catalog.",
+          "rules": "Defaults to All methods. Stored in the page address."
+        },
+        {
+          "name": "Run",
+          "meaning": "Names the run by the method and version that was run, such as “LCMS · version 2”. It is the link to the run.",
+          "values": "Method code and version number.",
+          "rules": "Read-only; the version is the one pinned when the run was created."
+        },
+        {
+          "name": "Instrument (column)",
           "meaning": "Names the instrument used.",
           "values": "Configured instrument name.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Positions",
-          "meaning": "Counts sample and QC positions.",
-          "values": "Nonnegative count.",
-          "rules": "Read-only; supplied by the current record."
+          "meaning": "Counts the run’s positions by kind.",
+          "values": "For example “1 patient · 1 control”; kinds with none are left out. “None yet” for an empty run.",
+          "rules": "Read-only; counted from the run’s positions."
+        },
+        {
+          "name": "QC",
+          "meaning": "Shows how far the run’s QC has been assessed, per analyte of the run’s method version.",
+          "values": "“3 of 3 accepted” (green) when every analyte’s current assessment accepts the run; “2 of 3 accepted” or “Not assessed” (yellow) while QC review is still needed; “Rejected” (red) when any current assessment rejects it; a dash while no results have been imported.",
+          "rules": "Read-only; counted from the current QC assessments. A rejection stays visible whatever else was accepted. Only analyte assessments are counted, not the optional whole-run assessment. “Not assessed” is yellow here, not gray, because QC review is the next step."
+        },
+        {
+          "name": "Results",
+          "meaning": "Says when results were last imported for the run and how many of its current results are approved or waiting for technical review.",
+          "values": "“Imported 20 Nov” with, under it, “2 approved · 1 waiting for review”; “No results yet” before any import.",
+          "rules": "Read-only; counted from the stored results. A result counts once however many measurements of the run support it. A result with a rejected review counts in neither number."
+        },
+        {
+          "name": "Created",
+          "meaning": "Says when the run was created and by whom.",
+          "values": "Short time (today, yesterday or the date) with the person’s current name under it; hover for the full time and zone.",
+          "rules": "The time zone is named once in the column header. Read-only."
         },
         {
           "name": "State",
           "meaning": "Indicates whether a run accepts positions and incoming results.",
-          "values": "Open or Closed.",
+          "values": "Open or Closed; a closed run also shows when it was closed.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -96,14 +139,50 @@
         {
           "name": "Open run row",
           "does": "Opens that run’s positions and details.",
-          "availableWhen": "A row is loaded; click its identifier or press Enter on the row.",
+          "availableWhen": "A row is loaded; click its Run link or press Enter on the row.",
           "result": "Opens the run with Previous and Next through the current list order."
         },
         {
-          "name": "Show",
-          "does": "Changes the state filter.",
+          "name": "Row menu: Open",
+          "does": "Opens the run, like the row.",
+          "availableWhen": "Always, on every row.",
+          "result": "Opens the run with Previous and Next through the current list order."
+        },
+        {
+          "name": "Row menu: QC review",
+          "does": "Opens the run’s QC review without opening the run first.",
+          "availableWhen": "Your account has quality-management authority.",
+          "result": "Opens the run’s QC review page."
+        },
+        {
+          "name": "Row menu: Open worklist",
+          "does": "Opens the worklist of the run’s method and version.",
+          "availableWhen": "Your account may perform analysis.",
+          "result": "Shows the containers waiting for that method version."
+        },
+        {
+          "name": "Row menu: Close run",
+          "does": "Closes the run after asking why, as on the run page. Closing cannot be undone; results arriving afterward are quarantined for review.",
+          "availableWhen": "The run is open and the engine allows closing it (the row’s allowed actions). The engine still refuses if the run changed since the list was read.",
+          "result": "The run becomes Closed and the list and counts reload."
+        },
+        {
+          "name": "Row menu: View in audit trail",
+          "does": "Opens the audit trail filtered to this run.",
+          "availableWhen": "Your account may view the audit trail.",
+          "result": "Shows the run’s audit records."
+        },
+        {
+          "name": "Show, Instrument, Method",
+          "does": "Changes the filters.",
           "availableWhen": "The page is open.",
-          "result": "Reloads matching runs."
+          "result": "Reloads matching runs and recounts."
+        },
+        {
+          "name": "Clear filters",
+          "does": "Sets Instrument and Method back to all.",
+          "availableWhen": "An instrument or a method is chosen.",
+          "result": "Reloads the runs."
         },
         {
           "name": "Refresh",
@@ -119,22 +198,27 @@
         },
         {
           "name": "Load older runs",
-          "does": "Loads the next page with the same state filter.",
+          "does": "Loads the next page with the same filters.",
           "availableWhen": "More matching runs may remain.",
-          "result": "Appends rows without changing the filter; continue until all matching runs are reached."
+          "result": "Appends rows without changing the filters; continue until all matching runs are reached."
         }
       ],
       "restrictions": [
         "Closed runs retain their records. Finding a closed run does not reopen it."
       ],
       "workflow": [
-        "Choose the needed state filter and refresh.",
-        "Compare Created and Instrument, then open the intended run."
+        "Choose Open runs and look at the QC column: “Not assessed” (yellow) marks runs that need QC review, and a dash with “No results yet” marks runs still waiting for results.",
+        "Use Find, Instrument or Method to narrow the list, then open the intended run, or use its row menu for QC review or Close run.",
+        "To close an old open run, choose Close run in its row menu and enter the reason."
       ],
       "troubleshooting": [
         {
           "problem": "A run is absent.",
-          "recovery": "Check the Show filter, refresh, and use Load older runs. Do not create a duplicate run to replace an older record."
+          "recovery": "Check Show, Instrument, Method and Find, refresh, and use Load older runs. Do not create a duplicate run to replace an older record."
+        },
+        {
+          "problem": "The QC column shows a dash although results were expected.",
+          "recovery": "No results have been imported for the run yet. Check Result imports; results arriving for a closed run are quarantined there."
         }
       ]
     },

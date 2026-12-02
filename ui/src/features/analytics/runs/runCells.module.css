@@ -1,0 +1,14 @@
+/* Two-line cells: the first line is what people read, the second line adds detail. */
+.line {
+  display: block;
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.none {
+  color: var(--color-text-muted);
+}

@@ -10,8 +10,10 @@ export type ListReportsInput = {
  */
 filter: ReportListFilter, 
 /**
- * Text found anywhere in the report number or the specimen's accession
- * number, ignoring ASCII case. Both are PHI-free; blank finds every report.
+ * Find text: anywhere in the report number, the accession number or the name or code of
+ * an ordered test or panel, ignoring ASCII case; or the start of a patient's name or
+ * identifier, a patient's exact birth date, or the client's name. Blank finds every
+ * report. It may name a patient, so it is never logged.
  */
 search?: string, 
 /**

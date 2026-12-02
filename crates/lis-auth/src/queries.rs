@@ -56,9 +56,28 @@ pub struct UserSummary {
     pub mfa_enrolled: bool,
     /// True while the username is locked after failed attempts.
     pub locked_out: bool,
+    /// When the lock ends, while the username is locked out.
+    pub locked_until: Option<UtcTimestamp>,
     /// For optimistic concurrency of administrative changes.
     #[ts(type = "number")]
     pub revision: i64,
+    /// When the account was created.
+    pub created_at: UtcTimestamp,
+    /// Who created the account, as a user ID; the engine fills it from the audit trail.
+    pub created_by: Option<UserId>,
+    /// That person's current name; the engine fills it on every response.
+    pub created_by_display: Option<String>,
+    /// When the person last signed in, or `None` if they never have.
+    pub last_sign_in_at: Option<UtcTimestamp>,
+    /// Who last granted or revoked a role, as a user ID; `None` when first-run setup did.
+    pub roles_changed_by: Option<UserId>,
+    /// That person's current name; the engine fills it on every response.
+    pub roles_changed_by_display: Option<String>,
+    /// When a role was last granted or revoked, or `None` for an account without any grant.
+    pub roles_changed_at: Option<UtcTimestamp>,
+    /// What the engine offers the caller on this account, as command names: `set_user_roles`,
+    /// `disable_user`, `enable_user`, `reset_user_credentials`, `unlock_user`.
+    pub allowed_actions: Vec<String>,
 }
 
 const SUMMARY_SQL: &str = "SELECT u.id, u.username, u.display_name, u.status, \
@@ -66,7 +85,18 @@ const SUMMARY_SQL: &str = "SELECT u.id, u.username, u.display_name, u.status, \
       WHERE k.user_id = u.id AND k.revoked_at IS NULL)), \
      EXISTS (SELECT 1 FROM auth_sign_in_failures f WHERE f.username = u.username \
              AND f.locked_until > ?1), \
-     u.revision, u.authentication_method FROM auth_users u";
+     u.revision, u.authentication_method, \
+     (SELECT f.locked_until FROM auth_sign_in_failures f WHERE f.username = u.username \
+      AND f.locked_until > ?1), \
+     (SELECT max(s.started_at) FROM auth_sessions s WHERE s.user_id = u.id), \
+     (SELECT c.actor FROM (SELECT granted_by AS actor, granted_at AS moment \
+        FROM auth_role_grants WHERE user_id = u.id \
+        UNION ALL SELECT revoked_by, revoked_at FROM auth_role_grants \
+        WHERE user_id = u.id AND revoked_at IS NOT NULL) c ORDER BY c.moment DESC LIMIT 1), \
+     (SELECT max(c.moment) FROM (SELECT granted_at AS moment FROM auth_role_grants \
+        WHERE user_id = u.id UNION ALL SELECT revoked_at FROM auth_role_grants \
+        WHERE user_id = u.id AND revoked_at IS NOT NULL) c), \
+     u.created_at FROM auth_users u";
 
 fn summary(row: &Row<'_>) -> rusqlite::Result<UserSummary> {
     Ok(UserSummary {
@@ -77,7 +107,16 @@ fn summary(row: &Row<'_>) -> rusqlite::Result<UserSummary> {
         roles: Vec::new(),
         mfa_enrolled: row.get(4)?,
         locked_out: row.get(5)?,
+        locked_until: row.get(8)?,
         revision: row.get(6)?,
+        created_at: row.get(12)?,
+        created_by: None,
+        created_by_display: None,
+        last_sign_in_at: row.get(9)?,
+        roles_changed_by: row.get(10)?,
+        roles_changed_by_display: None,
+        roles_changed_at: row.get(11)?,
+        allowed_actions: Vec::new(),
         authentication_method: crate::credentials::AuthenticationMethod::from_stored(
             &row.get::<_, String>(7)?,
         )?,

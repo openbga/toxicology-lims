@@ -4,7 +4,10 @@
 // roles and sign-in are refused (`forbidden`). Changes to an existing user carry its `revision`
 // and fail with `conflict` when stale.
 // Types are generated from the engine into `@/generated`. Command names: list_roles,
-// list_users, create_user, set_user_roles, disable_user, enable_user, reset_user_credentials.
+// list_users, create_user, set_user_roles, disable_user, enable_user, unlock_user,
+// reset_user_credentials. `list_users` names, per user, the actions the engine allows the caller
+// (`allowedActions`), when the person last signed in and who created the account and last changed
+// its roles; `unlock_user({input:{userId, expectedRevision, reason}})` clears a locked username.
 
 /** `list_users() → UserSummary[]`; every user change refreshes it. */
 export const LIST_USERS = "list_users";

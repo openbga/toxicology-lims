@@ -18,6 +18,15 @@ instrumentId: string | null,
  */
 methodVersionId: string | null, 
 /**
+ * Optional method, by its code, whatever the version.
+ */
+methodCode: string | null, 
+/**
+ * Optional find text, matched anywhere in a method code, instrument name, container
+ * label or accession number, ignoring ASCII case.
+ */
+search: string | null, 
+/**
  * Last run of the preceding page.
  */
 afterRunId: string | null, 

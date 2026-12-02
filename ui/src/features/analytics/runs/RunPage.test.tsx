@@ -8,7 +8,7 @@ import { chooseWithKeyboard, tabTo, WALKTHROUGH_TIMEOUT_MS } from "@/lib/test/ke
 import { mockGridLayout } from "@/lib/test/layout";
 import { renderRoutes } from "@/lib/test/router";
 import { closePanelWithEscape, panel, rowActionLabels } from "../panelTest";
-import { CONTROL_LOT, INSTRUMENT, RUN, RUN_ID, sessionWith } from "../testData";
+import { CONTROL_LOT, INSTRUMENT, RUN, RUN_ID, runSummary, sessionWith } from "../testData";
 import { RunPage } from "./RunPage";
 import { RunsPage } from "./RunsPage";
 
@@ -187,17 +187,12 @@ describe("RunPage (REQ-ANA-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
 
   it("keeps the filtered list in the breadcrumb, with Previous and Next in its order", async () => {
     const second: RunDetail = { ...RUN, runId: "run-2", methodVersion: 2 };
-    const summary = (run: RunDetail) => ({
-      runId: run.runId,
-      instrumentId: run.instrumentId,
-      methodVersionId: run.methodVersionId,
-      state: run.state,
-      createdAt: run.createdAt,
-      positionCount: run.positions.length,
-    });
+    const summary = (run: RunDetail) => runSummary(run);
     mockCommands({
       current_session: () => sessionWith(["perform_analysis"]),
       list_runs: () => [summary(RUN), summary(second)],
+      count_runs: () => ({ open: 2, closed: 0 }),
+      list_methods: () => [],
       list_instrument_readiness: () => [INSTRUMENT],
       get_run: (args) => (JSON.stringify(args).includes("run-2") ? second : RUN),
       list_lots: () => [CONTROL_LOT],

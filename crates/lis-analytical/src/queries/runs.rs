@@ -8,7 +8,7 @@ use crate::error::AnalyticalError;
 use crate::model::{ExecutionId, ExecutionState, RunId, RunState};
 use crate::repo::runs::{self as repo, PositionRow};
 use crate::served::{CatalogCache, expected_analytes};
-use crate::views::{ExecutionView, RunDetail, RunPositionView, RunSummary};
+use crate::views::{ExecutionView, RunCounts, RunDetail, RunPositionView, RunSummary};
 
 /// A run with its lots, positions and executions; lot expiry derived at `now`. Each lot shows
 /// the values in effect when the run was created.
@@ -135,6 +135,11 @@ pub struct ListRunsPageInput {
     pub instrument_id: Option<InstrumentId>,
     /// Optional pinned method version.
     pub method_version_id: Option<lis_catalog::MethodVersionId>,
+    /// Optional method, by its code, whatever the version.
+    pub method_code: Option<String>,
+    /// Optional find text, matched anywhere in a method code, instrument name, container
+    /// label or accession number, ignoring ASCII case.
+    pub search: Option<String>,
     /// Last run of the preceding page.
     pub after_run_id: Option<RunId>,
     /// Requested rows, 1–500.
@@ -157,4 +162,21 @@ pub fn list_runs_page(
         repo::run(conn, id)?.ok_or(AnalyticalError::NotFound("run cursor"))?;
     }
     Ok(repo::runs_page(conn, &input)?)
+}
+
+/// The run list's filters that apply to the open and closed counts: the state and the page
+/// do not.
+#[derive(Debug, Clone, Default)]
+pub struct RunCountFilter {
+    /// Optional instrument.
+    pub instrument_id: Option<InstrumentId>,
+    /// Optional method, by its code, whatever the version.
+    pub method_code: Option<String>,
+    /// Optional find text, as in [`ListRunsPageInput`].
+    pub search: Option<String>,
+}
+
+/// How many runs are open and closed, under the instrument, method and find filters.
+pub fn count_runs(conn: &Connection, input: &RunCountFilter) -> Result<RunCounts, AnalyticalError> {
+    Ok(repo::run_counts(conn, input)?)
 }

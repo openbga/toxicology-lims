@@ -117,8 +117,10 @@ mod sign_in;
 mod sign_in_failure;
 mod throttle;
 mod totp;
+mod unlock;
 mod unlock_pin;
 mod unlock_pin_repo;
+mod user_actions;
 
 use lis_core::{Migration, ModuleSchema};
 
@@ -185,10 +187,12 @@ pub use sign_in::{
     unlock,
 };
 pub use totp::TotpEnrollment;
+pub use unlock::unlock_user;
 pub use unlock_pin::{
     DisableUnlockPinInput, SetUnlockPinInput, UnlockPinStatus, UnlockWithPinInput,
     disable_unlock_pin, get_unlock_pin_status, set_unlock_pin, unlock_with_pin,
 };
+pub use user_actions::set_allowed_actions;
 
 /// This module's migrations, in version order.
 pub const MIGRATIONS: &[Migration] = &[

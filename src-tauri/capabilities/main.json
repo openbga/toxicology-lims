@@ -42,6 +42,7 @@
     "allow-set-user-roles",
     "allow-disable-user",
     "allow-enable-user",
+    "allow-unlock-user",
     "allow-reset-user-credentials",
     "allow-designate-one-person-laboratory",
     "allow-list-audit-events",

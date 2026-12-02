@@ -8,7 +8,15 @@ import { engineError, mockCommands } from "@/lib/test/ipc";
 import { chooseWithKeyboard, WALKTHROUGH_TIMEOUT_MS } from "@/lib/test/keyboard";
 import { mockGridLayout } from "@/lib/test/layout";
 import { renderRoutes } from "@/lib/test/router";
-import { CONTROL_LOT, INSTRUMENT, METHOD_VERSION_ID, RUN, RUN_ID, sessionWith } from "../testData";
+import {
+  CONTROL_LOT,
+  INSTRUMENT,
+  METHOD_VERSION_ID,
+  RUN,
+  RUN_ID,
+  runSummary,
+  sessionWith,
+} from "../testData";
 import { RunsPage } from "./RunsPage";
 import { WorklistPage } from "./WorklistPage";
 
@@ -72,16 +80,7 @@ function renderPage(path: string, commands: Record<string, (args: unknown) => un
     list_instrument_readiness: () => [INSTRUMENT],
     list_lots: () => [CONTROL_LOT],
     list_prep_batches: () => [],
-    list_runs: () => [
-      {
-        runId: RUN_ID,
-        instrumentId: INSTRUMENT.instrumentId,
-        methodVersionId: METHOD_VERSION_ID,
-        state: "open",
-        createdAt: "2026-10-12T10:00:00Z",
-        positionCount: 2,
-      },
-    ],
+    list_runs: () => [runSummary(RUN)],
     ...commands,
   });
   return renderRoutes(
@@ -205,7 +204,7 @@ describe("RunsPage (REQ-ANA-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     await screen.findByRole("gridcell", { name: "Synthetic analyzer 1" });
     expect(screen.getByText(/^Updated /)).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
-    await openRowWithEnter(user, "2026-10-12 10:00 UTC");
+    await openRowWithEnter(user, "SYN-IA · version 1");
     expect(await screen.findByText(`Navigated to /bench/runs/${RUN_ID}`)).toBeTruthy();
   });
 

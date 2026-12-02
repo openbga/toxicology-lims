@@ -53,6 +53,14 @@ pub(crate) async fn enable_user(
 }
 
 #[tauri::command]
+pub(crate) async fn unlock_user(
+    engine: State<'_, Engine>,
+    input: ChangeUserStatusInput,
+) -> Result<UserSummary, CommandError> {
+    engine.unlock_user(input).await
+}
+
+#[tauri::command]
 pub(crate) async fn reset_user_credentials(
     engine: State<'_, Engine>,
     input: ResetUserCredentialsInput,

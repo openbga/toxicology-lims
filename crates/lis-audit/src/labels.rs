@@ -21,6 +21,7 @@ pub fn action_label(code: &str) -> String {
         "auth.user_disable" => "User disabled".to_owned(),
         "auth.user_enable" => "User enabled".to_owned(),
         "auth.credentials_reset" => "Credentials reset".to_owned(),
+        "auth.user_unlock" => "Sign-in unlocked".to_owned(),
         "auth.workstation_register" => "Workstation registered".to_owned(),
         "auth.set_security_policy" => "Security policy changed".to_owned(),
         _ => code_label(code, true),

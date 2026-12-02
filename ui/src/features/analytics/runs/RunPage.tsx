@@ -4,20 +4,19 @@ import { Button } from "@/components/Button";
 import { Facts } from "@/components/Facts";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
-import { ReasonConfirmDialog } from "@/components/ReasonConfirmDialog";
 import { RefreshControl } from "@/components/RefreshControl";
 import { StatusBadge } from "@/components/StatusBadge";
-import type { CloseRunInput } from "@/generated/CloseRunInput";
 import type { RunDetail } from "@/generated/RunDetail";
 import { labelOf } from "@/lib/choices";
-import { useCommandMutation, useHasCapability } from "@/lib/commands";
+import { useHasCapability } from "@/lib/commands";
 import { useFormatTime } from "@/lib/format";
 import { usePersonText } from "@/lib/person";
 import { useRecordQuery } from "@/lib/recordQuery";
 import { useRecordSequence } from "@/lib/recordSequence";
-import { GET_RUN, MANAGE_QUALITY, RUN_QUERIES } from "../contract";
+import { GET_RUN, MANAGE_QUALITY } from "../contract";
 import { lotStatus, lotText, MATERIAL_KINDS, runStatus, runTitle } from "../labels";
 import { RUNS_LIST, runPath, runQcPath } from "../paths";
+import { CloseRunDialog } from "./CloseRunDialog";
 import { PerformingSite } from "./PerformingSite";
 import { Positions } from "./Positions";
 import runs from "./runs.module.css";
@@ -116,28 +115,5 @@ function LotList({ run }: { run: RunDetail }) {
         );
       })}
     </ul>
-  );
-}
-
-/** Closing is final, so it asks why; the reason shows beside the closing time. */
-function CloseRunDialog({ run, onClose }: { run: RunDetail; onClose: () => void }) {
-  const close = useCommandMutation<RunDetail, { input: CloseRunInput }>("close_run", {
-    invalidates: RUN_QUERIES,
-  });
-  return (
-    <ReasonConfirmDialog<CloseRunInput>
-      title="Close run"
-      confirmLabel="Close run"
-      variant="danger"
-      command={close}
-      input={(reason) => ({ runId: run.runId, expectedRevision: run.revision, reason })}
-      successTitle="Run closed"
-      onClose={onClose}
-    >
-      <p>
-        No more positions can be added to this run. Results that arrive for it after closing are
-        quarantined for review instead of being imported.
-      </p>
-    </ReasonConfirmDialog>
   );
 }

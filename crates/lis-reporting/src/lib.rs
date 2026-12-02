@@ -145,8 +145,10 @@ pub use queries::queues::{
     ReleaseQueue, ReleaseQueueItem, ReleaseReconciliation, RevisionQueueItem, impact_queue,
     partial_reports, release_queue, release_reconciliation, revisions_without_destination,
 };
-pub use queries::report::{
-    ListReportsInput, ReportListFilter, get_report, get_revision, list_reports,
+pub use queries::report::{get_report, get_revision};
+pub use queries::report_list::{
+    CountReportsInput, ListReportsInput, ReportCounts, ReportDelivery, ReportListFilter,
+    ReportSummary, count_reports, list_reports,
 };
 pub use queries::workspace::report_workspace;
 pub use repo::quality::IncidentSubject;
