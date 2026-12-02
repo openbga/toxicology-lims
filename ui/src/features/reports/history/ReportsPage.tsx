@@ -1,5 +1,5 @@
 import { useContext, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { ErrorState } from "@/components/ErrorState";
@@ -15,7 +15,7 @@ import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useFindParam } from "@/lib/findParam";
 import { LabTimeZoneContext, zoneName } from "@/lib/format";
 import { useOpenRecordPage } from "@/lib/recordSequence";
-import { useSearchParam } from "@/lib/searchParam";
+import { useClearSearchParams, useSearchParam } from "@/lib/searchParam";
 import { useCursorPages } from "@/lib/useCursorPages";
 import styles from "@/styles/layout.module.css";
 import {
@@ -56,7 +56,7 @@ function shownOptions(counts: ReportCounts | undefined): readonly Choice<ReportL
  * time, from where the engine's last page ended.
  */
 export function ReportsPage() {
-  const [, setParams] = useSearchParams();
+  const showAll = useClearSearchParams("filter", "q");
   const [filterParam, setFilter] = useSearchParam("filter");
   const filter = choiceOf(REPORT_FILTERS, filterParam) ?? "all";
   const [search, setSearch] = useFindParam();
@@ -122,7 +122,7 @@ export function ReportsPage() {
           description: filtered
             ? "No released report matches this filter and search."
             : "No report has been released yet.",
-          action: filtered && <Button onPress={() => setParams({})}>Show all reports</Button>,
+          action: filtered && <Button onPress={showAll}>Show all reports</Button>,
         }}
       >
         {() => <ReportList pages={reports} />}

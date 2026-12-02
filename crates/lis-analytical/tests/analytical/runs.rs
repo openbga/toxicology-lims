@@ -381,7 +381,7 @@ fn run_list_summarizes_positions_and_finds_by_text_method_and_counts_states() {
     });
     assert!(other_method.is_empty());
     let counted = read(&f, move |conn| {
-        lis_analytical::count_runs(conn, &page(None, None))
+        lis_analytical::count_runs(conn, &lis_analytical::RunCountFilter::default())
     });
     assert_eq!((counted.open, counted.closed), (1, 0));
 }

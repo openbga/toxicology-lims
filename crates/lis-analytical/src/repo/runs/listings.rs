@@ -140,14 +140,14 @@ fn summary(row: &Row<'_>) -> rusqlite::Result<RunSummary> {
 
 pub(crate) fn run_counts(
     conn: &Connection,
-    input: &crate::ListRunsPageInput,
+    input: &crate::RunCountFilter,
 ) -> rusqlite::Result<RunCounts> {
     let sql = format!(
         "SELECT coalesce(sum(r.state = 'open'), 0), coalesce(sum(r.state = 'closed'), 0) {KEPT}"
     );
     conn.prepare_cached(&sql)?.query_row(
         params![
-            input.method_version_id,
+            None::<lis_catalog::MethodVersionId>,
             input.instrument_id,
             input.method_code,
             find_pattern(input.search.as_deref()),

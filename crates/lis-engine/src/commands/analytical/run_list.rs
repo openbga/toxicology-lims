@@ -3,7 +3,7 @@
 //! (#5004). Runs carry container labels but no demographics, so any signed-in user may read
 //! them, as `get_run` allows.
 
-use lis_analytical::{ListRunsPageInput, RunCounts, RunId, RunState, RunSummary};
+use lis_analytical::{ListRunsPageInput, RunCountFilter, RunCounts, RunId, RunState, RunSummary};
 use lis_catalog::MethodVersionId;
 use lis_core::{CommandError, InstrumentId};
 use lis_results::ResultError;
@@ -127,14 +127,10 @@ impl Engine {
             self.read(&call, move |conn| {
                 lis_analytical::count_runs(
                     conn,
-                    &ListRunsPageInput {
-                        state: None,
+                    &RunCountFilter {
                         instrument_id: input.instrument_id,
-                        method_version_id: None,
                         method_code: input.method_code,
                         search: input.search,
-                        after_run_id: None,
-                        limit: 1,
                     },
                 )
             })

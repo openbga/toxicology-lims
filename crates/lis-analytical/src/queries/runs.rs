@@ -164,11 +164,19 @@ pub fn list_runs_page(
     Ok(repo::runs_page(conn, &input)?)
 }
 
-/// How many runs are open and closed, under the instrument, method and find filters of the
-/// run list (the state and the page do not apply).
-pub fn count_runs(
-    conn: &Connection,
-    input: &ListRunsPageInput,
-) -> Result<RunCounts, AnalyticalError> {
+/// The run list's filters that apply to the open and closed counts: the state and the page
+/// do not.
+#[derive(Debug, Clone, Default)]
+pub struct RunCountFilter {
+    /// Optional instrument.
+    pub instrument_id: Option<InstrumentId>,
+    /// Optional method, by its code, whatever the version.
+    pub method_code: Option<String>,
+    /// Optional find text, as in [`ListRunsPageInput`].
+    pub search: Option<String>,
+}
+
+/// How many runs are open and closed, under the instrument, method and find filters.
+pub fn count_runs(conn: &Connection, input: &RunCountFilter) -> Result<RunCounts, AnalyticalError> {
     Ok(repo::run_counts(conn, input)?)
 }

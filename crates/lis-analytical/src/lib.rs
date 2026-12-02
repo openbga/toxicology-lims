@@ -153,7 +153,8 @@ pub use queries::queues::{
     component_executions, get_deviation, open_deviations, qc_runs_work_queue, qc_work_queue,
 };
 pub use queries::runs::{
-    ListRunsPageInput, count_runs, get_run, list_runs, list_runs_page, run_created_at,
+    ListRunsPageInput, RunCountFilter, count_runs, get_run, list_runs, list_runs_page,
+    run_created_at,
 };
 pub use queries::{
     active_registration, execution_components, execution_dilution_factor,
