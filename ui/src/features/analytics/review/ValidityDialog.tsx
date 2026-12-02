@@ -1,5 +1,6 @@
 import { useFormContext, useWatch } from "react-hook-form";
 import { Link } from "react-router";
+import { ErrorState } from "@/components/ErrorState";
 import { CheckList, ChoiceInput, TextInput } from "@/components/FormFields";
 import type { CatalogVersionSummary } from "@/generated/CatalogVersionSummary";
 import type { RecordValidityAssessmentInput } from "@/generated/RecordValidityAssessmentInput";
@@ -65,11 +66,13 @@ export function ValidityDialog({
         supersedesId: current?.assessmentId ?? null,
         reason: optionalText(values.reason),
       })}
-      canSubmit={() => !noPolicy && evidence.length > 0}
+      canSubmit={() => !policies.isError && !noPolicy && evidence.length > 0}
       successTitle="Validity assessment recorded"
       onClose={onClose}
     >
-      {noPolicy ? (
+      {policies.isError ? (
+        <ErrorState title="Validity policies could not be loaded" error={policies.error} />
+      ) : noPolicy ? (
         <p role="alert">
           {results.specimenTypeCode} has no approved validity policy, so an assessment cannot be
           recorded. Approve a policy version on the{" "}

@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use lis_core::Id;
 use lis_interfaces::partner::MovedTo;
 
-use crate::same_name::candidate;
+use crate::same_name::names;
 
 /// Why a file was not written; the codes are PHI-free and shown in Logs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,8 +112,8 @@ fn place(
     temporary: &Path,
     bytes: &[u8],
 ) -> Result<PathBuf, WriteProblem> {
-    for n in 0..=u32::MAX {
-        let target = folder.join(candidate(name, n));
+    for candidate in names(name) {
+        let target = folder.join(candidate);
         match fs::read(&target) {
             Ok(existing) if existing == bytes => return Ok(target),
             Ok(_) => continue,
@@ -167,6 +167,19 @@ mod tests {
         );
         let again = write_file(folder.path(), "billing-1.json", b"{}\n").unwrap();
         assert_eq!(again, first);
+    }
+
+    #[test]
+    fn a_file_is_written_after_more_than_a_hundred_with_the_same_name() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut written = std::collections::HashSet::new();
+        for number in 0..120 {
+            let bytes = format!("message {number}");
+            let path = write_file(folder.path(), "order.json", bytes.as_bytes()).unwrap();
+            assert!(written.insert(path.clone()), "{path:?} used twice");
+            assert_eq!(fs::read(&path).unwrap(), bytes.as_bytes());
+        }
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 120);
     }
 
     #[test]

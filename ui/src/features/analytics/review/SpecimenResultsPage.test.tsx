@@ -666,6 +666,19 @@ describe("SpecimenResultsPage (REQ-RES-001, REQ-RES-005)", {
     );
   });
 
+  it("says so when the validity policies cannot be loaded", async () => {
+    const { user } = renderPage({
+      list_validity_policies: () => Promise.reject(engineError("internal", "Synthetic failure.")),
+    });
+    await user.click(await screen.findByRole("button", { name: "Record validity assessment" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Validity policies could not be loaded")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Record assessment" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
   it("explains a specimen with no validity result to rely on", async () => {
     const { user } = renderPage({
       get_specimen_results: () => ({

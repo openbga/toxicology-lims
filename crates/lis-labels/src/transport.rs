@@ -234,12 +234,6 @@ fn lp_command(lp: &Path, queue: &QueueName) -> Command {
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    // `CREATE_NO_WINDOW`: no console window appears on Windows (see `lis-ops` host probes).
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000);
-    }
     command
 }
 

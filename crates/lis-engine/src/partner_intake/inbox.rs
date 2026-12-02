@@ -13,7 +13,7 @@ use lis_interfaces::partner::{Destination, MovedTo};
 use lis_store::Database;
 
 use crate::partner_delivery::sftp::{self, RemoteInbox};
-use crate::same_name::candidate;
+use crate::same_name::names;
 
 /// Files read at most per connection and pass; the rest wait for the next pass.
 pub(super) const MAX_FILES: usize = 20;
@@ -114,8 +114,8 @@ fn local_names(input: &Path) -> io::Result<Vec<String>> {
 /// replaced. Across volumes it is copied, synced and then removed.
 fn move_local(source: &Path, folder: &Path, name: &str) -> io::Result<String> {
     fs::create_dir_all(folder)?;
-    for n in 0..=u32::MAX {
-        let target = folder.join(candidate(name, n));
+    for candidate in names(name) {
+        let target = folder.join(candidate);
         let placed = match fs::hard_link(source, &target) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
