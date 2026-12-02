@@ -37,7 +37,13 @@ export function TabHost({
       <TabBar tabs={tabs} titles={titles} />
       <div className={styles.panels}>
         {tabs.tabs.map((tab) => (
-          <TabPanel key={tab.id} id={tab.id} isActive={tab.id === tabs.activeId} onTitle={onTitle}>
+          <TabPanel
+            key={tab.id}
+            id={tab.id}
+            router={tab.router}
+            isActive={tab.id === tabs.activeId}
+            onTitle={onTitle}
+          >
             <TabIdContext.Provider value={tab.id}>
               <RouterProvider router={tab.router} />
             </TabIdContext.Provider>

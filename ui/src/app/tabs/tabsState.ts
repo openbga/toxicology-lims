@@ -1,5 +1,5 @@
 import { createMemoryRouter } from "react-router";
-import { takeHeldTabs } from "@/lib/tabStore";
+import { peekHeldTabs } from "@/lib/tabStore";
 import { HOME_PATH } from "../navigation";
 import { tabRoutes } from "../routes";
 
@@ -35,9 +35,12 @@ export function tabPath({ router }: Tab): string {
   return `${pathname}${search}${hash}`;
 }
 
-/** The tabs kept through a lock for this person, else one tab on `firstPath`. */
+/**
+ * The tabs kept through a lock for this person, else one tab on `firstPath`. Reads only, as it
+ * runs while rendering; the frame empties the store afterwards (`useTabs`).
+ */
 export function initialState(userId: string, firstPath: string): TabsState {
-  const held = takeHeldTabs(userId);
+  const held = peekHeldTabs(userId);
   const tabs = (held?.paths ?? [firstPath]).map(createTab);
   const active = tabs[held?.active ?? 0] ?? (tabs[0] as Tab);
   return { tabs, activeId: active.id };

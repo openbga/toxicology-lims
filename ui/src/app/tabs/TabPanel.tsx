@@ -1,5 +1,6 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import styles from "./TabBar.module.css";
+import type { TabRouter } from "./tabsState";
 
 /**
  * One tab's page. A tab that is not shown stays mounted but hidden, so its filters and typed
@@ -8,17 +9,22 @@ import styles from "./TabBar.module.css";
  */
 export function TabPanel({
   id,
+  router,
   isActive,
   onTitle,
   children,
 }: {
   id: string;
+  /** The tab's router, ended when the panel goes, whether the tab closed or the frame left. */
+  router: TabRouter;
   isActive: boolean;
   onTitle: (id: string, title: string) => void;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const scrolledTo = useRef(0);
+  // Synchronizes with the router's own life: it ends once the page it ran has unmounted.
+  useEffect(() => () => router.dispose(), [router]);
   // Hiding a panel resets its scroll offset, so the last offset the person scrolled to is kept.
   useLayoutEffect(() => {
     if (isActive && panel.current) panel.current.scrollTop = scrolledTo.current;

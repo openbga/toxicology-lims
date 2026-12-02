@@ -26,15 +26,16 @@ export function holdTabsForLock() {
   leftBehind = null;
 }
 
-/** The tabs kept through a lock for this person, once; null for anyone else or after sign-out. */
-export function takeHeldTabs(userId: string): SavedTabs | null {
-  const tabs = held;
-  held = null;
-  leftBehind = null;
-  return tabs !== null && tabs.userId === userId && tabs.paths.length > 0 ? tabs : null;
+/**
+ * The tabs kept through a lock for this person; null for anyone else or after sign-out. Only
+ * reads, so a render may call it more than once; the frame empties the store with
+ * `dropHeldTabs` once it has them.
+ */
+export function peekHeldTabs(userId: string): SavedTabs | null {
+  return held !== null && held.userId === userId && held.paths.length > 0 ? held : null;
 }
 
-/** The session ended: nothing is kept. */
+/** Nothing is kept: the session ended, or the frame has taken its tabs back. */
 export function dropHeldTabs() {
   held = null;
   leftBehind = null;

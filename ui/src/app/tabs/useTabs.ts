@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/Toast";
-import { leaveTabs } from "@/lib/tabStore";
+import { dropHeldTabs, leaveTabs } from "@/lib/tabStore";
 import { useTabsWithUnsavedInput } from "@/lib/unsavedForms";
 import { HOME_PATH } from "../navigation";
 import {
@@ -42,6 +42,8 @@ export function useTabs(userId: string, firstPath: string) {
   latest.current = state;
 
   useLeaveTabs(userId, latest);
+  // The tabs kept through a lock are now this frame's. Synchronizes with the store, outside React.
+  useEffect(() => dropHeldTabs(), []);
 
   function commit(next: TabsState) {
     latest.current = next;
@@ -61,7 +63,6 @@ export function useTabs(userId: string, firstPath: string) {
   }
 
   function remove(ids: ReadonlySet<string>) {
-    for (const tab of latest.current.tabs) if (ids.has(tab.id)) tab.router.dispose();
     commit(withoutTabs(latest.current, ids));
   }
 
