@@ -5,6 +5,7 @@ impact: medium
 title: Reject an incoming order held for review
 area: Interfaces
 link: /interfaces/logs
+release: 0.1.2
 ---
 **Reject…** on an incoming order message that is **Held for review** in Interfaces › Logs now rejects it with the reason entered, as it does for one waiting for its patient. The row shows who rejected it and why, and no order is made from it.
 

@@ -5,6 +5,7 @@ impact: high
 title: Record each ordering practitioner's phone
 area: Laboratory setup
 link: /configuration/practitioners
+release: 0.1.2
 ---
 **Register practitioner** and **Correct practitioner** now require a **Phone**, which the
 LIMSiq Patient Portal will show to patients with each result. Type the 10 digits and the

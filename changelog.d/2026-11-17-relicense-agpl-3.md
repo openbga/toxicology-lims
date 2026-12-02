@@ -4,6 +4,7 @@ type: changed
 impact: high
 title: The project is licensed under AGPL-3.0-only
 pr: 112
+release: 0.1.2
 ---
 The application is now licensed under the GNU Affero General Public License version 3 only, with the copyright and trademark notice of BGASoft Inc. and OpenBGA contributors in the README, NOTICE, website, installer metadata and release notes.
 

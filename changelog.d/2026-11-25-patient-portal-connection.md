@@ -5,6 +5,7 @@ impact: high
 title: Send results to the LIMSiq Patient Portal
 area: Interfaces
 link: /interfaces/connections
+release: 0.1.2
 ---
 An HL7 Results connection can now send each released result to the **LIMSiq Patient
 Portal** over HTTPS. Enter the ingest address, laboratory code, API user and API token that

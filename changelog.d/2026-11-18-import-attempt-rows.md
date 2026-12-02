@@ -5,6 +5,7 @@ impact: medium
 title: See every row of an import attempt and what happened to it
 area: Review
 link: /review/imports
+release: 0.1.2
 ---
 An import attempt in **Result imports** now opens on a **Rows** tab listing each row as received: record, sample label, test code, analyte, value and what happened to it (New result, Duplicate, Reprocessed, QC row, Quarantined or Measured, not ordered (kept)). A patient row links to its results in **Result review** and a QC row to its run's QC review. Filter the rows with **What happened**, or click a count under **Outcome** to show just those rows.
 

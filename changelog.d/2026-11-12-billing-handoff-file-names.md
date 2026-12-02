@@ -6,6 +6,7 @@ title: Billing handoff files are named with the handoff ID and accession
 area: Billing
 link: /billing/handoffs
 pr: 103
+release: 0.1.2
 ---
 **Export file** in Billing handoffs saves `bh-<handoff ID>_<accession>.json`. A handoff with several accessions uses the lowest one followed by `_plus<n>`, and an existing file is never replaced.
 

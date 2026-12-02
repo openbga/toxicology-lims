@@ -3,6 +3,7 @@ date: 2026-11-20
 type: changed
 impact: medium
 title: The app window opens as you left it
+release: 0.1.2
 ---
 The application opens maximized the first time. After that it opens as you closed it: maximized,
 or with the same size and position. If that position is on a monitor that is no longer
