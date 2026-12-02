@@ -11,11 +11,20 @@
 /* The one summary line: the counts, then that results arrive without anyone signed in. */
 .summary {
   display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   width: 100%;
   text-align: start;
+}
+
+/* The heading and the counts wrap together; the arrow stays on the first row. */
+.title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .heading {
@@ -24,6 +33,7 @@
 
 /* The arrow ends the header line. */
 .chevron {
+  flex: none;
   margin-inline-start: auto;
 }
 
@@ -59,6 +69,8 @@
 .table tbody th {
   color: var(--color-text);
   font-weight: var(--font-weight-regular);
+  /* A long reason wraps, so the table stays inside the card. */
+  white-space: normal;
 }
 
 .table td:last-child {

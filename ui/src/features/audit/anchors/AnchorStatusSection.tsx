@@ -16,18 +16,16 @@ import { ANCHOR_QUERIES, BACKUP_RESTORE, EXPORT_ANCHORS_NOW, GET_ANCHOR_STATUS }
 
 const STREAM_COLUMNS: readonly DataGridColumn<StreamAnchorView>[] = [
   { id: "stream", header: "Stream", cell: (row) => streamText(row.stream) },
-  { id: "head", header: "Newest event", cell: (row) => row.headSeq, align: "end" },
+  { id: "head", header: "Newest event", cell: (row) => row.headSeq },
   {
     id: "sealed",
     header: "Sealed through event",
     cell: (row) => row.sealedThroughSeq,
-    align: "end",
   },
   {
     id: "anchored",
     header: "Anchored through event",
     cell: (row) => row.anchoredThroughSeq,
-    align: "end",
   },
   {
     id: "oldest",

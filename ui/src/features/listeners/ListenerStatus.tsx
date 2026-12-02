@@ -49,8 +49,10 @@ export function ListenerStatus({ initiallyOpen = false }: { initiallyOpen?: bool
             onPress={toggle}
           >
             <span className={styles.summary}>
-              <span className={styles.heading}>Analyzers</span>
-              {summary}
+              <span className={styles.title}>
+                <span className={styles.heading}>Analyzers</span>
+                {summary}
+              </span>
               <Chevron aria-hidden="true" className={styles.chevron} />
             </span>
           </Button>
