@@ -87,34 +87,14 @@
   height: var(--icon-size);
 }
 
+/* The same look as the sidebar's icon buttons. */
 .add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.add[data-hovered] {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
+  composes: control from "../Sidebar.module.css";
 }
 
 .add[data-disabled] {
   cursor: default;
   opacity: 0.5;
-}
-
-.add svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
 }
 
 .count {

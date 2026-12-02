@@ -22,12 +22,17 @@ export function usePageHeading(region: RefObject<HTMLElement | null>, place: str
     const element = region.current;
     if (!element) return;
     let focusPending = shownPath.current !== null && shownPath.current !== place;
+    // Within one tab the old page is still shown when this effect runs, so its heading is not
+    // the one to focus; the new page's heading is a different element. Another tab's page is
+    // already the shown one.
+    const sameTab = shownPath.current?.split(":")[0] === place.split(":")[0];
+    const before = sameTab ? element.querySelector<HTMLHeadingElement>(SHOWN_HEADING) : null;
     const sync = () => {
       const heading = element.querySelector<HTMLHeadingElement>(SHOWN_HEADING);
       setTitle(heading);
       if (!heading) return;
       shownPath.current = place;
-      if (focusPending) {
+      if (focusPending && heading !== before) {
         focusPending = false;
         focusUnlessInside(element, heading);
       }
