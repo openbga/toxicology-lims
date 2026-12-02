@@ -264,6 +264,7 @@ mod partner_delivery;
 mod partner_intake;
 mod partner_listener;
 mod poller;
+mod same_name;
 pub use commands::partner::{
     ChosenPartnerFolder, CreatePartnerConnectionInput, ExportedMessageLog, FolderTestResult,
     PartnerConnectionInput, TestPartnerFolderInput, TestPartnerMllpInput, TestPartnerSftpInput,

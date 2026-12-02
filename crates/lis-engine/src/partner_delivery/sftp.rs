@@ -20,6 +20,7 @@ use tokio::io::AsyncWriteExt;
 use zeroize::Zeroizing;
 
 use super::folder_write::{WriteProblem, random_suffix};
+use crate::same_name::names;
 
 /// The sealing context of a connection's password.
 pub(crate) const PASSWORD_CONTEXT: &str = "ifc_partner_connections.sftp_password";
@@ -27,8 +28,6 @@ pub(crate) const PASSWORD_CONTEXT: &str = "ifc_partner_connections.sftp_password
 pub(crate) const KEY_CONTEXT: &str = "ifc_sftp_identity.private_key";
 /// How long connecting, and then each step without an answer, may take.
 const TIMEOUT: Duration = Duration::from_secs(20);
-/// Names tried before giving up on a free one, as in a folder.
-const MAX_SAME_NAME: u32 = 100;
 
 /// How the LIS signs in.
 pub(crate) enum Credential {
@@ -274,13 +273,8 @@ async fn place(
     temporary: &str,
     bytes: &[u8],
 ) -> Result<String, SftpProblem> {
-    let (stem, extension) = name.rsplit_once('.').unwrap_or((name, ""));
-    for n in 0..MAX_SAME_NAME {
-        let target = if n == 0 {
-            format!("{folder}/{name}")
-        } else {
-            format!("{folder}/{stem}-{n}.{extension}")
-        };
+    for candidate in names(name) {
+        let target = format!("{folder}/{candidate}");
         match sftp.read(target.as_str()).await {
             Ok(existing) if existing == bytes => {
                 let _ = sftp.remove_file(temporary).await;

@@ -1,6 +1,7 @@
 //! Reading an HL7 Orders connection's input folder, local or on the partner's SFTP server,
 //! and moving each read file to Processed or Failed, by year and month, never replacing a
-//! file: a name already taken gets `-1`, `-2`, … before its extension. Only complete
+//! file: a name already taken gets `-1`, `-2`, … before its extension, then the date and
+//! time ([`crate::same_name`]), so a file can always be moved. Only complete
 //! files are read: `*.hl7`, not hidden, not `*.tmp`.
 
 use std::fs;
@@ -12,11 +13,10 @@ use lis_interfaces::partner::{Destination, MovedTo};
 use lis_store::Database;
 
 use crate::partner_delivery::sftp::{self, RemoteInbox};
+use crate::same_name::names;
 
 /// Files read at most per connection and pass; the rest wait for the next pass.
 pub(super) const MAX_FILES: usize = 20;
-/// Names tried before giving up on a free one.
-const MAX_SAME_NAME: u32 = 100;
 
 /// One connection's input folder for the length of a pass.
 pub(super) enum Inbox {
@@ -110,23 +110,12 @@ fn local_names(input: &Path) -> io::Result<Vec<String>> {
     Ok(names)
 }
 
-/// The free name for `name` in `folder`: itself, else `stem-1.ext`, `stem-2.ext`, ….
-pub(crate) fn candidate(name: &str, n: u32) -> String {
-    if n == 0 {
-        return name.to_owned();
-    }
-    match name.rsplit_once('.') {
-        Some((stem, extension)) => format!("{stem}-{n}.{extension}"),
-        None => format!("{name}-{n}"),
-    }
-}
-
 /// Links the file under a free name, then removes the original: an existing file is never
 /// replaced. Across volumes it is copied, synced and then removed.
 fn move_local(source: &Path, folder: &Path, name: &str) -> io::Result<String> {
     fs::create_dir_all(folder)?;
-    for n in 0..MAX_SAME_NAME {
-        let target = folder.join(candidate(name, n));
+    for candidate in names(name) {
+        let target = folder.join(candidate);
         let placed = match fs::hard_link(source, &target) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -182,5 +171,35 @@ mod tests {
         }
         assert_eq!(fs::read(folder.join("a.hl7")).unwrap(), b"first");
         assert_eq!(fs::read(folder.join("a-1.hl7")).unwrap(), b"second");
+    }
+
+    #[test]
+    fn a_file_can_be_moved_after_more_than_a_hundred_with_the_same_name() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("2026").join("11");
+        let input = root.path().join("in");
+        fs::create_dir_all(&input).unwrap();
+        let mut moved = std::collections::HashSet::new();
+        for number in 0..150 {
+            let source = input.join("order.hl7");
+            fs::write(&source, format!("message {number}")).unwrap();
+            let target = move_local(&source, &folder, "order.hl7").unwrap();
+            assert!(!source.exists());
+            assert!(moved.insert(target.clone()), "{target} was used twice");
+            assert_eq!(
+                fs::read(&target).unwrap(),
+                format!("message {number}").as_bytes()
+            );
+        }
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 150);
+        // A numbered name is short (`order-20.hl7`); a dated one adds `-YYYYMMDD-HHMMSS`.
+        let later = moved
+            .iter()
+            .filter(|path| {
+                let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+                name.len() > "order-99.hl7".len()
+            })
+            .count();
+        assert_eq!(later, 50, "from the 101st file the date and time are used");
     }
 }
