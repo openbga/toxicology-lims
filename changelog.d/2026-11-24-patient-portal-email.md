@@ -5,6 +5,7 @@ impact: high
 title: Record the patient's email for the patient portal
 area: Front desk
 link: /patients/register
+release: 0.1.2
 ---
 Register patient and each patient's page now have an **Email** field. Entering it means the
 patient agrees to see their results in the LIMSiq Patient Portal and to receive result

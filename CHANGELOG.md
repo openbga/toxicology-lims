@@ -7,9 +7,65 @@ What changed in OpenBGA Toxicology LIMS, newest release first. Changes not yet i
 release are listed under Unreleased. Within a release, changes are ordered by impact, then
 newest first. The application shows the same list under **What's new**.
 
-## Unreleased (2026-11-12 to 2026-11-23)
+## 0.1.2 (2026-10-26 to 2026-11-29)
 
 ### High impact
+
+- **Added:** Record each ordering practitioner's phone (2026-11-25)
+
+  **Register practitioner** and **Correct practitioner** now require a **Phone**, which the
+  LIMSiq Patient Portal will show to patients with each result. Type the 10 digits and the
+  field formats them as (555) 555-0100. Practitioners registered before show a yellow
+  **Not recorded** badge in the list and a **Phone not recorded** warning with **Add phone**
+  in their panel; they can still be chosen for orders. The correction history keeps the phone with each revision.
+
+  Technical notes:
+
+  Identity migration 7 adds `idn_practitioners.phone` and `idn_directory_history.phone` and
+  recreates the practitioner versioning trigger to match it. `register_practitioner` and
+  `update_practitioner` require `phone` (digits with spaces and `+ - ( ) .`, 7 to 15 digits,
+  at most 40 characters; the screens send only the 10-digit US form); `PractitionerView` and the history snapshot return it. The demo
+  data's fictitious practitioners have `(555) 555-01xx` numbers.
+
+- **Added:** Send results to the LIMSiq Patient Portal (2026-11-25)
+
+  An HL7 Results connection can now send each released result to the **LIMSiq Patient
+  Portal** over HTTPS. Enter the ingest address, laboratory code, API user and API token that
+  LIMSiq gives the laboratory; the token is kept sealed and never shown again. The address
+  must be https://, except http://localhost for a test portal on this computer. A result waits
+  while the patient has no email, which is their consent to the portal, or the ordering
+  practitioner has no phone, or the patient has no given name, which the portal requires, and
+  goes once they are added. **Test connection** checks the
+  address and token without filing anything in the portal. **Send test message** is not
+  offered for the portal, which would file it as a patient's results.
+
+  Technical notes:
+
+  New protocol `portal_https`; interfaces migration 19 rebuilds `ifc_partner_connections` with
+  a `portal` column (address, laboratory code and API user as JSON); the token is sealed in
+  the column that keeps an SFTP password. Each message is posted to
+  `{address}/api/labs/{code}/ingest` with HTTP Basic, `{"payload": {"hl7": …}}` and the delivery
+  ID as `Idempotency-Key`, in the portal profile of the ORU^R01 with the revision's PDF. 202 and
+  200 are recorded as AA, 413 and 422 as AR with the portal's reason; 401, 403, 429, 5xx and
+  network problems are retried. New wait reasons `no_portal_email`,
+  `no_given_name` and `no_practitioner_phone`; the portal profile also carries the specimen's
+  receipt in OBR-14. `reqwest` and `rustls` come from the updater's tree: no new crate.
+
+- **Added:** Record the patient's email for the patient portal (2026-11-24)
+
+  Register patient and each patient's page now have an **Email** field. Entering it means the
+  patient agrees to see their results in the LIMSiq Patient Portal and to receive result
+  notifications there; leaving it empty means nothing is sent to the portal. On the patient's
+  page, **Patient portal** shows the current email, and **Add email** or **Change email**
+  records or removes it. Earlier addresses stay in the patient's history.
+
+  Technical notes:
+
+  Identity migration 6 adds `idn_subject_emails`, an append-only history of the email; a row
+  without an email records its removal. New command `set_subject_email` (`enter_orders`,
+  audited as `identity.set_email` with only whether an email is present). `register_subject`
+  accepts an optional `email`, and `get_subject` returns the current one. Nothing is sent to
+  the portal yet.
 
 - **Changed:** Choose the patient of a new order from one search box (2026-11-18)
 
@@ -23,248 +79,6 @@ newest first. The application shows the same list under **What's new**.
 
   The **New order** form is split into two steps. **Requisition** holds the ordering source and the authority to test, with one **Next: Tests**; **Tests** holds the tests, with sequence role and reflex testing on one row and a link to apply the first test's choices to all, and small buttons with counts for diagnoses, medications, point-of-care results, standing authority and order billing. **Back: Requisition** keeps everything entered, an **Order summary** on the right shows what is still missing, and **Save order** works once it is complete. An empty order billing is a warning, not a block; **Add order billing** opens it on the saved order. Short choices such as **Received as**, **Billing responsibility** and **As supplied** are rows of buttons, with a **?** that explains the field, and **First-line test** now reads **First-line (screen)**. **Change patient** is a link in the patient box, and the trail at the top of New order, Receive specimens and Finish receipt shows its steps as pills: done in green with a check, the current one in blue. Tests are found with one search at the top of **Tests**, and each chosen test is a row with its name, its choices and **×**.
 
-- **Changed:** The project is licensed under AGPL-3.0-only (2026-11-17, [#112](https://github.com/openbga/toxicology-lims/pull/112))
-
-  The application is now licensed under the GNU Affero General Public License version 3 only, with the copyright and trademark notice of BGASoft Inc. and OpenBGA contributors in the README, NOTICE, website, installer metadata and release notes.
-
-  Technical notes:
-
-  - `LICENSE` is the unmodified AGPLv3 text; the Cargo workspace, npm packages, lockfile, Tauri bundle and dependency policy use the `AGPL-3.0-only` identifier.
-  - Builds published earlier remain under GPL-3.0-only.
-  - The documentation now describes AGPLv3 section 13 for network use, and the notice states that the product name, OpenBGA and their logos are trademarks of BGASoft Inc. that the license does not grant (section 7(e)).
-
-### Medium impact
-
-- **Changed:** A clearer sign-in screen with the laboratory name and an analyzers card (2026-11-20)
-
-  The sign-in screen names the laboratory under the product name and shows **Sign in** and **Use a security key** as full-width buttons with “or” between them. Under the form, on both the sign-in and lock screens, an **Analyzers** card sums the analyzers up in one line and opens one row per analyzer with its state and last activity, shown as “today 15:53”; whether the rows are open is remembered on this computer. The application version shows at the bottom of the screen.
-
-  Technical notes:
-
-  `setup_status` also returns `laboratoryName`, the current laboratory profile's name or `null`, so the signed-out screens can show it before anyone signs in.
-
-- **Changed:** Clearer outcomes for incoming order messages (2026-11-20)
-
-  In Interfaces › Logs a rejected order message names its reason, such as **Rejected – unknown test** or **Rejected – sender not accepted**, and shows a neutral **Resolved – rejected** once someone resolves it; resolved rejections no longer count under **Errors** on Connections. **Record** shows the placer order number for duplicates too, and opens the order that an **Order created** message made.
-
-- **Fixed:** Reject an incoming order held for review (2026-11-20)
-
-  **Reject…** on an incoming order message that is **Held for review** in Interfaces › Logs now rejects it with the reason entered, as it does for one waiting for its patient. The row shows who rejected it and why, and no order is made from it.
-
-  Technical notes:
-
-  Interfaces migration 0018 lets a held received message change state once, as a waiting one could. It adds no columns and changes no stored data.
-
-- **Changed:** The app window opens as you left it (2026-11-20)
-
-  The application opens maximized the first time. After that it opens as you closed it: maximized,
-  or with the same size and position. If that position is on a monitor that is no longer
-  connected, the window opens on the main monitor instead.
-
-  Technical notes:
-
-  The window state is kept per computer in `<identifier>.window.json` beside the data folder,
-  outside the data folder, backups and exports. It holds only window geometry.
-
-- **Changed:** The Windows installer lists duplicate earlier installations (2026-11-20)
-
-  When a Windows computer has more than one installation under an earlier product name (Vibe Tox LIS, OpenBGA Tox or Steady State LIMS) in different folders, the installer still stops, but its message now lists each installation with its version and folder, names the one to keep and tells you to remove the others in Windows Settings › Apps › Installed apps. Leave **Delete the application data** unchecked when uninstalling; the laboratory data is then not removed. The installer does not uninstall anything itself.
-
-  Technical notes:
-
-  The NSIS pre-install hook collects every validated former registration and keeps the newest version (the most recent product name on equal versions). The downgrade check now runs once against the kept installation.
-
-- **Changed:** Receive specimens is simpler, and New order goes straight to it (2026-11-19)
-
-  In **New order**, **Accept order and receive specimens** saves the order, accepts it and opens **Receive specimens** on the same page. Pressing the button is the explicit acceptance; an order that cannot be accepted, or whose billing was asked for next, opens on its page as before.
-
-  **Receive specimens** now has one summary line (patient, order, client, ordering practitioner) and three numbered boxes. **Tests for this material** chooses the only waiting test for you. In **Collection**, the date and time start empty; **Time not on the requisition** and **Date not on the requisition** replace the old dropdown, and the laboratory's time zone is one press away. **Specimens received** has one row per specimen, filled in from the tests' specimen types, with mL to start and **Measured**, **Estimated** or **Unknown** for the volume. **Next** and **Order** sit beside the boxes. **Receive specimens** works once the line beside it says nothing is missing.
-
-- **Added:** A report's Delivery tab lists its messages sent through Interfaces (2026-11-18)
-
-  The **Delivery** tab of a report now also lists the report's messages through Interfaces: HL7 results sent over MLLP, files written to a folder, and unrouted messages with the decision recorded in **Unrouted messages**. Each row shows the connection, the revision, the status as Interfaces records it, such as **Accepted (AA)**, **Written** or **Delivery recorded another way**, and the time, and opens the message in **Interfaces › Logs**. The section is shown to people who can open Interfaces, and its rows are not counted as handed off.
-
-  Technical notes:
-
-  `list_partner_messages` takes an optional `reportId`: only the outgoing messages of that report, its revisions and withdrawal notice, unrouted ones included. It needs configuration authority, as before.
-
-- **Added:** A summary of the report on the report page (2026-11-18, [#125](https://github.com/openbga/toxicology-lims/pull/125))
-
-  The report page has a **Summary** with the client, ordering practitioner, specimen, tests, collection time, release, last export and **Impact after release**, shown as **Nothing open** or the number of open items. The patient banner links to the accession and, for people who enter orders, to the order with **View order**.
-
-- **Changed:** Find a report by its accession number or any part of its number (2026-11-18, [#124](https://github.com/openbga/toxicology-lims/pull/124))
-
-  **Find** on **Reports** now matches the accession number and any part of the report number, in upper or lower case, not only the start of the report number.
-
-- **Added:** Preview any revision of a report and export an earlier one (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
-
-  The **Preview** tab shows the report content without exporting it. Pick an earlier revision to see it marked **Superseded** and export it with **Export revision N**; **Export PDF** at the top always exports the current revision.
-
-- **Changed:** Report delivery shows each destination's status as a badge (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
-
-  The **Delivery** tab lists each destination with its method, status, time and person. The status is a colored badge, and a blocked destination shows its reason. The tab also shows how many destinations are handed off, with **Open in Delivery** and **Add destination**.
-
-- **Added:** See every row of an import attempt and what happened to it (2026-11-18)
-
-  An import attempt in **Result imports** now opens on a **Rows** tab listing each row as received: record, sample label, test code, analyte, value and what happened to it (New result, Duplicate, Reprocessed, QC row, Quarantined or Measured, not ordered (kept)). A patient row links to its results in **Result review** and a QC row to its run's QC review. Filter the rows with **What happened**, or click a count under **Outcome** to show just those rows.
-
-  Technical notes:
-
-  Results migration 10 adds the append-only table `res_import_rows`, written by each new import attempt. Attempts imported before this version list no rows; their counts are unchanged. `get_import_attempt` returns the rows in a new `rows` field.
-
-- **Changed:** The report page shows its status under the title and keeps one main button (2026-11-18, [#125](https://github.com/openbga/toxicology-lims/pull/125))
-
-  Under a report's title, chips show its availability, **Final** or **Partial**, the revision and its type, and **Handed off X of Y** for delivery. **Export PDF** is the only main button; **Prepare next revision**, **Add destination** and **Withdraw report** are under **More actions**, with Withdraw report last.
-
-- **Changed:** The report page shows the results and arranges its sections in tabs (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
-
-  A report opens on **Results**, which lists each analyte with its result, units, limits and comparison. **Preview**, **Delivery**, **Revisions**, **PDF exports** and **Impact** are tabs with a count, and **Incidents** appears when the report has one.
-
-- **Changed:** Incomplete identity intake: required supplied text and readable labels (2026-11-17, [#106](https://github.com/openbga/toxicology-lims/pull/106))
-
-  The exact supplied date or age text is required for a partial date or supplied age and is checked before saving. Birth information and status read plainly in the form and the list, for example Partial date: 1985 or Supplied age: About 40, with Awaiting verified identity, Resolved and Declined as badges.
-
-- **Added:** Incomplete identity intake: side panel, Find and Show filter (2026-11-17, [#106](https://github.com/openbga/toxicology-lims/pull/106))
-
-  An intake opens in the side panel with Previous and Next, and the page has **Find** by the name as supplied or the source reference, a **Show** filter with counts (awaiting, resolved, declined, all), a Waiting column and a row menu with **Open**, **Resolve with verified patient**, **Record declined intake** and **View in audit trail**.
-
-- **Added:** Patient page shows Identity history for a resolved incomplete intake (2026-11-17, [#107](https://github.com/openbga/toxicology-lims/pull/107))
-
-  A patient who was chosen to resolve an incomplete intake has an **Identity history** section with the intake reference, what was supplied, birth information, who resolved it and when, and a link to the audit trail.
-
-  Technical notes:
-
-  `get_subject` returns `resolvedIntakes` on the patient's existing audited read.
-
-- **Changed:** QC requiring review lists one readable item per run (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
-
-  The QC requiring review queue now lists one item per run, named by method, instrument and date, with the analytes counted by status, for example 3 analytes not assessed. The item opens the run's QC review, and the queue counts runs.
-
-- **Added:** Work queue for incomplete identity intake (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
-
-  The Front desk queue **Incomplete identity intake** lists intake awaiting a verified identity, oldest first, with the next action to get the complete birth date and resolve. The navigation item shows the same count.
-
-- **Changed:** Work queues hides empty queues and adds an Area filter and column (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
-
-  **Work queues** hides queues with nothing waiting (**Show empty queues** brings them back) and has an **Area** filter, remembered for each person, and an Area column. A queue that has not been counted yet reads Not counted yet with an explanation, and shows its count after you open it.
-
-- **Changed:** Billing handoff files are named with the handoff ID and accession (2026-11-12, [#103](https://github.com/openbga/toxicology-lims/pull/103))
-
-  **Export file** in Billing handoffs saves `bh-<handoff ID>_<accession>.json`. A handoff with several accessions uses the lowest one followed by `_plus<n>`, and an existing file is never replaced.
-
-  Technical notes:
-
-  - Billing JSON connections gain the placeholders `{handoff_id}` and `{accession}`; `{handoff}` or `{handoff_id}` is required. New connections default to `bh-{handoff_id}_{accession}.json`.
-  - Saved patterns are not migrated and keep writing the same names.
-  - Interfaces Logs shows the accession as the message's source label; searching by handoff number still works.
-
-- **Added:** Enable and disable analyzers from the Analyzer listeners window (2026-11-12, [#102](https://github.com/openbga/toxicology-lims/pull/102))
-
-  The Analyzer listeners window now has Enable and Disable for each analyzer, and Enable all and Disable all, for people who manage analyzers. A change that would interrupt an analyzer sending results or an open run asks for confirmation, and the window then reports which analyzers started listening and which did not, with the reason.
-
-- **Changed:** Logs say which interface contract check holds a message (2026-11-12, [#99](https://github.com/openbga/toxicology-lims/pull/99))
-
-  A message held by its connection's acceptance gate now says which check holds it: contract not approved, tests not run, tests failed or tests out of date. **Open interface contract** in the Details opens the connection's contract dialog.
-
-  Technical notes:
-
-  The reason is computed when read and never stored, so there is no migration.
-
-### Low impact
-
-- **Fixed:** Readable order links, and Previous and Next without flicker (2026-11-23)
-
-  On **Receive specimens** and **Finish receiving**, the link to the order now reads as the clinic's order number, or **Order · patient name · received date** when none was supplied. The internal order ID is no longer shown, and the breadcrumb on Finish receiving names the order.
-
-  On pages with **Previous** and **Next**, the record you are leaving stays on screen, dimmed, until the next one is loaded. The title, status, buttons and **Updated** no longer disappear, so the buttons stay where they are.
-
-  Technical notes:
-
-  New `useRecordQuery` keeps the previous record as placeholder data and marks the screen as switching; `QueryContent` and `PageHeader` make the stale record's content and actions inert meanwhile. No engine change.
-
-- **Changed:** Choose Compact, Default or Wide navigation width (2026-11-20)
-
-  The … menu at the top of the navigation now offers Compact, Default and Wide instead of Narrower navigation, Wider navigation and Reset navigation width, with a check mark on the width in use. Default is a little wider than before and is the width the navigation opens with the first time. Dragging the right edge still sets any width in between, and the width is remembered across restarts.
-
-  Technical notes:
-
-  The saved navigation layout (`vibe-tox.navigation.layout-v1` in the webview's local storage) gains a `preset` field. A layout saved without it at the old 256-pixel first-start width opens at Default (288 pixels); any other saved width is kept.
-
-- **Added:** Collapse all navigation areas with one button (2026-11-20)
-
-  A Collapse all sections button beside … at the top of the navigation closes every open area at once, including the current page’s, which stays highlighted. It shows only while an area is open.
-
-- **Changed:** One clear quit warning for unsaved input (2026-11-20)
-
-  Closing the app while a page has unsaved input now always asks **Quit OpenBGA Toxicology LIMS?**,
-  says what you typed will be lost and offers **Quit without saving**, whether or not analyzers are
-  listening. Work still in progress is listed below, as before.
-
-- **Fixed:** Plain folder paths and client names on connections (2026-11-20)
-
-  On Windows, folder paths on Connections, a connection's page and Logs no longer start with `\\?\`, also for folders chosen earlier. The **Partner** of an HL7 Orders connection shows the client's name instead of its code.
-
-  Technical notes:
-
-  Stored folder paths are kept as they are, so destination checks stay valid; the prefix is removed where paths are shown.
-
-- **Changed:** The user menu groups account security and puts Lock now and Sign out last (2026-11-20)
-
-  In the menu that opens from your name, Change password, Security keys and **Unlock PIN settings**
-  (formerly Unlock PIN) now sit under an **Account security** heading, each with its own icon.
-  Appearance, About this app and the version follow, and **Lock now** and **Sign out** are at the
-  bottom, after a line, with Sign out last.
-
-- **Added:** The user menu shows who is signed in and their roles (2026-11-20)
-
-  The menu that opens from your name at the top right now starts with your name and your roles,
-  such as Accessioner, Analyst, or **All roles** when you hold every role. It is information only,
-  so you can check which account is signed in before you work.
-
-  Technical notes:
-
-  `current_session` (`SessionInfo`) adds `roleLabels`: the short names of `roles`, in the same order.
-
-- **Changed:** Finish receiving shows each specimen's next step in one box (2026-11-19)
-
-  The accession page is now titled **Finish receiving** with the accession number. The patient strip also names the order (a link), the client and the tests. Each specimen card shows its status, the receipt progress and one box with the next step: the label to scan with **Record receipt decision** and **Print labels**, or, once decided, where work continues. **Collection** and **Order billing** move to a side column, where **Collection history** and **Open order billing** open in a dialog. **Check label status** is replaced by **Updated** with the time the page was read and **Refresh**, as on the order page.
-
-- **Changed:** Report availability has its own color (2026-11-18, [#124](https://github.com/openbga/toxicology-lims/pull/124))
-
-  **Availability** shows **Current** in green, **Superseded** in gray and **Withdrawn** in red, so a withdrawn report stands out in the list and on the report and revision pages.
-
-- **Changed:** Searchable form fields can be emptied with a clear button (2026-11-18)
-
-  A searchable choice in a form, such as **Client** or **Ordering practitioner** in **New order**, shows a clear button while it holds a value, like the other dropdowns in forms.
-
-- **Added:** Clear a chosen value in form dropdowns (2026-11-17, [#110](https://github.com/openbga/toxicology-lims/pull/110))
-
-  In forms, a dropdown with a value shows an X while the pointer is on it or it has keyboard focus; selecting the X, or pressing Delete or Backspace, clears the value. A required field shows its usual message on save. Filters on lists are unchanged.
-
-- **Added:** Hover the Tests count in Orders to see the ordered tests (2026-11-13, [#101](https://github.com/openbga/toxicology-lims/pull/101))
-
-  Hovering or focusing the Tests count shows a tooltip titled N tests ordered with each test's name and code. The count and its sorting are unchanged.
-
-- **Changed:** Orders column renamed Order received (2026-11-13, [#101](https://github.com/openbga/toxicology-lims/pull/101))
-
-  The Orders column showing when the laboratory received the order is now **Order received**, so it is not mistaken for a specimen receipt. Date format and sorting are unchanged.
-
-- **Changed:** Audit trail By column names the instrument that acted (2026-11-12, [#104](https://github.com/openbga/toxicology-lims/pull/104))
-
-  **By** shows the instrument's name, for example AU simulator serial (instrument), and the CSV and PDF export show the same. An instrument that cannot be found keeps its kind and ID.
-
-- **Changed:** Logs Refresh, resolved unrouted messages and readable Waiting since (2026-11-12, [#98](https://github.com/openbga/toxicology-lims/pull/98))
-
-  **Logs** has **Refresh** and an Updated time that keep filters, tab and search. A resolved unrouted message no longer shows the yellow Not sent warning; its Application column says how it was decided. In **Unrouted messages**, Waiting since is wider and wraps instead of being cut off.
-
-- **Changed:** Quieter copy hint on the version in the user menu (2026-11-12, [#104](https://github.com/openbga/toxicology-lims/pull/104))
-
-  The copy hint next to the version is now a small icon, clearer on hover or focus, and Copied appears briefly in the same style. The whole row still copies the version.
-
-## 0.1.2 (2026-10-26 to 2026-11-17)
-
-### High impact
-
 - **Changed:** The application is named OpenBGA Toxicology LIMS (2026-11-17, [#113](https://github.com/openbga/toxicology-lims/pull/113))
 
   The application, its window titles, installers, website and documentation use the name **OpenBGA Toxicology LIMS**, with the full-name lockup on the sign-in card and top bar. Existing installations and data carry over without changes to stored records or credentials.
@@ -275,6 +89,16 @@ newest first. The application shows the same list under **What's new**.
   - The data folder, bundle identifier, executable name (`lis-desktop`), key-store and security-key identities, saved preference keys and data formats are unchanged. Credentials are not rotated and stored records are not rewritten.
   - The Windows installer migrates a recognized earlier per-user installation: it keeps its directory, moves matching shortcuts and retires the old uninstall entry. Ambiguous installations or a different chosen directory stop the installation for manual reconciliation. Application data is never removed.
   - The Debian package declares Conflicts, Replaces and Provides for the earlier package names so the new package can take over `lis-desktop`.
+
+- **Changed:** The project is licensed under AGPL-3.0-only (2026-11-17, [#112](https://github.com/openbga/toxicology-lims/pull/112))
+
+  The application is now licensed under the GNU Affero General Public License version 3 only, with the copyright and trademark notice of BGASoft Inc. and OpenBGA contributors in the README, NOTICE, website, installer metadata and release notes.
+
+  Technical notes:
+
+  - `LICENSE` is the unmodified AGPLv3 text; the Cargo workspace, npm packages, lockfile, Tauri bundle and dependency policy use the `AGPL-3.0-only` identifier.
+  - Builds published earlier remain under GPL-3.0-only.
+  - The documentation now describes AGPLv3 section 13 for network use, and the notice states that the product name, OpenBGA and their logos are trademarks of BGASoft Inc. that the license does not grant (section 7(e)).
 
 - **Security:** Bundled SQLite updated to 3.54.1 (2026-11-11, [#89](https://github.com/openbga/toxicology-lims/pull/89))
 
@@ -416,6 +240,163 @@ newest first. The application shows the same list under **What's new**.
 
 ### Medium impact
 
+- **Changed:** Audit trail shows Bench records by name and Find searches them (2026-11-28)
+
+  Lots, runs, run positions, preparation batches, executions, deviations, QC observations, assessments and conflicts and source registrations now show a readable name in the Record column and the event panel, such as "Lot 1234 · DEMO3 (Control)" or "Run LCMS v2 on LCMS · 2026-11-27 11:42", with the ID kept under Record ID. Find searches them by lot number, product, sample label, method, instrument, position, container label or analyte.
+
+  Technical notes:
+
+  No migration. Names are read from the Bench tables when the trail is shown and are never copied into audit storage.
+
+- **Changed:** Audit trail words label print events by what happened and names the container (2026-11-28)
+
+  A reprint is now listed as **Reprint label**. A label outcome event says what the printer hand-off came to, such as "Handed off to printer" or "Failed – Printer refused the connection", with a red **Failed** badge for a failed hand-off instead of **Succeeded**; the event panel still shows that the outcome was recorded. A label job shows as the container it belongs to and Find lists label jobs by container label or accession number. In an event's details the printer shows by code and name and the container by its label.
+
+  Technical notes:
+
+  No migration. The audit records and their action codes are unchanged; the wording is resolved when the trail is read. `AuditEventView` gains the optional `resultLabel` and `resultFailed`.
+
+- **Changed:** Compact Orders list with grouped tests in the Tests tooltip (2026-11-28)
+
+  The Orders list now has seven columns: the order's short date and time with its order number, the patient with birth date and identifiers, the client, the tests, the accession with its container, open holds and a status that says where the order is. The time zone is named once in the header, missing values are a gray dash, and hovering the test count lists identical tests once with their count, such as "Synthetic drug screen (SYN-DS) × 4".
+
+- **Fixed:** Finish receiving offers a reprint with a reason once a label was requested (2026-11-28)
+
+  A container that already has a label job is now offered **Reprint labels** with the required reason, on the Receipt finished box, in the container's row menu and in the selection bar, instead of a **Print labels** that was refused. **Print labels** stays for containers never labelled. A selection that mixes both kinds asks you to select one kind.
+
+- **Changed:** Label jobs of a container show the printer, who asked and the reprint reason (2026-11-28)
+
+  On Container lookup, the **Label jobs** tab is now a table, newest first: when the label was requested, print or reprint, the printer (code and name), who requested it, the reason for a reprint, and the outcome with the printer's failure in words. **View in audit trail** opens the Audit trail on that job.
+
+  Technical notes:
+
+  `LabelJobView` (accession and container reads, `print_labels`) gains `printerCode`, `printerName`, `reason`, `requestedBy` and `requestedByDisplay`. No migration: the reason and the requester were already stored with each job.
+
+- **Changed:** One color for every status badge (2026-11-28)
+
+  A status word now has the same color on every screen. Green with a check mark means a check or action succeeded and is in effect (Accepted, Verified, OK, Reviewed, Current, Written, Received, Handed off, Installed, Available and similar); Rejected is red everywhere; gray is kept for neutral or finished states such as Superseded, Retired or Closed. Meets cutoff and Does not meet cutoff stay uncolored.
+
+- **Changed:** Printers and storage works like the other lists (2026-11-28)
+
+  Each tab, Label printers and Storage locations, now has its own Find, More filters with Show retired, a count and Refresh. Availability shows as an Active or Retired badge. The code opens a side panel for everyone who can open the page, with Configure printer or Configure location for administrators and View in audit trail. A row menu offers the same actions, and View storage excursions for locations.
+
+- **Changed:** Specimen types list and page show the validity policy state clearly (2026-11-28)
+
+  Specimen types can be filtered by validity policy state (All, In effect, Awaiting approval, No validity policy), each with its count. The state shows as a badge: green when a version is in effect, yellow when a draft awaits approval or when the type has no validity policy. Each row has a menu with Open, New draft version and View in audit trail, and the specimen type page has View in audit trail in its header. An empty qualifier text shows as a dash.
+
+- **Changed:** A clearer sign-in screen with the laboratory name and an analyzers card (2026-11-20)
+
+  The sign-in screen names the laboratory under the product name and shows **Sign in** and **Use a security key** as full-width buttons with “or” between them. Under the form, on both the sign-in and lock screens, an **Analyzers** card sums the analyzers up in one line and opens one row per analyzer with its state and last activity, shown as “today 15:53”; whether the rows are open is remembered on this computer. The application version shows at the bottom of the screen.
+
+  Technical notes:
+
+  `setup_status` also returns `laboratoryName`, the current laboratory profile's name or `null`, so the signed-out screens can show it before anyone signs in.
+
+- **Changed:** Clearer outcomes for incoming order messages (2026-11-20)
+
+  In Interfaces › Logs a rejected order message names its reason, such as **Rejected – unknown test** or **Rejected – sender not accepted**, and shows a neutral **Resolved – rejected** once someone resolves it; resolved rejections no longer count under **Errors** on Connections. **Record** shows the placer order number for duplicates too, and opens the order that an **Order created** message made.
+
+- **Fixed:** Reject an incoming order held for review (2026-11-20)
+
+  **Reject…** on an incoming order message that is **Held for review** in Interfaces › Logs now rejects it with the reason entered, as it does for one waiting for its patient. The row shows who rejected it and why, and no order is made from it.
+
+  Technical notes:
+
+  Interfaces migration 0018 lets a held received message change state once, as a waiting one could. It adds no columns and changes no stored data.
+
+- **Changed:** The app window opens as you left it (2026-11-20)
+
+  The application opens maximized the first time. After that it opens as you closed it: maximized,
+  or with the same size and position. If that position is on a monitor that is no longer
+  connected, the window opens on the main monitor instead.
+
+  Technical notes:
+
+  The window state is kept per computer in `<identifier>.window.json` beside the data folder,
+  outside the data folder, backups and exports. It holds only window geometry.
+
+- **Changed:** The Windows installer lists duplicate earlier installations (2026-11-20)
+
+  When a Windows computer has more than one installation under an earlier product name (Vibe Tox LIS, OpenBGA Tox or Steady State LIMS) in different folders, the installer still stops, but its message now lists each installation with its version and folder, names the one to keep and tells you to remove the others in Windows Settings › Apps › Installed apps. Leave **Delete the application data** unchecked when uninstalling; the laboratory data is then not removed. The installer does not uninstall anything itself.
+
+  Technical notes:
+
+  The NSIS pre-install hook collects every validated former registration and keeps the newest version (the most recent product name on equal versions). The downgrade check now runs once against the kept installation.
+
+- **Changed:** Receive specimens is simpler, and New order goes straight to it (2026-11-19)
+
+  In **New order**, **Accept order and receive specimens** saves the order, accepts it and opens **Receive specimens** on the same page. Pressing the button is the explicit acceptance; an order that cannot be accepted, or whose billing was asked for next, opens on its page as before.
+
+  **Receive specimens** now has one summary line (patient, order, client, ordering practitioner) and three numbered boxes. **Tests for this material** chooses the only waiting test for you. In **Collection**, the date and time start empty; **Time not on the requisition** and **Date not on the requisition** replace the old dropdown, and the laboratory's time zone is one press away. **Specimens received** has one row per specimen, filled in from the tests' specimen types, with mL to start and **Measured**, **Estimated** or **Unknown** for the volume. **Next** and **Order** sit beside the boxes. **Receive specimens** works once the line beside it says nothing is missing.
+
+- **Added:** A report's Delivery tab lists its messages sent through Interfaces (2026-11-18)
+
+  The **Delivery** tab of a report now also lists the report's messages through Interfaces: HL7 results sent over MLLP, files written to a folder, and unrouted messages with the decision recorded in **Unrouted messages**. Each row shows the connection, the revision, the status as Interfaces records it, such as **Accepted (AA)**, **Written** or **Delivery recorded another way**, and the time, and opens the message in **Interfaces › Logs**. The section is shown to people who can open Interfaces, and its rows are not counted as handed off.
+
+  Technical notes:
+
+  `list_partner_messages` takes an optional `reportId`: only the outgoing messages of that report, its revisions and withdrawal notice, unrouted ones included. It needs configuration authority, as before.
+
+- **Added:** A summary of the report on the report page (2026-11-18, [#125](https://github.com/openbga/toxicology-lims/pull/125))
+
+  The report page has a **Summary** with the client, ordering practitioner, specimen, tests, collection time, release, last export and **Impact after release**, shown as **Nothing open** or the number of open items. The patient banner links to the accession and, for people who enter orders, to the order with **View order**.
+
+- **Changed:** Find a report by its accession number or any part of its number (2026-11-18, [#124](https://github.com/openbga/toxicology-lims/pull/124))
+
+  **Find** on **Reports** now matches the accession number and any part of the report number, in upper or lower case, not only the start of the report number.
+
+- **Added:** Preview any revision of a report and export an earlier one (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
+
+  The **Preview** tab shows the report content without exporting it. Pick an earlier revision to see it marked **Superseded** and export it with **Export revision N**; **Export PDF** at the top always exports the current revision.
+
+- **Changed:** Report delivery shows each destination's status as a badge (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
+
+  The **Delivery** tab lists each destination with its method, status, time and person. The status is a colored badge, and a blocked destination shows its reason. The tab also shows how many destinations are handed off, with **Open in Delivery** and **Add destination**.
+
+- **Added:** See every row of an import attempt and what happened to it (2026-11-18)
+
+  An import attempt in **Result imports** now opens on a **Rows** tab listing each row as received: record, sample label, test code, analyte, value and what happened to it (New result, Duplicate, Reprocessed, QC row, Quarantined or Measured, not ordered (kept)). A patient row links to its results in **Result review** and a QC row to its run's QC review. Filter the rows with **What happened**, or click a count under **Outcome** to show just those rows.
+
+  Technical notes:
+
+  Results migration 10 adds the append-only table `res_import_rows`, written by each new import attempt. Attempts imported before this version list no rows; their counts are unchanged. `get_import_attempt` returns the rows in a new `rows` field.
+
+- **Changed:** The report page shows its status under the title and keeps one main button (2026-11-18, [#125](https://github.com/openbga/toxicology-lims/pull/125))
+
+  Under a report's title, chips show its availability, **Final** or **Partial**, the revision and its type, and **Handed off X of Y** for delivery. **Export PDF** is the only main button; **Prepare next revision**, **Add destination** and **Withdraw report** are under **More actions**, with Withdraw report last.
+
+- **Changed:** The report page shows the results and arranges its sections in tabs (2026-11-18, [#126](https://github.com/openbga/toxicology-lims/pull/126))
+
+  A report opens on **Results**, which lists each analyte with its result, units, limits and comparison. **Preview**, **Delivery**, **Revisions**, **PDF exports** and **Impact** are tabs with a count, and **Incidents** appears when the report has one.
+
+- **Changed:** Incomplete identity intake: required supplied text and readable labels (2026-11-17, [#106](https://github.com/openbga/toxicology-lims/pull/106))
+
+  The exact supplied date or age text is required for a partial date or supplied age and is checked before saving. Birth information and status read plainly in the form and the list, for example Partial date: 1985 or Supplied age: About 40, with Awaiting verified identity, Resolved and Declined as badges.
+
+- **Added:** Incomplete identity intake: side panel, Find and Show filter (2026-11-17, [#106](https://github.com/openbga/toxicology-lims/pull/106))
+
+  An intake opens in the side panel with Previous and Next, and the page has **Find** by the name as supplied or the source reference, a **Show** filter with counts (awaiting, resolved, declined, all), a Waiting column and a row menu with **Open**, **Resolve with verified patient**, **Record declined intake** and **View in audit trail**.
+
+- **Added:** Patient page shows Identity history for a resolved incomplete intake (2026-11-17, [#107](https://github.com/openbga/toxicology-lims/pull/107))
+
+  A patient who was chosen to resolve an incomplete intake has an **Identity history** section with the intake reference, what was supplied, birth information, who resolved it and when, and a link to the audit trail.
+
+  Technical notes:
+
+  `get_subject` returns `resolvedIntakes` on the patient's existing audited read.
+
+- **Changed:** QC requiring review lists one readable item per run (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
+
+  The QC requiring review queue now lists one item per run, named by method, instrument and date, with the analytes counted by status, for example 3 analytes not assessed. The item opens the run's QC review, and the queue counts runs.
+
+- **Added:** Work queue for incomplete identity intake (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
+
+  The Front desk queue **Incomplete identity intake** lists intake awaiting a verified identity, oldest first, with the next action to get the complete birth date and resolve. The navigation item shows the same count.
+
+- **Changed:** Work queues hides empty queues and adds an Area filter and column (2026-11-17, [#108](https://github.com/openbga/toxicology-lims/pull/108))
+
+  **Work queues** hides queues with nothing waiting (**Show empty queues** brings them back) and has an **Area** filter, remembered for each person, and an Area column. A queue that has not been counted yet reads Not counted yet with an explanation, and shows its count after you open it.
+
 - **Fixed:** In-app updates keep working after the repository is renamed (2026-11-13, [#105](https://github.com/openbga/toxicology-lims/pull/105))
 
   Available updates stopped listing new builds after the project repository was renamed. Updates are found again, and packages are still installed only with the project's signature.
@@ -424,6 +405,28 @@ newest first. The application shows the same list under **What's new**.
 
   - Builds from this version on read the repository named in the update feeds (`latest.json` and `nightly.json` now carry a `repository` field) and accept it for the download address.
   - For builds that predate this change, the feed also lists the newest nightly under each former repository name and publishes `latest-<owner>-<name>.json` copies with the nightly release.
+
+- **Changed:** Billing handoff files are named with the handoff ID and accession (2026-11-12, [#103](https://github.com/openbga/toxicology-lims/pull/103))
+
+  **Export file** in Billing handoffs saves `bh-<handoff ID>_<accession>.json`. A handoff with several accessions uses the lowest one followed by `_plus<n>`, and an existing file is never replaced.
+
+  Technical notes:
+
+  - Billing JSON connections gain the placeholders `{handoff_id}` and `{accession}`; `{handoff}` or `{handoff_id}` is required. New connections default to `bh-{handoff_id}_{accession}.json`.
+  - Saved patterns are not migrated and keep writing the same names.
+  - Interfaces Logs shows the accession as the message's source label; searching by handoff number still works.
+
+- **Added:** Enable and disable analyzers from the Analyzer listeners window (2026-11-12, [#102](https://github.com/openbga/toxicology-lims/pull/102))
+
+  The Analyzer listeners window now has Enable and Disable for each analyzer, and Enable all and Disable all, for people who manage analyzers. A change that would interrupt an analyzer sending results or an open run asks for confirmation, and the window then reports which analyzers started listening and which did not, with the reason.
+
+- **Changed:** Logs say which interface contract check holds a message (2026-11-12, [#99](https://github.com/openbga/toxicology-lims/pull/99))
+
+  A message held by its connection's acceptance gate now says which check holds it: contract not approved, tests not run, tests failed or tests out of date. **Open interface contract** in the Details opens the connection's contract dialog.
+
+  Technical notes:
+
+  The reason is computed when read and never stored, so there is no migration.
 
 - **Added:** Duplicate analyzer messages are listed in Result imports (2026-11-11, [#87](https://github.com/openbga/toxicology-lims/pull/87))
 
@@ -635,9 +638,174 @@ newest first. The application shows the same list under **What's new**.
 
 ### Low impact
 
+- **Fixed:** Analyzers card arrow, Audit Find and Audit Action column (2026-11-29)
+
+  On the sign-in screen the Analyzers card keeps its expand arrow on the first row when the counts wrap, and its table of analyzers stays inside the card when a reason is long. In Audit trail, clearing the record picked in Find also clears the record type it set, and after a pick the other matches stay in the list. The Action column wraps long wording such as "Record label outcome: Failed – Printer did not answer" instead of cutting it.
+
+- **Changed:** Audit trail and anchor tables start event numbers at the left (2026-11-29)
+
+  In Audit trail and Audit anchors the event numbers now start at the left of their columns, like the other values, instead of sitting at the far right.
+
+- **Changed:** Work queues, Runs and Reports tables share their width evenly (2026-11-29)
+
+  The Work queues, Runs and Reports lists now share the width of the window between their columns, so there is no blank band at the right and the columns sit at even distances. Counts and revision numbers start at the left like the other columns. The status columns keep room for their whole badge.
+
+- **Changed:** "Prepare next revision" is now "Open report workspace" (2026-11-28)
+
+  On a released report, More actions › Prepare next revision is renamed Open report workspace, which is what it does. The workspace still says whether there is something to release, and Prepare candidate stays there for when there are changes.
+
+- **Changed:** A refused import shows its reason as an alert with the fix (2026-11-28)
+
+  On an import attempt whose whole message or file was refused, Outcome now starts with a red alert that says why, names the instrument and offers the fix as a link, such as "Approve a source for AU simulator in Bench setup". The counts stay on their own line, and the Quarantined tab points to the alert.
+
+- **Changed:** Labelled Hour and Minute boxes in the Collection time picker (2026-11-28)
+
+  The clock icon of Collection time now opens a small panel with Hour and Minute boxes that change with their arrows, the mouse wheel or the keyboard, a Now button for the collection site's clock, and Set, Cancel and Escape. When the date is today, a time later than now cannot be picked.
+
+- **Changed:** Meets cutoff is bold, without a badge (2026-11-28)
+
+  In a report's Results tab and in Result review, "Meets cutoff" now stands out in bold text instead of a gray badge, so the Comparison column looks the same on every row. "Does not meet cutoff" stays plain text, and results are still not colored.
+
+- **Changed:** Receive specimens: clearer order link, more volume units, numbered next steps (2026-11-28)
+
+  On Receive specimens the summary line no longer breaks inside a name, and the order link no longer says "Received": it shows the clinic's order number, or "Order of" with the date and time. Unit now offers mL, µL, L, g and mg, with Other… to type a unit as supplied, and the Next card numbers its steps 1, 2 and 3.
+
+- **Fixed:** Select all is grayed out when no row can be selected (2026-11-28)
+
+  In lists with row selection, the check box in the table header is now disabled, with a hover text saying why, when no row can be selected, for example in Run QC review before any QC observation is received. When rows can be selected it works as before and selects only those rows.
+
+- **Added:** Set date and time to now on Receive specimens (2026-11-28)
+
+  In Collection, Set date and time to now fills today's date and the current time on the collection site's clock with one press, and sets the laboratory's time zone if none is chosen yet. Nothing is filled in until you press it, and every value can still be changed. The calendar of Collection date also has a Today action.
+
+- **Changed:** The label check says which container to scan (2026-11-28)
+
+  When you create an aliquot or record a receipt decision, the label check now names the container whose label to scan, for example "Label of C00000002", and explains why. For an aliquot it is the container the aliquot is taken from; the new aliquot gets its own label.
+
+- **Fixed:** The Label printing badge is no longer cut when a failure reason is long (2026-11-28)
+
+  In the containers table of Finish receiving, the Label printing badge now always shows whole, with its icon first, for example "Reprint: Failed", and the reason, such as "Printer refused the connection", sits under it. The full text is the tooltip.
+
+- **Changed:** The Material configuration menu item is now called Printers and storage (2026-11-28)
+
+  Laboratory setup now lists the page as **Printers and storage**, the same name as its title, so label printers and storage locations are easy to find in the menu. Links to the page and the page's help use the same name.
+
+- **Fixed:** The Scan or search field shows the same focus outline as other fields (2026-11-28)
+
+  The "Scan or search" field in the top bar now shows its blue focus outline on the field's border, like every other field, instead of a gap of about 2 pixels around it.
+
+- **Changed:** Split layout with a laboratory illustration on the sign-in screens (2026-11-25)
+
+  The Sign in, Session locked and first setup screens now show an illustration of the laboratory flow with the headline "A free toxicology LIS on a computer your lab owns." on the left, and the card, the analyzers and the version on the right. The illustration follows the Light or Dark appearance and is hidden in a narrow window. The Analyzers card is now as wide as the sign-in card and always starts closed.
+
+- **Changed:** Clearer Users list and fewer impossible actions (2026-11-23)
+
+  On Users, Active and Set up now show in green (Disabled is gray, Not set up stays yellow). A user with every role shows "All roles", other users show their roles with the full list on hover, and with an account open beside the list only Username, Display name and Status are shown, so the list no longer scrolls sideways. "Set up for one person" is replaced by "One-person laboratory" once the laboratory is set up that way, and "Disable user" is no longer offered on the only active administrator or quality manager.
+
+- **Fixed:** New order patient search shows its full hint and the exact search fields directly (2026-11-23)
+
+  On the Patient step of New order, the hint in the search box is no longer cut off. Exact search now shows the Find by identifier and Find by name fields directly, and patients are listed only after you run a search, instead of opening the whole patient list.
+
+  Technical notes:
+
+  Exact search reuses the Patients page identifier and name search forms and the audited `search_subjects` page; nothing is read until a search runs. No engine change.
+
+- **Fixed:** Readable order links, and Previous and Next without flicker (2026-11-23)
+
+  On **Receive specimens** and **Finish receiving**, the link to the order now reads as the clinic's order number, or **Order · patient name · received date** when none was supplied. The internal order ID is no longer shown, and the breadcrumb on Finish receiving names the order.
+
+  On pages with **Previous** and **Next**, the record you are leaving stays on screen, dimmed, until the next one is loaded. The title, status, buttons and **Updated** no longer disappear, so the buttons stay where they are.
+
+  Technical notes:
+
+  New `useRecordQuery` keeps the previous record as placeholder data and marks the screen as switching; `QueryContent` and `PageHeader` make the stale record's content and actions inert meanwhile. No engine change.
+
+- **Changed:** The analyzers card on the sign-in screen is wider and more compact (2026-11-23)
+
+  The Analyzers card under the sign-in form is wider than the form. Its header reads Analyzers with the summary and the expand arrow on one line, and the update message uses the full card width. In the open list each analyzer fits one line (name, state, last activity) with any error shown under it, so six analyzers fit without scrolling. The version is centred under the cards.
+
+- **Changed:** Choose Compact, Default or Wide navigation width (2026-11-20)
+
+  The … menu at the top of the navigation now offers Compact, Default and Wide instead of Narrower navigation, Wider navigation and Reset navigation width, with a check mark on the width in use. Default is a little wider than before and is the width the navigation opens with the first time. Dragging the right edge still sets any width in between, and the width is remembered across restarts.
+
+  Technical notes:
+
+  The saved navigation layout (`vibe-tox.navigation.layout-v1` in the webview's local storage) gains a `preset` field. A layout saved without it at the old 256-pixel first-start width opens at Default (288 pixels); any other saved width is kept.
+
+- **Added:** Collapse all navigation areas with one button (2026-11-20)
+
+  A Collapse all sections button beside … at the top of the navigation closes every open area at once, including the current page’s, which stays highlighted. It shows only while an area is open.
+
+- **Changed:** One clear quit warning for unsaved input (2026-11-20)
+
+  Closing the app while a page has unsaved input now always asks **Quit OpenBGA Toxicology LIMS?**,
+  says what you typed will be lost and offers **Quit without saving**, whether or not analyzers are
+  listening. Work still in progress is listed below, as before.
+
+- **Fixed:** Plain folder paths and client names on connections (2026-11-20)
+
+  On Windows, folder paths on Connections, a connection's page and Logs no longer start with `\\?\`, also for folders chosen earlier. The **Partner** of an HL7 Orders connection shows the client's name instead of its code.
+
+  Technical notes:
+
+  Stored folder paths are kept as they are, so destination checks stay valid; the prefix is removed where paths are shown.
+
+- **Changed:** The user menu groups account security and puts Lock now and Sign out last (2026-11-20)
+
+  In the menu that opens from your name, Change password, Security keys and **Unlock PIN settings**
+  (formerly Unlock PIN) now sit under an **Account security** heading, each with its own icon.
+  Appearance, About this app and the version follow, and **Lock now** and **Sign out** are at the
+  bottom, after a line, with Sign out last.
+
+- **Added:** The user menu shows who is signed in and their roles (2026-11-20)
+
+  The menu that opens from your name at the top right now starts with your name and your roles,
+  such as Accessioner, Analyst, or **All roles** when you hold every role. It is information only,
+  so you can check which account is signed in before you work.
+
+  Technical notes:
+
+  `current_session` (`SessionInfo`) adds `roleLabels`: the short names of `roles`, in the same order.
+
+- **Changed:** Finish receiving shows each specimen's next step in one box (2026-11-19)
+
+  The accession page is now titled **Finish receiving** with the accession number. The patient strip also names the order (a link), the client and the tests. Each specimen card shows its status, the receipt progress and one box with the next step: the label to scan with **Record receipt decision** and **Print labels**, or, once decided, where work continues. **Collection** and **Order billing** move to a side column, where **Collection history** and **Open order billing** open in a dialog. **Check label status** is replaced by **Updated** with the time the page was read and **Refresh**, as on the order page.
+
+- **Changed:** Report availability has its own color (2026-11-18, [#124](https://github.com/openbga/toxicology-lims/pull/124))
+
+  **Availability** shows **Current** in green, **Superseded** in gray and **Withdrawn** in red, so a withdrawn report stands out in the list and on the report and revision pages.
+
+- **Changed:** Searchable form fields can be emptied with a clear button (2026-11-18)
+
+  A searchable choice in a form, such as **Client** or **Ordering practitioner** in **New order**, shows a clear button while it holds a value, like the other dropdowns in forms.
+
+- **Added:** Clear a chosen value in form dropdowns (2026-11-17, [#110](https://github.com/openbga/toxicology-lims/pull/110))
+
+  In forms, a dropdown with a value shows an X while the pointer is on it or it has keyboard focus; selecting the X, or pressing Delete or Backspace, clears the value. A required field shows its usual message on save. Filters on lists are unchanged.
+
+- **Added:** Hover the Tests count in Orders to see the ordered tests (2026-11-13, [#101](https://github.com/openbga/toxicology-lims/pull/101))
+
+  Hovering or focusing the Tests count shows a tooltip titled N tests ordered with each test's name and code. The count and its sorting are unchanged.
+
+- **Changed:** Orders column renamed Order received (2026-11-13, [#101](https://github.com/openbga/toxicology-lims/pull/101))
+
+  The Orders column showing when the laboratory received the order is now **Order received**, so it is not mistaken for a specimen receipt. Date format and sorting are unchanged.
+
+- **Changed:** Audit trail By column names the instrument that acted (2026-11-12, [#104](https://github.com/openbga/toxicology-lims/pull/104))
+
+  **By** shows the instrument's name, for example AU simulator serial (instrument), and the CSV and PDF export show the same. An instrument that cannot be found keeps its kind and ID.
+
+- **Changed:** Logs Refresh, resolved unrouted messages and readable Waiting since (2026-11-12, [#98](https://github.com/openbga/toxicology-lims/pull/98))
+
+  **Logs** has **Refresh** and an Updated time that keep filters, tab and search. A resolved unrouted message no longer shows the yellow Not sent warning; its Application column says how it was decided. In **Unrouted messages**, Waiting since is wider and wraps instead of being cut off.
+
 - **Changed:** Product mark and name on the sign-in card and top bar (2026-11-12, [#97](https://github.com/openbga/toxicology-lims/pull/97))
 
   The sign-in card and the application's top bar show the test-tube mark with the product name and an An OpenBGA project line.
+
+- **Changed:** Quieter copy hint on the version in the user menu (2026-11-12, [#104](https://github.com/openbga/toxicology-lims/pull/104))
+
+  The copy hint next to the version is now a small icon, clearer on hover or focus, and Copied appears briefly in the same style. The whole row still copies the version.
 
 - **Fixed:** Concurrent reads of the same HL7 order file no longer record a duplicate receipt (2026-11-11, [#89](https://github.com/openbga/toxicology-lims/pull/89))
 

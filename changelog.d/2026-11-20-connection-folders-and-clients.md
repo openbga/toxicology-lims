@@ -5,6 +5,7 @@ impact: low
 title: Plain folder paths and client names on connections
 area: Interfaces
 link: /interfaces/connections
+release: 0.1.2
 ---
 On Windows, folder paths on Connections, a connection's page and Logs no longer start with `\\?\`, also for folders chosen earlier. The **Partner** of an HL7 Orders connection shows the client's name instead of its code.
 

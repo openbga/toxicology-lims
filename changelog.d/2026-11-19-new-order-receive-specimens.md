@@ -3,6 +3,7 @@ date: 2026-11-19
 type: changed
 impact: medium
 title: Receive specimens is simpler, and New order goes straight to it
+release: 0.1.2
 ---
 In **New order**, **Accept order and receive specimens** saves the order, accepts it and opens **Receive specimens** on the same page. Pressing the button is the explicit acceptance; an order that cannot be accepted, or whose billing was asked for next, opens on its page as before.
 
