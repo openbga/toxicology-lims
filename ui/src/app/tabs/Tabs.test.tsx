@@ -18,7 +18,8 @@ async function startOnAbout() {
 describe("Tabs in the application window (#4958)", () => {
   it("starts with one tab on the first page and shows how many are open", async () => {
     await startOnAbout();
-    expect(tabNames()).toEqual(["About this app"]);
+    // The tab's title is set from the page heading a moment after the heading shows.
+    await waitFor(() => expect(tabNames()).toEqual(["About this app"]));
     expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText("1 of 10 tabs")).toBeTruthy();
   });
