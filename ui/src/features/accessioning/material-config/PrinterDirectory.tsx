@@ -61,7 +61,9 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
   const filters = useRetiredFilter<LabelPrinterView>("printers");
   const canEdit = useHasCapability("manage_configuration");
   const canAudit = useHasCapability("view_audit");
-  const canSeeJobs = useHasCapability("accession") || useHasCapability("manage_quality");
+  const accession = useHasCapability("accession");
+  const quality = useHasCapability("manage_quality");
+  const canSeeJobs = accession || quality;
   const [editing, setEditing] = useState(false);
   const rowActions = useSetupRowActions<LabelPrinterView>({
     label: (row) => row.code,
