@@ -52,11 +52,9 @@ export function VersionActions<Approve, Retire>({
   return (
     <>
       {version.status === "draft" && (
-        <>
-          <Button variant="primary" onPress={() => setDialog("approve")}>
-            Approve version
-          </Button>
-        </>
+        <Button variant="primary" onPress={() => setDialog("approve")}>
+          Approve version
+        </Button>
       )}
       {version.status === "approved" && (
         <Button variant="danger" onPress={() => setDialog("retire")}>

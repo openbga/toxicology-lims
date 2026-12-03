@@ -45,6 +45,7 @@ const byLocation = (row: StorageLocationView) => row.locationId;
 /** The Storage locations tab: Find, Show retired, Refresh, and a side panel for every user. */
 export function LocationDirectory({ links }: { links: React.ReactNode }) {
   const locations = useCommandQuery<StorageLocationView[]>("list_locations");
+  const record = useOpenRecord();
   const activity = useLocationActivity();
   const columns = useMemo(
     () => [
@@ -52,9 +53,8 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
       ...locationActivityColumns(activity, (row) => record.open(row.locationId)),
       AVAILABILITY,
     ],
-    [activity],
+    [activity, record.open],
   );
-  const record = useOpenRecord();
   const navigate = useNavigate();
   const filters = useRetiredFilter<StorageLocationView>("locations");
   const canEdit = useHasCapability("manage_configuration");
