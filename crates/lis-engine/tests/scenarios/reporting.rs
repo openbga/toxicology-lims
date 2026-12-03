@@ -634,8 +634,25 @@ async fn assert_listed_and_audited(desk: &Desk) {
         })
         .await
         .unwrap();
+    desk.lab.sign_in(Role::Admin).await;
+    let activity = desk.engine().list_client_activity().await.unwrap();
+    let mine = activity
+        .iter()
+        .find(|row| row.client_id == desk.client)
+        .unwrap();
+    assert_eq!(mine.reports_released, 1);
+    assert!(mine.orders_last_30_days >= 1);
+    assert!(mine.last_order_at.is_some());
+    assert!(
+        activity
+            .iter()
+            .filter(|row| row.client_id != desk.client)
+            .all(|row| row.reports_released == 0 && row.last_order_at.is_none())
+    );
+    desk.lab.sign_in(Role::Quality).await;
     let access = desk.lab.t().events("access");
     for action in [
+        "report.list_client_activity",
         "report.list_reports",
         "report.list_obligations",
         "report.list_destinations",
@@ -1543,6 +1560,19 @@ async fn a_wrong_destination_blocks_further_attempts_until_replaced_and_redirect
         )
     );
     assert_eq!(blocked.allowed_actions, ["redirect_delivery_obligation"]);
+    let destinations = desk
+        .engine()
+        .list_delivery_destinations(ListDeliveryDestinationsInput {
+            client_id: Some(desk.client),
+            state: None,
+        })
+        .await
+        .unwrap();
+    let fax = destinations
+        .iter()
+        .find(|row| row.destination_id == desk.fax)
+        .unwrap();
+    assert!(fax.last_failed_at.is_some(), "the failed attempt is shown");
     let wrong_gate = (
         ErrorCode::GateBlocked,
         vec!["destination_reported_wrong".to_owned()],

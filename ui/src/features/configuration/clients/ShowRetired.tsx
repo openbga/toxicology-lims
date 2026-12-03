@@ -1,4 +1,4 @@
-import { Checkbox } from "@/components/Checkbox";
+import { ToggleButton } from "@/components/ToggleButton";
 
 /** The toggle beside a section's title that includes the retired rows. */
 export function ShowRetired({
@@ -9,8 +9,8 @@ export function ShowRetired({
   onChange: (show: boolean) => void;
 }) {
   return (
-    <Checkbox isSelected={isSelected} onChange={onChange}>
+    <ToggleButton isSelected={isSelected} onChange={onChange}>
       Show retired
-    </Checkbox>
+    </ToggleButton>
   );
 }

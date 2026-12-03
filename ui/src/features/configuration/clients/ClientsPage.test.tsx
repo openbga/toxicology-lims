@@ -67,6 +67,15 @@ function renderPage(commands: Record<string, (args: unknown) => unknown> = {}, p
     current_session: () => sessionWith(MANAGER),
     list_clients: () => [NORTH, EAST],
     list_delivery_destinations: () => [],
+    list_client_activity: () => [
+      {
+        clientId: NORTH.id,
+        lastOrderAt: "2020-01-02T10:00:00Z",
+        lastOrderRef: "ORD-1006",
+        ordersLast30Days: 0,
+        reportsReleased: 3,
+      },
+    ],
     ...commands,
   });
   return renderRoutes(
@@ -96,13 +105,13 @@ describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_
     await openRow(user, /Synthetic Clinic/);
     const panel = await screen.findByRole("region", { name: "Synthetic Clinic" });
     expect(router.state.location.search).toBe(`?open=${NORTH.id}`);
-    expect(within(panel).getByText("North Office, South Office")).toBeTruthy();
+    expect(within(panel).getByText("North Office · South Office")).toBeTruthy();
     await user.click(within(panel).getByRole("button", { name: "Next" }));
     expect(await screen.findByRole("region", { name: "Synthetic East Practice" })).toBeTruthy();
     await openRowWithEnter(user, /Synthetic Clinic/);
     await user.click(
-      within(await screen.findByRole("region", { name: "Synthetic Clinic" })).getByRole("link", {
-        name: "Open page",
+      within(await screen.findByRole("region", { name: "Synthetic Clinic" })).getByRole("button", {
+        name: "Open client page",
       }),
     );
     expect(await screen.findByRole("heading", { level: 1, name: "Synthetic Clinic" })).toBeTruthy();
@@ -122,6 +131,8 @@ describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_
     expect(screen.getByText("1 blocked")).toBeTruthy();
     expect(screen.getByText("1 verified")).toBeTruthy();
     expect(screen.getByText("Retired")).toBeTruthy();
+    expect(screen.getByText("2 Jan 2020")).toBeTruthy();
+    expect(screen.getByText("Active (1) · Retired (1) · Destination blocked (1)")).toBeTruthy();
     await chooseWithKeyboard(user, /Show$/, "Destination blocked (1)");
     expect(await screen.findByText("1 of 2 clients")).toBeTruthy();
     expect(screen.queryByRole("gridcell", { name: /East Practice/ })).toBeNull();

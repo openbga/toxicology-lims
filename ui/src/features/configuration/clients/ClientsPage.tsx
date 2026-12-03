@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
+import type { ClientActivityView } from "@/generated/ClientActivityView";
 import type { ClientView } from "@/generated/ClientView";
 import type { CreateClient } from "@/generated/CreateClient";
 import { CommandDialog } from "@/lib/CommandDialog";
@@ -7,19 +8,20 @@ import { useCommandQuery } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import { CodedNameFields, trimCodedName } from "../CodedNameFields";
-import { LIST_CLIENTS } from "../contract";
+import { LIST_CLIENT_ACTIVITY, LIST_CLIENTS } from "../contract";
 import { byId, Directory } from "../Directory";
 import { type DestinationView, LIST_DELIVERY_DESTINATIONS } from "../destinations/contract";
 import { ClientPanel } from "./ClientPanel";
 import { clientColumns } from "./clientColumns";
 import { useClientFilters } from "./clientFilters";
-import { summarizeDestinations } from "./clientSummary";
+import { indexActivity, summarizeDestinations } from "./clientSummary";
 import { clientPath } from "./clientValues";
 import { useClientActions } from "./useClientActions";
 
 const FIND_FIELDS = (client: ClientView) => [client.code, client.name];
 const NO_CLIENTS: readonly ClientView[] = [];
 const NO_DESTINATIONS: readonly DestinationView[] = [];
+const NO_ACTIVITY: readonly ClientActivityView[] = [];
 
 /**
  * The ordering clinics (REQ-ORD-001 references), for people with `manage_configuration`.
@@ -33,14 +35,16 @@ export function ClientsPage() {
   const destinations = useCommandQuery<DestinationView[]>(LIST_DELIVERY_DESTINATIONS, {
     input: {},
   });
+  const activity = useCommandQuery<ClientActivityView[]>(LIST_CLIENT_ACTIVITY);
   const navigate = useNavigate();
   const record = useOpenRecord();
   const clients = query.data ?? NO_CLIENTS;
   const delivery = destinations.data ?? NO_DESTINATIONS;
   const summaries = useMemo(() => summarizeDestinations(delivery), [delivery]);
-  const columns = useMemo(() => clientColumns(summaries), [summaries]);
+  const lastOrders = useMemo(() => indexActivity(activity.data ?? NO_ACTIVITY), [activity.data]);
+  const columns = useMemo(() => clientColumns(summaries, lastOrders), [summaries, lastOrders]);
   const filters = useClientFilters(clients, summaries);
-  const { rowActions, correct, dialog } = useClientActions(clients, record);
+  const { rowActions, correct, dialog } = useClientActions(clients, record.open);
   return (
     <>
       <Directory
@@ -53,7 +57,6 @@ export function ClientsPage() {
         findFields={FIND_FIELDS}
         findPlaceholder="Code or name"
         filters={filters}
-        refreshable
         onRowAction={(row, order) => record.open(row.id, order)}
         rowActions={rowActions}
         openRowId={record.openId}
@@ -62,6 +65,7 @@ export function ClientsPage() {
           <ClientPanel
             client={open}
             destinations={delivery.filter((each) => each.clientId === open.id && !each.retired)}
+            activity={lastOrders.get(open.id)}
             onCorrect={() => correct(open)}
             onClose={record.close}
             onPrevious={record.previous}

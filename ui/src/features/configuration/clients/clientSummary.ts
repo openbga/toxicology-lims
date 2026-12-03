@@ -1,3 +1,4 @@
+import type { ClientActivityView } from "@/generated/ClientActivityView";
 import type { ClientView } from "@/generated/ClientView";
 import type { DestinationView } from "../destinations/contract";
 
@@ -31,6 +32,12 @@ export type Summaries = ReadonlyMap<string, DestinationSummary>;
 
 export const summaryOf = (summaries: Summaries, client: ClientView): DestinationSummary =>
   summaries.get(client.id) ?? NONE;
+
+/** The activity of each client, by client ID. */
+export type Activity = ReadonlyMap<string, ClientActivityView>;
+
+export const indexActivity = (rows: readonly ClientActivityView[]): Activity =>
+  new Map(rows.map((row) => [row.clientId, row]));
 
 /** The client's locations that are not retired. */
 export const activeLocations = (client: ClientView) =>

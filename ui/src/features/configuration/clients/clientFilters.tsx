@@ -5,6 +5,7 @@ import { type Choice, choiceOf } from "@/lib/choices";
 import { useSearchParam } from "@/lib/searchParam";
 import { type DirectoryFilters, useClearParams } from "../Directory";
 import { type Summaries, summaryOf } from "./clientSummary";
+import styles from "./clients.module.css";
 
 type Show = "all" | "active" | "retired" | "blocked";
 const PARAM = "show";
@@ -36,31 +37,42 @@ export function useClientFilters(
   const [param, setParam] = useSearchParam(PARAM);
   const clear = useClearParams(PARAMS);
   const show = choiceOf(LABELS, param) ?? "all";
-  const options = useMemo(
+  const counts = useMemo(
     () =>
-      LABELS.map((choice) => ({
-        ...choice,
-        label: `${choice.label} (${clients.filter((client) => keeps[choice.id](client, summaries)).length})`,
-      })),
+      Object.fromEntries(
+        LABELS.map((choice) => [
+          choice.id,
+          clients.filter((client) => keeps[choice.id](client, summaries)).length,
+        ]),
+      ) as Record<Show, number>,
     [clients, summaries],
   );
+  const options = LABELS.map((choice) => ({
+    ...choice,
+    label: `${choice.label} (${counts[choice.id]})`,
+  }));
   const keep = useMemo(
     () => (client: ClientView) => keeps[show](client, summaries),
     [show, summaries],
   );
   return {
     controls: (
-      <Select
-        layout="inline"
-        label="Show"
-        name="show"
-        options={options}
-        value={show}
-        onChange={(next) => {
-          const chosen = choiceOf(LABELS, next) ?? "all";
-          setParam(chosen === "all" ? null : chosen);
-        }}
-      />
+      <>
+        <Select
+          layout="inline"
+          label="Show"
+          name="show"
+          options={options}
+          value={show}
+          onChange={(next) => {
+            const chosen = choiceOf(LABELS, next) ?? "all";
+            setParam(chosen === "all" ? null : chosen);
+          }}
+        />
+        <span className={styles.counts}>
+          {`Active (${counts.active}) · Retired (${counts.retired}) · Destination blocked (${counts.blocked})`}
+        </span>
+      </>
     ),
     isSet: show !== "all",
     keep,

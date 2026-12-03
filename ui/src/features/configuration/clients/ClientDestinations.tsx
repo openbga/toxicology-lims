@@ -1,22 +1,22 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid, type DataGridColumn, type GridRowActions } from "@/components/DataGrid";
 import { QueryContent } from "@/components/QueryContent";
 import { Section } from "@/components/Section";
-import { Timestamp } from "@/components/Timestamp";
 import type { ClientView } from "@/generated/ClientView";
 import type { CommandError } from "@/generated/CommandError";
 import { labelOf } from "@/lib/choices";
 import { useHasCapability } from "@/lib/commands";
+import { formatShortReceived, LabTimeZoneContext } from "@/lib/format";
 import { auditPath } from "../../accessioning/material-config/setupParts";
 import { AddDestinationDialog } from "../destinations/AddDestinationDialog";
 import type { DestinationView } from "../destinations/contract";
 import { useDestinationActions } from "../destinations/DestinationActions";
-import { DestinationStatus } from "../destinations/destinationColumns";
 import { CHANNELS } from "../destinations/labels";
 import { useDialog } from "../useDialog";
+import { ClientDestinationBadge } from "./ClientDestinationBadge";
 import styles from "./clients.module.css";
 import { ShowRetired } from "./ShowRetired";
 
@@ -26,16 +26,31 @@ const destinationPath = (row: DestinationView) =>
 
 const dash = <span className={styles.muted}>—</span>;
 
-/** The person who verified it, with the date and how it was checked under the name. */
+/**
+ * The person who verified it, with the date and how it was checked under the name; a dash for
+ * a destination nobody verified, with the last failed attempt under it when there was one.
+ */
 function Verified({ destination }: { destination: DestinationView }) {
-  if (!destination.verified) return dash;
+  const zone = useContext(LabTimeZoneContext);
+  const short = (timestamp: string) => formatShortReceived(timestamp, zone, new Date());
+  if (!destination.verified) {
+    return (
+      <span className={styles.verifier}>
+        {dash}
+        {destination.lastFailedAt && (
+          <span className={styles.detail}>
+            Last attempt failed {short(destination.lastFailedAt)}
+          </span>
+        )}
+      </span>
+    );
+  }
   const { by, at, method, byCreator } = destination.verified;
   return (
     <span className={styles.verifier}>
       {by.displayName}
       <span className={styles.detail}>
-        <Timestamp value={at} /> · {method}
-        {byCreator && " · verified by its creator"}
+        {short(at)} · {byCreator ? "verified by its creator" : method}
       </span>
     </span>
   );
@@ -69,7 +84,7 @@ function columns(client: ClientView): readonly DataGridColumn<DestinationView>[]
     {
       id: "state",
       header: "State",
-      cell: (row) => <DestinationStatus destination={row} />,
+      cell: (row) => <ClientDestinationBadge destination={row} />,
       sortValue: (row) => row.state,
       width: 150,
     },
@@ -125,10 +140,10 @@ export function ClientDestinations({
     <Section
       title={`Delivery destinations (${visible(destinations.data ?? []).length})`}
       actions={
-        <>
+        <div className={styles.sectionActions}>
           <ShowRetired isSelected={showRetired} onChange={setShowRetired} />
           <Button onPress={dialog.open}>Add destination</Button>
-        </>
+        </div>
       }
     >
       <QueryContent

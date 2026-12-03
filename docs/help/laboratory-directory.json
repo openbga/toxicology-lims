@@ -180,7 +180,7 @@
         {
           "name": "Show",
           "meaning": "Narrows the list to clients by availability or delivery state.",
-          "values": "All clients, Active, Retired, Destination blocked, each with its count over all clients. A destination is blocked when a delivery attempt reported its address wrong. Kept in the address as ?show=.",
+          "values": "All clients, Active, Retired, Destination blocked, each with its count over all clients; the same counts are listed after the filter (Active · Retired · Destination blocked). A destination is blocked when a delivery attempt reported its address wrong. Kept in the address as ?show=.",
           "rules": "Default: All clients. Clear filters returns to it."
         },
         {
@@ -202,6 +202,12 @@
           "rules": "Read-only; destinations that are retired are not counted."
         },
         {
+          "name": "Last order",
+          "meaning": "When the client's latest order was received, as a short day (today, yesterday, 20 Nov), so clients that no longer send work stand out.",
+          "values": "A day, or None when the client has sent no order. Point at it for the full time.",
+          "rules": "Read-only; the list sorts by it."
+        },
+        {
           "name": "Availability",
           "meaning": "Whether this client may be selected for new orders.",
           "values": "Active (green) or Retired (gray).",
@@ -217,9 +223,9 @@
         },
         {
           "name": "Open row / Open (row menu)",
-          "does": "Opens the client in a side panel with its code, locations, destinations with their states, revision and a link to the audit trail; Open page leads to the client's page.",
+          "does": "Opens the client in a side panel: its code under the name, Correct client and Open client page, its locations, each destination with its state (a blocked one in red), its last order with the clinic's order number, and a link to the audit trail.",
           "availableWhen": "A listed client.",
-          "result": "Adds ?open= to the address; Previous and Next follow the list's order."
+          "result": "Adds ?open= to the address; Open client page leads to the client's page; Previous and Next follow the list's order."
         },
         {
           "name": "Row menu: Correct client, Add location, Add destination",
@@ -257,14 +263,14 @@
       "fields": [
         {
           "name": "Title, Availability, code and revision",
-          "meaning": "The client's name with its availability badge, and under it the code, the revision and the links Show correction history and View in audit trail.",
+          "meaning": "The client's name with its availability badge, and under it the code, the revision with when and by whom it was registered or corrected (for example revision 2, corrected 2 Dec 15:05 by a user), and the links Show correction history and View in audit trail.",
           "values": "Saved name and code; Active (green) or Retired (gray); positive revision number.",
-          "rules": "Read-only; Correct client changes them with a required reason. View in audit trail requires View audit."
+          "rules": "Read-only; Correct client changes them with a required reason. A migrated legacy record shows only its revision. View in audit trail requires View audit."
         },
         {
-          "name": "Delivery card",
-          "meaning": "Whether the client's reports can reach it.",
-          "values": "1 destination blocked (red) when a delivery attempt reported an address wrong; All destinations verified; N not verified; or No delivery destinations. Open in Delivery lists the client's destinations in the directory.",
+          "name": "Summary cards",
+          "meaning": "Orders in the last 30 days and Reports released for this client, each with a link (Open in Orders, Open in Reports) that finds the client's records by its name; and Delivery, which says whether the client's reports can reach it.",
+          "values": "Counts of orders received in the last 30 days (any state) and of reports with a released revision. Delivery: 1 destination blocked (red) when a delivery attempt reported an address wrong; All destinations verified; N not verified; or No delivery destinations. Open in Delivery lists the client's destinations in the directory.",
           "rules": "Read-only."
         },
         {
@@ -275,7 +281,7 @@
         },
         {
           "name": "Delivery destinations (N) / Show retired",
-          "meaning": "Label, Location (the client's location, or a dash for the whole client), Channel, Address (a dash when none), State and Verified by (the person, with the date and how it was checked under the name).",
+          "meaning": "Label, Location (the client's location, or a dash for the whole client), Channel, Address (a dash when none), State (Blocked in red for an address a delivery attempt reported wrong) and Verified by (the person, with the date and how it was checked under the name; a blocked destination shows a dash with the last failed attempt under it).",
           "values": "N counts the rows shown; retired destinations show only with Show retired.",
           "rules": "Read-only; the row menu offers Open, the actions the engine allows (Verify, Replace, Retire) and View in audit trail."
         },
@@ -406,6 +412,12 @@
           "does": "Opens the destination in the Delivery destinations directory.",
           "availableWhen": "A destination is listed.",
           "result": "Navigates to Delivery destinations for Verify, Replace or Retire as permitted."
+        },
+        {
+          "name": "··· (page menu)",
+          "does": "Add location, Add destination and View in audit trail for this client.",
+          "availableWhen": "Manage configuration for the first two; View audit for the third.",
+          "result": "Opens the dialog or the Audit trail."
         }
       ],
       "restrictions": [
@@ -582,6 +594,10 @@
     "ui/src/features/configuration/clients/useClientActions.tsx",
     "ui/src/features/configuration/clients/DeliveryCard.tsx",
     "ui/src/features/configuration/clients/AddLocationDialog.tsx",
-    "ui/src/features/configuration/CodedNameFields.tsx"
+    "ui/src/features/configuration/CodedNameFields.tsx",
+    "ui/src/features/configuration/clients/ClientCards.tsx",
+    "ui/src/features/configuration/clients/ClientHeaderLine.tsx",
+    "ui/src/features/configuration/clients/ClientDestinationBadge.tsx",
+    "crates/lis-reporting/src/queries/client_activity.rs"
   ]
 }

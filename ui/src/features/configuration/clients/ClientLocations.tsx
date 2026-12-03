@@ -17,6 +17,7 @@ import type { DestinationView } from "../destinations/contract";
 import { useDialog } from "../useDialog";
 import { AddLocationDialog } from "./AddLocationDialog";
 import { CorrectClientDialog } from "./CorrectClientDialog";
+import styles from "./clients.module.css";
 import { DirectoryHistory } from "./DirectoryHistory";
 import { ShowRetired } from "./ShowRetired";
 
@@ -49,7 +50,6 @@ function columns(
       header: "Destinations",
       cell: using,
       sortValue: using,
-      align: "end",
       width: 140,
     },
   ];
@@ -110,10 +110,10 @@ export function ClientLocations({
     <Section
       title={`Locations (${shown.length})`}
       actions={
-        <>
+        <div className={styles.sectionActions}>
           <ShowRetired isSelected={showRetired} onChange={setShowRetired} />
           <Button onPress={dialog.open}>Add location</Button>
-        </>
+        </div>
       }
     >
       {shown.length === 0 ? (

@@ -97,6 +97,11 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .tools {
   display: flex;
   align-items: center;

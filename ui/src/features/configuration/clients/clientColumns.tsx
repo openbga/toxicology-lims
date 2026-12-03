@@ -1,8 +1,12 @@
+import { useContext } from "react";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { ClientActivityView } from "@/generated/ClientActivityView";
 import type { ClientView } from "@/generated/ClientView";
+import { formatShortDay, LabTimeZoneContext, useFormatTime } from "@/lib/format";
 import { AvailabilityBadge, availabilityText } from "../../accessioning/material-config/setupParts";
 import {
+  type Activity,
   activeLocations,
   type DestinationSummary,
   type Summaries,
@@ -35,13 +39,28 @@ function DestinationsText({ summary }: { summary: DestinationSummary }) {
       {summary.blocked > 0 && (
         <StatusBadge tone="danger">{`${summary.blocked} blocked`}</StatusBadge>
       )}
-      <span>{`${summary.verified} verified`}</span>
+      <span className={styles.muted}>{`${summary.verified} verified`}</span>
     </span>
   );
 }
 
-/** The client list's columns: client, locations, delivery destinations, availability. */
-export function clientColumns(summaries: Summaries): readonly DataGridColumn<ClientView>[] {
+/** When the latest order came in, as a short day (`today`, `20 Nov`), or None. */
+function LastOrderText({ activity }: { activity: ClientActivityView | undefined }) {
+  const zone = useContext(LabTimeZoneContext);
+  const formatTime = useFormatTime();
+  if (!activity?.lastOrderAt) return <span className={styles.muted}>None</span>;
+  return (
+    <time dateTime={activity.lastOrderAt} title={formatTime(activity.lastOrderAt)}>
+      {formatShortDay(activity.lastOrderAt, zone, new Date())}
+    </time>
+  );
+}
+
+/** The client list's columns: client, locations, delivery destinations, last order, availability. */
+export function clientColumns(
+  summaries: Summaries,
+  activity: Activity,
+): readonly DataGridColumn<ClientView>[] {
   return [
     {
       id: "client",
@@ -62,6 +81,13 @@ export function clientColumns(summaries: Summaries): readonly DataGridColumn<Cli
       header: "Delivery destinations",
       cell: (client) => <DestinationsText summary={summaryOf(summaries, client)} />,
       sortValue: (client) => summaryOf(summaries, client).blocked,
+    },
+    {
+      id: "lastOrder",
+      header: "Last order",
+      cell: (client) => <LastOrderText activity={activity.get(client.id)} />,
+      sortValue: (client) => activity.get(client.id)?.lastOrderAt ?? "",
+      width: 150,
     },
     {
       id: "state",

@@ -18,10 +18,16 @@
   gap: var(--space-2);
 }
 
-/* The summary cards of a client page. */
+/* The counts after the Show filter. */
+.counts {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+/* The summary cards of a client page: three of equal width. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -29,9 +35,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -41,19 +47,19 @@
 
 .cardLabel {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
 }
 
 .cardValue {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
 }
 
 .card[data-tone="danger"] .cardValue {
   color: var(--tone-danger-text);
 }
 
-/* Verified by: the person, then the date and how it was checked under it. */
+/* Verified by: the person, then the date and how it was checked under the name. */
 .verifier {
   display: block;
 }
@@ -69,6 +75,14 @@
 }
 
 .list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Section buttons in a row. */
+.sectionActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

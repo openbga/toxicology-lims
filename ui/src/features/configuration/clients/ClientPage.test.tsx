@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ClientActivityView } from "@/generated/ClientActivityView";
 import type { ClientView } from "@/generated/ClientView";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { openRow, openRowWithEnter } from "@/lib/test/grid";
@@ -26,6 +27,14 @@ const CLIENT: ClientView = {
       name: "North Office",
     },
   ],
+};
+
+const ACTIVITY: ClientActivityView = {
+  clientId: CLIENT.id,
+  lastOrderAt: "2026-12-01T15:00:00Z",
+  lastOrderRef: "ORD-1006",
+  ordersLast30Days: 14,
+  reportsReleased: 11,
 };
 
 const FAX: DestinationView = {
@@ -63,6 +72,8 @@ function renderPage(
     current_session: () => sessionWith(MANAGER),
     list_clients: () => [CLIENT],
     list_delivery_destinations: listDestinations,
+    list_client_activity: () => [ACTIVITY],
+    directory_history: () => [],
     ...commands,
   });
   const rendered = renderRoutes(
@@ -85,7 +96,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
     expect(await screen.findByRole("heading", { level: 1, name: "Synthetic Clinic" })).toBeTruthy();
     const breadcrumb = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
     expect(breadcrumb.getByRole("link", { name: "Clients" })).toBeTruthy();
-    expect(breadcrumb.getByRole("link", { name: "syn-clinic" })).toBeTruthy();
+    expect(breadcrumb.getByRole("link", { name: "Synthetic Clinic" })).toBeTruthy();
     expect(section("Locations").getByRole("gridcell", { name: "North Office" })).toBeTruthy();
     const destinations = section("Delivery destinations");
     expect(await destinations.findByRole("gridcell", { name: "Main fax" })).toBeTruthy();
@@ -101,6 +112,14 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
     expect(screen.getByRole("button", { name: "Show correction history" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Details" })).toBeNull();
     expect(await screen.findByText("1 destination blocked")).toBeTruthy();
+    expect(await screen.findByText("14")).toBeTruthy();
+    expect(screen.getByText("11")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open in Orders" }).getAttribute("href")).toBe(
+      "/orders?q=Synthetic+Clinic",
+    );
+    expect(screen.getByRole("link", { name: "Open in Reports" }).getAttribute("href")).toBe(
+      "/reports?q=Synthetic+Clinic",
+    );
     expect(screen.getByRole("link", { name: "Open in Delivery" }).getAttribute("href")).toBe(
       `/configuration/destinations?client=${CLIENT.id}`,
     );
@@ -110,7 +129,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
     const { user } = renderPage();
     const destinations = await screen.findByRole("region", { name: "Delivery destinations (1)" });
     expect(within(destinations).queryByRole("gridcell", { name: "Old fax" })).toBeNull();
-    await user.click(within(destinations).getByRole("checkbox", { name: "Show retired" }));
+    await user.click(within(destinations).getByRole("button", { name: "Show retired" }));
     expect(await screen.findByRole("region", { name: "Delivery destinations (2)" })).toBeTruthy();
     expect(screen.getByRole("gridcell", { name: "Old fax" })).toBeTruthy();
   });
@@ -215,7 +234,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
       },
     });
   });
-  it("loads a legacy history only when requested and identifies unknown attribution", async () => {
+  it("shows a legacy history only when requested and identifies unknown attribution", async () => {
     const history = vi.fn(() => [
       {
         revision: 1,
@@ -228,7 +247,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
     ]);
     const { user } = renderPage({ directory_history: history });
     await screen.findByRole("button", { name: "Show correction history" });
-    expect(history).not.toHaveBeenCalled();
+    expect(screen.queryByText("Unknown — legacy baseline")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Show correction history" }));
     expect(await screen.findByText("Unknown — legacy baseline")).toBeTruthy();
     expect(history).toHaveBeenCalledWith({ input: { record: { kind: "client", id: CLIENT.id } } });
