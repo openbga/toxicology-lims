@@ -75,6 +75,11 @@
   background: var(--color-surface);
 }
 
+/* A version whose content has no grid filling the height is only as tall as its content. */
+.versionContent:not(:has([data-fill])) {
+  align-self: flex-start;
+}
+
 /* The version's buttons sit at the end of the heading row. */
 .versionActions {
   margin-left: auto;

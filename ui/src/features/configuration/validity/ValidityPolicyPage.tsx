@@ -117,7 +117,6 @@ export function ValidityPolicyPage() {
           columns={CATEGORY_COLUMNS}
           rows={view.categories}
           getRowId={(category) => category.code}
-          fill
         />
       )}
       renderDraftDialog={(mode, onSaved, onClose) => (
