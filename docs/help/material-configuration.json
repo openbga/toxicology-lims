@@ -3,10 +3,7 @@
   "title": "Printers, storage and excursions",
   "summary": "Configure local label printers and storage locations, then record and assess observed storage incidents.",
   "reviewedOn": "2026-12-03",
-  "routes": [
-    "/setup/material",
-    "/specimens/storage"
-  ],
+  "routes": ["/setup/material", "/specimens/storage"],
   "sections": [
     {
       "title": "Printer and storage configuration",
@@ -59,9 +56,7 @@
   "pages": [
     {
       "title": "Printers and storage",
-      "routes": [
-        "/setup/material"
-      ],
+      "routes": ["/setup/material"],
       "purpose": "Maintain local label destinations and named storage locations. Opened from Laboratory setup › Printers and storage.",
       "access": "Manage configuration adds and configures records; anyone who can open the page can open a row in the side panel and, with View audit, its audit trail. Receiving and quality staff see the Storage excursions link.",
       "fields": [
@@ -232,9 +227,7 @@
     },
     {
       "title": "Storage excursions",
-      "routes": [
-        "/specimens/storage"
-      ],
+      "routes": ["/specimens/storage"],
       "purpose": "Retain observed incidents and attributable quality assessment with material links.",
       "access": "Accession or Manage quality can read incidents and find affected material by barcode. Accession records incidents. Manage quality assesses open incidents and releases individual holds; read access alone does not grant accession mutations.",
       "fields": [

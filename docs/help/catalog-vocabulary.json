@@ -33,9 +33,7 @@
   "pages": [
     {
       "title": "Analytes",
-      "routes": [
-        "/configuration/analytes"
-      ],
+      "routes": ["/configuration/analytes"],
       "purpose": "Register the drugs and specimen-validity markers referenced by analytical methods.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
@@ -145,9 +143,7 @@
     },
     {
       "title": "Specimen types",
-      "routes": [
-        "/configuration/specimen-types"
-      ],
+      "routes": ["/configuration/specimen-types"],
       "purpose": "Find registered specimen types and open their version history, start a draft, correct or retire one, or add a new record.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
@@ -226,9 +222,7 @@
           "result": "The list expands; no saved configuration changes."
         }
       ],
-      "restrictions": [
-        "Adding a name and code alone does not create an approved definition."
-      ],
+      "restrictions": ["Adding a name and code alone does not create an approved definition."],
       "workflow": [
         "Search before adding a record to avoid duplicates.",
         "Open the existing record or add the laboratory-approved code and name.",
@@ -243,9 +237,7 @@
     },
     {
       "title": "Specimen type validity policy",
-      "routes": [
-        "/configuration/specimen-types/:specimenTypeId"
-      ],
+      "routes": ["/configuration/specimen-types/:specimenTypeId"],
       "purpose": "Define the laboratory-approved categories and required consequences of specimen-validity assessment.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [

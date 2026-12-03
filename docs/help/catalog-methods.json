@@ -3,10 +3,7 @@
   "title": "Methods",
   "summary": "Review method definitions and preserve the versions used for analytical work.",
   "reviewedOn": "2026-12-03",
-  "routes": [
-    "/configuration/methods",
-    "/configuration/methods/:methodId"
-  ],
+  "routes": ["/configuration/methods", "/configuration/methods/:methodId"],
   "sections": [
     {
       "title": "How to use this page",
@@ -32,9 +29,7 @@
   "pages": [
     {
       "title": "Methods",
-      "routes": [
-        "/configuration/methods"
-      ],
+      "routes": ["/configuration/methods"],
       "purpose": "Find registered methods and open their version history, or add a new record.",
       "access": "Configuration access is required to view. Manage configuration permits drafting; the administrator role approves and activates configuration and retires versions. Configuration authority does not confer order-entry, technical-review or report-release authority. The engine rechecks permissions.",
       "fields": [
@@ -83,9 +78,7 @@
           "result": "The list expands; no saved configuration changes."
         }
       ],
-      "restrictions": [
-        "Adding a name and code alone does not create an approved definition."
-      ],
+      "restrictions": ["Adding a name and code alone does not create an approved definition."],
       "workflow": [
         "Search before adding a record to avoid duplicates.",
         "Open the existing record or add the laboratory-approved code and name.",
@@ -100,9 +93,7 @@
     },
     {
       "title": "Method versions",
-      "routes": [
-        "/configuration/methods/:methodId"
-      ],
+      "routes": ["/configuration/methods/:methodId"],
       "purpose": "Define the specimen matrix, analytical certainty, result scale and per-analyte properties used by a method.",
       "access": "Configuration access is required to view. Manage configuration permits drafting; the administrator role approves and activates configuration and retires versions. Configuration authority does not confer order-entry, technical-review or report-release authority. The engine rechecks permissions.",
       "fields": [

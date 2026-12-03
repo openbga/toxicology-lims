@@ -3,10 +3,7 @@
   "title": "Tests and panels",
   "summary": "Manage the versioned tests and panels available for order entry.",
   "reviewedOn": "2026-12-03",
-  "routes": [
-    "/configuration/orderables",
-    "/configuration/orderables/:orderableId"
-  ],
+  "routes": ["/configuration/orderables", "/configuration/orderables/:orderableId"],
   "sections": [
     {
       "title": "How to use this page",
@@ -32,9 +29,7 @@
   "pages": [
     {
       "title": "Tests and panels",
-      "routes": [
-        "/configuration/orderables"
-      ],
+      "routes": ["/configuration/orderables"],
       "purpose": "Find registered tests and panels and open their version history, or add a new record.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
@@ -95,9 +90,7 @@
           "result": "The list expands; no saved configuration changes."
         }
       ],
-      "restrictions": [
-        "Adding a name and code alone does not create an approved definition."
-      ],
+      "restrictions": ["Adding a name and code alone does not create an approved definition."],
       "workflow": [
         "Search before adding a record to avoid duplicates.",
         "Open the existing record or add the laboratory-approved code and name.",
@@ -112,9 +105,7 @@
     },
     {
       "title": "Test or panel versions",
-      "routes": [
-        "/configuration/orderables/:orderableId"
-      ],
+      "routes": ["/configuration/orderables/:orderableId"],
       "purpose": "Choose the method versions and analytes that constitute an orderable definition.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
