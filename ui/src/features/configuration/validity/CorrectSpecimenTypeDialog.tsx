@@ -1,4 +1,3 @@
-import { Alert } from "@/components/Alert";
 import { ChoiceInput, TextInput } from "@/components/FormFields";
 import { QueryContent } from "@/components/QueryContent";
 import type { SpecimenTypeUsage } from "@/generated/SpecimenTypeUsage";
@@ -6,6 +5,7 @@ import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import type { UpdateSpecimenType } from "@/generated/UpdateSpecimenType";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { useCommandQuery } from "@/lib/commands";
+import { CodeAndNameFields, CorrectionNotes } from "../CorrectionFields";
 import { DIRECTORY_STATES } from "../clients/CorrectClientDialog";
 import { LIST_SPECIMEN_TYPES, SPECIMEN_TYPE_HISTORY, SPECIMEN_TYPE_USAGE } from "../contract";
 
@@ -75,21 +75,8 @@ export function CorrectSpecimenTypeDialog({
           successTitle="Specimen type correction saved"
           onClose={onClose}
         >
-          <Alert tone="info" compact>
-            <ul>
-              {notes(specimenType, used).map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </Alert>
-          <TextInput
-            name="code"
-            label="Code"
-            isRequired
-            isDisabled={used.codeInUse}
-            description={used.codeInUse ? undefined : "Letters, digits, '.', '_' or '-'."}
-          />
-          <TextInput name="name" label="Name" isRequired />
+          <CorrectionNotes notes={notes(specimenType, used)} />
+          <CodeAndNameFields codeInUse={used.codeInUse} />
           <ChoiceInput
             name="state"
             label="Availability for new use"

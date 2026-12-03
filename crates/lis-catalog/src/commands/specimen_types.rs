@@ -18,6 +18,7 @@ use crate::repo::specimen_types::{self as repo, HistoryRow, SpecimenTypeFacts};
 use crate::views::SpecimenTypeView;
 use lis_store::CommandContext;
 
+// jscpd:ignore-start (the same registration and correction steps as analytes, on this aggregate)
 /// Records the first revision of a new specimen type, in its creating transaction.
 pub(crate) fn record_registration(
     ctx: &mut CommandContext<'_>,
@@ -39,6 +40,7 @@ pub(crate) fn record_registration(
     )?;
     Ok(())
 }
+// jscpd:ignore-end
 
 /// Input of [`update_specimen_type`]: the complete corrected facts.
 #[derive(Debug, Clone, Deserialize, TS)]
@@ -105,6 +107,7 @@ pub fn update_specimen_type(
         check_retirable(ctx.tx(), old.id)?;
     }
     let revision = old.revision + 1;
+    // jscpd:ignore-start (the history and update steps of the analyte correction)
     repo::insert_history(
         ctx.tx(),
         &HistoryRow {
@@ -118,6 +121,7 @@ pub fn update_specimen_type(
         },
     )?;
     repo::update(ctx.tx(), old.id, revision, &facts)?;
+    // jscpd:ignore-end
     ctx.audit(
         AuditEvent::new(
             Stream::Clinical,
