@@ -79,11 +79,13 @@ export function LastPrint({
   if (activity.lastPrintOutcome !== "failed")
     return <Timestamp value={activity.lastPrintAt} short />;
   return (
-    <span className={styles.lastPrint}>
+    <span className={detail ? styles.lastPrintStacked : styles.lastPrint}>
       <StatusBadge tone="danger">
         {detail ? `Failed – ${failureText(activity.lastPrintError)}` : "Failed"}
       </StatusBadge>
-      <Timestamp value={activity.lastPrintAt} short />
+      <span className={detail ? styles.lastPrintTime : undefined}>
+        <Timestamp value={activity.lastPrintAt} short />
+      </span>
     </span>
   );
 }
