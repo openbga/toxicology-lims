@@ -13,6 +13,7 @@ import { DirectoryHistory } from "../clients/DirectoryHistory";
 import { LIST_PRACTITIONERS } from "../contract";
 import { byId, Directory } from "../Directory";
 import { CorrectPractitionerDialog } from "./CorrectPractitionerDialog";
+import styles from "./practitioners.module.css";
 import { RegisterPractitionerDialog } from "./RegisterPractitionerDialog";
 
 /** A practitioner registered before the phone was required. */
@@ -34,13 +35,14 @@ const COLUMNS: readonly DataGridColumn<PractitionerView>[] = [
     id: "state",
     header: "Availability",
     cell: (row) => (row.active === false ? "Retired" : "Active"),
+    width: 110,
   },
-  { id: "npi", header: "NPI", cell: (row) => row.npi, sortValue: (row) => row.npi, width: 160 },
+  { id: "npi", header: "NPI", cell: (row) => row.npi, sortValue: (row) => row.npi, width: 110 },
   {
     id: "phone",
     header: "Phone",
     cell: (row) => row.phone ?? <StatusBadge tone="warning">{NO_PHONE}</StatusBadge>,
-    width: 170,
+    width: 180,
   },
 ];
 
@@ -79,10 +81,12 @@ export function PractitionersPage() {
           onNext={record.next}
         >
           {!open.phone && (
-            <Alert tone="warning" title="Phone not recorded">
-              The patient portal shows the practitioner's phone with each result. Add it with a
-              correction. {canEdit && <Button onPress={() => setEditing(true)}>Add phone</Button>}
-            </Alert>
+            <div className={styles.phoneAlert}>
+              <Alert tone="warning" title="Phone not recorded">
+                The patient portal shows the practitioner's phone with each result. Add it with a
+                correction. {canEdit && <Button onPress={() => setEditing(true)}>Add phone</Button>}
+              </Alert>
+            </div>
           )}
           <Facts
             items={[

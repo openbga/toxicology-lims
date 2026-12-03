@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid } from "@/components/DataGrid";
 import { DetailLayout } from "@/components/DetailPanel";
@@ -34,6 +35,16 @@ const emptyText = (searched: boolean) =>
           "Choose another Show filter, or record incomplete intake when source evidence exists.",
       };
 
+/** Work queues opens this page with `{ fromWorkQueues: true }`, so the breadcrumb leads back there. */
+function isFromWorkQueues(state: unknown): boolean {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    "fromWorkQueues" in state &&
+    state.fromWorkQueues === true
+  );
+}
+
 /**
  * Incomplete identity intake (DM-06): supplied identity evidence retained while a complete
  * birth date is unavailable. These records never authorize orders or testing. The engine
@@ -45,6 +56,7 @@ const emptyText = (searched: boolean) =>
  */
 export function IncompleteIntakePage() {
   const record = useOpenRecord();
+  const fromWorkQueues = isFromWorkQueues(useLocation().state);
   const [show, setShow] = useShowParam();
   const [search, setSearch] = useState("");
   const searched = optionalText(search);
@@ -76,7 +88,11 @@ export function IncompleteIntakePage() {
     <Page layout="collection">
       <PageHeader
         title="Incomplete identity intake"
-        breadcrumbs={[{ label: "Patients", href: "/patients" }]}
+        breadcrumbs={
+          fromWorkQueues
+            ? [{ label: "Work queues", href: "/work-queues" }]
+            : [{ label: "Patients", href: "/patients" }]
+        }
         description={DESCRIPTION}
         actions={
           <Button variant="primary" onPress={() => setRecording(true)}>

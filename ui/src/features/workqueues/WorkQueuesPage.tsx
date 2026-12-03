@@ -155,7 +155,7 @@ export function WorkQueuesPage() {
               columns={COLUMNS}
               rows={view.shown}
               getRowId={(row) => row.queue}
-              onRowAction={(row) => navigate(queuePath(row))}
+              onRowAction={(row) => navigate(queuePath(row), { state: { fromWorkQueues: true } })}
               fill
             />
           )

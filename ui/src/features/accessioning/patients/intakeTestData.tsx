@@ -47,7 +47,11 @@ export function intakePage(
 /** The intake page at `path`, with the engine mocked; `capabilities` of the signed-in person. */
 export function renderIntake(
   commands: Record<string, (args: unknown) => unknown> = {},
-  { path = "/patients/incomplete-intake", capabilities = ["enter_orders"] } = {},
+  {
+    path = "/patients/incomplete-intake",
+    capabilities = ["enter_orders"],
+    state = undefined as unknown,
+  } = {},
 ) {
   mockCommands({
     current_session: () => sessionWith(capabilities),
@@ -58,5 +62,6 @@ export function renderIntake(
   return renderRoutes(
     [{ path: "/patients/incomplete-intake", element: <IncompleteIntakePage /> }],
     path,
+    state,
   );
 }
