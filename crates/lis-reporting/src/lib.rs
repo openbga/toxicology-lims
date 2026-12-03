@@ -121,6 +121,7 @@ pub use error::ReportingError;
 pub use lis_report::RenderedPdf;
 pub use manifest::{ExpectedComponent, ExpectedTrigger, Manifest, manifest};
 pub use model::*;
+pub use queries::reported_specimens::reported_specimens;
 pub use queries::audit_records::{audit_record_label, audit_record_search};
 pub use queries::billing::{CurrentFinalRelease, ReportedLine, current_final_release};
 pub use queries::candidate::{candidate_artifact, get_candidate};

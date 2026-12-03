@@ -304,6 +304,7 @@ impl Names {
                     .map(|item| OrderedTestRef {
                         code: item.orderable_code.clone(),
                         name: item.orderable_name.clone(),
+                        kind: item.kind,
                     })
                     .collect();
                 let client = lis_identity::get_client(conn, order.client_id)?.name;

@@ -504,9 +504,10 @@ fn order_list_names_patient_client_placer_number_and_ordered_tests() {
         .collect();
     let text = |value: &str| value.to_owned();
     // The fixture's add-on requests the same orderable as the initial item.
-    let test = || lis_orders::OrderedTestRef {
+    let test = |kind| lis_orders::OrderedTestRef {
         code: text("SYN-O"),
         name: text("Synthetic orderable"),
+        kind,
     };
     assert_eq!(
         listed,
@@ -518,7 +519,7 @@ fn order_list_names_patient_client_placer_number_and_ordered_tests() {
                 Some(text("PO-SYN-0002")),
                 text("Synthetic clinic"),
                 1,
-                vec![test()],
+                vec![test(lis_orders::ItemKind::Initial)],
             ),
             (
                 first.order_id,
@@ -527,7 +528,10 @@ fn order_list_names_patient_client_placer_number_and_ordered_tests() {
                 None,
                 text("Synthetic clinic"),
                 2,
-                vec![test(), test()],
+                vec![
+                    test(lis_orders::ItemKind::Initial),
+                    test(lis_orders::ItemKind::AddOn),
+                ],
             ),
         ]
     );

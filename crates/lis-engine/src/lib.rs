@@ -100,7 +100,7 @@ pub use lis_orders::{
     DecideFollowOnInput, Decision, DiagnosisInput, EvidenceInput, FindOrderPatientsInput,
     GetOrderInput, ItemKind, ListOrdersInput, ListStandingOrdersInput, MedicationInput,
     MedicationSource, OrderDetail, OrderEvidenceId, OrderFilter, OrderId, OrderItemId,
-    OrderItemInput, OrderPatientChoices, OrderStatus, OrderSummary, PlaceClarificationHoldInput,
+    OrderItemInput, OrderPatientChoices, OrderProgress, OrderStatus, OrderSummary, PlaceClarificationHoldInput,
     PointOfCareResultInput, RecordTriggerNotMetInput, ReflexAuthorization, RegisterOrderInput,
     RegisterStandingOrderInput, RejectOrderInput, RequestCancellationInput, RequestFollowOnInput,
     ResolveClarificationHoldInput, SequenceRole, SourceKind, StandingOrderId, StandingOrderView,

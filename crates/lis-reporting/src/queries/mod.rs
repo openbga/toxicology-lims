@@ -14,6 +14,7 @@ pub(crate) mod overview;
 pub(crate) mod queues;
 pub(crate) mod report;
 pub(crate) mod report_list;
+pub(crate) mod reported_specimens;
 pub(crate) mod workspace;
 
 pub(crate) mod obligation;

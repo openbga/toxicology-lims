@@ -11,7 +11,7 @@ use rusqlite::{Connection, params};
 
 use crate::error::OrderError;
 use crate::inputs::ListOrdersInput;
-use crate::model::{OrderId, OrderStatus};
+use crate::model::{ItemKind, OrderId, OrderStatus};
 use crate::queries::ensure_order_exists;
 use crate::views::{OrderSummary, OrderedTestRef};
 
@@ -98,7 +98,7 @@ fn ordered_tests(
 ) -> Result<BTreeMap<OrderId, Vec<OrderedTestRef>>, OrderError> {
     let items = conn
         .prepare_cached(
-            "SELECT order_id, orderable_version_id FROM ord_order_items \
+            "SELECT order_id, orderable_version_id, kind FROM ord_order_items \
              WHERE order_id IN (SELECT value FROM json_each(?1)) \
              ORDER BY order_id, requested_at, id",
         )?
@@ -106,23 +106,25 @@ fn ordered_tests(
             Ok((
                 row.get::<_, OrderId>(0)?,
                 row.get::<_, OrderableVersionId>(1)?,
+                row.get::<_, ItemKind>(2)?,
             ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
-    let mut versions: BTreeMap<OrderableVersionId, OrderedTestRef> = BTreeMap::new();
+    let mut versions: BTreeMap<OrderableVersionId, (String, String)> = BTreeMap::new();
     let mut tests: BTreeMap<OrderId, Vec<OrderedTestRef>> = BTreeMap::new();
-    for (order_id, version_id) in items {
-        let test = match versions.entry(version_id) {
+    for (order_id, version_id, kind) in items {
+        let (code, name) = match versions.entry(version_id) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => {
                 let version = lis_catalog::get_orderable_version(conn, version_id)?;
-                entry.insert(OrderedTestRef {
-                    code: version.code,
-                    name: version.name,
-                })
+                entry.insert((version.code, version.name))
             }
         };
-        tests.entry(order_id).or_default().push(test.clone());
+        tests.entry(order_id).or_default().push(OrderedTestRef {
+            code: code.clone(),
+            name: name.clone(),
+            kind,
+        });
     }
     Ok(tests)
 }
@@ -218,6 +220,7 @@ fn with_names(
                 accessions: Vec::new(),
                 item_count: row.item_count,
                 ordered_tests: tests.remove(&row.order_id).unwrap_or_default(),
+                progress: None,
                 status: row.status,
                 received_at: row.received_at,
                 version: row.version,

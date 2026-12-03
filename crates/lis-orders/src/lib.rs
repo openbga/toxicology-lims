@@ -62,7 +62,7 @@ pub use model::{
     AuthorityEvidenceKind, BillingResponsibility, BillingReviewElement, BillingReviewItemId,
     CancellationRequestId, ClarificationDeficiency, ClarificationHoldId, ComponentState, Decision,
     ItemKind, ItemState, MedicationSource, OrderComponentId, OrderEvidenceId, OrderFilter, OrderId,
-    OrderItemId, OrderStatus, ReflexAuthorization, ResultRevisionId, SequenceRole, SourceKind,
+    OrderItemId, OrderProgress, OrderStatus, ReflexAuthorization, ResultRevisionId, SequenceRole, SourceKind,
     StandingOrderId, TriggerAssessmentId, TriggerSource,
 };
 pub use order_list::{OrderMatches, list_orders, order_search};

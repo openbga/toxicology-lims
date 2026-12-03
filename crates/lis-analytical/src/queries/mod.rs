@@ -6,6 +6,7 @@
 
 pub(crate) mod lot_history;
 pub(crate) mod lot_list;
+pub(crate) mod order_testing;
 pub(crate) mod preparation;
 pub(crate) mod qc;
 pub(crate) mod queues;

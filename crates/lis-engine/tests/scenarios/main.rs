@@ -88,6 +88,7 @@ mod m3_fixture;
 mod m3_release_races;
 mod m3_report;
 mod m3_validity;
+mod orders_progress;
 // m3-races: end
 // demo: begin
 mod demo_lab;
