@@ -68,16 +68,14 @@ export const SPECIMEN_TYPE_COLUMNS: readonly DataGridColumn<SpecimenTypeView>[] 
     header: "Validity policy",
     cell: (row) => <PolicyState record={row} />,
     sortValue: policyStateText,
-    width: 320,
     wrap: true,
   },
-  { id: "usedBy", header: "Used by", cell: usedBy, sortValue: usedBy, width: 200 },
+  { id: "usedBy", header: "Used by", cell: usedBy, sortValue: usedBy },
   {
     id: "state",
     header: "Availability",
     cell: (row) => (row.active ? "Active" : "Retired"),
     sortValue: (row) => (row.active ? "Active" : "Retired"),
-    width: 120,
   },
 ];
 
