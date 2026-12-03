@@ -1,53 +1,131 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
-import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
+import { DataGrid, type DataGridColumn, type GridRowActions } from "@/components/DataGrid";
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
 import { Section } from "@/components/Section";
-import type { AddClientLocation } from "@/generated/AddClientLocation";
 import type { ClientLocationView } from "@/generated/ClientLocationView";
 import type { ClientView } from "@/generated/ClientView";
-import type { CreateClient } from "@/generated/CreateClient";
-import { CommandDialog } from "@/lib/CommandDialog";
 import { useHasCapability } from "@/lib/commands";
-import { CodedNameFields, trimCodedName } from "../CodedNameFields";
-import { LIST_CLIENTS } from "../contract";
+import {
+  AvailabilityBadge,
+  auditPath,
+  availabilityText,
+} from "../../accessioning/material-config/setupParts";
+import type { DestinationView } from "../destinations/contract";
 import { useDialog } from "../useDialog";
+import { AddLocationDialog } from "./AddLocationDialog";
 import { CorrectClientDialog } from "./CorrectClientDialog";
 import { DirectoryHistory } from "./DirectoryHistory";
-
-const COLUMNS: readonly DataGridColumn<ClientLocationView>[] = [
-  { id: "code", header: "Code", cell: (row) => row.code, sortValue: (row) => row.code, width: 180 },
-  {
-    id: "state",
-    header: "Availability",
-    cell: (row) => (row.active === false ? "Retired" : "Active"),
-  },
-  { id: "name", header: "Name", cell: (row) => row.name, sortValue: (row) => row.name },
-];
+import { ShowRetired } from "./ShowRetired";
 
 const getRowId = (location: ClientLocationView) => location.id;
 
+/** Code, name, availability, and how many destinations that are not retired use the location. */
+function columns(
+  destinations: readonly DestinationView[],
+): readonly DataGridColumn<ClientLocationView>[] {
+  const using = (location: ClientLocationView) =>
+    destinations.filter((each) => each.clientLocationId === location.id && !each.retired).length;
+  return [
+    {
+      id: "code",
+      header: "Code",
+      cell: (row) => row.code,
+      sortValue: (row) => row.code,
+      width: 180,
+    },
+    { id: "name", header: "Name", cell: (row) => row.name, sortValue: (row) => row.name },
+    {
+      id: "state",
+      header: "Availability",
+      cell: (row) => <AvailabilityBadge active={row.active} />,
+      sortValue: availabilityText,
+      width: 140,
+    },
+    {
+      id: "destinations",
+      header: "Destinations",
+      cell: using,
+      sortValue: using,
+      align: "end",
+      width: 140,
+    },
+  ];
+}
+
 /**
  * Locations retain identity and correction history when their facts or availability change.
+ * Retired locations show only with "Show retired".
  */
-export function ClientLocations({ client }: { client: ClientView }) {
+export function ClientLocations({
+  client,
+  destinations,
+}: {
+  client: ClientView;
+  destinations: readonly DestinationView[];
+}) {
   const dialog = useDialog();
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [showRetired, setShowRetired] = useState(false);
   const canEdit = useHasCapability("manage_configuration");
+  const canAudit = useHasCapability("view_audit");
+  const shown = useMemo(
+    () => (showRetired ? client.locations : client.locations.filter((each) => each.active)),
+    [client.locations, showRetired],
+  );
+  const grid = useMemo(() => columns(destinations), [destinations]);
   const location = client.locations.find((row) => row.id === selected);
+  const rowActions: GridRowActions<ClientLocationView> = {
+    label: (row) => row.name,
+    hasItems: () => canEdit || canAudit,
+    items: (row) => [
+      ...(canEdit
+        ? [
+            {
+              id: "correct",
+              label: "Correct location",
+              onAction: () => {
+                setSelected(row.id);
+                setEditing(true);
+              },
+            },
+          ]
+        : []),
+      ...(canAudit
+        ? [
+            {
+              id: "audit",
+              label: "View in audit trail",
+              onAction: () => navigate(auditPath("location", row.id)),
+            },
+          ]
+        : []),
+    ],
+  };
   return (
-    <Section title="Locations" actions={<Button onPress={dialog.open}>Add location</Button>}>
-      {client.locations.length === 0 ? (
-        <p>No locations yet.</p>
+    <Section
+      title={`Locations (${shown.length})`}
+      actions={
+        <>
+          <ShowRetired isSelected={showRetired} onChange={setShowRetired} />
+          <Button onPress={dialog.open}>Add location</Button>
+        </>
+      }
+    >
+      {shown.length === 0 ? (
+        <p>{client.locations.length === 0 ? "No locations yet." : "No locations in use."}</p>
       ) : (
         <DataGrid
           label={`Locations of ${client.name}`}
-          columns={COLUMNS}
-          rows={client.locations}
+          columns={grid}
+          rows={shown}
           getRowId={getRowId}
           onRowAction={(row) => setSelected(row.id)}
+          rowActions={rowActions}
         />
       )}
       {location && (
@@ -59,7 +137,7 @@ export function ClientLocations({ client }: { client: ClientView }) {
           <Facts
             items={[
               { label: "Code", value: location.code },
-              { label: "Availability", value: location.active === false ? "Retired" : "Active" },
+              { label: "Availability", value: availabilityText(location) },
               { label: "Revision", value: location.revision },
             ]}
           />
@@ -69,20 +147,7 @@ export function ClientLocations({ client }: { client: ClientView }) {
       {editing && location && (
         <CorrectClientDialog kind="location" record={location} onClose={() => setEditing(false)} />
       )}
-      {dialog.isOpen && (
-        <CommandDialog<CreateClient, AddClientLocation>
-          title={`Add location to ${client.name}`}
-          submitLabel="Add location"
-          command={{ name: "add_client_location", invalidates: [LIST_CLIENTS] }}
-          defaultValues={{ code: "", name: "" }}
-          toInput={(values) => ({ clientId: client.id, ...trimCodedName(values) })}
-          successTitle={(values) => `Location ${values.name.trim()} added`}
-          errorTitle="Not saved"
-          onClose={dialog.close}
-        >
-          <CodedNameFields />
-        </CommandDialog>
-      )}
+      {dialog.isOpen && <AddLocationDialog client={client} onClose={dialog.close} />}
     </Section>
   );
 }

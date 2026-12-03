@@ -7,10 +7,13 @@ import type { CatalogCodedName } from "@/generated/CatalogCodedName";
  */
 export function CodedNameFields({
   autoFocus = true,
-  codeDescription = "Letters, digits, '.', '_' or '-'; it cannot be changed later.",
+  codeDescription = "Letters, digits, dot, underscore or hyphen. It can't be changed later.",
+  nameDescription,
 }: {
   autoFocus?: boolean;
   codeDescription?: string;
+  /** What the name is, with an example; without it the field has no hint. */
+  nameDescription?: string;
 }) {
   return (
     <>
@@ -21,7 +24,7 @@ export function CodedNameFields({
         isRequired
         autoFocus={autoFocus}
       />
-      <TextInput name="name" label="Name" isRequired />
+      <TextInput name="name" label="Name" description={nameDescription} isRequired />
     </>
   );
 }

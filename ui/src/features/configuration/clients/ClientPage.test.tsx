@@ -72,7 +72,8 @@ function renderPage(
   return { ...rendered, listDestinations };
 }
 
-const section = (name: string) => within(screen.getByRole("region", { name }));
+const section = (name: string) =>
+  within(screen.getByRole("region", { name: new RegExp(`^${name}`) }));
 
 describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
   timeout: WALKTHROUGH_TIMEOUT_MS,
@@ -81,9 +82,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
 
   it("shows the client's details, locations and destinations that are not retired", async () => {
     const { container, listDestinations } = renderPage();
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "syn-clinic Synthetic Clinic" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Synthetic Clinic" })).toBeTruthy();
     const breadcrumb = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
     expect(breadcrumb.getByRole("link", { name: "Clients" })).toBeTruthy();
     expect(breadcrumb.getByRole("link", { name: "syn-clinic" })).toBeTruthy();
@@ -93,6 +92,27 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
     expect(destinations.queryByRole("gridcell", { name: "Old fax" })).toBeNull();
     expect(listDestinations).toHaveBeenCalledWith({ input: { clientId: CLIENT.id } });
     await expectNoA11yViolations(container);
+  });
+
+  it("shows the header with its code, revision and links, and the delivery card", async () => {
+    const blocked: DestinationView = { ...FAX, state: "reported_wrong", allowedActions: [] };
+    renderPage({ list_delivery_destinations: () => [blocked, OLD_FAX] });
+    expect(await screen.findByText("syn-clinic · revision 1 ·", { exact: false })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show correction history" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Details" })).toBeNull();
+    expect(await screen.findByText("1 destination blocked")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open in Delivery" }).getAttribute("href")).toBe(
+      `/configuration/destinations?client=${CLIENT.id}`,
+    );
+  });
+
+  it("counts the rows in each section's title and shows retired destinations on request", async () => {
+    const { user } = renderPage();
+    const destinations = await screen.findByRole("region", { name: "Delivery destinations (1)" });
+    expect(within(destinations).queryByRole("gridcell", { name: "Old fax" })).toBeNull();
+    await user.click(within(destinations).getByRole("checkbox", { name: "Show retired" }));
+    expect(await screen.findByRole("region", { name: "Delivery destinations (2)" })).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "Old fax" })).toBeTruthy();
   });
 
   it("opens a destination's panel in the destinations directory, by click or Enter", async () => {
@@ -109,7 +129,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
   it("adds a location from its section", async () => {
     const add = vi.fn(() => "00000000-0000-7000-8000-000000000603");
     const { user } = renderPage({ add_client_location: add });
-    await screen.findByRole("heading", { level: 1, name: /^syn-clinic/ });
+    await screen.findByRole("heading", { level: 1, name: "Synthetic Clinic" });
     await user.click(section("Locations").getByRole("button", { name: "Add location" }));
     const dialog = await screen.findByRole("dialog", { name: "Add location to Synthetic Clinic" });
     await user.type(within(dialog).getByRole("textbox", { name: /^Code/ }), "south");
@@ -124,7 +144,7 @@ describe("ClientPage (REQ-ORD-001 references, REQ-RPT-012)", {
   it("adds a destination for this client without asking for the client", async () => {
     const create = vi.fn(() => ({ ...FAX, destinationId: "new", label: "Front desk" }));
     const { user } = renderPage({ create_delivery_destination: create });
-    await screen.findByRole("heading", { level: 1, name: /^syn-clinic/ });
+    await screen.findByRole("heading", { level: 1, name: "Synthetic Clinic" });
     await user.click(
       section("Delivery destinations").getByRole("button", { name: "Add destination" }),
     );

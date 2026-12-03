@@ -61,38 +61,55 @@ interface CorrectionHistoryProps<Row extends CorrectionHistoryRow> {
   facts: (row: Row) => string;
 }
 
-/**
- * History is loaded only when the operator explicitly asks for this record's evidence, and lists
- * the newest revision first. In a side panel, the panel widens while it is shown, so the table's
- * columns fit.
- */
-export function CorrectionHistory<Row extends CorrectionHistoryRow>({
+interface CorrectionHistoryProps<Row extends CorrectionHistoryRow> {
+  /** The history query and its input for one record. */
+  command: CommandName;
+  input: object;
+  /** The grid's accessible name. */
+  label: string;
+  /** One line with the facts saved at that revision. */
+  facts: (row: Row) => string;
+}
+
+/** The history of one record, newest revision first; loads when rendered. */
+export function CorrectionHistoryTable<Row extends CorrectionHistoryRow>({
   command,
   input,
   label,
   facts,
 }: CorrectionHistoryProps<Row>) {
+  const person = usePersonText();
+  const query = useCommandQuery<Row[]>(command, { input });
+  return (
+    <QueryContent query={query} what="correction history">
+      {(rows) => (
+        <DataGrid
+          label={label}
+          columns={columns(facts, person)}
+          rows={newestFirst(rows)}
+          getRowId={(row) => String(row.revision)}
+        />
+      )}
+    </QueryContent>
+  );
+}
+
+/**
+ * History is loaded only when the operator explicitly asks for this record's evidence, and lists
+ * the newest revision first. In a side panel, the panel widens while it is shown, so the table's
+ * columns fit.
+ */
+export function CorrectionHistory<Row extends CorrectionHistoryRow>(
+  props: CorrectionHistoryProps<Row>,
+) {
   const [open, setOpen] = useState(false);
   useWidePanel(open);
-  const person = usePersonText();
-  const query = useCommandQuery<Row[]>(command, { input }, { enabled: open });
   return (
     <div className={styles.history}>
       <Button onPress={() => setOpen((value) => !value)}>
         {open ? "Hide correction history" : "Show correction history"}
       </Button>
-      {open && (
-        <QueryContent query={query} what="correction history">
-          {(rows) => (
-            <DataGrid
-              label={label}
-              columns={columns(facts, person)}
-              rows={newestFirst(rows)}
-              getRowId={(row) => String(row.revision)}
-            />
-          )}
-        </QueryContent>
-      )}
+      {open && <CorrectionHistoryTable {...props} />}
     </div>
   );
 }

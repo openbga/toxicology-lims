@@ -1,6 +1,6 @@
 import type { DirectoryHistoryEntry } from "@/generated/DirectoryHistoryEntry";
 import type { DirectoryRecord } from "@/generated/DirectoryRecord";
-import { CorrectionHistory } from "@/lib/CorrectionHistory";
+import { CorrectionHistory, CorrectionHistoryTable } from "@/lib/CorrectionHistory";
 
 function facts(row: DirectoryHistoryEntry) {
   const value = row.snapshot;
@@ -15,6 +15,18 @@ function facts(row: DirectoryHistoryEntry) {
 export function DirectoryHistory({ record }: { record: DirectoryRecord }) {
   return (
     <CorrectionHistory<DirectoryHistoryEntry>
+      command="directory_history"
+      input={{ record }}
+      label="Directory correction history"
+      facts={facts}
+    />
+  );
+}
+
+/** The same history as a table alone, for a page that opens it from its own link. */
+export function DirectoryHistoryTable({ record }: { record: DirectoryRecord }) {
+  return (
+    <CorrectionHistoryTable<DirectoryHistoryEntry>
       command="directory_history"
       input={{ record }}
       label="Directory correction history"
