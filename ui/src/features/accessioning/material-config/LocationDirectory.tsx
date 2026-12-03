@@ -36,7 +36,6 @@ const AVAILABILITY: DataGridColumn<StorageLocationView> = {
   header: "Availability",
   cell: (row) => <AvailabilityBadge active={row.active} />,
   sortValue: availabilityText,
-  width: 140,
 };
 
 const FIND_FIELDS = (row: StorageLocationView) => [row.code, row.name, row.storageCondition];

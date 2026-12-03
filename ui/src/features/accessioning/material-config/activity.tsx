@@ -79,14 +79,12 @@ export function activityColumns(
       header: "Last print",
       cell: (row) => <LastPrint activity={activity.get(row.printerId)} />,
       sortValue: (row) => activity.get(row.printerId)?.lastPrintAt ?? "",
-      width: 150,
     },
     {
       id: "failedToday",
       header: "Failed today",
       cell: (row) => <FailedToday activity={activity.get(row.printerId)} />,
       sortValue: (row) => activity.get(row.printerId)?.failedToday ?? 0,
-      width: 130,
     },
   ];
 }
@@ -101,7 +99,6 @@ export function locationActivityColumns(
       header: "Containers here",
       cell: (row) => activity.get(row.locationId)?.containersHere ?? null,
       sortValue: (row) => activity.get(row.locationId)?.containersHere ?? 0,
-      width: 150,
     },
     {
       id: "openExcursions",
@@ -118,7 +115,6 @@ export function locationActivityColumns(
         );
       },
       sortValue: (row) => activity.get(row.locationId)?.openExcursions ?? 0,
-      width: 150,
     },
   ];
 }

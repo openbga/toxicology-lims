@@ -43,7 +43,6 @@ const AVAILABILITY: DataGridColumn<LabelPrinterView> = {
   header: "Availability",
   cell: (row) => <AvailabilityBadge active={row.active} />,
   sortValue: availabilityText,
-  width: 140,
 };
 
 const FIND_FIELDS = (row: LabelPrinterView) => [row.code, row.name, row.ipAddress, row.queue];
