@@ -15,7 +15,13 @@ import type { StorageLocationView } from "@/generated/StorageLocationView";
 import type { StoredContainer } from "@/generated/StoredContainer";
 import type { TestLabelResult } from "@/generated/TestLabelResult";
 import { useCommandMutation, useCommandQuery } from "@/lib/commands";
-import { calendarDayToday, LabTimeZoneContext, labDayStart } from "@/lib/format";
+import {
+  calendarDayToday,
+  formatShortReceived,
+  LabTimeZoneContext,
+  labDayStart,
+  useFormatTime,
+} from "@/lib/format";
 import styles from "./activity.module.css";
 import { EXCURSIONS_PATH } from "./setupParts";
 
@@ -74,18 +80,28 @@ export function LastPrint({
   activity: PrinterActivity | undefined;
   detail?: boolean;
 }) {
+  const zone = useContext(LabTimeZoneContext);
+  const formatTime = useFormatTime();
   if (!activity) return null;
   if (activity.lastPrintAt === null) return "No print yet";
   if (activity.lastPrintOutcome !== "failed")
     return <Timestamp value={activity.lastPrintAt} short />;
-  return (
-    <span className={detail ? styles.lastPrintStacked : styles.lastPrint}>
-      <StatusBadge tone="danger">
-        {detail ? `Failed – ${failureText(activity.lastPrintError)}` : "Failed"}
-      </StatusBadge>
-      <span className={detail ? styles.lastPrintTime : undefined}>
-        <Timestamp value={activity.lastPrintAt} short />
+  if (detail) {
+    // In the panel the reason is in the badge and the time sits under it.
+    return (
+      <span className={styles.lastPrintStacked}>
+        <StatusBadge tone="danger">{`Failed – ${failureText(activity.lastPrintError)}`}</StatusBadge>
+        <span className={styles.lastPrintTime}>
+          <Timestamp value={activity.lastPrintAt} short />
+        </span>
       </span>
+    );
+  }
+  // In the list the time is inside the badge, on one line.
+  const short = formatShortReceived(activity.lastPrintAt, zone, new Date());
+  return (
+    <span className={styles.lastPrint} title={formatTime(activity.lastPrintAt)}>
+      <StatusBadge tone="danger">{`Failed · ${short}`}</StatusBadge>
     </span>
   );
 }

@@ -184,8 +184,9 @@ describe("Printers and storage", () => {
     await openRow(user, "bench");
     expect(await screen.findByText("Failed – Printer did not answer")).toBeTruthy();
     expect(screen.getByText("Never")).toBeTruthy();
-    // The list's Last print column and the failed job both carry a Failed badge.
-    expect((await screen.findAllByText("Failed")).length).toBe(2);
+    // The list's Last print column has the time inside its badge; the failed job has its own.
+    expect(screen.getByText(/^Failed · /)).toBeTruthy();
+    expect(await screen.findByText("Failed")).toBeTruthy();
     expect(screen.getByText(/Reprint C00000002/)).toBeTruthy();
     expect(screen.getByText(/connection_refused/)).toBeTruthy();
     expect(screen.getByText("A handed-off job does not prove a label printed.")).toBeTruthy();
