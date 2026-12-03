@@ -9,8 +9,8 @@ const tabs = () => within(screen.getByRole("tablist", { name: "Open pages" })).g
 const tabNames = () => tabs().map((tab) => tab.textContent);
 const shown = (name: string) => screen.findByRole("heading", { level: 1, name });
 
-async function startOnAbout() {
-  const view = renderApp("/about", CAPABILITIES);
+async function startOnAbout(strict = false) {
+  const view = renderApp("/about", CAPABILITIES, {}, { strict });
   await shown("About this app");
   return view;
 }
@@ -22,6 +22,15 @@ describe("Tabs in the application window (#4958)", () => {
     await waitFor(() => expect(tabNames()).toEqual(["About this app"]));
     expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText("1 of 10 tabs")).toBeTruthy();
+  });
+
+  it("shows every tab's page when effects run twice, as in the development build", async () => {
+    const { user } = await startOnAbout(true);
+    await user.click(screen.getByRole("button", { name: "New tab" }));
+    await shown("Work queues");
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await user.click(tabs()[0] as HTMLElement);
+    await shown("About this app");
   });
 
   it("opens a new tab on the work queues and keeps the first tab's page", async () => {

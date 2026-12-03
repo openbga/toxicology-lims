@@ -23,8 +23,19 @@ export function TabPanel({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const scrolledTo = useRef(0);
-  // Synchronizes with the router's own life: it ends once the page it ran has unmounted.
-  useEffect(() => () => router.dispose(), [router]);
+  // Synchronizes with the router's own life: it ends once the page it ran has unmounted. The
+  // development build unmounts and mounts a page again at once, which must not end its router,
+  // so the end waits until the panel is known to be gone.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      queueMicrotask(() => {
+        if (!mounted.current) router.dispose();
+      });
+    };
+  }, [router]);
   // Hiding a panel resets its scroll offset, so the last offset the person scrolled to is kept.
   useLayoutEffect(() => {
     if (isActive && panel.current) panel.current.scrollTop = scrolledTo.current;
