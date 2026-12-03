@@ -146,3 +146,21 @@ fn retirement_waits_for_the_methods() {
     assert_eq!((field.as_str(), code.as_str()), ("active", "in_use"));
     assert!(current(&c, id).active);
 }
+
+#[test]
+fn the_list_counts_agree_with_the_usage_the_page_lists() {
+    let c = Catalog::open();
+    c.draft_method(c.method("SYN-M1")).unwrap();
+    let id = c.specimen_type;
+    let usage = c.read(move |conn| {
+        specimen_type_usage(
+            conn,
+            SpecimenTypeInput {
+                specimen_type_id: id,
+            },
+        )
+    });
+    let listed = current(&c, id);
+    assert_eq!(listed.methods_using as usize, usage.methods.len());
+    assert_eq!(listed.tests_using as usize, usage.tests.len());
+}

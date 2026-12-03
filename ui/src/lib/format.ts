@@ -266,16 +266,22 @@ export function wallClockWithOffset(
   time: string,
   timeZone: string | null,
 ): string | null {
-  const start = labDayStart(day, timeZone);
+  const date = parseCalendarDate(day);
   const match = /^(\d{2}):(\d{2})$/.exec(time);
-  if (start === null || !match || Number(match[1]) > 23 || Number(match[2]) > 59) return null;
-  const midnight = Date.parse(start.replace(/\.(\d{3})\d*Z$/, ".$1Z"));
-  const at = new Date(midnight + (Number(match[1]) * 60 + Number(match[2])) * 60_000);
+  if (date === null || !match || Number(match[1]) > 23 || Number(match[2]) > 59) return null;
+  const wall = Date.UTC(date.year, date.month - 1, date.day, Number(match[1]), Number(match[2]));
   let minutes = 0;
-  try {
-    minutes = timeZone === null ? 0 : Math.round(zoneOffset(at, timeZone) / 60_000);
-  } catch {
-    minutes = 0;
+  if (timeZone !== null) {
+    try {
+      // The offset in force at the instant the wall clock names; if the clocks skip that time,
+      // the instant's own wall clock differs and there is no such time.
+      const first = wall - zoneOffset(new Date(wall), timeZone);
+      const instant = wall - zoneOffset(new Date(first), timeZone);
+      if (instant + zoneOffset(new Date(instant), timeZone) !== wall) return null;
+      minutes = Math.round(zoneOffset(new Date(instant), timeZone) / 60_000);
+    } catch {
+      minutes = 0;
+    }
   }
   const absolute = Math.abs(minutes);
   const hours = String(Math.floor(absolute / 60)).padStart(2, "0");

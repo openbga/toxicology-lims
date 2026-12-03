@@ -62,14 +62,18 @@ pub(crate) fn update(
     Ok(())
 }
 
-/// The columns [`view`] reads, after the shared directory columns.
+/// The columns [`view`] reads, after the shared directory columns. The use counts cover the
+/// versions in effect or in draft, the same ones the usage query lists and retirement checks.
+
 pub(crate) const VIEW_COLUMNS: &str = ", p.active, p.revision, \
      (SELECT COUNT(DISTINCT mv.method_id) FROM cat_method_versions mv \
-      WHERE mv.specimen_type_id = p.id), \
+      WHERE mv.specimen_type_id = p.id \
+        AND (mv.status = 'draft' OR (mv.status = 'approved' AND mv.effective_to IS NULL))), \
      (SELECT COUNT(DISTINCT ov.orderable_id) FROM cat_orderable_components c \
       JOIN cat_orderable_versions ov ON ov.id = c.orderable_version_id \
       JOIN cat_method_versions mv ON mv.id = c.method_version_id \
-      WHERE mv.specimen_type_id = p.id)";
+      WHERE mv.specimen_type_id = p.id \
+        AND (ov.status = 'draft' OR (ov.status = 'approved' AND ov.effective_to IS NULL)))";
 
 /// One specimen type with its validity policy state, availability and use counts.
 pub(crate) fn get(

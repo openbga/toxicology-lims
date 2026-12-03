@@ -183,9 +183,9 @@
         },
         {
           "name": "Used by",
-          "meaning": "How many methods and how many tests and panels have a version that uses the specimen type.",
+          "meaning": "How many methods and how many tests and panels have a version in effect or in draft that uses the specimen type.",
           "values": "For example 2 methods, 3 tests, or Not used.",
-          "rules": "Read-only; counts every version, including earlier ones. The specimen type's page lists the methods, tests and panels in effect or in draft."
+          "rules": "Read-only; the same versions the specimen type's page lists and that keep it from being retired. Earlier or retired versions are not counted."
         },
         {
           "name": "Availability",
@@ -253,7 +253,7 @@
           "name": "Version, Status and Versions list",
           "meaning": "Identify exactly which definition you are viewing and whether it can govern new work.",
           "values": "Draft; Approved; Replaced; Retired. Version numbers increase within the record.",
-          "rules": "Read-only. On opening, the draft is preferred, then the version in effect, then the newest. Choose a version explicitly before review."
+          "rules": "Read-only. On opening, the draft is preferred, then the version in effect, then the newest. Choose a version explicitly before review. Each version in the list is its own box; the shown version's box holds its heading with its status badge, its buttons, who drafted and approved it, and its content. A note under the content says what approving a draft needs."
         },
         {
           "name": "Drafted, Approved by, Effective, Retired and Retirement reason",

@@ -70,7 +70,7 @@ function MethodFields() {
           <ChoiceInput
             name="specimenTypeId"
             label="Specimen type"
-            options={codedOptions(specimenTypes.data)}
+            options={codedOptions(specimenTypes.data?.filter((type) => type.active))}
             isRequired
           />
           <ChoiceInput name="certainty" label="Certainty" options={CERTAINTIES} isRequired />

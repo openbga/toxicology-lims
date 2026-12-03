@@ -183,3 +183,16 @@ describe("wallClockWithOffset", () => {
     expect(wallClockWithOffset("2026-12-03", "9:30", null)).toBeNull();
   });
 });
+
+describe("wallClockWithOffset on a day the clocks change", () => {
+  it("takes the offset in force at that time and refuses a time the clocks skip", () => {
+    // America/Chicago moved to daylight time on 2026-03-08 at 02:00.
+    expect(wallClockWithOffset("2026-03-08", "01:30", "America/Chicago")).toBe(
+      "2026-03-08T01:30:00-06:00",
+    );
+    expect(wallClockWithOffset("2026-03-08", "03:30", "America/Chicago")).toBe(
+      "2026-03-08T03:30:00-05:00",
+    );
+    expect(wallClockWithOffset("2026-03-08", "02:30", "America/Chicago")).toBeNull();
+  });
+});
