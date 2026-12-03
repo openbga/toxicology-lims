@@ -220,6 +220,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     crate::commands::analytical::CREATE_PREP_BATCH,
     crate::commands::analytical::RECORD_PREP_STEP,
     crate::commands::analytical::LIST_WORKLIST,
+    crate::commands::analytical::GET_WORKLIST_OVERVIEW,
     crate::commands::analytical::CREATE_RUN,
     crate::commands::analytical::GET_RUN,
     crate::commands::analytical::LIST_RUNS,

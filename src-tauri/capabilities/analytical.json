@@ -16,6 +16,7 @@
     "allow-create-prep-batch",
     "allow-record-prep-step",
     "allow-list-worklist",
+    "allow-get-worklist-overview",
     "allow-create-run",
     "allow-get-run",
     "allow-list-runs",

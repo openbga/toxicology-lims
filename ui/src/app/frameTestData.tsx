@@ -65,6 +65,7 @@ export function renderApp(
     list_listener_status: () => [],
     get_listener_restart: () => null,
     list_work_queues: () => [],
+    get_worklist_overview: () => ({ methods: [], waiting: 0 }),
     get_host_health: () => hostHealth(),
     get_recovery_reconciliation: () => null,
     get_laboratory_profile: () => LAB_PROFILE,

@@ -26,6 +26,12 @@ export const LIST_INSTRUMENTS = "list_instruments";
 
 /** `list_worklist({input:{methodVersionId}}) → WorklistEntry[]` (`perform_analysis`). */
 export const LIST_WORKLIST = "list_worklist";
+/**
+ * `get_worklist_overview() → WorklistOverview` (`perform_analysis`): each method's versions open
+ * for work, waiting containers and oldest receipt, and the distinct containers waiting in all,
+ * which the navigation shows.
+ */
+export const GET_WORKLIST_OVERVIEW = "get_worklist_overview";
 /** `list_runs({input:{state?}}) → RunSummary[]` (`perform_analysis`). */
 export const LIST_RUNS = "list_runs";
 /** `count_runs({input:{instrumentId?, methodCode?, search?}}) → RunCounts` (signed in). */
@@ -59,7 +65,6 @@ export const CHECK_FILE_LAYOUT = "check_file_layout";
 
 /** Catalog reads (any signed-in session). */
 export const LIST_METHODS = "list_methods";
-export const LIST_METHOD_VERSIONS = "list_method_versions";
 export const LIST_ANALYTES = "list_analytes";
 export const GET_VALIDITY_POLICY = "get_validity_policy";
 
@@ -70,7 +75,13 @@ export const SOURCE_QUERIES: readonly CommandName[] = [
   LIST_INSTRUMENT_READINESS,
 ];
 export const LOT_QUERIES: readonly CommandName[] = [LIST_LOTS, GET_RUN];
-export const RUN_QUERIES: readonly CommandName[] = [GET_RUN, LIST_RUNS, COUNT_RUNS, LIST_WORKLIST];
+export const RUN_QUERIES: readonly CommandName[] = [
+  GET_RUN,
+  LIST_RUNS,
+  COUNT_RUNS,
+  LIST_WORKLIST,
+  GET_WORKLIST_OVERVIEW,
+];
 export const QC_QUERIES: readonly CommandName[] = [GET_RUN_QC];
 export const RESULT_QUERIES: readonly CommandName[] = [GET_SPECIMEN_RESULTS, LIST_REVIEW_QUEUE];
 /** A reflex request changes the order, which the order screens show. */
