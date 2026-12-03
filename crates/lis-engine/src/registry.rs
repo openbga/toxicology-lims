@@ -280,7 +280,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     crate::commands::reporting::ADD_DELIVERY_OBLIGATION,
     crate::commands::reporting::REDIRECT_DELIVERY_OBLIGATION,
     crate::commands::reporting::LIST_DELIVERY_DESTINATIONS,
-    crate::commands::reporting::LIST_CLIENT_ACTIVITY,
+    crate::report_reads::LIST_CLIENT_ACTIVITY,
     crate::commands::reporting::CREATE_DELIVERY_DESTINATION,
     crate::commands::reporting::VERIFY_DELIVERY_DESTINATION,
     crate::commands::reporting::REPLACE_DELIVERY_DESTINATION,

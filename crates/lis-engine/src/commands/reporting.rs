@@ -77,11 +77,6 @@ pub(crate) const LIST_DELIVERY_DESTINATIONS: CommandSpec = spec(
     "report.list_destinations",
     Access::Session,
 );
-pub(crate) const LIST_CLIENT_ACTIVITY: CommandSpec = spec(
-    "list_client_activity",
-    "report.list_client_activity",
-    CONFIGURE,
-);
 pub(crate) const CREATE_DELIVERY_DESTINATION: CommandSpec = spec(
     "create_delivery_destination",
     actions::CREATE_DESTINATION,
