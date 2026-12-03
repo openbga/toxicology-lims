@@ -134,6 +134,35 @@ async fn reference_call(engine: &Engine, name: &str) -> Option<Result<(), Comman
             })
             .await
             .map(drop),
+        _ => return specimen_type_call(engine, name).await,
+    })
+}
+
+async fn specimen_type_call(engine: &Engine, name: &str) -> Option<Result<(), CommandError>> {
+    Some(match name {
+        "update_specimen_type" => engine
+            .update_specimen_type(lis_catalog::UpdateSpecimenType {
+                specimen_type_id: lis_catalog::SpecimenTypeId::generate(),
+                expected_revision: 1,
+                code: "SYN-UR".to_owned(),
+                name: "Synthetic urine".to_owned(),
+                active: false,
+                reason: "Synthetic correction".to_owned(),
+            })
+            .await
+            .map(drop),
+        "specimen_type_history" => engine
+            .specimen_type_history(lis_catalog::SpecimenTypeInput {
+                specimen_type_id: lis_catalog::SpecimenTypeId::generate(),
+            })
+            .await
+            .map(drop),
+        "specimen_type_usage" => engine
+            .specimen_type_usage(lis_catalog::SpecimenTypeInput {
+                specimen_type_id: lis_catalog::SpecimenTypeId::generate(),
+            })
+            .await
+            .map(drop),
         _ => return None,
     })
 }

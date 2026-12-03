@@ -41,6 +41,8 @@ function renderPage(capabilities: string[], commands = {}, path = "/setup/materi
     current_session: () => sessionWith(capabilities),
     list_printers: () => [PRINTER, OLD_PRINTER],
     list_locations: () => [FRIDGE],
+    list_printer_activity: () => [],
+    list_location_activity: () => [],
     ...commands,
   });
   return renderRoutes(
@@ -148,5 +150,73 @@ describe("Printers and storage", () => {
     expect(within(panel).getByText("2-8 C")).toBeTruthy();
     await user.type(screen.getByRole("searchbox", { name: "Find locations" }), "zzz");
     expect(await screen.findByText("No locations match 'zzz'")).toBeTruthy();
+  });
+
+  it("shows a printer's last print, today's failures and recent jobs, and sends a test label (#5020)", async () => {
+    const sendTest = vi.fn(() => ({ outcome: "handed_off", errorCode: null }));
+    const { user } = renderPage(["manage_configuration"], {
+      list_printer_activity: () => [
+        { printerId: PRINTER.printerId, lastPrintAt: "2026-10-12T09:30:00Z", failedToday: 2 },
+      ],
+      list_printer_jobs: () => [
+        {
+          jobId: "00000000-0000-7000-8000-000000000e01",
+          containerId: "00000000-0000-7000-8000-000000000e02",
+          printerId: PRINTER.printerId,
+          kind: "print",
+          requestedAt: "2026-10-12T09:30:00Z",
+          outcome: "failed",
+          errorCode: "connection_refused",
+          printerCode: "bench",
+          printerName: "Synthetic bench printer",
+          reason: null,
+          requestedBy: "00000000-0000-7000-8000-000000000e03",
+        },
+      ],
+      print_test_label: sendTest,
+    });
+    expect(await screen.findByRole("columnheader", { name: /Last print/ })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /Failed today/ })).toBeTruthy();
+    const failed = (await screen.findAllByText("2")).find((node) => node.closest("[data-tone]"));
+    expect(failed?.closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
+    await openRow(user, "bench");
+    expect(await screen.findByText(/Failed \(connection_refused\)/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Print test label" }));
+    expect(sendTest).toHaveBeenCalledWith({ input: { printerId: PRINTER.printerId } });
+    expect(await screen.findByText("Test label sent to bench")).toBeTruthy();
+  });
+
+  it("shows a location's containers and open excursions, and lists them in its panel (#5020)", async () => {
+    const { user } = renderPage(
+      ["accession"],
+      {
+        list_location_activity: () => [
+          { locationId: FRIDGE.locationId, containersHere: 3, openExcursions: 1 },
+        ],
+        list_location_containers: () => [
+          {
+            containerId: "00000000-0000-7000-8000-000000000f01",
+            labelCode: "C00000007",
+            accessionNumber: "A26000007",
+            movedAt: "2026-10-12T09:30:00Z",
+          },
+        ],
+        list_location_excursions: () => [
+          {
+            excursionId: "00000000-0000-7000-8000-000000000f02",
+            observedFrom: "2026-10-12T07:00:00Z",
+            observedTo: null,
+            description: "Synthetic temperature alarm",
+          },
+        ],
+      },
+      "/setup/material?tab=locations",
+    );
+    expect(await screen.findByRole("columnheader", { name: /Containers here/ })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /Open excursions/ })).toBeTruthy();
+    await openRow(user, "fridge-1");
+    expect(await screen.findByText(/C00000007 · A26000007/)).toBeTruthy();
+    expect(screen.getByText(/Synthetic temperature alarm/)).toBeTruthy();
+    expect(screen.getByText("Showing the 1 most recently moved of 3.")).toBeTruthy();
   });
 });

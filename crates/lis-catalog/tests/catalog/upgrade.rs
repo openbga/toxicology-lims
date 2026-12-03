@@ -189,6 +189,10 @@ fn an_installed_catalog_keeps_every_version_and_guard_through_the_rebuild() {
         .unwrap()
         .execute_batch(MIGRATIONS[7].sql)
         .unwrap();
+    Connection::open(&file)
+        .unwrap()
+        .execute_batch(MIGRATIONS[8].sql)
+        .unwrap();
     let c = Catalog::on(t);
     // Today's seed commands write optional report fields. Temporarily expose
     // those columns while seeding, then restore the exact v4 schema before
@@ -208,6 +212,12 @@ fn an_installed_catalog_keeps_every_version_and_guard_through_the_rebuild() {
          ALTER TABLE cat_analytes DROP COLUMN active;
          ALTER TABLE cat_analytes DROP COLUMN revision;
          CREATE TRIGGER cat_analytes_no_update BEFORE UPDATE ON cat_analytes
+         BEGIN SELECT RAISE(ABORT, 'catalog reference data is immutable'); END;
+         DROP TRIGGER cat_specimen_types_versioned;
+         DROP TABLE cat_specimen_type_history;
+         ALTER TABLE cat_specimen_types DROP COLUMN active;
+         ALTER TABLE cat_specimen_types DROP COLUMN revision;
+         CREATE TRIGGER cat_specimen_types_no_update BEFORE UPDATE ON cat_specimen_types
          BEGIN SELECT RAISE(ABORT, 'catalog reference data is immutable'); END;",
         )
         .unwrap();

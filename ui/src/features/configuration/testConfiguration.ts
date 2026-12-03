@@ -31,6 +31,10 @@ export const URINE: SpecimenTypeView = {
   name: "Urine",
   versionInEffect: null,
   draftVersion: null,
+  active: true,
+  revision: 1,
+  methodsUsing: 0,
+  testsUsing: 0,
 };
 
 export const ANALYTES: AnalyteView[] = [

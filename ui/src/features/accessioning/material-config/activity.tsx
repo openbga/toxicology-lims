@@ -63,7 +63,7 @@ export function LastPrint({ activity }: { activity: PrinterActivity | undefined 
 export function FailedToday({ activity }: { activity: PrinterActivity | undefined }) {
   if (!activity) return null;
   return activity.failedToday > 0 ? (
-    <StatusBadge tone="warning">{activity.failedToday}</StatusBadge>
+    <StatusBadge tone="warning">{String(activity.failedToday)}</StatusBadge>
   ) : (
     "0"
   );
@@ -111,7 +111,7 @@ export function locationActivityColumns(
         if (open === undefined) return null;
         return open > 0 ? (
           <Link to={EXCURSIONS_PATH}>
-            <StatusBadge tone="warning">{open}</StatusBadge>
+            <StatusBadge tone="warning">{String(open)}</StatusBadge>
           </Link>
         ) : (
           "0"

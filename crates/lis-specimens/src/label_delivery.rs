@@ -93,7 +93,7 @@ impl From<&LabelDelivery> for TestLabelResult {
 /// A synthetic label for `printer`: no container, no patient, only the words TEST. It is
 /// never stored as a label job.
 #[must_use]
-pub fn test_label_request(printer: LabelPrinterView) -> LabelRequest {
+pub(crate) fn test_label_request(printer: LabelPrinterView) -> LabelRequest {
     LabelRequest {
         job_id: LabelJobId::generate(),
         template: LabelTemplateRef {
