@@ -1,12 +1,13 @@
-/* Set apart from the facts above it; the button keeps its own width. */
+/* Set apart from the facts above it; the button keeps its own width and the table, which
+   QueryContent wraps in a box-less element, fills the panel's width. */
 .history {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
 
-.history > :not(button) {
-  align-self: stretch;
+.history > button {
+  align-self: flex-start;
 }

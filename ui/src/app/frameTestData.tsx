@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { TEST_SESSION } from "@/features/auth/testSession";
 import { hostHealth } from "@/features/operations/testData";
 import type { SessionInfo } from "@/generated/SessionInfo";
@@ -56,6 +57,7 @@ export function renderApp(
   path: string,
   capabilities: readonly string[],
   commands: Record<string, (args: unknown) => unknown> = {},
+  { strict = false }: { strict?: boolean } = {},
 ) {
   const session: SessionInfo = { ...TEST_SESSION, capabilities: [...capabilities] };
   mockCommands({
@@ -63,6 +65,7 @@ export function renderApp(
     list_listener_status: () => [],
     get_listener_restart: () => null,
     list_work_queues: () => [],
+    get_worklist_overview: () => ({ methods: [], waiting: 0 }),
     get_host_health: () => hostHealth(),
     get_recovery_reconciliation: () => null,
     get_laboratory_profile: () => LAB_PROFILE,
@@ -70,14 +73,16 @@ export function renderApp(
     ...commands,
   });
   let shown: TabRouter | null = null;
-  const result = renderWithProviders(
+  const frame = (
     <SessionRoot
       initialPath={path}
       onActiveRouter={(router) => {
         shown = router;
       }}
-    />,
+    />
   );
+  // The development build runs every effect twice, as `<StrictMode>` does.
+  const result = renderWithProviders(strict ? <StrictMode>{frame}</StrictMode> : frame);
   // Stands for the shown tab's router before the tab exists, and follows tab changes.
   const router = new Proxy({} as TabRouter, {
     get: (_target, property) => {

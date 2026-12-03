@@ -6,7 +6,6 @@ use super::{
     specimens, unsaved_forms, updates, users, window_theme, work_queues,
 };
 use tauri::{Runtime, ipc::Invoke};
-
 /// The single list of app commands registered with the window.
 #[expect(clippy::too_many_lines, reason = "one Tauri handler list (NFR-31)")]
 pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static {
@@ -230,6 +229,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         analytical::create_prep_batch,
         analytical::record_prep_step,
         analytical::list_worklist,
+        analytical::get_worklist_overview,
         analytical::create_run,
         analytical::get_run,
         analytical::list_runs,

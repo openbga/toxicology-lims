@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
-import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
+import { createMemoryRouter, parsePath, RouterProvider, useLocation } from "react-router";
 import { AriaRouter } from "@/lib/AriaRouter";
 import { renderWithProviders } from "./render";
 
 /**
  * Renders `routes` at `path` with the app's providers, react-aria links wired to the router
  * as in the app. Every other path renders its own address, so a test can check where a
- * screen navigated to.
+ * screen navigated to. `state` is the navigation state the first entry carries.
  */
-export function renderRoutes(routes: { path: string; element: ReactNode }[], path: string) {
+export function renderRoutes(
+  routes: { path: string; element: ReactNode }[],
+  path: string,
+  state?: unknown,
+) {
   const router = createMemoryRouter(
     [{ element: <AriaRouter />, children: [...routes, { path: "*", element: <LocationProbe /> }] }],
-    { initialEntries: [path] },
+    { initialEntries: [{ ...parsePath(path), state }] },
   );
   return { ...renderWithProviders(<RouterProvider router={router} />), router };
 }

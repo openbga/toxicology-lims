@@ -29,7 +29,7 @@ use lis_analytical::{
     AddPatientPositionInput, AddQcPositionInput, AnalyticalError, ApproveSourceInput,
     CloseRunInput, CreateRunInput, FailExecutionInput, InstrumentReadinessView, LotView,
     RegisterLotInput, RegisterSourceInput, RunDetail, RunId, SourceRegistrationView,
-    WithdrawLotInput, WorklistEntry, actions,
+    WithdrawLotInput, WorklistEntry, WorklistOverview, actions,
 };
 use lis_audit::AuditDetail;
 use lis_catalog::MethodVersionId;
@@ -74,6 +74,13 @@ pub(crate) const WITHDRAW_LOT: CommandSpec =
 pub(crate) const LIST_WORKLIST: CommandSpec = spec(
     "list_worklist",
     "analytical.list_worklist",
+    PERFORM_ANALYSIS,
+);
+// Counts and a time only, no container labels, so it is not an audited read; the navigation
+// asks again every minute.
+pub(crate) const GET_WORKLIST_OVERVIEW: CommandSpec = spec(
+    "get_worklist_overview",
+    "analytical.get_worklist_overview",
     PERFORM_ANALYSIS,
 );
 pub(crate) const CREATE_RUN: CommandSpec =
@@ -260,6 +267,15 @@ impl Engine {
                 },
             )
             .await
+        })
+        .await
+    }
+
+    /// `get_worklist_overview`: each method's versions open for work, waiting containers and
+    /// oldest receipt, with the method of the newest run marked.
+    pub async fn get_worklist_overview(&self) -> Result<WorklistOverview, CommandError> {
+        self.run(&GET_WORKLIST_OVERVIEW, |call| async move {
+            self.read(&call, lis_analytical::worklist_overview).await
         })
         .await
     }

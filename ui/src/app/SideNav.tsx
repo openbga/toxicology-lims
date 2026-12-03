@@ -1,14 +1,27 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
+import { GET_WORKLIST_OVERVIEW } from "@/features/analytics/contract";
 import { LIST_WORK_QUEUES, type WorkQueueSummary } from "@/features/workqueues/contract";
+import type { WorklistOverview } from "@/generated/WorklistOverview";
 import { useCommandQuery } from "@/lib/commands";
 import { NavGroup } from "./NavGroup";
 import { NavItem, type QueueCount } from "./NavItem";
-import { ALL_QUEUES, type NavSection, navigation, type Screen } from "./navigation";
+import {
+  ALL_QUEUES,
+  type NavSection,
+  navigation,
+  type Screen,
+  WORKLIST_WAITING,
+} from "./navigation";
 import styles from "./SideNav.module.css";
 
 /** How often the queue counts are asked for again; the count is a cheap, unaudited read. */
 const COUNT_POLL_MS = 60_000;
+/**
+ * The waiting containers are counted by checking every method's worklist, which costs more than
+ * a queue count, so the navigation asks less often; the Worklist page itself asks every minute.
+ */
+const WORKLIST_COUNT_POLL_MS = 300_000;
 
 type OpenSections = Record<string, boolean>;
 
@@ -39,7 +52,9 @@ export function useNavState(capabilities: readonly string[]) {
 export function SideNav({ nav, collapsed }: { nav: NavState; collapsed: boolean }) {
   const { pathname } = useLocation();
   const { sections, current, active, open, toggle } = nav;
-  const count = useQueueCounts();
+  const count = useQueueCounts(
+    sections.some((section) => section.screens.some((item) => item.queue === WORKLIST_WAITING)),
+  );
   const items = (screens: readonly Screen[], onNavigate?: () => void) =>
     screens.map((screen) => (
       <NavItem
@@ -134,18 +149,36 @@ function useOpenSections(active: NavSection | undefined) {
   return [isOpen, toggle, () => setPrefs({})] as const;
 }
 
-/** Counts only from `list_work_queues`; none while it is loading or failed, never a guess. */
-function useQueueCounts(): (queue: string | string[]) => QueueCount | null {
+type Counted = Pick<WorkQueueSummary, "queue" | "count" | "countCapped">;
+
+/**
+ * Counts only from the engine: `list_work_queues`, and for Bench › Worklist the waiting
+ * containers of `get_worklist_overview`, which only people who can open it ask for. None while
+ * loading or failed, never a guess. The waiting containers join a work area's total but not the
+ * Work queues total, which counts only the queues that page lists.
+ */
+function useQueueCounts(worklistVisible: boolean): (queue: string | string[]) => QueueCount | null {
   const queues = useCommandQuery<WorkQueueSummary[]>(LIST_WORK_QUEUES, undefined, {
     refetchInterval: COUNT_POLL_MS,
   });
+  const worklist = useCommandQuery<WorklistOverview>(GET_WORKLIST_OVERVIEW, undefined, {
+    refetchInterval: WORKLIST_COUNT_POLL_MS,
+    enabled: worklistVisible,
+  });
+  const waiting = worklist.data?.waiting;
   return (queue) => {
-    if (queues.isError) return null;
-    const counted = (queues.data ?? []).filter(
-      (summary) =>
-        queue === ALL_QUEUES ||
-        (Array.isArray(queue) ? queue.includes(summary.queue) : summary.queue === queue),
-    );
+    const wanted = (code: string) =>
+      queue === ALL_QUEUES
+        ? code !== WORKLIST_WAITING
+        : Array.isArray(queue)
+          ? queue.includes(code)
+          : code === queue;
+    const counted: Counted[] = queues.isError
+      ? []
+      : (queues.data ?? []).filter((summary) => wanted(summary.queue));
+    if (waiting !== undefined && wanted(WORKLIST_WAITING)) {
+      counted.push({ queue: WORKLIST_WAITING, count: waiting, countCapped: false });
+    }
     const total = counted.reduce((sum, summary) => sum + (summary.count ?? 0), 0);
     if (counted.some((summary) => summary.count === null)) {
       return {

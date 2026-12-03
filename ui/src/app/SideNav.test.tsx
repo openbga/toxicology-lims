@@ -324,6 +324,38 @@ describe("Side navigation", () => {
     expect(screen.getByRole("link", { name: "Result review" })).toBeTruthy();
   });
 
+  // Ticket #4962: Bench › Worklist shows the containers waiting for a run, over all methods.
+  it("shows the containers waiting for a run beside Bench › Worklist and in the Bench total", async () => {
+    const method = {
+      methodId: "00000000-0000-7000-8000-000000000c01",
+      code: "SYN-IA",
+      name: "Synthetic immunoassay",
+      versions: [
+        {
+          methodVersionId: "00000000-0000-7000-8000-000000000d01",
+          version: 1,
+          current: true,
+          waiting: 2,
+        },
+      ],
+      waiting: 2,
+      oldestReceivedAt: "2026-10-12T09:30:00Z",
+      lastUsed: false,
+    };
+    const { user } = renderApp("/", ["perform_analysis"], {
+      // One container waits for both methods, so three method counts make two containers.
+      get_worklist_overview: () => ({
+        methods: [method, { ...method, methodId: "m2", waiting: 1 }],
+        waiting: 2,
+      }),
+    });
+    const bench = await screen.findByRole("button", { name: "Bench, 2 waiting" });
+    await user.click(bench);
+    expect(screen.getByRole("link", { name: "Worklist, 2 waiting" })).toBeTruthy();
+    // The Work queues total counts only the queues that page lists.
+    expect(screen.queryByRole("link", { name: /^Work queues, / })).toBeNull();
+  });
+
   // Ticket #4462: a closed area totals its entries' counts; open, each entry shows its own.
   it("shows a closed work area's total, and each entry's count once opened", async () => {
     const { user } = renderApp("/", ["enter_orders", "review_results"], {

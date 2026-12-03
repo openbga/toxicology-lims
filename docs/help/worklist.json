@@ -1,28 +1,29 @@
 {
   "id": "worklist",
   "title": "Worklist",
-  "summary": "Find accepted containers waiting for an approved method version.",
-  "reviewedOn": "2026-11-09",
+  "summary": "See which methods have accepted containers waiting, open one method's worklist and start a run.",
+  "reviewedOn": "2026-12-03",
   "routes": ["/bench/worklist"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Choose a method, then an approved version. The table lists waiting containers with their label codes, accession numbers, specimen types, tests and receipt times. Refresh the list when you need to include newly received material.",
-        "Create run opens the run setup for the selected method version. The preparation-batch section records preparation work associated with that version. The created run is where you add actual positions."
+        "The page opens on an overview with one card per method. Each card shows the method name, the version in effect, how many accepted containers are waiting and when the oldest one was received. Open worklist lists that method's containers; Create run starts a run for its version in effect right away. A method with nothing waiting stays on the page, dimmed, with 0 and Nothing to run, and has no buttons. The method used for the newest run is marked Last used. When the laboratory has only one method the page opens directly on its worklist.",
+        "In a method's worklist, All methods above the list goes back to the overview. The table lists waiting containers with their label codes, accession numbers, specimen types, tests and receipt times. Refresh the list when you need to include newly received material. Create run opens the run setup for the method's version in effect. The preparation-batch section under the list records preparation work associated with that version. The created run is where you add actual positions.",
+        "Bench › Worklist in the navigation shows the number of distinct containers waiting across all methods (a container waiting for two methods counts once), and Bench shows it while closed. The count is read again every five minutes, and every minute while this page is open."
       ]
     },
     {
       "title": "Good practice",
       "paragraphs": [
-        "Confirm the selected method version before preparing a run. A worklist is specific to that version; an empty list for one version does not establish that the whole bench has no work.",
+        "Confirm the version shown before preparing a run. A worklist is specific to a method; an empty list for one method does not establish that the whole bench has no work.",
         "Use the container label and accession together to distinguish samples. Check instrument readiness, approved result sources and material lots in Bench setup before creating the run. The application checks readiness again when you act."
       ]
     },
     {
       "title": "If you cannot continue",
       "paragraphs": [
-        "If no approved version is available, the method needs configuration review. If a container is absent, check its receipt acceptance, ordered work and method version. Read any creation refusal before retrying; changing an identifier to force eligibility can associate work with the wrong material."
+        "If no method appears, no method has an approved version yet; the method needs configuration review. If a container is absent, check its receipt acceptance, ordered work and method version. Read any creation refusal before retrying; changing an identifier to force eligibility can associate work with the wrong material."
       ]
     }
   ],
@@ -39,26 +40,36 @@
     "crates/lis-analytical/src/commands/mod.rs",
     "ui/src/features/analytics/runs/PrepBatchDirectory.tsx",
     "ui/src/features/analytics/runs/PrepBatchDetail.tsx",
-    "crates/lis-analytical/src/queries/preparation.rs"
+    "crates/lis-analytical/src/queries/preparation.rs",
+    "ui/src/features/analytics/runs/WorklistCards.tsx",
+    "ui/src/app/SideNav.tsx",
+    "crates/lis-analytical/src/queries/overview.rs",
+    "crates/lis-engine/src/commands/analytical.rs"
   ],
   "pages": [
     {
       "title": "Worklist",
       "routes": ["/bench/worklist"],
-      "purpose": "Find accepted material for one method version, start a run, and record a preparation batch.",
+      "purpose": "See which methods have accepted material waiting, open one method's worklist, start a run, and record a preparation batch.",
       "access": "Requires authority to perform analysis.",
       "fields": [
         {
-          "name": "Method",
-          "meaning": "Selects which analytical method’s waiting work to display.",
-          "values": "Methods configured in Laboratory setup, shown by name and code.",
-          "rules": "No initial selection. Choosing a different method clears the version and preparation-batch display."
+          "name": "Method cards (overview)",
+          "meaning": "One card per method that has an approved version, most waiting containers first.",
+          "values": "Method name; Version N in effect; the number of containers waiting; Oldest received (today, yesterday or the date and time, in the laboratory's time zone); Waiting under N approved versions when the containers wait under more than one version; Nothing to run when none wait; Last used on the method of the newest run.",
+          "rules": "Read-only. The count covers every approved version of the method and counts a container once; Open worklist lists the version in effect, so when the card says Waiting under N approved versions, choose the other version in the method's Version choice to see its containers. A method with nothing waiting is dimmed and has no buttons. Counts come from the stored receipts, orders and runs; the page asks again every minute."
         },
         {
-          "name": "Version (approved)",
-          "meaning": "Identifies the exact method definition for preparation and the run.",
-          "values": "Approved versions of the selected method.",
-          "rules": "Required. Current versions serve new orders; approved superseded versions remain available for accepted orders pinned to them, including repeats. Retirement and explicit safety holds remain effective."
+          "name": "Method",
+          "meaning": "Selects which analytical method's waiting work to display.",
+          "values": "Methods with an approved version, shown by name and the number waiting, such as DEMO-LCMS · 2 waiting.",
+          "rules": "Choosing another method shows its worklist and clears the version choice and the preparation-batch display. Choose All methods above the list to return to the overview."
+        },
+        {
+          "name": "Version",
+          "meaning": "Identifies the exact method definition for the worklist, preparation and the run.",
+          "values": "Appears only when the method has more than one approved version: Version N — current · K waiting for new orders, or Version N — existing orders · K waiting for an approved superseded version, with K the containers waiting under that version.",
+          "rules": "With one approved version the text Version N in effect (chosen automatically) is shown instead and there is nothing to choose. Otherwise the current version is chosen automatically and you may pick another. Retirement and explicit safety holds remain effective."
         },
         {
           "name": "Container",
@@ -165,15 +176,27 @@
       ],
       "actions": [
         {
+          "name": "Open worklist",
+          "does": "Shows that method's waiting containers.",
+          "availableWhen": "On a card of a method with containers waiting.",
+          "result": "The worklist opens with All methods › the method above it; the version in effect is chosen automatically."
+        },
+        {
+          "name": "All methods",
+          "does": "Returns to the overview of methods.",
+          "availableWhen": "In a method's worklist when the laboratory has more than one method.",
+          "result": "The cards appear again; nothing is changed."
+        },
+        {
           "name": "Refresh",
           "does": "Reloads waiting material.",
-          "availableWhen": "After selecting a method and version.",
-          "result": "Newly eligible material can appear; selection remains."
+          "availableWhen": "In a method's worklist.",
+          "result": "Newly eligible material can appear and the counts are read again; selection remains."
         },
         {
           "name": "Create run",
-          "does": "Opens run setup, then records the chosen instrument, method version and lots.",
-          "availableWhen": "Method/version selected; analysis authority and readiness checks pass.",
+          "does": "Opens run setup, then records the chosen instrument, the method's version and lots. On the overview the card's Create run uses the version in effect; in a worklist it uses the version shown.",
+          "availableWhen": "A method with containers waiting (overview) or any open worklist; analysis authority and readiness checks pass.",
           "result": "Creates an open run and opens its Positions screen. It does not place the waiting containers automatically."
         },
         {
@@ -220,19 +243,19 @@
         }
       ],
       "restrictions": [
-        "The waiting list excludes material that does not satisfy the method, receipt and ordered-work rules. An empty list says nothing about other versions.",
+        "The waiting list excludes material that does not satisfy the method, receipt and ordered-work rules. An empty list says nothing about other methods.",
         "Saved batches can be reopened after navigation or restart. Completed batches cannot be reopened for editing; use them when adding a patient position or repeat under the same method version.",
         "This screen records preparation evidence; it does not calculate stability or decide QC acceptance."
       ],
       "workflow": [
-        "Select Method and Version (approved). Compare Container, Accession, Specimen type and Tests with the material at the bench.",
+        "Open Worklist and choose a method from its card (or the Method choice). Compare Container, Accession, Specimen type and Tests with the material at the bench; pick another Version only if the method offers one.",
         "If recording preparation, start the batch, record each actual step, and complete it when finished. After interruption, reopen the saved batch from the directory and inspect existing steps before adding more.",
         "Choose Create run, select the actual instrument and lots, then add positions on the resulting run screen."
       ],
       "troubleshooting": [
         {
-          "problem": "No approved version or no containers appear.",
-          "recovery": "Check the method’s current approval, receipt acceptance and ordered work. Refresh after the responsible record is corrected."
+          "problem": "No method card, or no containers appear.",
+          "recovery": "Check the method's current approval, receipt acceptance and ordered work. Refresh after the responsible record is corrected."
         },
         {
           "problem": "A lot or instrument blocks creation.",

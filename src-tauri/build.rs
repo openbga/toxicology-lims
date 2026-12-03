@@ -224,6 +224,7 @@ const APP_COMMANDS: &[&str] = &[
     "create_prep_batch",
     "record_prep_step",
     "list_worklist",
+    "get_worklist_overview",
     "create_run",
     "get_run",
     "list_runs",
