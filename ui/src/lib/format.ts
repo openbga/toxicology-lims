@@ -256,6 +256,33 @@ export function labDayStart(day: string, timeZone: string | null, days = 0): str
   return new Date(start).toISOString().replace(/\.(\d{3})Z$/, ".$1000000Z");
 }
 
+/**
+ * The text `YYYY-MM-DDTHH:MM:00±HH:MM` for the wall clock `day` (`YYYY-MM-DD`) and `time`
+ * (`HH:MM`) in `timeZone` (UTC without one), with that zone's offset at that moment; `null` for
+ * a day or time that is not real.
+ */
+export function wallClockWithOffset(
+  day: string,
+  time: string,
+  timeZone: string | null,
+): string | null {
+  const start = labDayStart(day, timeZone);
+  const match = /^(\d{2}):(\d{2})$/.exec(time);
+  if (start === null || !match || Number(match[1]) > 23 || Number(match[2]) > 59) return null;
+  const midnight = Date.parse(start.replace(/\.(\d{3})\d*Z$/, ".$1Z"));
+  const at = new Date(midnight + (Number(match[1]) * 60 + Number(match[2])) * 60_000);
+  let minutes = 0;
+  try {
+    minutes = timeZone === null ? 0 : Math.round(zoneOffset(at, timeZone) / 60_000);
+  } catch {
+    minutes = 0;
+  }
+  const absolute = Math.abs(minutes);
+  const hours = String(Math.floor(absolute / 60)).padStart(2, "0");
+  const rest = String(absolute % 60).padStart(2, "0");
+  return `${day}T${time}:00${minutes < 0 ? "-" : "+"}${hours}:${rest}`;
+}
+
 function calendarToday(now: Date, timeZone: string | null): CalendarDate | null {
   return parseCalendarDate(calendarDayToday(now, timeZone));
 }

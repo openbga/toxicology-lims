@@ -159,4 +159,26 @@ describe("Material workflows", () => {
     expect(observedInstant("2026-10-13T23:20:00")).toBeNull();
     expect(observedInstant("2026-02-31T12:00:00Z")).toBeNull();
   });
+  it("offers a calendar and a clock for the observed start and end of an excursion", async () => {
+    mockCommands({
+      current_session: () => sessionWith(["accession"]),
+      list_excursions: () => ({ items: [], hasMore: false, snapshot: "0" }),
+      list_locations: () => [
+        {
+          locationId: "00000000-0000-7000-8000-000000000c01",
+          code: "fridge-1",
+          name: "Synthetic fridge",
+          storageCondition: "2-8 C",
+          active: true,
+          revision: 1,
+        },
+      ],
+    });
+    const { user } = renderRoutes([{ path: "/", element: <StorageExcursionsPage /> }], "/");
+    await user.click(await screen.findByRole("button", { name: "Record excursion" }));
+    for (const field of ["observed start", "observed end"]) {
+      expect(await screen.findByRole("button", { name: `Choose the ${field} date` })).toBeTruthy();
+      expect(screen.getByRole("button", { name: `Choose the ${field} time` })).toBeTruthy();
+    }
+  });
 });

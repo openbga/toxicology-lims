@@ -1,6 +1,10 @@
+import { useContext } from "react";
 import { Controller, useFormContext } from "react-hook-form";
+import { DatePickerButton, TimePickerButton } from "@/components/FieldPicker";
 import { TextField } from "@/components/TextField";
 import { textFieldProps } from "@/lib/form";
+import { calendarDayToday, LabTimeZoneContext, wallClockWithOffset } from "@/lib/format";
+import styles from "./ObservedTimeInput.module.css";
 /** Preserve fractional precision while converting an explicitly supplied offset to UTC. */
 export function observedInstant(value: string): string | null {
   const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/.exec(
@@ -23,7 +27,15 @@ export function ObservedTimeInput({
   label: string;
   required?: boolean;
 }) {
-  const { control } = useFormContext();
+  const { control, setValue } = useFormContext();
+  const zone = useContext(LabTimeZoneContext);
+  const today = calendarDayToday(new Date(), zone);
+  /** The day and `HH:MM` already in the field, if it holds a date and time. */
+  const parts = (value: string) => /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(value.trim());
+  const fill = (day: string, time: string) => {
+    const text = wallClockWithOffset(day, time, zone);
+    if (text) setValue(name, text, { shouldDirty: true, shouldValidate: true });
+  };
   return (
     <Controller
       name={name}
@@ -41,6 +53,21 @@ export function ObservedTimeInput({
           isRequired={required}
           description="As observed, with timezone: YYYY-MM-DDTHH:MM:SS-04:00 or UTC ending Z. No time is assumed."
           autoComplete="off"
+          adornment={
+            <span className={styles.pickers}>
+              <DatePickerButton
+                label={`Choose the ${label.toLowerCase()} date`}
+                today={today}
+                onPick={(day) => fill(day, parts(controller.field.value)?.[2] ?? "00:00")}
+              />
+              <TimePickerButton
+                label={`Choose the ${label.toLowerCase()} time`}
+                title={label}
+                value={parts(controller.field.value)?.[2] ?? ""}
+                onPick={(time) => fill(parts(controller.field.value)?.[1] ?? today, time)}
+              />
+            </span>
+          }
         />
       )}
     />
