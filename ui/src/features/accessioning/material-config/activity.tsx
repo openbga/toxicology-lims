@@ -16,6 +16,7 @@ import type { StoredContainer } from "@/generated/StoredContainer";
 import type { TestLabelResult } from "@/generated/TestLabelResult";
 import { useCommandMutation, useCommandQuery } from "@/lib/commands";
 import { calendarDayToday, LabTimeZoneContext, labDayStart } from "@/lib/format";
+import styles from "./activity.module.css";
 import { EXCURSIONS_PATH } from "./setupParts";
 
 /** How often the activity counts are asked for again. */
@@ -121,14 +122,24 @@ export function locationActivityColumns(
 
 const JOB_KINDS: Record<string, string> = { print: "Print", reprint: "Reprint" };
 
+/** A job's outcome as a badge: failed is red, handed off is green, no outcome yet is gray. */
+function JobOutcome({ job }: { job: LabelJobView }) {
+  if (job.outcome === null) return <StatusBadge tone="neutral">Waiting</StatusBadge>;
+  return job.outcome === "handed_off" ? (
+    <StatusBadge tone="success">Handed off</StatusBadge>
+  ) : (
+    <StatusBadge tone="danger">Failed</StatusBadge>
+  );
+}
+
 /** The printer's newest label jobs, with their outcomes. */
 export function RecentLabelJobs({ printerId }: { printerId: string }) {
   const jobs = useCommandQuery<LabelJobView[]>("list_printer_jobs", {
     input: { printerId, limit: PANEL_ROWS },
   });
   return (
-    <section aria-label="Recent label jobs">
-      <h3>Recent label jobs</h3>
+    <section aria-label="Recent label jobs" className={styles.jobs}>
+      <h3 className={styles.jobsHeading}>Recent label jobs</h3>
       <QueryContent
         query={jobs}
         what="label jobs"
@@ -139,18 +150,21 @@ export function RecentLabelJobs({ printerId }: { printerId: string }) {
         }}
       >
         {(rows) => (
-          <ul>
-            {rows.map((job) => (
-              <li key={job.jobId}>
-                <Timestamp value={job.requestedAt} short /> · {JOB_KINDS[job.kind] ?? job.kind} ·{" "}
-                {job.outcome === null
-                  ? "Waiting"
-                  : job.outcome === "handed_off"
-                    ? "Handed off"
-                    : `Failed (${job.errorCode ?? "error"})`}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className={styles.jobList}>
+              {rows.map((job) => (
+                <li key={job.jobId} className={styles.job}>
+                  <JobOutcome job={job} />
+                  <span>
+                    {JOB_KINDS[job.kind] ?? job.kind}
+                    {job.errorCode && <span className={styles.jobCode}> · {job.errorCode}</span>}
+                  </span>
+                  <Timestamp value={job.requestedAt} short />
+                </li>
+              ))}
+            </ul>
+            <p className={styles.jobsNote}>A handed-off job does not prove a label printed.</p>
+          </>
         )}
       </QueryContent>
     </section>

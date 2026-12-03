@@ -180,7 +180,9 @@ describe("Printers and storage", () => {
     const failed = (await screen.findAllByText("2")).find((node) => node.closest("[data-tone]"));
     expect(failed?.closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
     await openRow(user, "bench");
-    expect(await screen.findByText(/Failed \(connection_refused\)/)).toBeTruthy();
+    expect(await screen.findByText("Failed")).toBeTruthy();
+    expect(screen.getByText(/connection_refused/)).toBeTruthy();
+    expect(screen.getByText("A handed-off job does not prove a label printed.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Print test label" }));
     expect(sendTest).toHaveBeenCalledWith({ input: { printerId: PRINTER.printerId } });
     expect(await screen.findByText("Test label sent to bench")).toBeTruthy();
