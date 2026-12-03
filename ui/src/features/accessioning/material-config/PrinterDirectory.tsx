@@ -32,17 +32,19 @@ import {
 const destination = (row: LabelPrinterView) =>
   row.transport === "tcp" ? `${row.ipAddress}:${row.port}` : `CUPS ${row.queue}`;
 
-const COLUMNS: readonly DataGridColumn<LabelPrinterView>[] = [
+/** Code, name and destination; the activity columns follow, then Availability. */
+const LEADING_COLUMNS: readonly DataGridColumn<LabelPrinterView>[] = [
   ...codedColumns<LabelPrinterView>(),
   { id: "destination", header: "Destination", cell: destination, sortValue: destination },
-  {
-    id: "state",
-    header: "Availability",
-    cell: (row) => <AvailabilityBadge active={row.active} />,
-    sortValue: availabilityText,
-    width: 140,
-  },
 ];
+
+const AVAILABILITY: DataGridColumn<LabelPrinterView> = {
+  id: "state",
+  header: "Availability",
+  cell: (row) => <AvailabilityBadge active={row.active} />,
+  sortValue: availabilityText,
+  width: 140,
+};
 
 const FIND_FIELDS = (row: LabelPrinterView) => [row.code, row.name, row.ipAddress, row.queue];
 const byPrinter = (row: LabelPrinterView) => row.printerId;
@@ -51,7 +53,10 @@ const byPrinter = (row: LabelPrinterView) => row.printerId;
 export function PrinterDirectory({ links }: { links: React.ReactNode }) {
   const printers = useCommandQuery<LabelPrinterView[]>("list_printers");
   const activity = usePrinterActivity();
-  const columns = useMemo(() => [...COLUMNS, ...activityColumns(activity)], [activity]);
+  const columns = useMemo(
+    () => [...LEADING_COLUMNS, ...activityColumns(activity), AVAILABILITY],
+    [activity],
+  );
   const record = useOpenRecord();
   const filters = useRetiredFilter<LabelPrinterView>("printers");
   const canEdit = useHasCapability("manage_configuration");

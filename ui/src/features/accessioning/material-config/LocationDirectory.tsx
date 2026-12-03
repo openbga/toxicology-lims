@@ -25,17 +25,19 @@ import {
 
 const condition = (row: StorageLocationView) => row.storageCondition ?? "Not recorded";
 
-const COLUMNS: readonly DataGridColumn<StorageLocationView>[] = [
+/** Code, name and storage condition; the activity columns follow, then Availability. */
+const LEADING_COLUMNS: readonly DataGridColumn<StorageLocationView>[] = [
   ...codedColumns<StorageLocationView>(),
   { id: "condition", header: "Storage condition", cell: condition, sortValue: condition },
-  {
-    id: "state",
-    header: "Availability",
-    cell: (row) => <AvailabilityBadge active={row.active} />,
-    sortValue: availabilityText,
-    width: 140,
-  },
 ];
+
+const AVAILABILITY: DataGridColumn<StorageLocationView> = {
+  id: "state",
+  header: "Availability",
+  cell: (row) => <AvailabilityBadge active={row.active} />,
+  sortValue: availabilityText,
+  width: 140,
+};
 
 const FIND_FIELDS = (row: StorageLocationView) => [row.code, row.name, row.storageCondition];
 const byLocation = (row: StorageLocationView) => row.locationId;
@@ -44,7 +46,10 @@ const byLocation = (row: StorageLocationView) => row.locationId;
 export function LocationDirectory({ links }: { links: React.ReactNode }) {
   const locations = useCommandQuery<StorageLocationView[]>("list_locations");
   const activity = useLocationActivity();
-  const columns = useMemo(() => [...COLUMNS, ...locationActivityColumns(activity)], [activity]);
+  const columns = useMemo(
+    () => [...LEADING_COLUMNS, ...locationActivityColumns(activity), AVAILABILITY],
+    [activity],
+  );
   const record = useOpenRecord();
   const navigate = useNavigate();
   const filters = useRetiredFilter<StorageLocationView>("locations");
