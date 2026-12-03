@@ -122,6 +122,7 @@ async fn run_call(engine: &Engine, name: &str) -> Option<Result<(), CommandError
             })
             .await
             .map(drop),
+        "get_worklist_overview" => engine.get_worklist_overview().await.map(drop),
         "create_run" => engine
             .create_run(CreateRunInput {
                 instrument_id: InstrumentId::generate(),
@@ -460,6 +461,8 @@ async fn analytical_work_runs_through_the_engine_with_separate_roles() {
     })
     .await
     .unwrap();
+    let overview = e.get_worklist_overview().await.unwrap();
+    assert!(overview.methods.iter().any(|m| m.last_used));
 
     staff.quality(&t).await;
     e.open_deviation(OpenDeviationInput {
@@ -505,7 +508,12 @@ async fn analytical_work_runs_through_the_engine_with_separate_roles() {
     ] {
         assert!(clinical.iter().any(|a| a == action), "{action}");
     }
-    // Reads and responses that disclose sample labels leave an access event.
+    assert_access_events(&t);
+    t.engine.shutdown().await;
+}
+
+/// Reads and responses that disclose sample labels leave an access event.
+fn assert_access_events(t: &TestEngine) {
     let access: Vec<String> = t.events("access").into_iter().map(|e| e.0).collect();
     for action in [
         "analytical.create_run",
@@ -516,7 +524,6 @@ async fn analytical_work_runs_through_the_engine_with_separate_roles() {
     ] {
         assert!(access.iter().any(|a| a == action), "{action}");
     }
-    t.engine.shutdown().await;
 }
 
 /// People show by their current account name, never only by user ID.

@@ -6,6 +6,7 @@
 
 pub(crate) mod lot_history;
 pub(crate) mod lot_list;
+pub(crate) mod overview;
 pub(crate) mod preparation;
 pub(crate) mod qc;
 pub(crate) mod queues;
@@ -209,11 +210,22 @@ pub fn list_worklist(
     conn: &Connection,
     method_version_id: MethodVersionId,
 ) -> Result<Vec<WorklistEntry>, AnalyticalError> {
+    waiting_containers(conn, method_version_id, worklist_entry)
+}
+
+/// The waiting containers of a method version, each shaped by `shape` from the container, its
+/// received specimen, the method's specimen type and the components still pending. The list and the overview's counts share
+/// this one rule, so a count always matches the list it counts.
+pub(super) fn waiting_containers<T>(
+    conn: &Connection,
+    method_version_id: MethodVersionId,
+    mut shape: impl FnMut(ContainerRef, &AccessionSpecimenView, &str, &[ServedComponent]) -> T,
+) -> Result<Vec<T>, AnalyticalError> {
     let method = lis_catalog::get_method_version(conn, method_version_id)?;
     let mut cache = CatalogCache::default();
     let mut accessions: BTreeMap<AccessionId, (AccessionDetail, Vec<ServedComponent>)> =
         BTreeMap::new();
-    let mut entries = Vec::new();
+    let mut waiting = Vec::new();
     for container in
         published::candidate_containers(conn, &method.specimen_type_code, method_version_id)?
     {
@@ -236,15 +248,10 @@ pub fn list_worklist(
             .iter()
             .find(|specimen| specimen.specimen_id == container.specimen_id);
         if let (Some(specimen), false) = (received, pending.is_empty()) {
-            entries.push(worklist_entry(
-                container,
-                specimen,
-                &method.specimen_type_code,
-                pending,
-            ));
+            waiting.push(shape(container, specimen, &method.specimen_type_code, pending));
         }
     }
-    Ok(entries)
+    Ok(waiting)
 }
 
 fn worklist_entry(

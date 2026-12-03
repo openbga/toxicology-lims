@@ -56,8 +56,20 @@ function renderPage(commands: Record<string, (args: unknown) => unknown>, batchI
   );
   mockCommands({
     current_session: () => sessionWith(["perform_analysis"]),
-    list_methods: () => [],
-    list_method_versions: () => [],
+    get_worklist_overview: () => ({
+      methods: [
+        {
+          methodId: "method-1",
+          code: "SYN-IA",
+          name: "Synthetic immunoassay",
+          versions: [{ methodVersionId: METHOD_VERSION_ID, version: 1, current: true, waiting: 0 }],
+          waiting: 0,
+          oldestReceivedAt: null,
+          lastUsed: false,
+        },
+      ],
+      waiting: 0,
+    }),
     list_worklist: () => [],
     list_lots: () => [REAGENT_LOT],
     list_prep_batches: () => (saved ? [{ ...saved, stepCount: saved.steps.length }] : []),

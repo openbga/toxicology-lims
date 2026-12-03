@@ -148,6 +148,7 @@ pub use model::{
 pub use queries::lot_history::{LotHistoryInput, audit_record_changes, lot_history};
 pub use queries::lot_list::{ExpiringLot, list_lots, lots_expiring_soon};
 pub use queries::preparation::{ListPrepBatchesInput, PrepBatchSummary, list_prep_batches};
+pub use queries::overview::{WorklistMethod, WorklistOverview, WorklistVersion, worklist_overview};
 pub use queries::qc::get_run_qc;
 pub use queries::queues::{
     component_executions, get_deviation, open_deviations, qc_runs_work_queue, qc_work_queue,

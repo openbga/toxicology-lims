@@ -221,6 +221,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         analytical::create_prep_batch,
         analytical::record_prep_step,
         analytical::list_worklist,
+        analytical::get_worklist_overview,
         analytical::create_run,
         analytical::get_run,
         analytical::list_runs,

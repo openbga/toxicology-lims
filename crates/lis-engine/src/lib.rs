@@ -133,7 +133,7 @@ pub use lis_analytical::{
     DeviationView, FailExecutionInput, InstrumentReadinessView, LotView, OpenDeviationInput,
     PrepBatchView, QcAssessmentView, RecordPrepStepInput, RegisterLotInput, RegisterSourceInput,
     RunCounts, RunDetail, RunQcView, RunSummary, SetInstrumentStatusInput, SourceRegistrationView,
-    WithdrawLotInput, WorklistEntry,
+    WithdrawLotInput, WorklistEntry, WorklistMethod, WorklistOverview, WorklistVersion,
 };
 pub use lis_analytical::{
     CompletePrepBatchInput, PrepBatchState, QcConflictId, QcConflictResolution, QcConflictState,

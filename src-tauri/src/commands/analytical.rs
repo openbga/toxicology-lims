@@ -13,6 +13,7 @@ use lis_engine::{
     OpenDeviationInput, PrepBatchView, QcAssessmentView, QcConflictView, RecordPrepStepInput,
     RegisterLotInput, RegisterSourceInput, ResolveQcConflictInput, RunCounts, RunDetail, RunQcView,
     RunSummary, SetInstrumentStatusInput, SourceRegistrationView, WithdrawLotInput, WorklistEntry,
+    WorklistOverview,
 };
 use tauri::State;
 
@@ -109,6 +110,13 @@ pub(crate) async fn list_worklist(
     input: ListWorklistInput,
 ) -> Result<Vec<WorklistEntry>, CommandError> {
     engine.list_worklist(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn get_worklist_overview(
+    engine: State<'_, Engine>,
+) -> Result<WorklistOverview, CommandError> {
+    engine.get_worklist_overview().await
 }
 
 #[tauri::command]

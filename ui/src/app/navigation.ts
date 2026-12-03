@@ -36,6 +36,8 @@ export type PageLoader = () => Promise<ComponentType>;
 
 /** Shown beside an entry: every queue's count (`ALL_QUEUES`) or one queue's, by engine code. */
 export const ALL_QUEUES = "all";
+/** Bench › Worklist's count: the containers waiting for a run (`get_worklist_overview`). */
+export const WORKLIST_WAITING = "worklist_waiting";
 
 export interface Screen {
   path: string;
@@ -48,7 +50,7 @@ export interface Screen {
    * any of them and hides it from others. Omitted: every session.
    */
   capabilities?: readonly string[];
-  /** The `list_work_queues` queue whose count shows beside the entry. */
+  /** The `list_work_queues` queue, or `WORKLIST_WAITING`, whose count shows beside the entry. */
   queue?: string;
   /** Its tabs are path segments below `path`; its route takes an optional tab. */
   tabbed?: boolean;
@@ -142,6 +144,7 @@ export const navigation: readonly NavSection[] = [
         icon: ListChecks,
         page: () => import("@/features/analytics/runs/WorklistPage").then((m) => m.WorklistPage),
         capabilities: ["perform_analysis"],
+        queue: WORKLIST_WAITING,
       },
       {
         path: "/bench/runs",

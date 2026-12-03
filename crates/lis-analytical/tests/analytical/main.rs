@@ -24,6 +24,7 @@ mod qc_queue;
 mod readiness;
 mod runs;
 mod separation;
+mod worklist_overview;
 
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, TcpStream};
