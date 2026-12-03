@@ -124,9 +124,9 @@ describe("ValidityPolicyPage (REQ-SPC-008)", { timeout: WALKTHROUGH_TIMEOUT_MS }
       }),
     });
     expect(await screen.findByRole("heading", { name: "Used by" })).toBeTruthy();
-    const method = await screen.findByRole("link", { name: "SYN-M1 Synthetic method" });
+    const method = await screen.findByRole("link", { name: "SYN-M1" });
     expect(method.getAttribute("href")).toBe("/configuration/methods/m1");
-    expect(screen.getByRole("link", { name: "SYN-T1 Synthetic test" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "SYN-T1" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Correct specimen type" })).toBeTruthy();
   });
 });

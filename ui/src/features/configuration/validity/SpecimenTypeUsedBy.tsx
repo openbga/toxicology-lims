@@ -8,36 +8,33 @@ import { methodPath, orderablePath } from "../catalogColumns";
 import styles from "../configuration.module.css";
 import { SPECIMEN_TYPE_USAGE } from "../contract";
 
-function Uses({
-  title,
+/** One link per method, test or panel, by code; its name and version are the tooltip. */
+function UsedByGroup({
+  label,
   uses,
   path,
 }: {
-  title: string;
+  label: string;
   uses: SpecimenTypeUse[];
   path: (id: string) => string;
 }) {
   if (uses.length === 0) return null;
+  const byId = new Map(uses.map((use) => [use.id, use]));
   return (
-    <>
-      <h3>{title}</h3>
-      <ul className={styles.usedBy}>
-        {uses.map((use) => (
-          <li key={`${use.id}-${use.version}`}>
-            <Link to={path(use.id)}>
-              {use.code} {use.name}
-            </Link>{" "}
-            version {use.version} ({use.status === "approved" ? "in effect" : use.status})
-          </li>
-        ))}
-      </ul>
-    </>
+    <div className={styles.usedByGroup}>
+      <span className={styles.usedByLabel}>{label}</span>
+      {[...byId.values()].map((use) => (
+        <Link key={use.id} to={path(use.id)} title={`${use.name}, version ${use.version}`}>
+          {use.code}
+        </Link>
+      ))}
+    </div>
   );
 }
 
 /**
- * Where the specimen type is used: the methods, tests and panels whose version in effect or
- * draft uses it, as links to their pages.
+ * Where the specimen type is used: the methods, then the tests and panels whose version in
+ * effect or draft uses it, as links by code, on one row.
  */
 export function SpecimenTypeUsedBy({ specimenTypeId }: { specimenTypeId: string }) {
   const usage = useCommandQuery<SpecimenTypeUsage>(SPECIMEN_TYPE_USAGE, {
@@ -48,12 +45,14 @@ export function SpecimenTypeUsedBy({ specimenTypeId }: { specimenTypeId: string 
       <QueryContent query={usage} what="specimen type usage">
         {(used) =>
           used.methods.length === 0 && used.tests.length === 0 ? (
-            <p>No method, test or panel in effect or in draft uses this specimen type.</p>
+            <p className={styles.usedByLabel}>
+              No method, test or panel in effect or in draft uses this specimen type.
+            </p>
           ) : (
-            <>
-              <Uses title="Methods" uses={used.methods} path={methodPath} />
-              <Uses title="Tests and panels" uses={used.tests} path={orderablePath} />
-            </>
+            <div className={styles.usedBy}>
+              <UsedByGroup label="Methods" uses={used.methods} path={methodPath} />
+              <UsedByGroup label="Tests" uses={used.tests} path={orderablePath} />
+            </div>
           )
         }
       </QueryContent>

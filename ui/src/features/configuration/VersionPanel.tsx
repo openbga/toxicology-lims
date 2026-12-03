@@ -13,7 +13,7 @@ import styles from "./configuration.module.css";
 import { MANAGE_CONFIGURATION } from "./contract";
 import type { DraftMode } from "./DraftDialog";
 import { VersionActions, type VersionWorkflow } from "./VersionActions";
-import { VersionFacts } from "./VersionFacts";
+import { VersionFacts, VersionStatusBadge } from "./VersionFacts";
 
 /** Opens the draft dialog of one kind of version; it reports the saved draft. */
 type DraftDialogRenderer<View> = (
@@ -65,17 +65,20 @@ export function VersionPanel<Approve, Retire, View extends { status: CatalogVers
         <h2 id={headingId} className={styles.versionHeading}>
           Version {version.version}
         </h2>
-        <Toolbar>
-          {canManage && view?.status === "draft" && (
-            <Button onPress={() => setMode({ kind: "edit", draft: view })}>Edit draft</Button>
-          )}
-          {canManage && view && !draftOpen && (
-            <Button onPress={() => setMode({ kind: "new", base: view })}>
-              New draft from this version
-            </Button>
-          )}
-          <VersionActions version={version} workflow={workflow} />
-        </Toolbar>
+        <VersionStatusBadge version={version} />
+        <div className={styles.versionActions}>
+          <Toolbar>
+            {canManage && view?.status === "draft" && (
+              <Button onPress={() => setMode({ kind: "edit", draft: view })}>Edit draft</Button>
+            )}
+            {canManage && view && !draftOpen && (
+              <Button onPress={() => setMode({ kind: "new", base: view })}>
+                New draft from this version
+              </Button>
+            )}
+            <VersionActions version={version} workflow={workflow} />
+          </Toolbar>
+        </div>
       </div>
       <VersionFacts version={version} />
       {content.isPending && <LoadingState label="Loading the version's content…" rows={4} />}

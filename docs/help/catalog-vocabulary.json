@@ -300,7 +300,7 @@
         {
           "name": "Used by",
           "meaning": "The methods, tests and panels whose version in effect or draft uses this specimen type.",
-          "values": "Links to each method, test or panel with its version and state, or a note that none uses it.",
+          "values": "Methods, then Tests (tests and panels), on one row, each as a link by code; point to a link for its name and version. A note says so when none uses the specimen type.",
           "rules": "Read-only. Earlier or retired versions are not listed."
         }
       ],
