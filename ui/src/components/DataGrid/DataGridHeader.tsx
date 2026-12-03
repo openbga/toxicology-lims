@@ -17,6 +17,8 @@ interface DataGridHeaderProps<Row extends RowData> {
   /** State of the select-all cell; absent when the grid has no selection. */
   selectAll: "checked" | "mixed" | "unchecked" | undefined;
   /** The grid ends with a row actions column. */
+  /** Why select all is disabled, when no row may be selected. */
+  selectAllDisabled: string | undefined;
   actionsColumn: boolean;
   sortDirection: (columnId: string) => SortDirection;
   /** The column holding the grid's tab stop, when the header row has it. */
@@ -29,6 +31,7 @@ export function DataGridHeader<Row extends RowData>({
   columns,
   layout,
   selectAll,
+  selectAllDisabled,
   actionsColumn,
   sortDirection,
   tabStopCol,
@@ -40,9 +43,17 @@ export function DataGridHeader<Row extends RowData>({
     // biome-ignore lint/a11y/useSemanticElements lint/a11y/useFocusableInteractive: ARIA grid on divs (see GridCell); cells take focus, not rows.
     <div role="row" aria-rowindex={1} className={styles.headerRow} style={layout}>
       {selectAll !== undefined && (
-        <GridCell role="columnheader" className={styles.headerCell} {...cell(0)}>
-          <CheckMark state={selectAll} />
-          <VisuallyHidden>Select all rows</VisuallyHidden>
+        <GridCell
+          role="columnheader"
+          className={styles.headerCell}
+          aria-disabled={selectAllDisabled === undefined ? undefined : true}
+          title={selectAllDisabled}
+          {...cell(0)}
+        >
+          <CheckMark state={selectAll} disabled={selectAllDisabled !== undefined} />
+          <VisuallyHidden>
+            {selectAllDisabled ? `Select all rows: ${selectAllDisabled}` : "Select all rows"}
+          </VisuallyHidden>
         </GridCell>
       )}
       {columns.map((column, index) => {

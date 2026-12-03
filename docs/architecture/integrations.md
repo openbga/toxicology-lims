@@ -6,7 +6,7 @@ The laboratory's host computer is the system of record. Integrations terminate e
 
 ## Proposed topology
 
-This diagram specifies future partner and hosted-service boundaries. The current application implements local ASTM/AU and result-file intake; it has no HL7 listener, portal, cloud connector or hosted delivery service.
+This diagram specifies future partner and hosted-service boundaries. The current application implements local ASTM/AU and result-file intake, and partner HL7 orders and results over a folder, SFTP or MLLP; it has no portal, cloud connector or hosted delivery service.
 
 ```mermaid
 flowchart LR
@@ -162,6 +162,20 @@ Implemented on synthetic data: incoming OML^O21 (or ORM^O01) new orders read fro
 
 Implemented on synthetic data: outgoing ORU^R01 results written to a partner folder, uploaded to the partner's SFTP server (outbound only, pinned server fingerprint; [interfaces](../operations/interfaces.md#sftp)), or sent over MLLP to a partner's interface on the lab network, which answers each message with an application acknowledgement on the same connection (original mode; [interfaces](../operations/interfaces.md#mllp--lis-connects)), with per-connection code mappings a second person approves and held results for unmapped codes or units, or for a patient with no identifier for PID-3 ([interfaces](../operations/interfaces.md#hl7-results-messages)). Incoming OML^O21/ORM^O01 orders are read from a folder or SFTP server, or received over MLLP on a lab-network address of the host from allowed partner addresses only, each answered AA, AE or AR in original mode once it is saved ([interfaces](../operations/interfaces.md#mllp--lis-listens)). Each connection carries a versioned interface contract a second person approves and synthetic acceptance tests of the LIS's side, which must pass for the connection as it is now before patient data goes or comes ([interfaces](../operations/interfaces.md#interface-contracts-and-acceptance-tests); REQ-INT-001). Its segment choices are defaults, not an LRI conformance claim; the partner's acceptance, a conformance corpus and the per-partner readiness record remain open. The ADT and DFT candidates identify future contract scope; their full profiles have not been reviewed for this project. They must not be enabled based on this table alone. HL7's LOI product brief documents a US ambulatory ordering guide family; reviewing the brief is not reviewing or conforming to the complete guide. [DOM-009](https://dev3.hl7.org/implement/standards/product_brief.cfm?product_id=152)
 
+**LIMSiq Patient Portal profile (#4672).** The `AGENTS.md` instruction of 2026-11-24 authorizes results delivery to the LIMSiq Patient Portal's ingest API. The ORU^R01 encoder has a portal profile (`Oru::for_portal`) that changes the standard message as follows:
+
+- PID-3 carries the subject's identifier, with the laboratory's CLIA number as its assigning authority and type `PI`. The portal refuses the same identifier under another authority, so the authority never changes.
+- PID-14 carries the patient's email. A recorded email is the patient's consent to the portal.
+- The accession, not one number per test, goes in every ORC-3 and OBR-3, so the portal makes one order. OBR-14 carries the specimen's receipt, which the portal reads there rather than in SPM-18.
+- OBR-17 carries the ordering practitioner's phone.
+- Three NTE segments after the first OBR carry `LAB NAME:`, `CLIA:` and `LAB PHONE:`.
+- A last OBX of type ED carries the revision's PDF as `^AP^PDF^Base64^…`. A withdrawal carries no PDF.
+- ORC-21 stays empty, because the portal reads it as the laboratory's name.
+
+The portal's own parser reads all of these from a synthetic message. Two of its readings are for the portal to correct: it reads OBR-16 as family and given name, so the XCN's leading NPI shows as a name, and it keeps OBX-6 with its coding system (`ng/mL^^UCUM`).
+
+A **LIMSiq Patient Portal** connection sends this profile. It posts each message over HTTPS to the portal's ingest API, with the delivery ID as the idempotency key. It reads the patient's current email and the practitioner's current phone at sending time, and holds the message while either is missing, or while the patient has no given name, which the portal requires ([interfaces](../operations/interfaces.md#limsiq-patient-portal)). The portal's 202 means it took the message, not that it processed it. Processing errors show in the portal's own Exceptions page, and OpenBGA does not yet read them back.
+
 Edition status at the 2026-10-12 check:
 
 - **LOI and LRI:** the current US guides are Edition 5, both STU. LRI Edition 5 superseded the expired Release 1 STU Release 4. ASTP's standards pages still cite the older releases, and some partners will too.
@@ -256,14 +270,14 @@ Driver types (REQ-INT-009, P0):
 
 - **ASTM LIS1-A (framing) and LIS2-A2 (records)** over serial and TCP. In-house code, because no maintained open-source driver exists ([ENG-82](../research/sources-engineering.md#single-computer-technology-sources)). The driver sends the low-level ACK for a frame or message only after the received content is durably committed. It has a conformance corpus with synthetic sessions, including checksum errors, timeouts, contention, interrupted transfers and duplicate retransmission. AU400/AU640 sessions follow the [AU contract](au-protocol.md).
 - **Watched-folder import** for delimited vendor quantitation exports; XML and other unsupported shapes are not parsed. The folder may be local or a lab-LAN share on a vendor workstation; the database never is. Placing any software on an instrument control workstation requires vendor/support review. Contract: [result-file intake](../planning/result-files-design-brief.md), with manual loading by the same path.
-- **HL7 from instrument software** (for example MassLynx), proposed: through the host's lab-LAN listener, under the same contract rules as partner HL7. No HL7 listener is implemented.
+- **HL7 from instrument software** (for example MassLynx), proposed: through the host's lab-LAN listener, under the same contract rules as partner HL7. No HL7 listener for instrument results is implemented.
 
 Official documentation demonstrates several routes: SCIEX describes a MultiQuant template producing CSV, Waters documents a MassLynx interface sending HL7 using configured assays/templates, and MassLynx 4.2 documents text/XML export. These are product/version-specific routes requiring installed-license and laboratory validation checks. The SCIEX article is explicitly research-use-only. [DOM-020](https://sciex.com/support/knowledge-base-articles/how-to-interface-multiquant-with-lims-system-via-lims-report-template_en_us), [DOM-021](https://help.waters.com/content/dam/waters/ko/support/usermanuals/2024/715008798/715008798.pdf), [DOM-022](https://help.waters.com/content/dam/waters/en/support/usermanuals/2006/71500123505/71500123505v01.pdf)
 
 | Driver responsibility | Proposed requirement |
 | --- | --- |
 | Acquisition boundary | Read supported exports after vendor processing/review, or receive ASTM result records the analyzer emits. Do not reverse-engineer proprietary raw formats or replace validated acquisition/integration software in initial scope. |
-| Upstream review layer | Register the quantitation/review system, version and export template. Import batch-level processing revisions with upstream review attestations (human or rule-based, reviewer as asserted, state, rule-set version). Apply the re-export rules in the [domain model](domain-model.md#upstream-analytical-review-and-re-export). A hosted review service is a partner interface with its own credentials, agreement and reconciliation; it reaches the host through the lab-run listener or file exchange, or through an enabled hosted service. [ENG-60–62](../research/sources-engineering.md) |
+| Upstream review layer | Register the quantitation/review system, version and export template. Import batch-level processing revisions with upstream review attestations (human or rule-based, reviewer as asserted, state, rule-set version). Apply the re-export rules in the [domain model](domain-model.md#upstream-analytical-review-and-re-export). A hosted review service is a partner interface with its own credentials, agreement and reconciliation; it reaches the host through the lab-run listener or file exchange, or through an enabled hosted service. [ENG-61/62](../research/sources-engineering.md) |
 | Provenance | Bind file/message checksum, instrument, software/build, method, run, position, sample/aliquot ID, analyte, unit, flags, processing revision, export-template or ASTM session identity, and driver version. Flag fields not available in the vendor format. |
 | Worklists | If supported, export or send (ASTM order records) only authorized expected sample IDs/positions/methods; validate return mapping against the approved worklist; never infer identities from row order alone. Do not change instrument parameters ([§15.6](../research/regulatory-landscape.md#156-fda-boundary-for-lis-middleware-and-portals-guidance-statutory-exclusion)). |
 | File completion | Detect complete stable files using the supported export protocol; avoid ingesting partially written files; preserve source bytes before parsing. |

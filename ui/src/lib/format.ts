@@ -43,6 +43,7 @@ function zonedParts(date: Date, timeZone: string, seconds: boolean) {
   const time = [part("hour"), part("minute"), ...(seconds ? [part("second")] : [])].join(":");
   return {
     day: `${part("year")}-${part("month")}-${part("day")}`,
+    time,
     timeAndZone: `${time} ${part("timeZoneName")}`,
   };
 }
@@ -72,11 +73,86 @@ export function formatTimestamp(
   }
 }
 
+/**
+ * A recent engine timestamp in `timeZone` as `today 15:53` or `yesterday 15:53`, otherwise
+ * `2026-11-18 15:53`, without the zone (ticket #4885). For short status lines whose full time,
+ * with the zone, is available beside them; a value that does not parse is shown as received.
+ */
+export function formatRecentTime(timestamp: string, timeZone: string | null, now: Date): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  const recentIn = (zone: string) => {
+    const { day, time } = zonedParts(date, zone, false);
+    const today = zonedParts(now, zone, false).day;
+    if (day === today) return `today ${time}`;
+    return day === dayBefore(today) ? `yesterday ${time}` : `${day} ${time}`;
+  };
+  try {
+    return recentIn(timeZone ?? "UTC");
+  } catch {
+    return recentIn("UTC");
+  }
+}
+
+/**
+ * An order's receipt for a list row: `today 12:02`, `yesterday 14:31`, `19 Nov 21:49`, with the
+ * year (`19 Nov 2025 21:49`) when it is not this year's; the zone is named once, in the list's
+ * header (see `zoneName`). A value that does not parse is shown as received.
+ */
+export function formatShortReceived(timestamp: string, timeZone: string | null, now: Date): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  const shortIn = (zone: string) => {
+    const { day, time } = zonedParts(date, zone, false);
+    const today = zonedParts(now, zone, false).day;
+    if (day === today) return `today ${time}`;
+    if (day === dayBefore(today)) return `yesterday ${time}`;
+    const [year = "", month = "1", dayOfMonth = "1"] = day.split("-");
+    const named = `${Number(dayOfMonth)} ${MONTHS[Number(month) - 1]}`;
+    return `${named}${year === today.slice(0, 4) ? "" : ` ${year}`} ${time}`;
+  };
+  try {
+    return shortIn(timeZone ?? "UTC");
+  } catch {
+    return shortIn("UTC");
+  }
+}
+
+/** The short name of `timeZone` at `now`, such as `GMT+2` or `CDT`; `UTC` for an unknown one. */
+export function zoneName(now: Date, timeZone: string | null): string {
+  const nameIn = (zone: string) =>
+    zonedParts(now, zone, false).timeAndZone.split(" ").slice(1).join(" ");
+  try {
+    return nameIn(timeZone ?? "UTC");
+  } catch {
+    return nameIn("UTC");
+  }
+}
+
+/** The `YYYY-MM-DD` day before `day`, counted on the calendar, not in hours. */
+function dayBefore(day: string): string | null {
+  const date = parseCalendarDate(day);
+  if (date === null) return null;
+  return new Date(Date.UTC(date.year, date.month - 1, date.day - 1)).toISOString().slice(0, 10);
+}
+
 /** Formats engine timestamps in the laboratory time zone (UTC until a profile exists). */
 export function useFormatTime(): (timestamp: string, options?: TimeOptions) => string {
   const timeZone = useContext(LabTimeZoneContext);
   return useCallback(
     (timestamp: string, options?: TimeOptions) => formatTimestamp(timestamp, timeZone, options),
+    [timeZone],
+  );
+}
+
+/** The laboratory calendar day (`YYYY-MM-DD`) of an engine timestamp. */
+export function useFormatDay(): (timestamp: string) => string {
+  const timeZone = useContext(LabTimeZoneContext);
+  return useCallback(
+    (timestamp: string) => {
+      const date = new Date(timestamp);
+      return Number.isNaN(date.getTime()) ? timestamp : calendarDayToday(date, timeZone);
+    },
     [timeZone],
   );
 }
@@ -107,6 +183,32 @@ export function calendarDayToday(now: Date, timeZone: string | null): string {
   } catch {
     return zonedParts(now, "UTC", false).day;
   }
+}
+
+/** The date (`YYYY-MM-DD`) and 24-hour time (`HH:MM`) on a wall clock. */
+interface WallClock {
+  day: string;
+  time: string;
+}
+
+/** The wall clock in `timeZone` now (UTC without one, or for a zone this engine lacks). */
+export function wallClockNow(now: Date, timeZone: string | null): WallClock {
+  try {
+    const { day, time } = zonedParts(now, timeZone ?? "UTC", false);
+    return { day, time };
+  } catch {
+    const { day, time } = zonedParts(now, "UTC", false);
+    return { day, time };
+  }
+}
+
+/** The wall clock at a fixed UTC offset (`±HH:MM`) now; UTC for a value that is not one. */
+export function wallClockAtOffset(now: Date, offset: string): WallClock {
+  const match = /^([+-])(\d{2}):(\d{2})$/.exec(offset);
+  const minutes = match ? Number(match[2]) * 60 + Number(match[3]) : 0;
+  const shifted = new Date(now.getTime() + (match?.[1] === "-" ? -minutes : minutes) * 60_000);
+  const iso = shifted.toISOString();
+  return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
 /** Whether `text` is a real `YYYY-MM-DD` calendar date. */

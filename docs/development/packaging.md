@@ -36,7 +36,16 @@ The Windows NSIS hook reads only validated former per-user registrations for
 executable directory, migrates matching shortcuts and retires the selected old
 uninstall metadata after the new registration exists. Distinct legacy directories
 or an explicitly selected different directory stop installation for manual
-reconciliation; the hook never removes application data. The Debian bundle declares
+reconciliation; the hook never uninstalls anything and never removes application data.
+For distinct legacy directories the stop message lists each validated registration
+with its product name, version and folder, and names the one to keep: the newest
+version, or the most recent product name when versions are equal. It tells the user
+to remove the others in Windows Settings › Apps › Installed apps and to leave the
+uninstaller's **Delete the application data** box unchecked. That box would remove
+`%APPDATA%\org.vibetox.lis` and `%LOCALAPPDATA%\org.vibetox.lis`, which every former
+name shares; unchecked, removing a duplicate does not remove laboratory data. The
+in-app updater runs the installer after the app closes, so this message comes from
+the installer window, not the update dialog. The Debian bundle declares
 `Conflicts`, `Replaces` and `Provides` for the published former package names
 `vibe-tox-lis`, `open-bga-tox` and `steady-state-lims`, so `dpkg -i` can replace
 ownership of `lis-desktop` instead of colliding with the old package.
@@ -91,7 +100,7 @@ and [bundle configuration](https://v2.tauri.app/reference/config/#bundleconfig),
 | --- | --- | --- | --- |
 | Windows x64 | NSIS `-setup.exe` | Installs for the current user under `%LOCALAPPDATA%`, so routine installation does not require administrator privileges. It includes the WebView2 offline installer. | The offline WebView2 choice permits installation without internet and adds about 127 MB. Tauri recommends it for offline environments. No Authenticode certificate, timestamp server or signing command is configured. |
 | macOS Apple silicon or x64 | `.app` and `.dmg` | The `.app` is the application bundle. The `.dmg` wraps it in the usual drag-to-Applications window. `LSMinimumSystemVersion` is 15.0, matching the current-plus-two-previous-major table in `lis-ops` as of 2026-10-13. | `signingIdentity: "-"` applies an ad-hoc signature to the complete app bundle. No Developer ID identity or notarization provider is configured; the signature supplies no publisher trust. See [macOS development signatures](#macos-development-signatures). |
-| Linux x64 | `.deb` and AppImage | The Debian package explicitly depends on `libwebkit2gtk-4.1-0` and `libgtk-3-0`. The AppImage carries most application libraries for a portable launch, but still inherits compatibility constraints from the build host. | Build on Ubuntu 22.04, the oldest CI baseline used here, to avoid unnecessarily raising the glibc floor. The supported deployment baseline remains the project OS-support policy, such as Ubuntu 24.04 LTS. |
+| Linux x64 | `.deb` and AppImage | The Debian package explicitly depends on `libwebkit2gtk-4.1-0`, `libgtk-3-0` and `libudev1`. The AppImage carries most application libraries for a portable launch, but still inherits compatibility constraints from the build host. | Build on Ubuntu 22.04, the oldest CI baseline used here, to avoid unnecessarily raising the glibc floor. The supported deployment baseline remains the project OS-support policy, such as Ubuntu 24.04 LTS. |
 
 The Windows choices follow Tauri's [NSIS install-mode and WebView2 guidance](https://v2.tauri.app/distribute/windows-installer/).
 The macOS formats follow the [application-bundle](https://v2.tauri.app/distribute/macos-application-bundle/)
@@ -193,7 +202,7 @@ part of [G2-09](../quality/open-items-g1-g2.md), not a waiver of that gate.
 
 | Item | Current state | Release requirement |
 | --- | --- | --- |
-| Project licence | GPL-3.0-only adopted ([ADR 0017](../architecture/decisions/0017-gplv3-license.md)); the canonical [LICENSE](../../LICENSE) defines the project license. Third-party material retains its applicable terms and notices. | Include license texts and applicable notices; verify dependency compatibility and provide corresponding source for each covered binary under GPLv3 section 6. Ownership administration remains Q-11. |
+| Project licence | AGPL-3.0-only adopted ([ADR 0021](../architecture/decisions/0021-agplv3-license.md)); the canonical [LICENSE](../../LICENSE) defines the project license and [NOTICE](../../NOTICE) carries the copyright and trademark notice, which the bundle `copyright` metadata repeats. Builds published earlier remain under GPL-3.0-only. Third-party material retains its applicable terms and notices. | Include license texts, NOTICE and applicable notices; verify dependency compatibility and provide corresponding source for each covered binary under AGPLv3 section 6. |
 | Publisher identity | The plain metadata publisher is “OpenBGA,” not a legal publisher or signing identity. | Decide the legal publisher entity and name (Q-19/Q-34). |
 | Windows signing | Certificate thumbprint, digest algorithm, timestamp URL and custom signing command are explicitly empty. | Authenticode-sign and verify both the executable and NSIS installer. |
 | macOS trust | The complete app bundle is ad-hoc signed and its signature checked during packaging. Developer ID signing and notarization are not configured. | Sign with Developer ID, notarize, staple and verify on a clean host. |
@@ -202,7 +211,7 @@ part of [G2-09](../quality/open-items-g1-g2.md), not a waiver of that gate.
 | File associations | None. | Add only if a user workflow and safe parser boundary are approved. |
 
 Before conveying a covered binary, prepare and verify its matching corresponding
-source and choose a GPLv3 section 6 delivery method. For a download, equivalent
+source and choose an AGPLv3 section 6 delivery method. For a download, equivalent
 source access alongside the binary at no further charge is one permitted method;
 a private repository unavailable to recipients does not supply that access.
 Include the build/install scripts and other material required by the license,

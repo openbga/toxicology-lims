@@ -100,6 +100,13 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* A label with an info icon beside it (InfoTip). */
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 /* A label for screen readers only, for a choice whose value names it ("All connections"). */
 .label[data-hidden] {
   position: absolute;
@@ -165,7 +172,8 @@
 }
 
 /* An invalid field's name turns red with its border and message, so it stands out in long forms. */
-.field[data-invalid] > .label {
+.field[data-invalid] > .label,
+.field[data-invalid] > .labelRow > .label {
   color: var(--tone-danger-text);
 }
 
@@ -190,4 +198,27 @@
 .field[data-layout="inline"] > .description,
 .field[data-layout="inline"] > .error {
   flex-basis: 100%;
+}
+
+/* FieldTip: the "?" beside a label or note, and its popover. */
+.tipIcon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.tip {
+  max-width: min(28rem, 90vw);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.tipBody {
+  padding: var(--space-3);
+  outline: none;
+}
+
+.tipBody p {
+  margin: 0;
 }

@@ -2,13 +2,13 @@
   "id": "orders",
   "title": "Orders and decisions",
   "summary": "Review the supplied request, its tests, evidence, holds and specimen progress.",
-  "reviewedOn": "2026-11-06",
+  "reviewedOn": "2026-11-28",
   "routes": ["/orders", "/orders/:orderId"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Use Orders to locate a request and open its record. The order page brings together its source details, ordered tests, supporting evidence, clarification holds and associated accessions. Available actions reflect the current order state and your authority.",
+        "Use Orders to locate a request and open its record. The order page brings together its source details, ordered tests, supporting evidence, clarification holds and associated accessions. Available actions reflect the current order state and your authority. The list has seven columns. Order received shows a short date and time (today, yesterday or a date such as 19 Nov; hover for the full time), with the clinic's order number under it when one was supplied; the laboratory time zone is named once in the column header. Patient shows the name with the birth date and identifiers under it. Accession · container links each accession with its container under it, or a gray dash before receipt. Holds is empty unless a hold is open (for example 1 open). Status says where the order is: Received – not yet accepted, Accepted – waiting for specimens, Accepted – specimens received or Rejected. Hovering the test count lists the ordered tests; identical tests are listed once with their count, such as Synthetic drug screen (SYN-DS) × 4, and a test ordered once keeps its own line.",
         "A newly saved request still needs an explicit acceptance decision before specimen receipt can continue. When continuing intake, review the saved request and any holds, then use the offered action to receive specimens or continue an existing accession."
       ]
     },
@@ -29,7 +29,9 @@
   "reviewSources": [
     "ui/src/features/accessioning/orders/OrdersPage.tsx",
     "ui/src/features/accessioning/orders/orderColumns.tsx",
+    "ui/src/features/accessioning/orders/OrderedTests.tsx",
     "ui/src/features/accessioning/orders/OrderDetailPage.tsx",
+    "ui/src/features/accessioning/orders/OrderAcceptance.tsx",
     "ui/src/features/accessioning/orders/OrderFacts.tsx",
     "ui/src/features/accessioning/orders/OrderItems.tsx",
     "ui/src/features/accessioning/orders/OrderEvidence.tsx",
@@ -41,6 +43,7 @@
     "ui/src/features/accessioning/orders/labels.ts",
     "crates/lis-orders/src/commands/validation.rs",
     "crates/lis-orders/src/commands/order_support.rs",
+    "crates/lis-orders/src/acceptance.rs",
     "crates/lis-orders/src/commands/follow_on.rs",
     "ui/src/features/accessioning/billing/BillingOrderPage.tsx",
     "ui/src/features/accessioning/billing/OrderBillingSection.tsx",
@@ -78,7 +81,8 @@
     "crates/lis-orders/src/order_list.rs",
     "crates/lis-identity/src/search.rs",
     "ui/src/components/FindField/FindField.tsx",
-    "ui/src/components/FindField/NoResults.tsx"
+    "ui/src/components/FindField/NoResults.tsx",
+    "ui/src/features/accessioning/orders/OrderCells.tsx"
   ],
   "pages": [
     {
@@ -90,7 +94,7 @@
         {
           "name": "Find",
           "meaning": "Finds orders by patient, sample barcode, accession, order number or client. The field shows \"Patient, barcode, accession, order no., client\"; pointing at it shows the full text.",
-          "values": "The start of a patient's family name, given names or full name (Given Family, Family Given or Family, Given), or of an active patient identifier; the start of a sample barcode (primary container label, such as C00000005) or accession number (such as A26000005); the start of the clinic's order number; or the start of the client's name. Up to 200 characters.",
+          "values": "The start of a patient's family name, given names or full name (Given Family, Family Given or Family, Given), or of an active patient identifier; a patient's exact birth date as YYYY-MM-DD; the start of a sample barcode (primary container label, such as C00000005) or accession number (such as A26000005); the start of the clinic's order number; or the start of the client's name. Up to 200 characters.",
           "rules": "Patient and client names, barcodes, accession and order numbers ignore case; patient identifiers match case as entered. The list updates after a short pause in typing, or at once on Enter, so scanning a tube's barcode lists its order. Works together with Show orders and the patient filter, and the count shows the orders found. The text stays in the address, so Back and the breadcrumb return to the same list. The search text is not stored in the audit trail; only that a search was used."
         },
         {
@@ -106,27 +110,33 @@
           "rules": "Use Show orders for all patients to remove it; New order retains the filtered patient."
         },
         {
-          "name": "Patient / Order number / Client / Tests / Received / Status / Open holds",
-          "meaning": "Columns used to identify a request and its progress.",
-          "values": "Patient name; clinic number or Not supplied; client; test count; request receipt time; Received, not yet accepted (warning badge), Accepted (green badge) or Rejected (neutral badge); number of open holds.",
-          "rules": "Read-only. Test count is not performed work and request receipt time is not collection time."
+          "name": "Order received / Patient / Client / Tests / Accession · container / Holds / Status",
+          "meaning": "Columns used to identify a request and its progress, in the order of the laboratory's work. From left to right the list shows Order received, Patient, Client, Tests, Accession · container, Holds and Status.",
+          "values": "Order received: a short date and time (today, yesterday or a date such as 19 Nov, with the year when it is not this year's) with the clinic's order number on a second line when one was supplied; point to the time for the full date, time and zone. The laboratory time zone is named once in the column header, such as (GMT+2). Patient: the name with the birth date and the identifiers, such as MR HL7-00001, on a second line. Holds: empty, or a hold badge such as 1 open. Status: Received – not yet accepted (warning badge), Accepted – waiting for specimens (info badge), Accepted – specimens received (green badge) or Rejected (red badge). Missing values, such as an order without an accession, are a gray dash.",
+          "rules": "Read-only. Status comes last. All columns fit a 1920-pixel-wide window with the navigation open. Order received is when the laboratory recorded the request, not when a specimen was collected or received. The list does not carry testing or report state, so an order with specimens received stays Accepted – specimens received. Select a column header to sort by it; Order received sorts by the time, Status by its text."
         },
         {
-          "name": "Sample barcode",
+          "name": "Tests",
+          "meaning": "How many tests the order has, and which ones, without opening it.",
+          "values": "The number of tests on the order in any state: requested, accepted, declined or cancelled, add-on and reflex tests included. The number is underlined with dots: point to it, or move to its cell with the arrow keys, to show a tooltip titled, for example, 4 tests ordered (1 test ordered for one). It lists the tests as name and code, in the order they were first requested; identical tests are listed once with their count, such as Synthetic drug screen (SYN-DS) × 4, and a test ordered once keeps its own line.",
+          "rules": "Read-only. The count is what was ordered, not performed work. Press Escape or move away to close the tooltip; screen readers announce the same list with the cell. Select the column header to sort by the number, ascending then descending."
+        },
+        {
+          "name": "Container (in Accession · container)",
           "meaning": "Label codes of the primary containers received for the order, to find an order from the tube in hand.",
-          "values": "One or more container label codes, separated by semicolons, in accession order; None received before any specimen is accessioned.",
-          "rules": "Read-only. Aliquot labels are not listed; scan or search a label in the top bar to open its container. Select the column header to sort ascending, then descending; orders with no sample sort first in ascending order."
+          "values": "The container label code under its accession number; none before any specimen is accessioned.",
+          "rules": "Read-only. Aliquot labels are not listed; scan or search a label in the top bar to open its container. Find still matches a container label."
         },
         {
-          "name": "Accession",
+          "name": "Accession · container",
           "meaning": "The laboratory's accession numbers for the order, as used on reports, in Result review, runs and billing.",
-          "values": "One or more accession numbers, separated by commas, in accession order, such as A26000005, A26000006; Not received yet before any specimen is accessioned.",
+          "values": "Each accession number on its own line, such as A26000005, with its container label under it, in accession order; a gray dash before any specimen is accessioned.",
           "rules": "Read-only. Each number is a link that opens its accession page; clicking it does not open the order. Select the column header to sort ascending, then descending; orders not received yet sort first in ascending order."
         },
         {
-          "name": "Birth date and patient identifiers",
-          "meaning": "Secondary identity context beside the patient name.",
-          "values": "Source-backed complete birth date and active authority/type/value identifiers.",
+          "name": "Birth date and identifiers (in Patient)",
+          "meaning": "Secondary identity context under the patient name.",
+          "values": "Source-backed complete birth date and active identifier type and value, such as MR HL7-00001.",
           "rules": "Read-only; compare with the supplied request. No identifiers are inferred."
         }
       ],
@@ -205,6 +215,12 @@
           "rules": "An order without a clinic number is displayed as Order. Check identity before any decision."
         },
         {
+          "name": "Ready to accept / Not ready to accept / Next step: receive specimens",
+          "meaning": "A notice at the top of the order that answers whether it can be accepted now and, once accepted, what comes next.",
+          "values": "Ready to accept (green): the order is received and passes every check acceptance makes: recorded authority, no open clarification hold and, for a standing order, the patient, practitioner, visits left and test scope. Not ready to accept (hold): one line per problem found: no signature or intent to order recorded; an open clarification hold; the standing order no longer matches the patient and practitioner, has no visits left, or does not cover a test; or a test recorded before testing sequence roles were required. Next step: receive specimens (green): the order is accepted, no specimen has been received for it yet and you may receive specimens, with a Start receiving specimens button.",
+          "rules": "Read-only; the checks are the ones Accept order applies when you confirm, read again each time the order is shown. Missing authority and the standing-order problems do not stop the Accept order button, but accepting then places a clarification hold and leaves the order unaccepted; an open hold makes acceptance fail with its reason; an order with a test that has no sequence role can only be rejected. Add missing authority with Amend supplied evidence under Order changes, and resolve open holds under Clarification holds. Nothing is shown for a rejected order, or for an accepted one that already has specimens or that you cannot receive. Start receiving specimens opens the same page as Receive specimens. Order billing is not part of these checks."
+        },
+        {
           "name": "Requisition: Received / Client / Client location / Ordering practitioner / Clinic order number / Received as / Billing responsibility / Facility setting / Template use",
           "meaning": "The request facts saved from the ordering source.",
           "values": "Read-only values corresponding to New order, with Not recorded where absent. Received as also shows HL7 interface (EMR) for an order an Interfaces HL7 Orders connection received; its document is the stored original message, and its clinic order number the message's placer number.",
@@ -213,7 +229,7 @@
         {
           "name": "Tests: Test / Kind / Sequence role / State / Reflex testing",
           "meaning": "Tests requested and their current status.",
-          "values": "Kind: Initial, Add-on, Reflex. Sequence role: First-line test, Confirmation, or Not recorded on older records. State: Requested, Accepted, Declined, Cancelled. Reflex: Authorized, Not authorized, Not stated, with any authorized scope.",
+          "values": "Kind: Initial, Add-on, Reflex. Sequence role: First-line (screen), Confirmation, or Not recorded on older records. State: Requested, Accepted, Declined, Cancelled. Reflex: Authorized, Not authorized, Not stated, with any authorized scope.",
           "rules": "Initial items are decided with order acceptance. A requested add-on or reflex needs a separate decision."
         },
         {
@@ -255,7 +271,7 @@
         {
           "name": "Test / Testing sequence role — follow-on",
           "meaning": "The additional test requested and its sequence role.",
-          "values": "Current approved test; First-line test or Confirmation.",
+          "values": "Current approved test; First-line (screen) or Confirmation.",
           "rules": "Both required; nothing is selected in advance."
         },
         {
@@ -545,7 +561,7 @@
         {
           "name": "Accept order",
           "does": "Confirms the saved request for accessioning.",
-          "availableWhen": "Received order, order-entry authority and no unresolved clarification hold; source authority and any standing-order gates are checked.",
+          "availableWhen": "Received order and order-entry authority. The notice at the top of the order shows beforehand whether an open hold, missing authority or the standing order will stop acceptance.",
           "result": "Accepting freezes the ordered work. Missing authority or failed standing-order checks can instead place a hold and leave the order unaccepted."
         },
         {
@@ -553,6 +569,12 @@
           "does": "Opens material registration for eligible tests.",
           "availableWhen": "Accessioning authority and eligible accepted, unaccessioned tests; the application supplies the eligibility.",
           "result": "Opens Receive specimens with existing accession context."
+        },
+        {
+          "name": "Start receiving specimens",
+          "does": "The next step offered in the green notice after the order is accepted.",
+          "availableWhen": "Accepted order with no specimen received yet, when Receive specimens is also offered.",
+          "result": "Opens Receive specimens for this order, as Receive specimens does."
         },
         {
           "name": "Place clarification hold / Place hold",
@@ -594,7 +616,7 @@
           "name": "Open order billing / Refresh order billing",
           "does": "Loads or refreshes the selected order’s financial facts and follow-up.",
           "availableWhen": "Order-entry or billing authority is required for patient financial facts, order billing and follow-up. Opening a clinical patient or order record also requires its own access permission.",
-          "result": "Shows the order-specific selection and financial evidence."
+          "result": "Shows the order-specific selection and financial evidence. An order saved from New order with Order billing selected opens with this section already loaded."
         },
         {
           "name": "Confirm order billing selection / Correct order billing selection",

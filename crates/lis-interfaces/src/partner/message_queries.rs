@@ -6,10 +6,9 @@ use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::acceptance::ACCEPTED;
+use super::acceptance::acceptance_hold;
 use super::error::PartnerError;
 use super::message_filter::kept;
-use super::message_repo::NOT_REPLACED;
 use super::mllp::NO_ACK;
 use super::model::{
     AckCode, DeliveryReason, DeliveryState, MessageSource, PartnerConnectionId, PartnerDeliveryId,
@@ -18,6 +17,8 @@ use super::model::{
 use super::received::ReceivedState;
 use super::received_queries::received_rows;
 use super::rejections::{RESOLUTION_COLUMNS, RejectionResolution, resolution_at};
+use super::unrouted_queries::unrouted_rows;
+use crate::folder_path::shown_path;
 
 /// Rows the log returns at most, newest first.
 const LOG_LIMIT: usize = 500;
@@ -62,9 +63,15 @@ text_enum! {
         Stopped = "stopped",
         /// No destination check covers the connection's folder.
         Unverified = "unverified",
-        /// The connection has no approved interface contract, or its acceptance tests did
-        /// not pass for it as it is now (REQ-INT-001).
-        NotAccepted = "not_accepted",
+        /// The connection has no approved interface contract (REQ-INT-001).
+        ContractNotApproved = "contract_not_approved",
+        /// Its acceptance tests have never run (REQ-INT-001).
+        TestsNotRun = "tests_not_run",
+        /// Its latest acceptance test run failed (REQ-INT-001).
+        TestsFailed = "tests_failed",
+        /// Its latest acceptance test run covers the connection as it was before a change
+        /// to its contract, code mappings or message settings: they run again (#4726).
+        TestsOutOfDate = "tests_out_of_date",
         /// The connection writes at set times.
         Scheduled = "scheduled",
         /// It is written at the next pass.
@@ -78,6 +85,17 @@ text_enum! {
         /// The patient has no identifier for PID-3, which HL7 v2.5.1 requires: it is
         /// held until one is added (#4676). Set by the engine.
         NoPatientIdentifier = "no_patient_identifier",
+        /// For the LIMSiq Patient Portal: the patient has no email, which is their
+        /// consent, so nothing goes to the portal until one is added (#4672). Set by the
+        /// engine.
+        NoPortalEmail = "no_portal_email",
+        /// For the LIMSiq Patient Portal: the patient has no given name, which the portal
+        /// requires to match the patient (PID-5.2); it would refuse the message (#4672). Set
+        /// by the engine.
+        NoGivenName = "no_given_name",
+        /// For the LIMSiq Patient Portal: the ordering practitioner has no phone, which
+        /// the portal shows with each result (#4672). Set by the engine.
+        NoPractitionerPhone = "no_practitioner_phone",
     }
 }
 
@@ -108,6 +126,11 @@ pub struct ListPartnerMessages {
     #[serde(default)]
     #[ts(as = "Option<_>", optional)]
     pub row_ids: Vec<String>,
+    /// Only the outgoing messages of this report, its revisions and withdrawal notice: a
+    /// report's Delivery tab (#4725). Received orders are left out.
+    #[serde(default)]
+    #[ts(optional)]
+    pub report_id: Option<String>,
 }
 
 /// A connection named in a row.
@@ -192,14 +215,16 @@ pub fn list_partner_messages(
 ) -> Result<PartnerMessagePage, PartnerError> {
     let mut rows = delivery_rows(conn, input)?;
     if input.connection_id.is_none() {
-        rows.extend(unrouted_rows(conn, input.since)?);
+        rows.extend(unrouted_rows(conn, input, SCAN_LIMIT)?);
     }
-    rows.extend(received_rows(
-        conn,
-        input.since,
-        input.connection_id,
-        SCAN_LIMIT,
-    )?);
+    if input.report_id.is_none() {
+        rows.extend(received_rows(
+            conn,
+            input.since,
+            input.connection_id,
+            SCAN_LIMIT,
+        )?);
+    }
     rows.retain(|row| kept(row, input));
     rows.sort_by_key(|row| std::cmp::Reverse(row.at));
     let more = rows.len() > LOG_LIMIT;
@@ -211,23 +236,29 @@ fn delivery_rows(
     conn: &Connection,
     input: &ListPartnerMessages,
 ) -> Result<Vec<PartnerMessageRow>, PartnerError> {
+    let hold = acceptance_hold();
     conn.prepare_cached(&format!(
         "SELECT d.id, d.message_id, COALESCE(d.written_at, d.last_attempt_at, d.created_at) AS at, \
          m.message_type, m.source_kind, m.source_id, m.source_number, c.id, c.name, d.reason, \
          d.state, d.attempts, d.next_attempt_at, d.last_error_code, d.written_path, c.active, \
          EXISTS (SELECT 1 FROM ifc_partner_verifications v \
                  WHERE v.connection_id = c.id AND v.folder = c.destination), c.schedule, \
-         m.source_label, c.protocol, d.ack_code, d.ack_text, {ACCEPTED}, {RESOLUTION_COLUMNS} \
+         m.source_label, c.protocol, d.ack_code, d.ack_text, {hold}, {RESOLUTION_COLUMNS} \
          FROM ifc_partner_deliveries d \
          JOIN ifc_partner_messages m ON m.id = d.message_id \
          JOIN ifc_partner_connections c ON c.id = d.connection_id \
          LEFT JOIN ifc_partner_rejection_resolutions x ON x.delivery_id = d.id \
          WHERE (?1 IS NULL OR COALESCE(d.written_at, d.last_attempt_at, d.created_at) >= ?1) \
-         AND (?2 IS NULL OR c.id = ?2) \
+         AND (?2 IS NULL OR c.id = ?2) AND (?4 IS NULL OR m.source_group = ?4) \
          ORDER BY at DESC LIMIT ?3"
     ))?
     .query_map(
-        params![input.since, input.connection_id, SCAN_LIMIT],
+        params![
+            input.since,
+            input.connection_id,
+            SCAN_LIMIT,
+            input.report_id
+        ],
         delivery_row,
     )?
     .collect::<rusqlite::Result<_>>()
@@ -289,7 +320,7 @@ fn delivery_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<PartnerMessageRow> 
         superseded: state == DeliveryState::Superseded,
         next_attempt_at: row.get(12)?,
         error_code,
-        written_path: row.get(14)?,
+        written_path: shown_path(row.get(14)?),
         ack_code,
         ack_text: row.get(21)?,
         awaiting_ack,
@@ -311,13 +342,18 @@ pub(crate) fn allowed(actions: &[(bool, &str)]) -> Vec<String> {
         .collect()
 }
 
-fn wait_reason(active: bool, (verified, accepted): (bool, bool), schedule: &str) -> WaitReason {
+/// `hold` is why the connection is not accepted, `None` when it is.
+fn wait_reason(
+    active: bool,
+    (verified, hold): (bool, Option<WaitReason>),
+    schedule: &str,
+) -> WaitReason {
     if !active {
         WaitReason::Stopped
     } else if !verified {
         WaitReason::Unverified
-    } else if !accepted {
-        WaitReason::NotAccepted
+    } else if let Some(hold) = hold {
+        hold
     } else if schedule == "immediately" {
         WaitReason::Queued
     } else {
@@ -332,51 +368,4 @@ fn transport(state: DeliveryState, attempts: u32) -> TransportOutcome {
         DeliveryState::Waiting if attempts > 0 => TransportOutcome::Failed,
         DeliveryState::Waiting | DeliveryState::Superseded => TransportOutcome::NotSent,
     }
-}
-
-fn unrouted_rows(
-    conn: &Connection,
-    since: Option<UtcTimestamp>,
-) -> Result<Vec<PartnerMessageRow>, PartnerError> {
-    conn.prepare_cached(&format!(
-        "SELECT m.id, m.created_at, m.message_type, m.source_kind, m.source_id, m.source_number, \
-         r.resolution, m.source_label, NOT {NOT_REPLACED} FROM ifc_partner_messages m \
-         LEFT JOIN ifc_partner_unrouted_resolutions r ON r.message_id = m.id \
-         WHERE m.unrouted = 1 AND (?1 IS NULL OR m.created_at >= ?1) \
-         ORDER BY m.created_at DESC LIMIT ?2"
-    ))?
-    .query_map(params![since, SCAN_LIMIT], |row| {
-        Ok(PartnerMessageRow {
-            message_id: row.get(0)?,
-            delivery_id: None,
-            at: row.get(1)?,
-            message_type: row.get(2)?,
-            source: row.get(3)?,
-            source_id: row.get(4)?,
-            source_number: row.get(5)?,
-            source_label: row.get(7)?,
-            connection: None,
-            reason: None,
-            transport: TransportOutcome::NotSent,
-            outcome_unknown: false,
-            waiting: None,
-            attempts: 0,
-            given_up: false,
-            superseded: row.get(8)?,
-            next_attempt_at: None,
-            error_code: None,
-            written_path: None,
-            ack_code: None,
-            ack_text: None,
-            awaiting_ack: false,
-            peer: None,
-            unrouted: true,
-            resolution: row.get(6)?,
-            rejection_resolved: None,
-            allowed_actions: Vec::new(),
-            received: None,
-        })
-    })?
-    .collect::<rusqlite::Result<_>>()
-    .map_err(Into::into)
 }

@@ -24,6 +24,7 @@ pub(super) async fn register_patient(engine: &Engine) -> SubjectId {
             source: "Synthetic capacity measurement".to_owned(),
             identifiers: Vec::new(),
             acknowledged_candidates: Vec::new(),
+            email: None,
         })
         .await
         .unwrap()
@@ -149,6 +150,7 @@ async fn directory(engine: &Engine, existing: usize) {
                 npi,
                 family_name: format!("SYN-PRACTITIONER-{index:05}"),
                 given_names: Some("Capacity fixture".to_owned()),
+                phone: "(555) 555-0100".to_owned(),
             })
             .await
             .unwrap();

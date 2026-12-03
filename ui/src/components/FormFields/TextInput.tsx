@@ -30,11 +30,17 @@ interface TextInputProps {
   name: string;
   label: string;
   isRequired?: boolean;
+  /** The message for a blank required field; "Enter <label>." by default. */
+  requiredMessage?: string;
   /** Shown but not editable, such as a value the engine no longer lets change. */
   isDisabled?: boolean;
   description?: string;
+  /** Help shown from an info icon beside the label, on hover or focus. */
+  info?: string;
   format?: TextFormat;
   autoFocus?: boolean;
+  /** What to enter, shown in the empty field, such as "Scan or type a container barcode". */
+  placeholder?: string;
   /** Additional lexical or range validation; blank handling is owned by isRequired. */
   validate?: (value: string) => true | string;
   /**
@@ -44,6 +50,8 @@ interface TextInputProps {
   picker?: (value: string, pick: (value: string) => void) => ReactNode;
   /** For a date field: the calendar offers no day after today in the laboratory's timezone. */
   isPastOnly?: boolean;
+  /** Reformats each change as it is typed, given the new and the previous value. */
+  mask?: (next: string, previous: string) => string;
 }
 
 /** A text field bound to the surrounding react-hook-form form. */
@@ -51,13 +59,17 @@ export function TextInput({
   name,
   label,
   isRequired,
+  requiredMessage,
   isDisabled,
   description,
+  info,
   format,
   autoFocus,
+  placeholder,
   validate,
   picker,
   isPastOnly,
+  mask,
 }: TextInputProps) {
   const { control, setValue } = useFormContext();
   const labTimeZone = useContext(LabTimeZoneContext);
@@ -68,6 +80,7 @@ export function TextInput({
           <DatePickerButton
             label={`Choose the ${label.toLowerCase()}`}
             latest={isPastOnly ? calendarDayToday(new Date(), labTimeZone) : undefined}
+            today={calendarDayToday(new Date(), labTimeZone)}
             onPick={pick}
           />
         )
@@ -78,7 +91,9 @@ export function TextInput({
       name={name}
       rules={{
         validate: (value: string) => {
-          if (value.trim() === "") return isRequired ? `Enter ${label.toLowerCase()}.` : true;
+          if (value.trim() === "") {
+            return isRequired ? (requiredMessage ?? `Enter ${label.toLowerCase()}.`) : true;
+          }
           if (format && !format.pattern.test(value.trim())) return format.message;
           return validate?.(value.trim()) ?? true;
         },
@@ -86,11 +101,16 @@ export function TextInput({
       render={(controller) => (
         <TextField
           {...textFieldProps(controller)}
+          onChange={(value: string) =>
+            controller.field.onChange(mask ? mask(value, controller.field.value) : value)
+          }
           label={label}
           description={description ?? format?.description}
+          info={info}
           isRequired={isRequired}
           isDisabled={isDisabled}
           autoFocus={autoFocus}
+          placeholder={placeholder}
           autoComplete="off"
           adornment={
             isDisabled

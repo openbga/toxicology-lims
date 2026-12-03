@@ -18,7 +18,7 @@ import { useOrderCommand } from "./useOrderCommand";
 
 const STATE_TONES: Record<ItemState, Tone> = {
   requested: "warning",
-  accepted: "neutral",
+  accepted: "success",
   declined: "neutral",
   cancelled: "neutral",
 };

@@ -42,17 +42,18 @@ fn in_view(row: &PartnerMessageRow, view: MessageView) -> bool {
     }
 }
 
-/// Digits find a handoff number; other text is found in the report number or
-/// the written file's path.
+/// The fewest characters of a control ID that find its message: shorter text, such as a
+/// handoff number, would match the hex digits of many control IDs.
+const CONTROL_ID_PART: usize = 6;
+
+/// Part of a control ID finds its message; digits find a handoff number; other text is
+/// found in the report number, a handoff's accession label or the written file's path.
 fn found(row: &PartnerMessageRow, search: &str) -> bool {
-    // A whole control ID (MSH-10, the delivery ID) finds its message (#4678).
-    if row
-        .delivery_id
-        .is_some_and(|id| id.to_string().eq_ignore_ascii_case(search))
-    {
+    if control_id_has(row, search) {
         return true;
     }
-    if search.bytes().all(|byte| byte.is_ascii_digit()) && row.source_label.is_none() {
+    let numbered = row.source == MessageSource::BillingHandoff || row.source_label.is_none();
+    if search.bytes().all(|byte| byte.is_ascii_digit()) && numbered {
         return row
             .source_number
             .is_some_and(|number| number.to_string() == search);
@@ -62,6 +63,24 @@ fn found(row: &PartnerMessageRow, search: &str) -> bool {
         .into_iter()
         .flatten()
         .any(|text| text.to_lowercase().contains(&search))
+}
+
+/// Whether the row's control ID (MSH-10) contains the text, in any letter case (#4678,
+/// #4819): the delivery ID, or for a test message `TEST-` and its message ID. The whole ID
+/// always matches, however short the text. A test message sent before #4819 has another
+/// control ID, which is kept only in its bytes, so the search does not find it.
+fn control_id_has(row: &PartnerMessageRow, search: &str) -> bool {
+    let Some(delivery) = row.delivery_id else {
+        return false;
+    };
+    // Canonical lowercase hyphenated text.
+    let id = if row.source == MessageSource::Test {
+        format!("test-{}", row.message_id)
+    } else {
+        delivery.to_string()
+    };
+    let search = search.to_lowercase();
+    id == search || (search.chars().count() >= CONTROL_ID_PART && id.contains(&search))
 }
 
 #[cfg(test)]
@@ -110,6 +129,7 @@ mod tests {
             search: search.map(str::to_owned),
             hide_tests,
             row_ids: Vec::new(),
+            report_id: None,
         }
     }
 
@@ -129,6 +149,10 @@ mod tests {
         assert!(kept(&report, &input(Some(" a26000009 "), false)));
         assert!(kept(&handoff, &input(Some("12"), false)));
         assert!(!kept(&handoff, &input(Some("1"), false)));
+        let labelled = row(MessageSource::BillingHandoff, Some("A26000004_plus1"), 12);
+        assert!(kept(&labelled, &input(Some("12"), false)));
+        assert!(!kept(&labelled, &input(Some("26"), false)));
+        assert!(kept(&labelled, &input(Some("a26000004"), false)));
     }
 
     #[test]
@@ -141,6 +165,62 @@ mod tests {
         assert!(kept(&second, &search));
         assert!(!kept(&other, &search));
         assert!(kept(&other, &input(Some(" , "), false)));
+    }
+
+    const CONTROL_ID: &str = "01a1c02c-b86a-76b1-9fbe-fb18fc49e4aa";
+
+    fn sent(number: i64) -> PartnerMessageRow {
+        PartnerMessageRow {
+            delivery_id: Some(CONTROL_ID.parse().unwrap()),
+            ..row(MessageSource::ReportRevision, Some("A26000009-UR"), number)
+        }
+    }
+
+    #[test]
+    fn finds_a_message_by_its_whole_control_id_in_any_letter_case() {
+        let message = sent(1);
+        assert!(kept(&message, &input(Some(CONTROL_ID), false)));
+        let upper = format!("  {}  ", CONTROL_ID.to_uppercase());
+        assert!(kept(&message, &input(Some(&upper), false)));
+    }
+
+    #[test]
+    fn finds_a_message_by_part_of_its_control_id() {
+        let message = sent(1);
+        for part in [" 01a1c02c ", "FB18FC49E4AA", "b86a-76b1", "01a1c0"] {
+            assert!(kept(&message, &input(Some(part), false)), "{part}");
+        }
+        // Other matches stay as they were: the report number still finds it.
+        assert!(kept(&message, &input(Some("a26000009"), false)));
+        assert!(!kept(&message, &input(Some("01a1c02c-ffff"), false)));
+    }
+
+    #[test]
+    fn short_text_does_not_match_inside_a_control_id() {
+        let handoff = PartnerMessageRow {
+            delivery_id: Some(CONTROL_ID.parse().unwrap()),
+            ..row(MessageSource::BillingHandoff, None, 12)
+        };
+        // "18" and "e4aa" appear in the control ID but are too short to search it.
+        assert!(!kept(&handoff, &input(Some("18"), false)));
+        assert!(!kept(&handoff, &input(Some("e4aa"), false)));
+        assert!(!kept(&handoff, &input(Some("01a1c"), false)));
+        assert!(kept(&handoff, &input(Some("12"), false)));
+    }
+
+    #[test]
+    fn finds_a_test_message_by_its_test_control_id() {
+        let test = PartnerMessageRow {
+            delivery_id: Some(CONTROL_ID.parse().unwrap()),
+            ..row(MessageSource::Test, None, 1)
+        };
+        let control_id = format!("TEST-{}", test.message_id);
+        let tail = &control_id[control_id.len() - 8..];
+        for search in [control_id.as_str(), &control_id.to_lowercase(), tail] {
+            assert!(kept(&test, &input(Some(search), false)), "{search}");
+        }
+        // Its delivery ID is not its control ID.
+        assert!(!kept(&test, &input(Some(CONTROL_ID), false)));
     }
 
     #[test]

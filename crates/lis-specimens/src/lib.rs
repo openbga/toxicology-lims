@@ -65,6 +65,7 @@ mod commands;
 mod error;
 mod input;
 mod label_delivery;
+mod label_view;
 mod material;
 mod material_history;
 mod model;
@@ -78,7 +79,10 @@ mod views;
 
 use lis_core::{Migration, ModuleSchema};
 
-pub use audit_records::{audit_record_label, audit_record_search};
+pub use audit_records::{
+    LabelJobAuditFacts, audit_detail_label, audit_record_label, audit_record_search,
+    label_job_audit_facts,
+};
 pub use collection_history::{
     CollectionCorrectionId, CollectionCorrectionView, CollectionHistory, CollectionReviewQueueItem,
     collection_corrections_for_specimen, get_collection_history, pending_collection_reviews,
@@ -120,7 +124,7 @@ pub use label_delivery::{
 };
 pub use material_history::{
     ExcursionPage, MaterialHistoryEntry, MaterialHistoryPage, MaterialHistorySnapshot,
-    get_container_history, list_excursions,
+    MaterialHistoryTotals, get_container_history, list_excursions,
 };
 pub use model::{
     AccessionId, CollectionId, CollectionObservationId, CollectionPrecision, ContainerHoldKind,

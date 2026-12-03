@@ -59,6 +59,7 @@ const FILE_ATTEMPT: ImportAttemptDetail = {
       matchingRuns: [],
     },
   ],
+  rows: [],
   setAside: [
     {
       rowId: "row-1",
@@ -88,6 +89,7 @@ function renderPage(path: string, attempt: ImportAttemptDetail = FILE_ATTEMPT) {
     current_session: () => sessionWith(["review_results"]),
     get_import_attempt: () => attempt,
     list_source_registrations: () => [FILE_SOURCE],
+    list_instrument_readiness: () => [FILE_INSTRUMENT],
   });
   return renderRoutes(
     [{ path: "/review/imports/:importAttemptId/:tab?", element: <ImportAttemptPage /> }],
@@ -113,7 +115,8 @@ describe("Import attempt of a result file (result files brief §7)", {
     );
     expect(within(facts).getByText("Set aside").nextSibling?.textContent).toBe("2");
     expect(within(facts).getByText("Not results").nextSibling?.textContent).toBe("1");
-    expect(await screen.findByRole("grid", { name: "Quarantined rows" })).toBeTruthy();
+    // Every row is listed first; this attempt predates the row list.
+    expect(await screen.findByRole("tab", { name: "Rows (0)", selected: true })).toBeTruthy();
     await expectNoA11yViolations(container);
     await user.click(await screen.findByRole("link", { name: "Synthetic Quant 12.1" }));
     expect(router.state.location.pathname).toBe(
@@ -154,12 +157,23 @@ describe("Import attempt of a result file (result files brief §7)", {
         "The file's columns differ from the approved template. Fix the export or approve a new template version, then use Retry import.",
       ),
     ).toBeTruthy();
+    const alert = screen.getByRole("alert");
+    expect(within(alert).getByText("The whole file was held")).toBeTruthy();
+    expect(
+      (
+        await within(alert).findByRole("link", {
+          name: `Open the file template for ${FILE_INSTRUMENT.name}`,
+        })
+      ).getAttribute("href"),
+    ).toBe(
+      `/bench/setup/instruments/${FILE_INSTRUMENT.instrumentId}/sources/${FILE_SOURCE.registrationId}`,
+    );
     expect(screen.getByText("Picked up from the watched folder")).toBeTruthy();
     expect(screen.getByText("No rows were set aside.")).toBeTruthy();
     // Every row of the refused file counts as quarantined, without a row of its own (#4388).
     await user.click(screen.getByRole("tab", { name: "Quarantined (9)" }));
     expect(
-      await screen.findByText("The whole file was held: 9 rows. See File failure above."),
+      await screen.findByText("The whole file was held: 9 rows. See the message above."),
     ).toBeTruthy();
   });
 
@@ -194,15 +208,19 @@ describe("Import attempt of a result file (result files brief §7)", {
     expect(within(grid).getByRole("gridcell", { name: "Analyzer message" })).toBeTruthy();
   });
 
-  it("keeps an analyzer message's attempt without file facts or tabs", async () => {
+  it("keeps an analyzer message's attempt without file facts or a Set aside tab", async () => {
     renderPage(`/review/imports/${ATTEMPT_ID}`, {
       ...FILE_ATTEMPT,
       file: null,
       registrationId: null,
       setAside: [],
     });
-    expect(await screen.findByText("Message failure")).toBeTruthy();
-    expect(screen.queryByRole("tab")).toBeNull();
+    expect(await screen.findByText("Rows")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Rows (0)",
+      `Quarantined (${FILE_ATTEMPT.rowsQuarantined})`,
+    ]);
     expect(screen.queryByText("Set aside")).toBeNull();
   });
 });

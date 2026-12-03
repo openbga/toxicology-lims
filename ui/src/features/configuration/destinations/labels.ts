@@ -37,7 +37,7 @@ export const STATE_FILTERS: readonly Choice<DestinationState | "all">[] = [
 
 const STATUS: Readonly<Record<DestinationState, { label: string; tone: Tone }>> = {
   unverified: { label: "Not verified", tone: "warning" },
-  verified: { label: "Verified", tone: "neutral" },
+  verified: { label: "Verified", tone: "success" },
   // A delivery attempt found the address wrong: replace or retire it (REQ-RPT-012).
   reported_wrong: { label: "Reported wrong", tone: "danger" },
   retired: { label: "Retired", tone: "neutral" },

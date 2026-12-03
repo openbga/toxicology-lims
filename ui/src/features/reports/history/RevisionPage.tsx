@@ -9,6 +9,7 @@ import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
 import { useCommandQuery } from "@/lib/commands";
+import { useRecordQuery } from "@/lib/recordQuery";
 import { useRecordSequence } from "@/lib/recordSequence";
 import styles from "@/styles/layout.module.css";
 import { ReportContent } from "../content/ReportContent";
@@ -35,7 +36,7 @@ const HOME = { label: "Reports", href: "/reports" };
  */
 export function RevisionPage() {
   const { revisionId = "" } = useParams();
-  const revision = useCommandQuery<RevisionDetail>(GET_REPORT_REVISION, {
+  const revision = useRecordQuery<RevisionDetail>(GET_REPORT_REVISION, {
     input: { revisionId },
   });
   const data = revision.data;
@@ -57,7 +58,11 @@ export function RevisionPage() {
         }
         description="Opening this screen is recorded in the audit trail."
         status={
-          availability && <StatusBadge tone={availability.tone}>{availability.label}</StatusBadge>
+          availability && (
+            <StatusBadge tone={availability.tone} variant={availability.variant}>
+              {availability.label}
+            </StatusBadge>
+          )
         }
         breadcrumbs={[list, { label: revisionLabel, href: revisionPath(revisionId) }]}
         sequence={sequence}

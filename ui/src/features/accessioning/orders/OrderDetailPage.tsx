@@ -5,8 +5,8 @@ import { QueryContent } from "@/components/QueryContent";
 import { RefreshControl } from "@/components/RefreshControl";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { OrderDetail } from "@/generated/OrderDetail";
-import { useCommandQuery } from "@/lib/commands";
 import { IdentityBanner } from "@/lib/IdentityBanner";
+import { useRecordQuery } from "@/lib/recordQuery";
 import { useRecordSequence } from "@/lib/recordSequence";
 import { OrderBillingSection } from "../billing/OrderBillingSection";
 import { IntakeSteps } from "../IntakeSteps";
@@ -14,6 +14,7 @@ import { useOrderAccessionContext } from "../useOrderAccessionContext";
 import { ClarificationHolds } from "./ClarificationHolds";
 import { GET_ORDER } from "./contract";
 import { orderStatus } from "./labels";
+import { OrderAcceptance } from "./OrderAcceptance";
 import { OrderAccessions } from "./OrderAccessions";
 import { OrderActions } from "./OrderActions";
 import { OrderEvidence } from "./OrderEvidence";
@@ -34,7 +35,8 @@ export function OrderDetailPage() {
   const { orderId = "" } = useParams();
   const [params] = useSearchParams();
   const receiveNext = params.get("next") === "receive";
-  const order = useCommandQuery<OrderDetail>(GET_ORDER, { input: { orderId } });
+  const openBilling = params.get("billing") === "open";
+  const order = useRecordQuery<OrderDetail>(GET_ORDER, { input: { orderId } });
   const accessionContext = useOrderAccessionContext(orderId);
   const { list, sequence } = useRecordSequence(orderId, ORDERS, orderPath);
   const { references } = useOrderReferences();
@@ -75,7 +77,13 @@ export function OrderDetailPage() {
         </Alert>
       )}
       <QueryContent query={order} what="order">
-        {(loaded) => <OrderRecord order={loaded} accessionContext={accessionContext} />}
+        {(loaded) => (
+          <OrderRecord
+            order={loaded}
+            accessionContext={accessionContext}
+            openBilling={openBilling}
+          />
+        )}
       </QueryContent>
     </Page>
   );
@@ -91,12 +99,16 @@ function orderTitle(order: OrderDetail): string {
 function OrderRecord({
   order,
   accessionContext,
+  openBilling,
 }: {
   order: OrderDetail;
   accessionContext: ReturnType<typeof useOrderAccessionContext>;
+  /** New order saved this order to add its billing next. */
+  openBilling: boolean;
 }) {
   return (
     <>
+      <OrderAcceptance order={order} accessionContext={accessionContext} />
       <ClarificationHolds order={order} />
       <OrderAccessions order={order} context={accessionContext} />
       <OrderReferencesGate>
@@ -113,6 +125,7 @@ function OrderRecord({
         key={order.orderId}
         orderId={order.orderId}
         subjectId={order.subjectId}
+        initiallyOpen={openBilling}
       />
     </>
   );

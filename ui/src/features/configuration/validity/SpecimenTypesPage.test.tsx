@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
-import { openRow, openRowWithEnter } from "@/lib/test/grid";
+import { openRow, openRowActions, openRowWithEnter } from "@/lib/test/grid";
 import { engineError, mockCommands } from "@/lib/test/ipc";
 import { mockGridLayout } from "@/lib/test/layout";
 import { renderRoutes } from "@/lib/test/router";
@@ -35,16 +35,75 @@ function renderPage(
 describe("SpecimenTypesPage (REQ-SPC-008)", () => {
   beforeEach(mockGridLayout);
 
-  it("lists specimen types with their validity policy's state, a draft as a warning", async () => {
-    const { container } = renderPage();
+  it("lists specimen types with their validity policy's state as a badge", async () => {
+    const { container } = renderPage({
+      list_specimen_types: () => [
+        { ...URINE, versionInEffect: 1 },
+        ORAL_FLUID,
+        {
+          ...URINE,
+          id: "00000000-0000-7000-8000-000000000a04",
+          code: "blood",
+          name: "Whole blood",
+        },
+      ],
+    });
     expect(await screen.findByRole("heading", { level: 1, name: "Specimen types" })).toBeTruthy();
-    expect(await screen.findByText("No version in effect")).toBeTruthy();
-    const draft = screen.getByText("v1 awaiting approval");
-    expect(draft.closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
-    expect(
-      screen.getByText("No version in effect").closest("[data-tone]")?.getAttribute("data-tone"),
-    ).toBe("neutral");
+    const tone = (text: string) =>
+      screen.getByText(text).closest("[data-tone]")?.getAttribute("data-tone");
+    expect(await screen.findByText("v1 in effect")).toBeTruthy();
+    expect(tone("v1 in effect")).toBe("success");
+    expect(tone("v1 awaiting approval")).toBe("warning");
+    expect(tone("No validity policy")).toBe("warning");
     await expectNoA11yViolations(container, { wholePage: true });
+  });
+
+  it("filters by policy state with counts", async () => {
+    renderPage(
+      {
+        list_specimen_types: () => [
+          { ...URINE, versionInEffect: 1 },
+          ORAL_FLUID,
+          { ...ORAL_FLUID, id: "00000000-0000-7000-8000-000000000a05", code: "serum" },
+        ],
+      },
+      MANAGER,
+      "/configuration/specimen-types?policy=awaiting-approval",
+    );
+    expect(await screen.findByRole("gridcell", { name: "oral" })).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "serum" })).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: "urine" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: /Awaiting approval \(2\) Validity policy/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeTruthy();
+  });
+
+  it("offers the row menu by permission", async () => {
+    const manager = renderPage({}, [...MANAGER, "view_audit"]);
+    const menu = await openRowActions(manager.user, "urine");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open", "New draft version", "View in audit trail"]);
+    manager.unmount();
+    const approver = renderPage({}, [...APPROVER, "view_audit"]);
+    const draftMenu = await openRowActions(approver.user, "oral");
+    expect(
+      within(draftMenu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open", "View in audit trail"]);
+  });
+
+  it("starts a new draft from the row menu", async () => {
+    const { user } = renderPage();
+    const menu = await openRowActions(user, "urine");
+    await user.click(within(menu).getByRole("menuitem", { name: "New draft version" }));
+    expect(
+      await screen.findByText(`Navigated to /configuration/specimen-types/${URINE.id}?draft=new`),
+    ).toBeTruthy();
   });
 
   it("opens a specimen type's page by click and by Enter", async () => {

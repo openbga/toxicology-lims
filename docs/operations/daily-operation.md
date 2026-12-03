@@ -6,7 +6,9 @@ sign-in screen and actions taken later still require a person's account.
 
 ## Personal sessions and confirmations
 
-Use your individual LIS account even on a shared desktop. **Signed in as … → Lock now** hides the
+Use your individual LIS account even on a shared desktop. The menu that opens from your name at
+the top right starts with your name and roles (**All roles** when you hold every role), so you can
+check which account is signed in. **Signed in as … → Lock now** hides the
 workspace while the app and analyzer listeners continue running. Unlock with the same account's
 password, selected security key or, when enabled, the optional
 [personal unlock PIN](installation-and-first-start.md#optional-personal-unlock-pin). Restart,
@@ -27,9 +29,10 @@ described under [security keys without a PIN](installation-and-first-start.md#al
 ## Find a patient
 
 **Front desk → Patients** opens a directory of registered patients, 25 per page. Use
-**Previous** and **Next** to browse, or type the start of a name or identifier in the find field.
-Names ignore case; identifier values are case-sensitive. Full names can be entered as
-“Given Family” or “Family, Given”. Earlier names can match, but the table shows current details.
+**Previous** and **Next** to browse, or type the start of a name or identifier, or an exact
+birth date (YYYY-MM-DD), in the find field. Names ignore case; identifier values are
+case-sensitive. Full names can be entered as “Given Family” or “Family, Given”. Earlier names
+can match, but the table shows current details.
 
 **Detailed search** offers an exact identifier with its assigning authority and type, or a
 family name with optional given names and birth date. **Show all patients** clears the search.
@@ -40,9 +43,22 @@ identifier addition and standing-order workflows still require order-entry autho
 account can review and correct identity or resolve holds without gaining order-entry access. Patient
 billing opens only with order-entry or billing authority. Search text is kept out of URLs and browser storage.
 
+**Front desk → Orders → New order** starts with the same search in one box, **Who is the order
+for?**, which lists matching patients as you type with each patient's latest order. The patients
+you entered orders for most recently are offered under the box for one click, **Register patient**
+sits under the results, and the detailed searches are folded under **Exact search**.
+
+The order details then follow the paper requisition in two steps. **Requisition** holds the ordering
+source and the authority to test; **Next: Tests** checks the step and moves on. **Tests** holds the
+tests with their sequence role and reflex testing, and buttons for diagnoses, medications,
+point-of-care results and standing authority when the requisition has them. **Back: Requisition**
+keeps everything entered. The **Order summary** beside the form shows what is still missing; **Save
+order** works once it is complete. Order billing is added on the saved order: an empty one is a
+warning, not a block, and **Add order billing** opens it right after saving.
+
 ## Correct identity and order evidence
 
-Open the patient record to review current demographics and identifier history. Quality managers can correct demographics after checking matching candidates and supplying source/reason; order-entry users can add an identifier and quality managers can deactivate one. These actions preserve prior evidence. They do not merge duplicate patients. For unknown or partial DOB, use **Incomplete identity intake**: retain the supplied name, birth evidence, source and reason; later resolve against an explicitly selected verified patient or record a decline. No patient or order is created by the intake record. Refresh clears an intake selection so changed evidence is reviewed before disposition.
+Open the patient record to review current demographics and identifier history. Quality managers can correct demographics after checking matching candidates and supplying source/reason; order-entry users can add an identifier and quality managers can deactivate one. These actions preserve prior evidence. They do not merge duplicate patients. For unknown or partial DOB, use **Incomplete identity intake**: retain the supplied name, birth evidence, source and reason; later resolve against an explicitly selected verified patient or record a decline. No patient or order is created by the intake record. The list opens on intake awaiting verified identity; **Show** switches to Resolved, Declined or All, each with its count, and **Find** searches the name as supplied and the source reference. Waiting shows how long open intake has waited. An intake opens in the side panel; Refresh reloads it, so a disposition recorded meanwhile shows before another is attempted. A patient chosen to resolve intake shows it under **Identity history** on the patient record: the name and birth information as supplied, and when, by whom and from what source it was resolved, with links to the intake and to its audit trail.
 
 The order page exposes evidence amendments and cancellation requests/decisions with their history. Amend only supplied evidence and identify superseded entries; cancellation is a request until the permitted decision is recorded. A stale revision requires refresh and renewed review; the app does not silently transfer approval to newer content. Existing report-impact gates remain effective.
 
@@ -56,7 +72,7 @@ Method-version and reviewed-catalog approval dialogs accept an optional **Extern
 
 ## Material and report provenance
 
-**Laboratory setup → Material configuration** configures label profiles and storage locations. The container record exposes movement, holds/releases, depletion, disposal and attributed history; storage excursions have affected-container assessment and history. Printer availability and physical label qualification remain laboratory checks. An unavailable printer must not be represented as a successful physical print.
+**Laboratory setup → Printers and storage** configures label profiles and storage locations. The container record exposes movement, holds/releases, depletion, disposal and attributed history; storage excursions have affected-container assessment and history. Printer availability and physical label qualification remain laboratory checks. An unavailable printer must not be represented as a successful physical print.
 
 Reports prepared with template v3 retain the performing-site version pinned to the run. When receipt conditions exist, the preparer must explicitly choose which descriptions and earlier conditions are clinically relevant to the patient report, and record a reason. Current condition codes and disposition remain mandatory. Excluded descriptions, every original receipt record and the selection reason remain internal evidence; the reason is not printed. A changed source requires closing the dialog, refreshing and reviewing again. Changing only the selected report text after issue requires a correction reason and preserves the earlier PDF. An older open candidate without these selections must be prepared again before release. Missing legacy performing-site evidence blocks new preparation until quality records an explicit source-backed resolution; it does not change old issued PDFs. Generation/preparation time is distinct from actual release history. Per-result recorded and first-reported times describe known provenance, not an invented bench-completion time. Corrections identify changed results or context and preserve prior-version relationships and bytes.
 
@@ -89,12 +105,13 @@ The application checks for work that closing could interrupt:
 It also names any full-page form with typed input that is not saved, such as New order or Register
 patient (page names only, never what was typed).
 
-If nothing is pending or unsaved, it closes. With only unsaved input, a native dialog says "You
-have unsaved changes in <page>. Leave without saving?" and offers **Cancel** or **Leave**. With work
-in progress, the dialog lists the PHI-free warnings, and any unsaved page, and offers **Cancel** or
-**Quit anyway**. **Cancel** is the default button, so Enter keeps the app open. Prefer **Cancel**,
-save the page or finish and reconcile the work, and then close. Choosing **Quit anyway** with work
-in progress records the stop and attributes it to the signed-in person or the sign-in screen;
+If nothing is pending or unsaved, it closes. Otherwise a native dialog titled "Quit OpenBGA
+Toxicology LIMS?" asks first. With unsaved input it says "You have unsaved changes in <page>. What
+you typed will be lost." and offers **Cancel** or **Quit without saving**; when work is also in
+progress, the same dialog lists the PHI-free warnings below that sentence. With work in progress
+and nothing unsaved, it lists the warnings and offers **Cancel** or **Quit anyway**. **Cancel** is
+the default button, so Enter keeps the app open. Prefer **Cancel**, save the page or finish and
+reconcile the work, and then close. Quitting with work in progress records the stop and attributes it to the signed-in person or the sign-in screen;
 leaving unsaved input alone is not recorded. **Sign out** in the signed-in menu asks the same
 "Leave without saving?" question in the app when a page form is unsaved; analyzers keep listening
 at the sign-in screen. During operating-system shutdown or sign-out, the warning is not allowed to prevent the
@@ -111,8 +128,8 @@ that a result is missing; it marks a period the laboratory must check. The defau
 
 For each unacknowledged gap:
 
-1. Open **Work queues → Listening gaps** or **Health history → App runs**.
-2. Check analyzer retention, interrupted imports, the **Results expected** queue and the relevant
+1. Open **Work queues → Listening gaps to acknowledge** or **Health history → Application runs**.
+2. Check analyzer retention, interrupted imports, the **Results expected from analyzers** queue and the relevant
    worksheets or other approved source records.
 3. Ask the analyzer to resend the applicable results through the supported interface. Do not
    transcribe or infer a result merely to clear the gap.
@@ -156,11 +173,11 @@ queues currently include:
 
 | Queue | Owner | Meaning |
 | --- | --- | --- |
-| Operations alerts | The capability assigned to each health check | A health check is in warning or alert |
-| Listening gaps | Analyst | A period without listening needs review and acknowledgement |
-| Recovery reconciliation | Quality manager | A restored installation is waiting for the recovery checklist |
-| Version acceptance | Administrator | The running version is waiting for recorded application acceptance; laboratory validation evidence may be maintained externally |
-| Results expected | Analyst | An open run position has no measurement and may need analyzer resend or investigation |
+| Health checks needing attention | The capability assigned to each health check | A health check is in warning or alert |
+| Listening gaps to acknowledge | Analyst | A period without listening needs review and acknowledgement |
+| Recovery reconciliation after a restore | Quality manager | A restored installation is waiting for the recovery checklist |
+| Version awaiting acceptance | Administrator | The running version is waiting for recorded application acceptance; laboratory validation evidence may be maintained externally |
+| Results expected from analyzers | Analyst | An open run position has no measurement and may need analyzer resend or investigation |
 
 Counts and ages come from the engine. An empty queue is not evidence that another role has no work;
 the current account may simply lack that queue's authority.
@@ -170,8 +187,8 @@ the current account may simply lack that queue's authority.
 The host clock supplies audit times. The application compares wall-clock movement with monotonic
 elapsed time and with the newest stored audit time. A backward jump or a clock behind existing
 records raises an alert for 24 hours. A forward discrepancy above the current 60-second default
-records a clock-change audit event; it does not by itself create an item in the **Listening gaps**
-queue. Time synchronization that is off or cannot be read is a warning. These defaults come from
+records a clock-change audit event; it does not by itself create an item in the **Listening gaps to
+acknowledge** queue. Time synchronization that is off or cannot be read is a warning. These defaults come from
 [host-health and lifecycle contract](../architecture/operations-contract.md#host-health-and-application-lifecycle).
 
 If the clock is wrong, preserve the displayed evidence, correct the operating-system time source,
@@ -180,9 +197,9 @@ itself with true current time.
 
 ## What an unclean stop means
 
-An unclean stop means the previous application run had no recorded clean or **Quit anyway** stop.
-It can follow a power loss, process crash, forced termination, OS sign-out or reboot. It does not
-by itself prove database damage or lost results.
+An unclean stop means the previous application run had no recorded clean or confirmed quit
+(**Quit anyway** or **Quit without saving**). It can follow a power loss, process crash, forced
+termination, OS sign-out or reboot. It does not by itself prove database damage or lost results.
 
 At the next start, the application marks the prior run unclean, records the gap, marks interrupted
 operations jobs accordingly, reconciles receipts and starts listeners. Review **Health history**,

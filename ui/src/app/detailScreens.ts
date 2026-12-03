@@ -97,7 +97,7 @@ export const detailScreens: readonly { path: string; page: PageLoader; tabbed?: 
     path: "/review/imports/:importAttemptId",
     page: () =>
       import("@/features/analytics/imports/ImportAttemptPage").then((m) => m.ImportAttemptPage),
-    // A result file's attempt has tabs: quarantined rows and rows set aside.
+    // An attempt has tabs: every row, quarantined rows and, for a result file, rows set aside.
     tabbed: true,
   },
   {
@@ -120,6 +120,8 @@ export const detailScreens: readonly { path: string; page: PageLoader; tabbed?: 
   {
     path: "/reports/:reportId",
     page: () => import("@/features/reports/history/ReportPage").then((m) => m.ReportPage),
+    // A report's tabs: results, preview, delivery, revisions, exports, impact, incidents.
+    tabbed: true,
   },
   {
     path: "/billing/class-mappings/:versionId",
@@ -162,6 +164,10 @@ export const detailScreens: readonly { path: string; page: PageLoader; tabbed?: 
   {
     path: "/about",
     page: () => import("@/features/system/AboutPage").then((m) => m.AboutPage),
+  },
+  {
+    path: "/whats-new",
+    page: () => import("@/features/whats-new/WhatsNewPage").then((m) => m.WhatsNewPage),
   },
   {
     path: "/configuration/starter-data/load",

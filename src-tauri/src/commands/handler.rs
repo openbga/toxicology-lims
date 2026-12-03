@@ -6,15 +6,10 @@ use super::{
     orders, partner, report_layouts, reporting, result_files, results, security_keys, session,
     specimens, unsaved_forms, updates, users, window_theme, work_queues,
 };
-
-use tauri::Runtime;
-use tauri::ipc::Invoke;
+use tauri::{Runtime, ipc::Invoke};
 
 /// The single list of app commands registered with the window.
-#[expect(
-    clippy::too_many_lines,
-    reason = "Tauri takes exactly one handler list; NFR-31 checks it against the registry"
-)]
+#[expect(clippy::too_many_lines, reason = "one Tauri handler list (NFR-31)")]
 pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         identity::list_laboratory_profiles,
@@ -90,6 +85,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         identity::get_subject,
         identity::assert_demographics,
         identity::add_subject_identifier,
+        identity::set_subject_email,
         identity::deactivate_subject_identifier,
         identity::list_identity_holds,
         identity::resolve_identity_hold,
@@ -178,6 +174,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         orders::register_order,
         orders::get_order,
         orders::list_orders,
+        orders::find_order_patients,
         orders::amend_order_evidence,
         orders::accept_order,
         orders::reject_order,
@@ -220,6 +217,8 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         analytical::list_lots,
         analytical::register_lot,
         analytical::withdraw_lot,
+        analytical::correct_lot,
+        analytical::lot_history,
         analytical::create_prep_batch,
         analytical::record_prep_step,
         analytical::list_worklist,

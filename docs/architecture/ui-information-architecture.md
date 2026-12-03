@@ -27,7 +27,7 @@ The navigation and route definitions are maintained in [`navigation.ts`](../../u
 | Quality and audit | Audit trail, Audit anchors |
 | Interfaces | Connections, Logs, Unrouted messages |
 | Test catalog | Tests and panels, Methods, Analytes, Specimen types |
-| Laboratory setup | Material configuration, Laboratory profile, Catalog review, Clients, Practitioners, Delivery destinations, Instruments, Users, Starter data |
+| Laboratory setup | Printers and storage, Laboratory profile, Catalog review, Clients, Practitioners, Delivery destinations, Instruments, Users, Starter data |
 | System | Host health, Backups, Recovery kit, Versions and updates, Operations settings, Media disposals, Exit export |
 
 Record routes, such as the exact deviation page, are reached through their owning records or work items and need not have a separate navigation entry. Help is available from the application shell. The component gallery is available only in development builds.
@@ -50,7 +50,7 @@ A **panel** opens beside its directory or workspace; a **page** has its own reco
 | Instrument | Laboratory setup › Instruments → panel | Connection, listener configuration and outcome of the last change; service status and approved source read from Bench setup, linked to the same instrument there |
 | User | Laboratory setup › Users → panel | Roles, active state and permitted sign-in recovery actions |
 | Laboratory profile | Laboratory setup › Laboratory profile → page | Versioned reporting and performing-laboratory facts |
-| Material configuration | Laboratory setup › Material configuration → page | Label profiles and storage configuration |
+| Printers and storage | Laboratory setup › Printers and storage → page | Label profiles and storage configuration |
 | Catalog Preview | Laboratory setup › Catalog review → panel; PDF in report window | Generate, view, save and approve an exact reviewed catalog snapshot ([contract](../planning/starter-data-brief.md#catalog-preview-and-approval)) |
 | Billing class mapping | Billing › Billing class mappings → versioned page | Mapping versions and entries |
 
@@ -61,7 +61,7 @@ Versioned record pages show the version in effect and any open draft in the head
 | Record or work item | Home and view | Relevant boundary |
 | --- | --- | --- |
 | Patient | Front desk › Patients → page | Order-entry or quality staff may read; patient/order creation and standing-authority actions retain their own permissions |
-| Incomplete identity intake | Front desk › Incomplete identity intake | Retains uncertain DOB evidence for explicit resolution or decline; does not invent demographics or create an order |
+| Incomplete identity intake | Front desk › Incomplete identity intake | Retains uncertain DOB evidence for explicit resolution or decline; does not invent demographics or create an order. Find, a Show filter with counts (`?show=awaiting`, `resolved`, `declined` or `all`) and Waiting; an intake opens in the side panel. A resolved intake appears under Identity history on the patient record |
 | Order | Front desk › Orders → page | Supplied evidence revisions, cancellation decisions and billing context remain attributable |
 | Accession and container | Order page, scan field or Container lookup → page | Connected intake preserves patient/order context; receiving, allocation, collection facts and label decisions are explicit |
 | Run | Bench › Runs → page | Positions, QC and expected results remain linked to their exact run |
@@ -69,11 +69,11 @@ Versioned record pages show the version in effect and any open draft in the head
 | Deviation | Work item or related record → `/quality/deviations/:deviationId` | Exact audited read independent of run scope |
 | Specimen results | Review › Result review → page | Result lines form the technical-review workspace |
 | Import attempt | Review › Result imports → page | Quarantine decisions operate on the selected retained attempt/item |
-| Report and revision | Reports or Release queue → page | Frozen candidate, release and revision history remain distinct |
+| Report and revision | Reports or Release queue → page | Frozen candidate, release and revision history remain distinct; the Delivery tab lists staff destinations and, for people with configuration authority, the report's interface messages as Interfaces records them, each linked to Logs and never counted as handed off |
 | Delivery obligation | Reports › Delivery → panel | Attempts and their channel/evidence level belong to the exact obligation |
 | Billing evidence | Billing › Billing follow-up or order billing context | Financial evidence does not authorize clinical work |
 | Billing derivation and handoff | Billing work → derivation or handoff page; Billing handoffs → handoff page | Bulk handoff selection is explicit; individual outcomes belong to the handoff item. A handoff whose items are all acknowledged leaves Billing work and is found in Billing handoffs |
-| Interface connection | Interfaces › Connections → page with Overview, Rules, Logs and History tabs | Edit, Start/Stop with a reason, destination check, folder test and synthetic test message; analyzers stay under Laboratory setup › Instruments |
+| Interface connection | Interfaces › Connections → page with Overview, Rules, Code mappings, Logs and History tabs | Edit, Start/Stop with a reason, destination check, folder test and synthetic test message; analyzers stay under Laboratory setup › Instruments |
 | Interface message | Interfaces › Logs → tab by outcome; an outgoing message opens in a side panel (control ID, message as sent, ACK, attempts; audited), an unrouted one Unrouted messages, a received one its connection | Transport and application outcomes are separate; never a bare "Delivered"; Send again only after every attempt failed |
 | Unrouted message | Interfaces › Unrouted messages → panel | Send once, Retry routing, Deliver another way or Dismiss with reason; Add a rule opens the closest connection |
 

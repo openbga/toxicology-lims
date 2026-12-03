@@ -57,7 +57,7 @@ export function PrepBatchDetail({ batch }: { batch: PrepBatchView }) {
               batch.state === "open" ? (
                 <StatusBadge tone="neutral">Open</StatusBadge>
               ) : (
-                <StatusBadge tone="neutral">Completed</StatusBadge>
+                <StatusBadge tone="success">Completed</StatusBadge>
               ),
           },
           {

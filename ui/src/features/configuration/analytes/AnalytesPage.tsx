@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/Button";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { DetailPanel } from "@/components/DetailPanel";
@@ -9,16 +9,16 @@ import type { AnalyteView } from "@/generated/AnalyteView";
 import type { CatalogCodedName } from "@/generated/CatalogCodedName";
 import type { CreateAnalyte } from "@/generated/CreateAnalyte";
 import { CommandDialog } from "@/lib/CommandDialog";
+import { CorrectionHistory } from "@/lib/CorrectionHistory";
 import { optionalText } from "@/lib/choices";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import { CodedNameFields, trimCodedName } from "../CodedNameFields";
-import { CorrectionHistory } from "../CorrectionHistory";
 import { ANALYTE_COLUMNS, notProvided } from "../catalogColumns";
 import { LIST_ANALYTES } from "../contract";
-import { byId, Directory, type DirectoryFilters, useClearParams } from "../Directory";
-import { RETIRED_PARAM, useShowRetired } from "../useShowRetired";
+import { byId, Directory } from "../Directory";
+import { useRetiredFilter } from "../useShowRetired";
 import { CorrectAnalyteDialog } from "./CorrectAnalyteDialog";
 
 const FIND_FIELDS = (row: AnalyteView) => [row.code, row.name, row.loincCode];
@@ -35,24 +35,6 @@ const historyFacts = (row: AnalyteHistoryEntry) =>
     .concat(availability(row))
     .join(" · ");
 
-const PARAMS = [RETIRED_PARAM];
-const KEEP_ALL = () => true;
-
-function useRetiredFilter(): DirectoryFilters<AnalyteView> {
-  const { showRetired, moreFilters, scopeLabel } = useShowRetired("analytes");
-  const clear = useClearParams(PARAMS);
-  const scope = useMemo(() => (row: AnalyteView) => showRetired || row.active, [showRetired]);
-  return {
-    controls: null,
-    moreFilters,
-    scopeLabel,
-    isSet: showRetired,
-    scope,
-    keep: KEEP_ALL,
-    clear,
-  };
-}
-
 interface AnalyteValues extends CatalogCodedName {
   loincCode: string;
   drugClassCode: string;
@@ -68,7 +50,7 @@ interface AnalyteValues extends CatalogCodedName {
 export function AnalytesPage() {
   const analytes = useCommandQuery<AnalyteView[]>(LIST_ANALYTES);
   const record = useOpenRecord();
-  const filters = useRetiredFilter();
+  const filters = useRetiredFilter<AnalyteView>("analytes");
   const [editing, setEditing] = useState(false);
   const canEdit = useHasCapability("manage_configuration");
   return (

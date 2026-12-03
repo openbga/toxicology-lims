@@ -7,7 +7,8 @@ use lis_core::{CommandError, ErrorCode, Phi, UserId};
 use lis_engine::{
     AddClientLocation, AddSubjectIdentifier, AssertDemographics, ConfirmDistinctSubjects,
     CreateClient, DeactivateSubjectIdentifier, Engine, GetSubjectInput, ListIdentityHoldsInput,
-    RegisterPractitioner, RegisterSubject, SetLaboratoryProfile, SubjectMatchQuery, SubjectSearch,
+    RegisterPractitioner, RegisterSubject, SetLaboratoryProfile, SetSubjectEmail,
+    SubjectMatchQuery, SubjectSearch,
 };
 use lis_identity::{DemographicsInput, IdentifierInput, IdentityHoldId, SubjectIdentifierId};
 
@@ -39,6 +40,7 @@ fn registration(identifiers: Vec<IdentifierInput>) -> RegisterSubject {
         source: "requisition".to_owned(),
         identifiers,
         acknowledged_candidates: vec![],
+        email: None,
     }
 }
 
@@ -97,6 +99,14 @@ pub(crate) async fn identity_call(
             })
             .await
             .map(drop),
+        "set_subject_email" => engine
+            .set_subject_email(SetSubjectEmail {
+                subject_id,
+                expected_revision: 1,
+                email: Some(Phi::new("test.patient@example.com".to_owned())),
+            })
+            .await
+            .map(drop),
         "deactivate_subject_identifier" => engine
             .deactivate_subject_identifier(DeactivateSubjectIdentifier {
                 identifier_id: SubjectIdentifierId::generate(),
@@ -150,6 +160,7 @@ async fn organization_call(engine: &Engine, name: &str) -> Option<Result<(), Com
                 npi: "1234567893".to_owned(),
                 family_name: "Synthetic".to_owned(),
                 given_names: None,
+                phone: "(555) 555-0100".to_owned(),
             })
             .await
             .map(drop),
@@ -371,6 +382,7 @@ async fn an_administrator_configures_clients_and_practitioners_for_order_entry()
             npi: "1234567893".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: Some("Prescriber".to_owned()),
+            phone: "(555) 555-0100".to_owned(),
         })
         .await
         .unwrap();
@@ -388,6 +400,7 @@ async fn an_administrator_configures_clients_and_practitioners_for_order_entry()
             npi: "1234567890".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: None,
+            phone: "(555) 555-0100".to_owned(),
         })
         .await
         .unwrap_err();

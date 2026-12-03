@@ -8,6 +8,7 @@
 #![cfg(test)]
 
 mod au_sources;
+mod audit_records;
 mod authorization;
 mod continuity;
 mod dependencies;
@@ -15,9 +16,11 @@ mod dependency_read;
 mod deviations;
 mod file_sources;
 mod imports;
+mod lot_corrections;
 mod lot_expiry;
 mod positions;
 mod qc;
+mod qc_queue;
 mod readiness;
 mod runs;
 mod separation;
@@ -149,6 +152,7 @@ pub(crate) fn fixture_on(modules: &[lis_core::ModuleSchema]) -> Fixture {
                 npi: "1234567893".to_owned(),
                 family_name: "Synthetic".to_owned(),
                 given_names: Some("Prescriber".to_owned()),
+                phone: "(555) 555-0100".to_owned(),
             },
         )
     });
@@ -181,6 +185,7 @@ fn synthetic_subject() -> RegisterSubject {
         source: "requisition".to_owned(),
         identifiers: Vec::new(),
         acknowledged_candidates: Vec::new(),
+        email: None,
     }
 }
 

@@ -7,6 +7,7 @@
 
 mod billing_items;
 mod catalog;
+mod intake_items;
 mod interface_items;
 mod lot_items;
 mod ops_items;
@@ -20,6 +21,8 @@ use lis_core::{CommandError, ErrorCode, FieldError, Principal, UtcTimestamp};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+pub use self::catalog::WorkQueueArea;
+pub(crate) use self::catalog::state_label;
 use self::catalog::{QUEUES, QueueDefinition, queue_definition};
 use self::order::sort_items;
 use crate::engine::Engine;
@@ -46,6 +49,8 @@ pub(super) const MAX_ITEMS: u32 = 500;
 pub struct WorkQueueSummary {
     pub queue: String,
     pub label: String,
+    /// The work area the queue belongs to, as the navigation groups its screens.
+    pub area: WorkQueueArea,
     pub owner_capability: String,
     /// None means the historical queue has not been scanned; it never means zero work.
     #[ts(type = "number | null")]
@@ -266,6 +271,7 @@ fn summaries(
         result.push(WorkQueueSummary {
             queue: definition.code.to_owned(),
             label: definition.label.to_owned(),
+            area: definition.area,
             owner_capability: definition.capability.as_str().to_owned(),
             count: page.as_ref().map(|page| page.items.len()),
             count_capped: page
@@ -325,6 +331,7 @@ fn load_items(
         }
         "orders_on_hold" => owner_items::order_hold_items(conn, definition, query_limit)?,
         "identity_holds" => owner_items::identity_items(conn, definition, query_limit)?,
+        "incomplete_intake" => intake_items::intake_items(conn, definition, query_limit)?,
         "collection_time_review" => {
             owner_items::collection_review_items(conn, definition, query_limit)?
         }

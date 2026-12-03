@@ -1,5 +1,6 @@
-// Laboratory wording for the Interfaces codes the engine returns. Tones follow meaning: a
-// written file whose use the folder cannot confirm is neutral, never success (REQ-RPT-011).
+// Laboratory wording for the Interfaces codes the engine returns. Tones follow meaning: Written,
+// Uploaded, Sent and Received are green for what the channel did; the wording never claims the
+// partner processed the message (REQ-RPT-011).
 import type { Tone } from "@/components/tones";
 import type { ConnectionChange } from "@/generated/ConnectionChange";
 import type { ConnectionStatus } from "@/generated/ConnectionStatus";
@@ -17,7 +18,15 @@ import type { Schedule } from "@/generated/Schedule";
 import type { UnroutedResolution } from "@/generated/UnroutedResolution";
 import type { WaitReason } from "@/generated/WaitReason";
 import { INTAKE_REASONS, receivedDetail, receivedOutcome } from "./intakeLabels";
-import { ackOutcome, LISTENER_PROBLEMS, MLLP_PROBLEMS, sentText, socketText } from "./mllpLabels";
+import {
+  ackOutcome,
+  answers,
+  LISTENER_PROBLEMS,
+  MLLP_PROBLEMS,
+  sentText,
+  socketText,
+} from "./mllpLabels";
+import { PORTAL_PROBLEMS, PORTAL_WAITING } from "./portalLabels";
 
 export interface Labelled {
   label: string;
@@ -98,6 +107,8 @@ export function connectionDescription({
       return `Uploads ${file} to ${partner}'s SFTP server when ${when}.`;
     case "mllp_connect":
       return `Sends ${file} to ${partner}'s interface over MLLP when ${when}.`;
+    case "portal_https":
+      return `Sends ${file} to the LIMSiq Patient Portal over HTTPS when ${when}.`;
     default:
       return `Writes ${file} to ${partner}'s folder when ${when}.`;
   }
@@ -123,8 +134,8 @@ export const FILE_NAMES: Record<PartnerMessageType, { pattern: string; hint: str
     hint: "{report} (the report number) and {revision} are required; {accession} (the accession number), {date} and {time} are optional; ends in .pdf.",
   },
   billing_json: {
-    pattern: "billing-{handoff}_{date}.json",
-    hint: "{handoff} is required; {date} and {time} are optional; ends in .json.",
+    pattern: "bh-{handoff_id}_{accession}.json",
+    hint: "{handoff_id} (the handoff ID) or {handoff} (the handoff number) is required; {accession} (the lowest accession, then _plus and how many others), {date} and {time} are optional; ends in .json.",
   },
 };
 
@@ -133,6 +144,7 @@ export const PROTOCOLS: Record<PartnerProtocol, string> = {
   sftp: "SFTP",
   mllp_connect: "MLLP – LIS connects",
   mllp_listen: "MLLP – LIS listens",
+  portal_https: "LIMSiq Patient Portal",
 };
 
 /** How a message that left shows in Logs: what each transport can say. */
@@ -142,15 +154,18 @@ const LEFT_AS: Record<PartnerProtocol, string> = {
   mllp_connect: "Sent",
   // A listener only receives; nothing leaves it.
   mllp_listen: "Sent",
+  portal_https: "Sent",
 };
 
 /**
  * Where a connection writes or reads, as the Connections table shows it: a folder,
- * `host:folder`, the MLLP partner's `address:port`, or `LAN address:port` the LIS listens on.
+ * `host:folder`, the MLLP partner's `address:port`, `LAN address:port` the LIS listens on, or
+ * the portal's ingest address.
  */
-export function destinationText({ folder, settings }: PartnerConnection): string {
+export function destinationText({ folder, settings, ingestUrl }: PartnerConnection): string {
   if (settings.mllp) return socketText(settings.mllp);
   if (settings.mllpListener) return `LAN ${socketText(settings.mllpListener)}`;
+  if (ingestUrl) return ingestUrl;
   const sftp = settings.sftp;
   if (sftp === null) return folder;
   const port = sftp.port === 22 ? "" : `:${sftp.port}`;
@@ -238,6 +253,7 @@ const PROBLEMS: Record<string, string> = {
 export const problemText = (code: string) =>
   PROBLEMS[code] ??
   MLLP_PROBLEMS[code] ??
+  PORTAL_PROBLEMS[code] ??
   LISTENER_PROBLEMS[code] ??
   INTAKE_REASONS[code] ??
   code.replaceAll("_", " ");
@@ -254,12 +270,17 @@ export function sftpTestText({ problem, presentedFingerprint }: FolderTestResult
 const WAITING: Record<WaitReason, string> = {
   stopped: "Connection stopped",
   unverified: "Destination check not recorded",
-  not_accepted: "Interface contract not approved, or its acceptance tests not passed",
+  contract_not_approved: "Held: interface contract not approved",
+  tests_not_run: "Held: acceptance tests not run yet; run them",
+  tests_failed: "Held: acceptance tests failed; fix what they found and run them again",
+  tests_out_of_date:
+    "Held: acceptance tests out of date after a change to the connection; run them again",
   scheduled: "Waiting for the connection's schedule",
   queued: "Written at the next pass",
   impact_review: "Paused while the report's impact review is open",
   not_mapped: "Held: a test or analyte has no approved code mapping",
   no_patient_identifier: "Held: the patient has no identifier; add one on the patient's page",
+  ...PORTAL_WAITING,
 };
 
 const RESOLUTIONS: Record<UnroutedResolution, string> = {
@@ -269,26 +290,37 @@ const RESOLUTIONS: Record<UnroutedResolution, string> = {
   dismissed: "Dismissed",
 };
 
+/** The decision on an unrouted message, in Application: neutral, never a delivery claim. */
+const RESOLVED: Record<UnroutedResolution, string> = {
+  sent_once: "Resolved – sent once",
+  routed_again: "Resolved – routed again",
+  delivered_another_way: "Resolved – recorded another way",
+  dismissed: "Resolved – dismissed",
+};
+
 /** Did it leave: what the folder, SFTP server or MLLP connection can prove. */
 export function transportOf(row: PartnerMessageRow): Labelled {
   switch (row.transport) {
     case "written":
-      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "neutral" };
+      return { label: LEFT_AS[row.connection?.protocol ?? "folder"], tone: "success" };
     case "failed":
       return { label: "Failed", tone: "danger" };
     case "not_sent":
-      return { label: "Not sent", tone: row.unrouted ? "warning" : "hold" };
+      // Only an unrouted message still waiting for a decision is a warning (#4723).
+      if (row.unrouted) return { label: "Not sent", tone: row.resolution ? "neutral" : "warning" };
+      return { label: "Not sent", tone: "hold" };
     case "received":
-      return { label: "Received", tone: "neutral" };
+      return { label: "Received", tone: "success" };
   }
 }
 
 /**
- * Did the partner accept it (an MLLP partner says, a folder never does), or what a received
- * message became.
+ * Did the partner accept it (an MLLP partner says, a folder never does), what a received
+ * message became, or how an unrouted message was resolved.
  */
 export function applicationOf(row: PartnerMessageRow): Labelled | null {
-  if (row.received !== null) return receivedOutcome(row.received, row.errorCode);
+  if (row.received !== null) return receivedOutcome(row.received, row);
+  if (row.resolution !== null) return { label: RESOLVED[row.resolution], tone: "neutral" };
   const ack = ackOutcome(row);
   if (ack) return ack;
   return row.outcomeUnknown ? { label: "Outcome unknown", tone: "warning" } : null;
@@ -334,19 +366,22 @@ function stateText(row: PartnerMessageRow, formatTime: (at: string) => string): 
       : RESOLUTIONS[row.resolution];
   }
   if (row.writtenPath !== null) {
-    return row.connection?.protocol === "mllp_connect"
-      ? sentText(row)
-      : `Written as ${row.writtenPath}`;
+    return answers(row) ? sentText(row) : `Written as ${row.writtenPath}`;
   }
   return attemptsText(row, formatTime) ?? (row.waiting === null ? "" : WAITING[row.waiting]);
 }
+
+/** What a message that failed every attempt never was; a folder or SFTP: "not written". */
+const GIVEN_UP: Partial<Record<PartnerProtocol, string>> = {
+  mllp_connect: "not acknowledged",
+  portal_https: "not taken by the portal",
+};
 
 /** A message whose attempts failed: given up, or when it is tried next; `null` before any. */
 function attemptsText(row: PartnerMessageRow, formatTime: (at: string) => string): string | null {
   const problem = row.errorCode === null ? "" : problemText(row.errorCode);
   if (row.givenUp) {
-    const outcome =
-      row.connection?.protocol === "mllp_connect" ? "not acknowledged" : "not written";
+    const outcome = GIVEN_UP[row.connection?.protocol ?? "folder"] ?? "not written";
     return `${problem}; ${outcome} after ${row.attempts} attempt${row.attempts === 1 ? "" : "s"}`;
   }
   if (row.attempts > 0 && row.nextAttemptAt !== null) {

@@ -5,7 +5,8 @@ The presentation is published at
 repository [openbga/toxicology-lims](https://github.com/openbga/toxicology-lims); see
 [publication](#publication).
 
-The website summarizes the [license](../architecture/decisions/0017-gplv3-license.md) and links the
+The website summarizes the [license](../architecture/decisions/0021-agplv3-license.md), the
+copyright and trademark notice in [NOTICE](../../NOTICE), and links the
 [development disclaimer](../governance/development-disclaimer.md). The page states the development
 status once in the hero and once in the disclaimer, and labels the recording and its
 stills as demo data; the video carries its own notices. Keep these current without repeating them
@@ -27,12 +28,6 @@ Pages with an OIDC token. A website change on `develop` goes live when it reache
 review it in the local preview first. This guide does not attest to a current
 remote-state check.
 
-The 2026-11-16 repository rename moved Pages to the URL above. The new URL
-returned HTTP 200 and the former `/steady-state-lims/` Pages path returned 404;
-GitHub repository redirects do not preserve the old Pages path. The hosted content
-keeps its previously deployed branding until reviewed changes reach `main` and the
-Pages workflow succeeds. No redirect site is deployed at the old Pages path.
-
 ## Content and design
 
 The canonical product copy is [the overview](../overview.md), checked against the
@@ -50,7 +45,8 @@ where visitors choose their platform's installer and read its release notes. Kee
 the destination independent of versioned asset filenames; [branches and releases](releases.md)
 describes the unsigned development builds and the separate nightly channel.
 The header carries the brand lockup ([product name](packaging.md#product-name-and-compatibility)).
-The footer names OpenBGA Toxicology LIMS as an OpenBGA project and carries one small support
+The footer names OpenBGA Toxicology LIMS as an OpenBGA project, links the OpenBGA project
+list at <https://bgasoft.com/openbga/> and carries one small support
 notice: “Are you looking for support? Contact bgasoft.com.” The domain links to
 <https://bgasoft.com>.
 
@@ -62,7 +58,7 @@ copy, without keyword lists (WEB-06). The questions section answers cost, LIS ve
 intended laboratories and how to try the application. The [README](../../README.md) opens
 with the same terms because GitHub search and the repository page index it. A JSON-LD
 block in `index.html` describes the application (`SoftwareApplication`: free offer,
-platforms, GPL-3.0-only) and the presentation (`VideoObject`). Keep its facts in step with
+platforms, AGPL-3.0-only, BGASoft Inc. as copyright holder) and the presentation (`VideoObject`). Keep its facts in step with
 the visible copy. Google shows a software rich result only with ratings or reviews; the
 project has none and must not invent them (WEB-07). The video's `uploadDate` is the publication date of the current branding edit,
 2026-11-16. Update it when a different recording is published, and keep `duration`

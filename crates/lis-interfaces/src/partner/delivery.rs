@@ -23,6 +23,7 @@ use super::model::{
     PartnerConnectionId, PartnerDeliveryId, PartnerMessageId, PartnerMessageType, RoutingFacts,
     Schedule, SftpSettings,
 };
+use super::portal_settings::PortalSettings;
 use super::repo::{ConnectionRow, load_connection};
 use super::settings::{FileNameParts, file_name};
 
@@ -44,6 +45,8 @@ pub struct Destination {
     pub mllp: Option<MllpPartner>,
     /// For orders received over MLLP: where the LIS listens and who may connect.
     pub mllp_listener: Option<MllpListener>,
+    /// The LIMSiq Patient Portal's ingest API; its token is `sealed_password`.
+    pub portal: Option<PortalSettings>,
 }
 
 impl Destination {
@@ -55,6 +58,7 @@ impl Destination {
             moved_to: connection.moved_to.clone(),
             mllp: connection.settings.mllp.clone(),
             mllp_listener: connection.settings.mllp_listener.clone(),
+            portal: connection.settings.portal.clone(),
         }
     }
 }
@@ -79,20 +83,22 @@ pub struct DueDelivery {
     /// The partner the connection sends to (HL7 MSH-6).
     pub partner: String,
     pub source: MessageSource,
-    /// The report revision, for a report's revision.
+    /// The billing handoff, or the report revision, for a report's revision.
     pub source_id: Option<String>,
     /// The handoff or revision number.
     pub source_number: Option<i64>,
-    /// The report number, for a report's revision or withdrawal.
+    /// The report number, for a report's revision or withdrawal; the accession label,
+    /// for a billing handoff routed since #4742.
     pub source_label: Option<String>,
 }
 
 impl DueDelivery {
     /// The file name the connection's pattern makes for this message, with `date`
     /// (`YYYYMMDD`) and `time` (`HHMMSS`). A withdrawal notice's revision reads
-    /// `<n>-withdrawn`, so it never takes the name of the revision it withdraws. The
-    /// accession is the report number up to its `-`: a report number is the accession
-    /// number, `-` and the specimen type code, and an accession number holds no `-`.
+    /// `<n>-withdrawn`, so it never takes the name of the revision it withdraws. A
+    /// report's accession is the report number up to its `-`: a report number is the
+    /// accession number, `-` and the specimen type code, and an accession number holds
+    /// no `-`. A handoff's accession is its label, as routing stored it (#4742).
     #[must_use]
     pub fn file_name(&self, date: &str, time: &str) -> String {
         let number = self
@@ -103,14 +109,26 @@ impl DueDelivery {
         } else {
             number.clone()
         };
-        let record = self.source_label.clone().unwrap_or(number);
-        let accession = record
-            .split_once('-')
-            .map_or(record.as_str(), |(head, _)| head);
+        let billing = self.source == MessageSource::BillingHandoff;
+        let label = self.source_label.as_deref();
+        let record = match label {
+            Some(label) if !billing => label.to_owned(),
+            _ => number,
+        };
+        let (accession, handoff_id) = if billing {
+            let id = self.source_id.as_deref().unwrap_or_default();
+            (label.unwrap_or_default(), id)
+        } else {
+            let accession = record
+                .split_once('-')
+                .map_or(record.as_str(), |(head, _)| head);
+            (accession, "")
+        };
         file_name(
             &self.file_name_pattern,
             &FileNameParts {
                 record: &record,
+                handoff_id,
                 accession,
                 revision: &revision,
                 date,
@@ -300,10 +318,12 @@ fn retry_delay(failures: i64) -> Duration {
 
 /// Records a synthetic test message the engine wrote, or failed to write, to
 /// a connection's folder. It carries no patient data, so it needs neither a
-/// started connection nor a destination check, and is never retried.
+/// started connection nor a destination check, and is never retried. `message_id` is the one
+/// the test message's control ID was made from.
 pub fn record_partner_test_message(
     ctx: &mut CommandContext<'_>,
     connection_id: PartnerConnectionId,
+    message_id: PartnerMessageId,
     artifact_sha256: &str,
     outcome: &AttemptOutcome,
 ) -> Result<PartnerMessageId, PartnerError> {
@@ -311,7 +331,7 @@ pub fn record_partner_test_message(
     let connection =
         load_connection(ctx.tx(), connection_id)?.ok_or(PartnerError::NotFound("connection"))?;
     let message = MessageRow {
-        id: PartnerMessageId::generate(),
+        id: message_id,
         message_type: connection.settings.message_type,
         source: MessageSource::Test,
         source_id: None,
@@ -403,6 +423,41 @@ mod tests {
         assert_eq!(
             due.file_name("20261105", "100000"),
             "A26000010_A26000010-UR_r2_20261105.pdf"
+        );
+    }
+
+    #[test]
+    fn a_handoff_file_names_the_handoff_and_its_accessions() {
+        let handoff_id = "01a16857-9620-7063-9047-c92771393165";
+        let due = DueDelivery {
+            delivery_id: PartnerDeliveryId::generate(),
+            message_id: PartnerMessageId::generate(),
+            connection_id: PartnerConnectionId::generate(),
+            destination: Destination::default(),
+            file_name_pattern: "bh-{handoff_id}_{accession}.json".to_owned(),
+            schedule: Schedule::Immediately,
+            attempts: 0,
+            created_at: UtcTimestamp::parse("2026-11-05T10:00:00.000000000Z").unwrap(),
+            message_type: PartnerMessageType::BillingJson,
+            artifact_sha256: String::new(),
+            payload_sha256: None,
+            partner: "Synthetic billing company".to_owned(),
+            source: MessageSource::BillingHandoff,
+            source_id: Some(handoff_id.to_owned()),
+            source_number: Some(12),
+            source_label: Some("A26000004_plus1".to_owned()),
+        };
+        assert_eq!(
+            due.file_name("20261105", "100000"),
+            format!("bh-{handoff_id}_A26000004_plus1.json")
+        );
+        let saved = DueDelivery {
+            file_name_pattern: "billing-{handoff}_{date}.json".to_owned(),
+            ..due
+        };
+        assert_eq!(
+            saved.file_name("20261105", "100000"),
+            "billing-12_20261105.json"
         );
     }
 }

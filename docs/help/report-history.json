@@ -2,14 +2,14 @@
   "id": "report-history",
   "title": "Reports and revisions",
   "summary": "Inspect issued reports, preserved revisions, delivery history and post-release work.",
-  "reviewedOn": "2026-11-05",
-  "routes": ["/reports", "/reports/:reportId", "/reports/revisions/:revisionId"],
+  "reviewedOn": "2026-11-18",
+  "routes": ["/reports", "/reports/:reportId/:tab?", "/reports/revisions/:revisionId"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Open a report from Reports to see its revision history, delivery obligations and attempts, exports, and any impact assessment or preservation incident. Open a revision to inspect the content exactly as issued and its recorded provenance.",
-        "Prepare next revision returns to the specimen’s report workspace when permitted. Withdrawal and impact actions appear according to the report’s state and your authority. Export PDF (revision N, current) saves the current revision; to export an earlier revision, open it and use its Export PDF. Every export asks for a purpose and is listed under PDF exports; an export is not a delivery."
+        "Open a report from Reports to see its results, its printed content, delivery obligations and attempts, revision history, exports, and any impact assessment or preservation incident, each on its own tab under the summary. Results is the tab shown first. Open a revision to inspect the content exactly as issued and its recorded provenance.",
+        "Status chips under the title show availability, completeness, the revision and delivery; the Summary card under the patient banner shows the client, practitioner, specimen, tests, collection, release, last export and impact after release. Export PDF (revision N, current) is the main button; Open report workspace, Add destination and Withdraw report are in More actions when permitted. Impact actions appear according to the report’s state and your authority. Export PDF (revision N, current) saves the current revision; to export an earlier revision, choose it on the Preview tab and use Export revision N. Every export asks for a purpose and is listed under PDF exports; an export is not a delivery."
       ]
     },
     {
@@ -36,7 +36,7 @@
       "title": "Refresh and exact record navigation",
       "paragraphs": [
         "Refresh shows the current read time and explicitly reloads the opened workspace, candidate or report. If a stale submission is refused, cancel its confirmation, refresh and review the current content/gates before reopening an action. Refresh never authorizes a changed candidate.",
-        "Report history loads older pages using release time and report identity together, so equal timestamps remain reachable. Refresh checks the loaded pages again. A preservation incident link identifies its exact incident within the report and focuses it; a missing requested incident produces a warning rather than selecting another incident."
+        "Report history loads older pages using release time and report identity together, so equal timestamps remain reachable. Refresh checks the loaded pages again. A preservation incident link opens the report’s Incidents tab, identifies its exact incident and focuses it; a missing requested incident produces a warning rather than selecting another incident."
       ]
     }
   ],
@@ -44,6 +44,13 @@
     "ui/src/features/reports/history/ReportsPage.tsx",
     "ui/src/features/reports/history/columns.tsx",
     "ui/src/features/reports/history/ReportPage.tsx",
+    "ui/src/features/reports/history/ReportHeader.tsx",
+    "ui/src/features/reports/history/ReportSummary.tsx",
+    "ui/src/features/reports/history/ResultsTab.tsx",
+    "ui/src/features/reports/history/PreviewTab.tsx",
+    "ui/src/components/Tabs/Tabs.tsx",
+    "ui/src/features/workqueues/itemPath.ts",
+    "crates/lis-reporting/src/queries/overview.rs",
     "ui/src/features/reports/history/RevisionPage.tsx",
     "ui/src/features/reports/history/RevisionsSection.tsx",
     "ui/src/features/reports/history/ImpactSection.tsx",
@@ -55,6 +62,12 @@
     "ui/src/features/reports/content/ReportContent.tsx",
     "ui/src/features/reports/content/ResultGroups.tsx",
     "ui/src/features/reports/delivery/DeliverySection.tsx",
+    "ui/src/features/reports/delivery/deliveryCount.ts",
+    "ui/src/features/reports/delivery/InterfaceDeliveries.tsx",
+    "ui/src/features/reports/delivery/interfaceStatus.ts",
+    "crates/lis-interfaces/src/partner/message_queries.rs",
+    "crates/lis-interfaces/src/partner/unrouted_queries.rs",
+    "crates/lis-reporting/src/delivery/labels.rs",
     "ui/src/features/reports/delivery/ObligationDialog.tsx",
     "ui/src/features/reports/delivery/ObligationGrid.tsx",
     "ui/src/features/reports/delivery/RecordAttemptDialog.tsx",
@@ -73,6 +86,7 @@
     "crates/lis-reporting/src/snapshot/provenance.rs",
     "crates/lis-reporting/src/snapshot/sections.rs",
     "crates/lis-reporting/src/report_data.rs",
+    "ui/src/lib/IdentityBanner.tsx",
     "crates/lis-reporting/src/relationship.rs",
     "crates/lis-reporting/src/gates.rs",
     "crates/lis-report/templates/tox-report/v3.typ",
@@ -90,10 +104,10 @@
       "access": "Requires report-delivery authority or quality-management authority.",
       "fields": [
         {
-          "name": "Find by report number",
-          "meaning": "Finds reports whose number starts with the entered text.",
-          "values": "Report-number prefix.",
-          "rules": "Optional; blank shows all matching the state filter. This is not patient-name or accession-wide searching."
+          "name": "Find by report or accession number",
+          "meaning": "Finds reports whose report number or accession number contains the entered text.",
+          "values": "Any part of a report number (for example DEMO-UR) or of an accession number (for example A26000015); upper and lower case match alike. The placeholder reads Report or accession number.",
+          "rules": "Optional; leading and trailing spaces are ignored and blank shows all reports matching Show. The list loads after a short pause in typing or on Enter. Patient names and other patient details are not searched."
         },
         {
           "name": "Show",
@@ -116,7 +130,7 @@
         {
           "name": "Availability",
           "meaning": "Distinguishes current from historical or withdrawn content.",
-          "values": "Current, Superseded or Withdrawn.",
+          "values": "Current (green badge): the revision to rely on. Superseded (gray badge): a later revision replaced it. Withdrawn (red-tinted badge): the report must no longer be relied on.",
           "rules": "Read-only; an earlier readable revision may be superseded."
         },
         {
@@ -158,7 +172,7 @@
           "result": "Restores the unfiltered directory."
         },
         {
-          "name": "Find by report number / Show",
+          "name": "Find by report or accession number / Show",
           "does": "Changes the directory query.",
           "availableWhen": "The page is open.",
           "result": "Loads the latest matching page."
@@ -172,17 +186,17 @@
       ],
       "restrictions": [
         "This directory contains released reports. An unreleased candidate belongs to the specimen’s report workspace.",
-        "Report number search is a prefix match; a numeric fragment from the middle of a report number may not match."
+        "Find searches report and accession numbers only, never patient details. A short fragment such as 260 can match many reports; type more of the number to narrow the list."
       ],
       "workflow": [
-        "Set Show and enter a report-number prefix if known.",
+        "Set Show and, if known, enter any part of the report or accession number in Find.",
         "Verify accession, latest revision, completeness and availability; open the intended report.",
         "Load older reports if the needed release is beyond the loaded pages."
       ],
       "troubleshooting": [
         {
           "problem": "No report matches.",
-          "recovery": "Clear the prefix/filter with Show all reports and check whether the report was actually released."
+          "recovery": "Check the number typed in Find, or clear the search and filter with Show all reports and check whether the report was actually released."
         },
         {
           "problem": "Older reports could not be loaded.",
@@ -192,15 +206,87 @@
     },
     {
       "title": "Report history",
-      "routes": ["/reports/:reportId"],
+      "routes": ["/reports/:reportId/:tab?"],
       "purpose": "Inspect preserved revisions, delivery work, exports and quality follow-up for one report.",
-      "access": "Reading requires report-delivery or quality-management authority. Next revision and withdrawal require report-release authority. Impact/incident decisions require quality-management authority. Delivery actions require report-delivery authority. Opening the report is audited.",
+      "access": "Reading requires report-delivery or quality-management authority. Next revision and withdrawal require report-release authority. Impact/incident decisions require quality-management authority. Delivery actions require report-delivery authority. The Interfaces section of the Delivery tab requires configuration authority, as Interfaces › Logs does. Opening the report is audited.",
       "fields": [
         {
-          "name": "Identity banner / Report availability",
-          "meaning": "Identifies the patient, accession and current report state.",
-          "values": "Linked identity; Current, Superseded, Withdrawn or Not released.",
+          "name": "Status chips under the title",
+          "meaning": "Summarizes the report’s state: availability, completeness of the latest revision, its number and kind, and delivery.",
+          "values": "Current, Superseded, Withdrawn or Not released; Final or Partial (Partial in warning tone); Revision N · Initial report, Supplement or Correction; Handed off X of Y.",
+          "rules": "Read-only. Handed off X of Y counts the delivery obligations still owed (every obligation except closed ones, such as a redirected one) and how many of them staff have attested as handed off. It is green when every owed obligation is handed off and in warning tone while any is awaiting, needs attention, is paused or blocked. It is not shown when no obligation is owed. Handed off is staff attestation, not proof of receipt, so the chip never says Delivered."
+        },
+        {
+          "name": "Identity banner",
+          "meaning": "Identifies the patient and the accession the report is about.",
+          "values": "Linked patient name, date of birth and age, active identifiers and accession.",
           "rules": "Read-only; supplied by the current record."
+        },
+        {
+          "name": "Identity banner: identifiers",
+          "meaning": "Shows each active patient identifier with its type and the authority that issued it.",
+          "values": "The type and issuer as recorded at registration, such as MRN (DEMO-CLINIC) DEMO-00001; a type recorded as MR is shown as MRN and its value in bold. None recorded when the patient has no active identifier.",
+          "rules": "Read-only. The type is free text recorded with the patient and is shown as entered, for example Identifier when that was typed. To show MRN, deactivate the identifier on the patient page and add it again with type MR."
+        },
+        {
+          "name": "Identity banner: Accession / View order",
+          "meaning": "Names the accession the report's specimen belongs to and leads to it and to its order.",
+          "values": "The accession number, a link to the Accession page when you hold accessioning or quality-management authority, otherwise plain text. View order opens the order page.",
+          "rules": "View order is shown only to people who can enter orders, the same rule as the Order link on the Accession page. The pages still check access when opened."
+        },
+        {
+          "name": "Summary: Client / Ordering practitioner",
+          "meaning": "Names who ordered the tests, as the latest revision printed them.",
+          "values": "Client name with its location after a dash when one was recorded; practitioner name with · NPI and the National Provider Identifier.",
+          "rules": "Read-only; taken from the latest released revision, not from the order as it is now. A later change to the order shows here only after a new revision. Not available: the stored report content is damaged when the revision’s stored content fails its check; see Preservation incidents."
+        },
+        {
+          "name": "Summary: Specimen / Tests / Collected",
+          "meaning": "Describes the material and the testing the report covers, as printed.",
+          "values": "Specimen type · container labels; the ordered tests the revision names, reported or not, each once; collection time as printed, or Not provided.",
+          "rules": "Read-only; taken from the latest released revision, with the same Not available message when its content is damaged."
+        },
+        {
+          "name": "Summary: Released / Last export",
+          "meaning": "Dates the latest release and the latest PDF export.",
+          "values": "Release date/time by the releasing person; export date/time · its purpose (For delivery to this destination, For the laboratory’s records or Internal use), or Not exported.",
+          "rules": "Read-only. An export is not a delivery; see PDF exports for every export."
+        },
+        {
+          "name": "Summary: Impact after release",
+          "meaning": "Shows at a glance whether changes after release wait for quality assessment.",
+          "values": "Nothing open (green); N open items or Correction due (warning); Not applicable when the report has no current revision or its stored content is damaged.",
+          "rules": "Read-only. The Impact tab shows the open items, any correction due and every assessment."
+        },
+        {
+          "name": "Tabs",
+          "meaning": "Splits the report into views used one at a time, under the summary and any withdrawal notice.",
+          "values": "Results, Preview, Delivery, Revisions, PDF exports and Impact, each but Preview with a count: result rows printed, delivery obligations, revisions, exports and open impact items. Incidents, with the number of preservation incidents, appears only when the report has one or a work-queue item leads to one.",
+          "rules": "Results is selected when the report opens. Each tab has its own address, so Back, reload and a link return to the same tab; Previous and Next open the neighbouring report on its Results tab. The Results count shows once the revision has been read."
+        },
+        {
+          "name": "Results: Analyte / Result / Units / Limits / Comparison",
+          "meaning": "Shows every result the current revision prints, without exporting the PDF.",
+          "values": "The analyte; the exact printed result, such as 512.4, <5.0 or Below LOD; units, or — for a qualitative result; the printed cutoff and quantitation limits, such as Cutoff 50 ng/mL; LOQ 5 ng/mL; the comparison wording: Meets cutoff, Does not meet cutoff or Not classifiable. With more than one test, a Test column names each row's test first. Tests the revision does not report are listed under the table with their status, such as Pending.",
+          "rules": "Read-only and taken from the revision's stored content, the same data the PDF is rendered from; values are never reformatted. Meets cutoff is shown in bold, without a badge or color, as in Result review; the other comparisons are plain text. Results are never colored as positive or negative: only flags from the laboratory's rules color a result. A withdrawn report shows its last revision. Opening the tab reads the revision, which is recorded in the audit trail; damaged stored content shows an error instead."
+        },
+        {
+          "name": "Preview: Showing",
+          "meaning": "Chooses which released revision the Preview tab shows.",
+          "values": "Every released revision, newest first, as Revision N (current), (superseded) or (withdrawn). Defaults to the current revision, or to the last revision of a withdrawn report.",
+          "rules": "The choice is kept in the address as ?revision=N, so reload and Back show the same revision; choosing the default removes it. Reading a revision is recorded in the audit trail. The revision's own page, opened from the Revisions tab, still shows its provenance and digests."
+        },
+        {
+          "name": "Preview: content",
+          "meaning": "Shows the chosen revision's printed content as the PDF prints it: report, changes in a correction, laboratory, patient and order, specimen, results, tests not reported and validity.",
+          "values": "The engine's printed text for each part, exactly as issued.",
+          "rules": "Read-only; from the revision's stored content, the same data the PDF is rendered from. The PDF itself is saved with Export PDF or Export revision N. Damaged stored content shows an error instead."
+        },
+        {
+          "name": "Preview: Superseded badge and notice",
+          "meaning": "Warns that the revision on screen is not the current one.",
+          "values": "A Superseded (or Withdrawn) badge beside the picker; for a superseded revision, a warning such as You are viewing revision 1, which was replaced by revision 2 (Correction) on 2026-11-17 10:20, with a Show current revision link.",
+          "rules": "Shown only when the chosen revision is not current. Show current revision returns the picker to the current revision; it is not offered when the report is withdrawn. Do not use an earlier revision's content as the current result."
         },
         {
           "name": "Revisions: Revision / Kind",
@@ -211,7 +297,7 @@
         {
           "name": "Revisions: Availability / Completeness / Released / Reason for correction",
           "meaning": "Preserves status, signatory and change rationale.",
-          "values": "Current, Superseded or Withdrawn; Final or Partial; releaser/date/time; recorded amendment reason or none.",
+          "values": "Current (green), Superseded (gray) or Withdrawn (red tint); Final or Partial; releaser/date/time; recorded amendment reason or none.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -224,7 +310,7 @@
           "name": "Impact after release: Open impact / Correction due",
           "meaning": "Shows changes needing quality assessment after issuance.",
           "values": "Explanatory change messages; Correction due when a quality decision requires a new revision.",
-          "rules": "Read-only. Open impact pauses delivery of the current report revision."
+          "rules": "Read-only. Open impact pauses delivery of the current report revision. The Impact tab says Nothing open when no change waits; it says Not applicable when the report has no current revision or its stored content cannot be read."
         },
         {
           "name": "Impact history: Assessment / Reason / Assessed",
@@ -281,38 +367,62 @@
           "rules": "Required; no default. Selecting this records a resolution; it does not itself restore bytes or issue a new revision."
         },
         {
-          "name": "Delivery status",
-          "meaning": "Names the channel and the strongest evidence recorded so far.",
-          "values": "Fax by staff, Email by staff, Mailed by staff, Handed to courier or Collected at the laboratory, followed by awaiting, failed, outcome unknown, blocked, paused, handed off with attestation, or closed with reason.",
-          "rules": "Read-only. Handed off is staff attestation; it does not prove recipient receipt."
+          "name": "Delivery: X of Y handed off",
+          "meaning": "Counts the destinations staff have attested as handed off, out of those still owed.",
+          "values": "Such as 1 of 3 handed off; green when every owed destination is handed off, warning while any is not.",
+          "rules": "Read-only; the same count as the Handed off X of Y chip under the title. Closed obligations are no longer owed and are left out; the badge is not shown when nothing is owed. The tab's own count is every obligation, closed ones included."
         },
         {
-          "name": "Report / Sends",
-          "meaning": "Identifies the exact artifact owed to a destination.",
-          "values": "Report number and revision, or Withdrawal notice and revision.",
-          "rules": "Read-only; verify revision before using any exported file."
+          "name": "Delivery: Destination / Method",
+          "meaning": "Names where the report goes and how, one row per obligation.",
+          "values": "The ordering client’s configured destination label; Fax by staff, Email by staff, Mailed by staff, Handed to courier or Collected at the laboratory.",
+          "rules": "Read-only. Redirecting creates a new obligation, a new row, rather than editing this one."
         },
         {
-          "name": "Destination",
-          "meaning": "Identifies the configured recipient endpoint.",
-          "values": "The ordering client’s configured destination label.",
-          "rules": "Read-only on an obligation; redirecting creates a new obligation rather than editing this history."
+          "name": "Delivery: Status",
+          "meaning": "Shows in a few words where delivery to the destination stands, in the engine's wording.",
+          "values": "Handed off (green); Closed: redirected, Closed: newer revision released or Closed: report withdrawn (green); Awaiting (blue); Failed: busy or no answer, wrong destination, returned, refused or other reason, and Outcome unknown (warning); Paused: impact review open (grey); Blocked: destination not verified, destination retired or destination reported wrong (red).",
+          "rules": "Read-only. Handed off is staff attestation; it does not prove the recipient received the report, so the badge never says Delivered. Blocked names its reason; replace or verify the destination, then redirect. Paused lasts until quality staff assess the open impact."
         },
         {
-          "name": "Why",
-          "meaning": "Explains how the obligation arose.",
-          "values": "Release, Follow-up of an earlier revision, Withdrawal notice, Added by staff or Redirected, with reason when recorded.",
-          "rules": "Read-only; supplied by the current record."
+          "name": "Delivery: When / By",
+          "meaning": "Dates the last recorded attempt and names who attested it.",
+          "values": "Date/time and the person's name, or — when no attempt has been recorded.",
+          "rules": "Read-only. For Handed off, these are when and by whom the hand-off was attested; for Failed or Outcome unknown, the failed or uncertain attempt."
         },
         {
-          "name": "Last attempt / Created",
-          "meaning": "Dates the obligation and its most recent attempt.",
-          "values": "Date/time or None for no attempt.",
-          "rules": "Read-only; supplied by the current record."
+          "name": "Delivery: Interfaces",
+          "meaning": "Lists the report's messages sent through Interfaces, below the staff destinations: HL7 results over MLLP, files written to a folder or uploaded to an SFTP server, and Report PDF or HL7 messages that matched no connection, with the decision recorded in Unrouted messages.",
+          "values": "One row per message and connection, newest first; No messages through Interfaces for this report when there are none. Synthetic test messages are left out.",
+          "rules": "Shown only to people with configuration authority, who may open Interfaces › Logs; others see the staff destinations only. These rows are not counted in X of Y handed off, nor in the tab's count: a written file or an acknowledgement is what the interface records, not proof that the partner processed the report."
+        },
+        {
+          "name": "Interfaces: Connection",
+          "meaning": "The interface connection the message went to, linked to the message in Interfaces › Logs.",
+          "values": "The connection's name, such as TEST MLLP Results; None matched for a message no connection rule matched.",
+          "rules": "Read-only."
+        },
+        {
+          "name": "Interfaces: Revision",
+          "meaning": "Which part of the report the message carries.",
+          "values": "Revision N, or Withdrawal notice.",
+          "rules": "Read-only. A correction goes first to every connection that had an earlier revision."
+        },
+        {
+          "name": "Interfaces: Status",
+          "meaning": "Where the message stands, as Interfaces records it.",
+          "values": "Accepted (AA) (green) or Rejected (AE) / Rejected (AR) (red), the MLLP partner's acknowledgement; Awaiting application ACK (warning); Written, Uploaded or Sent (green), what a folder, SFTP server or MLLP connection can prove; Failed (red); Waiting (grey), not sent yet; Replaced by a newer revision (grey), never sent; for an unrouted message, Waiting in Unrouted messages (warning) or the decision: Delivery recorded another way, Sent once to a connection, Routed again by the rules or Dismissed (grey).",
+          "rules": "Read-only. Written means the file is in the folder; a folder never says whether the partner used it. Delivery recorded another way is a person's record that the report went outside the LIS. Open the row in Logs for the reason of a failure, a wait or a rejection, and to send it again."
+        },
+        {
+          "name": "Interfaces: When",
+          "meaning": "When the message was written or sent, last tried, or made.",
+          "values": "Date and time in the laboratory's time zone.",
+          "rules": "Read-only; newest first."
         },
         {
           "name": "Attempts",
-          "meaning": "Preserves every attempt in order.",
+          "meaning": "Preserves every attempt in order; the obligation's panel in Delivery shows them.",
           "values": "Handed off, Failed or Outcome unknown; failure cause, observed time, recorder and note.",
           "rules": "Read-only; a retry is another recorded attempt, not an edit to an earlier one."
         },
@@ -364,17 +474,29 @@
           "name": "Export PDF (revision N, current)",
           "does": "Opens Export PDF for the current revision N, where you choose the purpose and select Export PDF.",
           "availableWhen": "The report has a current revision (not withdrawn). The engine still requires report-delivery authority and an intact stored file; a refusal is shown in the dialog.",
-          "result": "Saves the exact issued PDF to Downloads, records the export in the audit trail and adds it to PDF exports. No attempt or delivery is recorded. To export a superseded or withdrawn revision, open that revision and use its Export PDF."
+          "result": "Saves the exact issued PDF to Downloads, records the export in the audit trail and adds it to PDF exports. No attempt or delivery is recorded. It always exports the current revision, whichever revision the Preview tab shows. To export a superseded or withdrawn revision, use Export revision N on the Preview tab or Export PDF on that revision's page."
         },
         {
-          "name": "Prepare next revision",
-          "does": "Opens the specimen’s current report workspace.",
+          "name": "Export revision N",
+          "does": "On the Preview tab, opens Export PDF of <report> revision N for the revision shown, where you choose the purpose and select Export PDF.",
+          "availableWhen": "The Preview tab shows a revision that is not current (superseded, or the last revision of a withdrawn report). Not shown for the current revision: Export PDF at the top exports it. The engine still requires report-delivery authority and an intact stored file.",
+          "result": "Saves that revision's exact issued PDF to Downloads and adds it to PDF exports as Revision N (superseded) or (withdrawn). No attempt or delivery is recorded."
+        },
+        {
+          "name": "More actions",
+          "does": "Opens the menu of the report’s other actions: Open report workspace, Add destination and, last and below a line in red text, Withdraw report.",
+          "availableWhen": "At least one of those actions is allowed to you for this report; otherwise the button is not shown.",
+          "result": "Choosing an item starts that action as described below. Each item is shown only when the engine allows it."
+        },
+        {
+          "name": "Open report workspace",
+          "does": "From More actions, opens the specimen’s current report workspace.",
           "availableWhen": "Report-release authority, nonwithdrawn report and action offered.",
-          "result": "Allows a reviewed supplement/correction candidate; the old report is preserved."
+          "result": "Opens the report workspace, which says whether anything is new to release; with nothing new it reads that the revision is current. Prepare candidate stays in the workspace and is offered only when there are changes. A reviewed supplement or correction candidate leaves the old report preserved."
         },
         {
           "name": "Withdraw report",
-          "does": "Permanently withdraws every revision after fresh account confirmation and a reason.",
+          "does": "From More actions (the last item, in red text below a line), opens a confirmation that permanently withdraws every revision after fresh account confirmation and a reason.",
           "availableWhen": "Report-release authority, current report revision and required notice preparation succeed.",
           "result": "Prevents all future revisions of this report and creates withdrawal-notice obligations for destinations with prior obligations. This cannot be undone."
         },
@@ -392,15 +514,21 @@
         },
         {
           "name": "Add destination",
-          "does": "Creates an additional obligation for the current revision.",
+          "does": "From More actions or the Add destination button on the Delivery tab, opens Add a destination, which creates an additional obligation for the current revision.",
           "availableWhen": "Report-delivery authority; current usable revision and a verified destination belonging to the ordering client.",
           "result": "Records the reason and adds delivery work; one obligation per revision, destination and kind is allowed."
         },
         {
-          "name": "Open delivery row",
-          "does": "Opens the matching obligation in Delivery.",
+          "name": "Open delivery row / Open in Delivery",
+          "does": "Opens the matching obligation in Delivery. Open in Delivery, beside the count on the Delivery tab, opens the first obligation not yet closed.",
           "availableWhen": "The obligation is not closed.",
           "result": "Shows loaded open-obligation details; closed obligations currently have only their history row here."
+        },
+        {
+          "name": "Open interface message",
+          "does": "Selecting an Interfaces row, or its connection link, opens Interfaces › Logs over all time: a sent message found by its control ID and open in the side panel, an unrouted one found by the report number.",
+          "availableWhen": "Configuration authority; the Interfaces section is shown.",
+          "result": "Shows the message's transport and application outcomes, details and actions such as Send again in Logs."
         },
         {
           "name": "Record attempt",
@@ -446,7 +574,7 @@
         "The current interface has no separate detail view for a closed delivery obligation. Its row remains in report history."
       ],
       "workflow": [
-        "Confirm identity and the current revision. Open earlier revisions when investigating a change.",
+        "Confirm identity and the current revision; use the accession link or View order in the banner to check the received material or the order as entered. Check the results on the Results tab. Open earlier revisions from the Revisions tab when investigating a change.",
         "Review open impact, correction-due and preservation incidents before further report handling.",
         "Use a new revision for corrected content; document quality decisions with the specific changes they cover.",
         "For a records or internal copy of the current revision, choose Export PDF (revision N, current), select the purpose and check the Downloads confirmation and the new PDF exports row.",
@@ -484,7 +612,7 @@
         {
           "name": "Availability",
           "meaning": "Indicates whether this revision is current, superseded or withdrawn.",
-          "values": "Current, Superseded or Withdrawn.",
+          "values": "Current (green badge): the revision to rely on. Superseded (gray badge): a later revision replaced it. Withdrawn (red-tinted badge): the report must no longer be relied on.",
           "rules": "Read-only; inspect before using or exporting a copy."
         },
         {
@@ -653,7 +781,7 @@
         }
       ],
       "restrictions": [
-        "The content is read-only. Use Prepare next revision from report history to correct issued material.",
+        "The content is read-only. Use More actions > Open report workspace in report history to prepare a correction of issued material.",
         "Historical copies can remain readable for records even when their availability is Superseded or Withdrawn. Use current obligations for actual delivery.",
         "A preserved PDF that fails verification is not regenerated silently from current data."
       ],

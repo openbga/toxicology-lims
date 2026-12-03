@@ -23,7 +23,7 @@ use crate::m2_lab::Role;
 use crate::m3_changes::Change;
 use crate::m3_fixture::{Bench, Staff, Variant};
 use crate::m3_release_races::verified_artifact;
-use crate::partner_contract::{approve_and_test, draft_contract};
+use crate::partner_contract::{approve_and_test, assert_passed, draft_contract, run_tests};
 
 const PATTERN: &str = "{report}_r{revision}.pdf";
 pub(super) const AMENDMENT: &str = "Synthetic correction: integration error";
@@ -41,6 +41,7 @@ fn settings(rules: Vec<RoutingRule>) -> PartnerConnectionSettings {
         intake: None,
         mllp: None,
         mllp_listener: None,
+        portal: None,
     }
 }
 
@@ -73,13 +74,18 @@ impl Pdfs {
         } else {
             None
         };
+        // A portal connection signs in with its channel's API token.
+        let password = settings
+            .portal
+            .as_ref()
+            .map(|_| secret("synthetic-portal-token"));
         let created = engine
             .create_partner_connection(CreatePartnerConnectionInput {
                 settings,
                 folder_choice,
                 processed_folder_choice: None,
                 failed_folder_choice: None,
-                password: None,
+                password,
                 active: true,
             })
             .await
@@ -153,6 +159,11 @@ impl Pdfs {
     }
 
     pub(super) async fn rows(&self) -> Vec<PartnerMessageRow> {
+        self.rows_of(None).await
+    }
+
+    /// The log's rows, of one report only when `report_id` names it (#4725).
+    async fn rows_of(&self, report_id: Option<String>) -> Vec<PartnerMessageRow> {
         self.bench.sign_in(Staff::Desk(Role::Admin)).await;
         let input = ListPartnerMessages {
             since: None,
@@ -161,6 +172,7 @@ impl Pdfs {
             search: None,
             hide_tests: false,
             row_ids: Vec::new(),
+            report_id,
         };
         let mut rows = self
             .bench
@@ -211,7 +223,7 @@ async fn a_report_pdf_is_written_and_its_correction_and_withdrawal_follow() {
     assert_eq!(rows[1].source_label.as_deref(), Some(number.as_str()));
     assert!(rows.iter().all(|row| row.outcome_unknown));
 
-    withdraw(&pdfs).await;
+    withdraw(&pdfs, 2).await;
     pdfs.deliver().await;
     assert!(pdfs.files().contains(&format!("{number}_r2-withdrawn.pdf")));
     let rows = pdfs.rows().await;
@@ -223,8 +235,39 @@ async fn a_report_pdf_is_written_and_its_correction_and_withdrawal_follow() {
     assert_eq!(notice.transport, TransportOutcome::Written);
 }
 
+/// #4725: a report's Delivery tab lists only that report's messages, its withdrawal notice
+/// included.
+#[tokio::test]
+async fn the_log_lists_one_reports_messages() {
+    let pdfs = Pdfs::start().await;
+    pdfs.release(None).await;
+    pdfs.deliver().await;
+    withdraw(&pdfs, 1).await;
+    let report = pdfs.report().await;
+    let rows = pdfs.rows_of(Some(report.report_id.to_string())).await;
+    assert_eq!(rows.len(), 2);
+    assert!(
+        rows.iter()
+            .all(|row| row.source_label.as_deref() == Some(report.report_number.as_str()))
+    );
+    assert!(
+        pdfs.rows_of(Some("SYN-NO-REPORT".to_owned()))
+            .await
+            .is_empty()
+    );
+}
+
 /// Changes the connection's rule so the report's client no longer matches.
 async fn only_another_client(pdfs: &Pdfs) {
+    let rule = RoutingRule {
+        field: RuleField::Client,
+        condition: RuleCondition::Equals,
+        value: "SYN-OTHER".to_owned(),
+    };
+    update(pdfs, settings(vec![rule]), "Synthetic: only another client").await;
+}
+
+async fn update(pdfs: &Pdfs, settings: PartnerConnectionSettings, reason: &str) {
     pdfs.bench.sign_in(Staff::Desk(Role::Admin)).await;
     let engine = pdfs.bench.lab().engine();
     let connection_id = pdfs.connection.connection.id;
@@ -236,29 +279,25 @@ async fn only_another_client(pdfs: &Pdfs) {
         .update_partner_connection(UpdatePartnerConnectionInput {
             connection_id,
             expected_revision: current.connection.revision,
-            settings: settings(vec![RoutingRule {
-                field: RuleField::Client,
-                condition: RuleCondition::Equals,
-                value: "SYN-OTHER".to_owned(),
-            }]),
+            settings,
             folder_choice: None,
             processed_folder_choice: None,
             failed_folder_choice: None,
             password: None,
-            reason: "Synthetic: only another client".to_owned(),
+            reason: reason.to_owned(),
         })
         .await
         .unwrap();
 }
 
-async fn withdraw(pdfs: &Pdfs) {
+async fn withdraw(pdfs: &Pdfs, expected_revision_no: i64) {
     let report = pdfs.report().await;
     pdfs.bench
         .lab()
         .engine()
         .withdraw_report(WithdrawReportInput {
             report_id: report.report_id,
-            expected_revision_no: 2,
+            expected_revision_no,
             reason: "Synthetic wrong patient".to_owned(),
             password: secret(NEW_PASSWORD).into(),
         })
@@ -295,4 +334,26 @@ async fn an_unwritten_revision_waits_on_its_impact_and_is_superseded_by_its_corr
         ),
         1
     );
+}
+
+/// #4726: a new file name makes the acceptance tests out of date; the row says so, and
+/// once they run again the message is written with the new name.
+#[tokio::test]
+async fn a_message_held_by_out_of_date_tests_says_so_and_goes_once_they_pass() {
+    let pdfs = Pdfs::start().await;
+    let mut renamed = settings(Vec::new());
+    renamed.file_name_pattern = "{report}_r{revision}_{date}.pdf".to_owned();
+    update(&pdfs, renamed, "Synthetic: dated file names").await;
+    pdfs.release(None).await;
+    pdfs.deliver().await;
+    assert!(pdfs.files().is_empty());
+    assert_eq!(
+        pdfs.rows().await[0].waiting,
+        Some(WaitReason::TestsOutOfDate)
+    );
+
+    let engine = pdfs.bench.lab().engine();
+    assert_passed(&run_tests(engine, pdfs.connection.connection.id).await);
+    pdfs.deliver().await;
+    assert_eq!(pdfs.files().len(), 1);
 }

@@ -8,8 +8,9 @@ import { QueryContent } from "@/components/QueryContent";
 import { RefreshControl } from "@/components/RefreshControl";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
-import { useCommandQuery, useHasCapability } from "@/lib/commands";
+import { useHasCapability } from "@/lib/commands";
 import { IdentityBanner } from "@/lib/IdentityBanner";
+import { useRecordQuery } from "@/lib/recordQuery";
 import { useRecordSequence } from "@/lib/recordSequence";
 import styles from "@/styles/layout.module.css";
 import { Dispositions, ReleaseBlocked } from "../content/Dispositions";
@@ -22,7 +23,7 @@ import {
   type WorkspaceReport,
 } from "../contract";
 import { AVAILABILITY, COMPLETENESS, RELATIONSHIP, revisionText } from "../labels";
-import { candidatePath, reportPath, revisionPath, workspacePath } from "../paths";
+import { candidatePath, reportPath, reportTabPath, revisionPath, workspacePath } from "../paths";
 import { CandidateSummary } from "./CandidateSummary";
 import { PrepareCandidateDialog } from "./PrepareCandidateDialog";
 
@@ -37,7 +38,7 @@ const HOME = { label: "Release queue", href: "/reports/release" };
  */
 export function ReportWorkspacePage() {
   const { specimenId = "" } = useParams();
-  const workspace = useCommandQuery<ReportWorkspace>(GET_REPORT_WORKSPACE, {
+  const workspace = useRecordQuery<ReportWorkspace>(GET_REPORT_WORKSPACE, {
     input: { specimenId },
   });
   const { list, sequence } = useRecordSequence(specimenId, HOME, workspacePath);
@@ -117,7 +118,9 @@ function Workspace({ workspace }: { workspace: ReportWorkspace }) {
             preserved.
           </p>
           {report && canRead && (
-            <Link to={reportPath(report.reportId)}>View report and preservation incidents</Link>
+            <Link to={reportTabPath(report.reportId, "incidents")}>
+              View report and preservation incidents
+            </Link>
           )}
         </Section>
       )}
@@ -197,7 +200,9 @@ function UpToDate({ report, revision, canRead }: UpToDateProps) {
         {revision.revisionNo} was released. A new revision can be prepared once the results or
         report details change.
       </p>
-      {canRead && <Link to={reportPath(report.reportId)}>View report and delivery</Link>}
+      {canRead && (
+        <Link to={reportTabPath(report.reportId, "delivery")}>View report and delivery</Link>
+      )}
     </Alert>
   );
 }
@@ -212,7 +217,11 @@ function ReportLink({ report, canRead }: { report: WorkspaceReport; canRead: boo
       ) : (
         report.reportNumber
       )}{" "}
-      {availability && <StatusBadge tone={availability.tone}>{availability.label}</StatusBadge>}
+      {availability && (
+        <StatusBadge tone={availability.tone} variant={availability.variant}>
+          {availability.label}
+        </StatusBadge>
+      )}
       {current &&
         `, ${revisionText(current.revisionNo, current.relationship)}, ${COMPLETENESS[current.completeness].label.toLowerCase()}`}
     </>

@@ -19,7 +19,7 @@ import { ExportKitDialog } from "./ExportKitDialog";
 
 // The engine sends the key state and the outdated reasons as codes; an unknown one shows as sent.
 const KEY_STATES: Record<string, Status> & Record<KeyState, Status> = {
-  ok: { label: "Key available", tone: "neutral" },
+  ok: { label: "Key available", tone: "success" },
   missing: { label: "Key missing", tone: "danger" },
   mismatch: { label: "Key does not match this database", tone: "danger" },
   unavailable: { label: "Key store unavailable", tone: "danger" },

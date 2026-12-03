@@ -2,6 +2,7 @@
 
 #![cfg(test)]
 
+mod acceptance;
 mod billing_context;
 mod billing_reviews;
 mod historical_labels;
@@ -460,7 +461,7 @@ fn accepted_items_are_ready_only_without_an_open_hold() {
 }
 
 #[test]
-fn order_list_names_patient_client_placer_number_and_item_count() {
+fn order_list_names_patient_client_placer_number_and_ordered_tests() {
     let fixture = Fixture::open();
     let received = fixture.register(None);
     let accepted = fixture
@@ -497,10 +498,16 @@ fn order_list_names_patient_client_placer_number_and_item_count() {
                 order.placer_order_id,
                 order.client_name,
                 order.item_count,
+                order.ordered_tests,
             )
         })
         .collect();
     let text = |value: &str| value.to_owned();
+    // The fixture's add-on requests the same orderable as the initial item.
+    let test = || lis_orders::OrderedTestRef {
+        code: text("SYN-O"),
+        name: text("Synthetic orderable"),
+    };
     assert_eq!(
         listed,
         [
@@ -510,7 +517,8 @@ fn order_list_names_patient_client_placer_number_and_item_count() {
                 None,
                 Some(text("PO-SYN-0002")),
                 text("Synthetic clinic"),
-                1
+                1,
+                vec![test()],
             ),
             (
                 first.order_id,
@@ -518,7 +526,8 @@ fn order_list_names_patient_client_placer_number_and_item_count() {
                 Some(text("Order")),
                 None,
                 text("Synthetic clinic"),
-                2
+                2,
+                vec![test(), test()],
             ),
         ]
     );
@@ -610,6 +619,7 @@ fn register_second_subject(fixture: &Fixture) -> SubjectId {
                     source: "synthetic_requisition".to_owned(),
                     identifiers: Vec::new(),
                     acknowledged_candidates: Vec::new(),
+                    email: None,
                 },
             )
             .map_err(lis_orders::OrderError::from)
@@ -1482,6 +1492,7 @@ fn identity_fixture(
                     source: "synthetic_requisition".to_owned(),
                     identifiers: Vec::new(),
                     acknowledged_candidates: Vec::new(),
+                    email: None,
                 },
             )
         })
@@ -1506,6 +1517,7 @@ fn identity_fixture(
                     npi: "1234567893".to_owned(),
                     family_name: "Synthetic".to_owned(),
                     given_names: Some("Practitioner".to_owned()),
+                    phone: "(555) 555-0100".to_owned(),
                 },
             )
         })

@@ -17,11 +17,12 @@ use lis_catalog::{
 use lis_core::{CommandError, DecimalText, ErrorCode, Phi, UserId, UtcTimestamp};
 use lis_engine::{
     AcceptOrderInput, AccessionDetail, ApproveMethodVersion, ApproveOrderableVersion,
-    AssessExcursionInput, AuthorityEvidenceInput, AuthorityEvidenceKind, BillingResponsibility,
-    CodedName, ConfigureLabelPrinterInput, ConfigureStorageLocationInput, CreateAccessionInput,
-    CreateAliquotInput, CreateAnalyte, CreateOrderable, DisposeContainerInput, DraftMethodVersion,
-    DraftOrderableVersion, Engine, EvidenceInput, FindContainerInput, GetAccessionInput,
-    KeyProvider, MarkContainerDepletedInput, MoveContainerInput, OrderItemInput,
+    AssessExcursionInput, AuditStream, AuthorityEvidenceInput, AuthorityEvidenceKind,
+    BillingResponsibility, CodedName, ConfigureLabelPrinterInput, ConfigureStorageLocationInput,
+    CreateAccessionInput, CreateAliquotInput, CreateAnalyte, CreateOrderable,
+    DisposeContainerInput, DraftMethodVersion, DraftOrderableVersion, Engine, EvidenceInput,
+    FindAuditRecordsInput, FindContainerInput, GetAccessionInput, KeyProvider,
+    ListAuditEventsInput, MarkContainerDepletedInput, MoveContainerInput, OrderItemInput,
     PlaceContainerHoldInput, PrintLabelsInput, RecordExcursionInput, RecordReceiptDecisionInput,
     ReflexAuthorization, RegisterOrderInput, RegisterStandingOrderInput, ReleaseContainerHoldInput,
     SourceKind, TemplateUseInput,
@@ -576,6 +577,7 @@ async fn accepted_order(
             npi: "1234567893".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: None,
+            phone: "(555) 555-0100".to_owned(),
         })
         .await
         .unwrap();
@@ -591,6 +593,7 @@ async fn accepted_order(
             source: "requisition".to_owned(),
             identifiers: Vec::new(),
             acknowledged_candidates: Vec::new(),
+            email: None,
         })
         .await
         .unwrap()
@@ -820,6 +823,11 @@ async fn labels_go_through_the_outbox_worker_and_a_reprint_needs_a_reason() {
     let jobs = &reprinted.specimens[0].containers[0].label_jobs;
     assert_eq!(jobs.len(), 2);
     assert_eq!(jobs[1].outcome, Some(LabelOutcome::HandedOff));
+    // Each job names its printer, who asked (by current display name) and the reprint reason.
+    assert_eq!(jobs[0].reason, None);
+    assert_eq!(jobs[1].reason.as_deref(), Some("Label torn"));
+    assert_eq!(jobs[1].printer_code, printer_input(port).code);
+    assert!(jobs[1].requested_by_display.is_some());
     // Both labels carry the same container code; the bytes are identical.
     let labels = printer.join().unwrap();
     assert_eq!(labels[0], labels[1]);
@@ -838,6 +846,63 @@ async fn labels_go_through_the_outbox_worker_and_a_reprint_needs_a_reason() {
         .filter(|action| *action == "specimen.record_label_outcome")
         .count();
     assert_eq!(outcomes, 2);
+    audit_wording_of_label_events(&t, &staff, &container.label_code).await;
+}
+
+/// The audit trail words a reprint as one, a recorded hand-off by what happened to the label,
+/// and names each job by its container, which Find also matches (#4997).
+async fn audit_wording_of_label_events(t: &TestEngine, staff: &Staff, label_code: &str) {
+    staff.admin(t).await;
+    t.create_user("aud1", &[RoleCode::Auditor]).await;
+    t.first_sign_in("aud1").await;
+    let events = t
+        .engine
+        .list_audit_events(ListAuditEventsInput {
+            limit: 100,
+            stream: Some(AuditStream::Clinical),
+            record_type: Some("label_job".to_owned()),
+            ..ListAuditEventsInput::default()
+        })
+        .await
+        .unwrap();
+    let wording = |action: &str| -> Vec<(Option<String>, Option<String>)> {
+        events
+            .iter()
+            .filter(|event| event.action == action)
+            .map(|event| (event.action_label.clone(), event.result_label.clone()))
+            .collect()
+    };
+    let prints = wording("specimen.print_label");
+    assert_eq!(prints.len(), 2);
+    let labels: Vec<_> = prints.iter().map(|(label, _)| label.as_deref()).collect();
+    assert!(labels.contains(&Some("Print label")), "{labels:?}");
+    assert!(labels.contains(&Some("Reprint label")), "{labels:?}");
+    let outcomes = wording("specimen.record_label_outcome");
+    assert_eq!(outcomes.len(), 2);
+    assert!(
+        outcomes
+            .iter()
+            .all(|(_, result)| result.as_deref() == Some("Handed off to printer")),
+        "{outcomes:?}"
+    );
+    assert!(
+        events.iter().all(|event| event
+            .record_label
+            .as_deref()
+            .is_some_and(|label| label.starts_with(&format!("for {label_code} · ")))),
+        "{events:?}"
+    );
+    let found = t
+        .engine
+        .find_audit_records(FindAuditRecordsInput {
+            text: Phi::new(label_code.to_owned()),
+            record_type: Some("label_job".to_owned()),
+            stream: None,
+            day: None,
+        })
+        .await
+        .unwrap();
+    assert_eq!(found.records.len(), 2);
 }
 
 #[tokio::test]

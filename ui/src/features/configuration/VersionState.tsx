@@ -17,11 +17,12 @@ export function versionStateText({ versionInEffect, draftVersion }: VersionNumbe
   return inEffect ?? draft ?? "No version in effect";
 }
 
-/** The version state, as a warning only while a draft awaits someone's approval. */
+/** A warning while a draft awaits approval, else green for a version in effect, else neutral. */
+function versionStateTone({ versionInEffect, draftVersion }: VersionNumbers) {
+  if (draftVersion !== null) return "warning";
+  return versionInEffect === null ? "neutral" : "success";
+}
+
 export function VersionState({ record }: { record: VersionNumbers }) {
-  return (
-    <StatusBadge tone={record.draftVersion === null ? "neutral" : "warning"}>
-      {versionStateText(record)}
-    </StatusBadge>
-  );
+  return <StatusBadge tone={versionStateTone(record)}>{versionStateText(record)}</StatusBadge>;
 }

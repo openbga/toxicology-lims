@@ -10,10 +10,11 @@ use ts_rs::TS;
 use crate::model::{
     AccessionId, CollectionId, CollectionObservationId, CollectionPrecision, ContainerHoldKind,
     ContainerHoldState, ContainerId, ContainerKind, ContainerState, ExcursionId, ExcursionOutcome,
-    ExcursionState, HoldId, LabelJobId, LabelJobKind, LabelOutcome, LocationId, PrinterId,
-    PrinterTransport, ReceiptDecision, ReceiptDecisionId, ReceiptDiscrepancyCode,
-    SpecimenAcceptance, SpecimenId, VolumeKind,
+    ExcursionState, HoldId, LocationId, PrinterId, PrinterTransport, ReceiptDecision,
+    ReceiptDecisionId, ReceiptDiscrepancyCode, SpecimenAcceptance, SpecimenId, VolumeKind,
 };
+
+pub use crate::label_view::LabelJobView;
 
 /// An accession with its collection, specimens and containers (REQ-SPC-001).
 #[derive(Debug, Clone, Serialize, TS)]
@@ -211,28 +212,6 @@ pub struct ContainerHoldView {
     /// Optimistic-concurrency revision.
     #[ts(type = "number")]
     pub revision: i64,
-}
-
-/// One label job. `handedOff` means the bytes reached the printer, not that
-/// a label printed; no outcome yet means queued.
-#[derive(Debug, Clone, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub struct LabelJobView {
-    /// The job.
-    pub job_id: LabelJobId,
-    /// The container.
-    pub container_id: ContainerId,
-    /// The printer.
-    pub printer_id: PrinterId,
-    /// Print or reprint.
-    pub kind: LabelJobKind,
-    /// When it was requested.
-    pub requested_at: UtcTimestamp,
-    /// The outcome, once the worker has recorded one.
-    pub outcome: Option<LabelOutcome>,
-    /// A PHI-free error code for a failed job.
-    pub error_code: Option<String>,
 }
 
 /// A container found by its label, with its accession and subject.

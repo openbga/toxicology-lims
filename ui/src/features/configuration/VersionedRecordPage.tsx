@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { Page, PageHeader } from "@/components/Page";
 import type { CatalogVersionRef } from "@/generated/CatalogVersionRef";
@@ -25,6 +25,10 @@ interface CatalogRecord extends VersionNumbers {
 /** The URL parameter holding the shown version's number, such as `?version=3`. */
 const VERSION_PARAM = "version";
 
+/** `?draft=new`: a list's "New draft version" opens the record with its dialog open. */
+export const DRAFT_PARAM = "draft";
+export const NEW_DRAFT = "new";
+
 type VersionedRecordPageProps<Approve, Retire, View> = Omit<
   VersionPanelProps<Approve, Retire, View>,
   "version" | "onDraftSaved" | "draftOpen"
@@ -39,6 +43,10 @@ type VersionedRecordPageProps<Approve, Retire, View> = Omit<
   genericTitle: string;
   description?: string | undefined;
   versions: UseQueryResult<CatalogVersionSummary[], CommandError>;
+  /** The header's state badge when the record's own wording differs from `VersionState`. */
+  status?: (record: CatalogRecord) => ReactNode;
+  /** Header buttons before the draft action, for everyone who can open the page. */
+  headerActions?: ReactNode;
 };
 
 /**
@@ -57,13 +65,26 @@ export function VersionedRecordPage<Approve, Retire, View extends { status: Cata
   const canManage = useHasCapability(MANAGE_CONFIGURATION);
   const { list, sequence } = useRecordSequence(recordId, home, recordPath);
   const [versionParam, setVersionParam] = useSearchParam(VERSION_PARAM);
-  const [drafting, setDrafting] = useState(false);
+  const [draftParam, setDraftParam] = useSearchParam(DRAFT_PARAM);
+  // `?draft=new` opens the new-draft dialog, as a list's "New draft version" does.
+  const [drafting, setDrafting] = useState(draftParam === NEW_DRAFT);
+  useEffect(() => {
+    if (draftParam !== null) setDraftParam(null);
+  }, [draftParam, setDraftParam]);
   const record = records.data?.find((each) => each.id === recordId);
   // The default waits for the directory row, so the page does not show one version, then another.
   const shown =
     versions.data && !records.isPending
       ? shownVersion(versions.data, versionParam, record)
       : undefined;
+  const draftAction = canManage && !records.isPending && (
+    <DraftAction
+      draftVersion={record?.draftVersion ?? null}
+      shownVersion={shown?.version}
+      onNew={() => setDrafting(true)}
+      onShow={(version) => setVersionParam(String(version))}
+    />
+  );
   const showVersion = (version: number) => setVersionParam(String(version));
   const showDraft = (draft: CatalogVersionRef) => showVersion(draft.version);
   return (
@@ -72,17 +93,14 @@ export function VersionedRecordPage<Approve, Retire, View extends { status: Cata
         title={record ? `${record.code} ${record.name}` : genericTitle}
         description={props.description}
         breadcrumbs={[list, { label: record?.code ?? genericTitle, href: recordPath(recordId) }]}
-        status={record && <VersionState record={record} />}
+        status={record && (props.status ? props.status(record) : <VersionState record={record} />)}
         sequence={sequence}
         actions={
-          canManage &&
-          !records.isPending && (
-            <DraftAction
-              draftVersion={record?.draftVersion ?? null}
-              shownVersion={shown?.version}
-              onNew={() => setDrafting(true)}
-              onShow={showVersion}
-            />
+          (props.headerActions || draftAction) && (
+            <>
+              {props.headerActions}
+              {draftAction}
+            </>
           )
         }
       />
@@ -102,6 +120,7 @@ export function VersionedRecordPage<Approve, Retire, View extends { status: Cata
         )}
       </div>
       {drafting &&
+        canManage &&
         props.renderDraftDialog({ kind: "new", base: null }, showDraft, () => setDrafting(false))}
     </Page>
   );

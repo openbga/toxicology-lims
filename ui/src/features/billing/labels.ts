@@ -27,14 +27,14 @@ const DERIVATION_STATES: Record<string, Status> = {
   held: { label: "Held", tone: "hold" },
   candidate: { label: "Ready for approval", tone: "warning" },
   approved: { label: "Approved", tone: "success" },
-  handed_off: { label: "Handed off", tone: "neutral" },
+  handed_off: { label: "Handed off", tone: "success" },
   superseded: { label: "Superseded", tone: "neutral" },
 };
 
 const ITEM_STATUSES: Record<string, Status> = {
   outstanding: { label: "Awaiting outcome", tone: "info" },
-  acknowledged: { label: "Acknowledged", tone: "neutral" },
-  rejected: { label: "Rejected", tone: "warning" },
+  acknowledged: { label: "Acknowledged", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
 };
 
 export function derivationState(code: string): Status {
@@ -143,7 +143,7 @@ export function mappingStatus(
     return of("Awaiting confirmation", "warning", false, "awaiting confirmation");
   }
   if (version.effectiveFrom !== null && version.effectiveTo === null) {
-    return of("Current", "neutral", true);
+    return of("Current", "success", true);
   }
   return of("Replaced", "neutral");
 }

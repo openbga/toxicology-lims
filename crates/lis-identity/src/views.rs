@@ -6,6 +6,7 @@ use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ValueRef};
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::intake::IntakeDeferralView;
 use crate::model::{
     ClientId, ClientLocationId, IdentityAssertionId, IdentityHoldId, LaboratoryProfileId, Npi,
     PractitionerId, SubjectId, SubjectIdentifierId,
@@ -27,6 +28,10 @@ pub struct SubjectView {
     pub identifiers: Vec<IdentifierView>,
     /// Open identity holds on the subject or listing it as a candidate.
     pub open_holds: Vec<IdentityHoldView>,
+    /// Incomplete identity intake resolved with this subject, oldest resolution first.
+    pub resolved_intakes: Vec<IntakeDeferralView>,
+    /// The portal email; absent when none was given or it was removed.
+    pub email: Option<crate::email::SubjectEmailView>,
 }
 
 /// One demographic assertion as provided.
@@ -244,6 +249,8 @@ pub struct PractitionerView {
     pub family_name: String,
     /// Given names.
     pub given_names: Option<String>,
+    /// Telephone number; absent for a practitioner registered before it was required.
+    pub phone: Option<String>,
 }
 
 /// A subject as search results and other modules show it: the current

@@ -51,6 +51,13 @@
   color: var(--color-text-muted);
 }
 
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -118,4 +125,13 @@
 
 .page[data-layout="collection"] > .header {
   margin-bottom: var(--space-1);
+}
+
+/* The header's own buttons; locked and dimmed while the previous record still shows (#4791). */
+.pageActions {
+  display: contents;
+}
+
+.stale > * {
+  opacity: 0.6;
 }

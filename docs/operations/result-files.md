@@ -43,7 +43,7 @@ Per-product notes are in the [vendor export routes](../research/lcms-result-expo
    - Files already in the folder when you choose it are **not** loaded automatically. The LIS shows how many there are, and you can load any of them by hand.
    - The LIS reads the folder only while the application is open, including at its sign-in screen. Files exported while it is closed are read at the next start.
    - Files are never moved or deleted.
-3. **Folder pickup** is switched on and off with the instrument's enable setting. A result-files instrument without a folder is for manual loading only.
+3. **Folder pickup** is switched on and off with the instrument's enable setting. It only controls the watched folder: files can be loaded by hand whether it is on or off. A result-files instrument without a folder, or with folder pickup disabled, shows **Manual loading only**.
 
 ## 3. Create and approve the file template
 
@@ -131,4 +131,4 @@ If the analyte is later added to the order as an accepted add-on, a technical re
 
 ## Partial output and retained reconciliation
 
-A successful import does not mean every ordered analyte arrived. **Results expected** compares each active patient execution with its frozen analyte scope, including closed runs. Partial imports leave missing analytes in that queue across restart. Retry uses the retained receipt and links to its exact latest import attempt; it never requires guessing an ID. An appropriate terminal disposition can reconcile an analyte; a missing-value placeholder does not. Failed earlier executions give way to their explicitly linked repeat, whose full ordered scope must itself be reconciled.
+A successful import does not mean every ordered analyte arrived. **Results expected from analyzers** compares each active patient execution with its frozen analyte scope, including closed runs. Partial imports leave missing analytes in that queue across restart. Retry uses the retained receipt and links to its exact latest import attempt; it never requires guessing an ID. An appropriate terminal disposition can reconcile an analyte; a missing-value placeholder does not. Failed earlier executions give way to their explicitly linked repeat, whose full ordered scope must itself be reconciled.

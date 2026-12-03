@@ -37,6 +37,15 @@ to start when it detects a network data folder; on an unusual drive that it cann
 also refuse rather than risk opening SQLite on unsafe storage. Network shares are allowed only as
 backup targets. This rule is defined in the [host-health and lifecycle contract](../architecture/operations-contract.md#host-health-and-application-lifecycle).
 
+## The application window
+
+The window opens maximized on the first start. Later starts open it as it was closed: maximized, or
+with the same size and position. A position on a monitor that is no longer connected opens centred
+on the primary monitor, no larger than that monitor. The window state is saved per computer in a
+small `<identifier>.window.json` file beside the data folder; it holds only window geometry, no
+patient information, and is not part of backups or exports. Deleting it makes the next start open
+maximized again.
+
 ## Choose a demo or an empty laboratory
 
 On **Set up this laboratory**, **Explore the demo laboratory** opens an evaluation workspace
@@ -248,9 +257,9 @@ whose people use security keys. See [Backups and recovery kit](backups-and-recov
 
 ## Optional personal unlock PIN
 
-After normal sign-in, any user can open **Signed in as … → Unlock PIN**. The personal PIN is
-disabled by default. It resumes only that person's existing locked session and is separate from
-a physical security key's PIN. Follow the laboratory's approved workstation and session policy.
+After normal sign-in, any user can open **Signed in as … → Unlock PIN settings** under
+**Account security**. The personal PIN is disabled by default. It resumes only that person's
+existing locked session and is separate from a physical security key's PIN. Follow the laboratory's approved workstation and session policy.
 
 1. Choose **Enable PIN** or, if already enabled, **Change PIN**.
 2. Enter **New unlock PIN** and **Confirm unlock PIN**. Both are required, masked and initially
@@ -259,8 +268,9 @@ a physical security key's PIN. Follow the laboratory's approved workstation and 
    three-digit blocks and common patterns (`112233`, `123321`, `159753`, `147258`, `258369`,
    `102030`) are rejected. Do not share your PIN.
 3. Confirm with **Your password** or your registered **Security key**, then submit. The previous
-   unlock PIN cannot confirm a change. A success message confirms saving; reopen **Unlock PIN**
-   to check **Enabled**. Saving ends your other sessions and keeps the current session open.
+   unlock PIN cannot confirm a change. A success message confirms saving; reopen
+   **Unlock PIN settings** to check **Enabled**. Saving ends your other sessions and keeps the
+   current session open.
 
 The lock screen offers **Unlock PIN** first when enabled. Enter it and choose **Unlock**. You can
 instead choose **Use password instead** or **Use security key instead**, and **Use unlock PIN**
@@ -274,7 +284,7 @@ different-user sign-in remain available.
 | Forgotten PIN | Use your normal unlock method, then change or disable the PIN using your password or key. The old PIN is not required and cannot be displayed. |
 | Restart, sign-out or 12-hour session limit | Normal sign-in is required. A PIN cannot start a new session or extend the absolute 12-hour session limit. |
 | Sensitive action | Confirm with the account's normal password or registered key. The personal unlock PIN cannot approve the action. |
-| Disable PIN | Open **Unlock PIN → Disable PIN**, then confirm with your password or key. A success message confirms removal. Other sessions end; the current one stays open. Future unlocks use the normal method. |
+| Disable PIN | Open **Unlock PIN settings → Disable PIN**, then confirm with your password or key. A success message confirms removal. Other sessions end; the current one stays open. Future unlocks use the normal method. |
 | Close / Cancel | Leaves the status dialog or abandons an unsent form. Form cancellation is unavailable while its command is pending. Unsubmitted changes are not saved. |
 | Status error / Try again | Checks the current setting again. Configuration controls appear only after a successful status read. |
 | Configuration cancelled or expired | A session lock, sign-out, user change, expiry, timeout or clock change can invalidate confirmation; a cancelled change is not saved. Unlock or sign in again, reopen the setting, check its status and retry with fresh confirmation. |

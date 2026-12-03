@@ -11,6 +11,8 @@ export interface GridSelection {
    * mark, Space and select all pass it by, and it is not counted. Keep it stable between renders.
    */
   isSelectable?: (id: string) => boolean;
+  /** Why no row may be selected, shown on the disabled select-all box; a general text if absent. */
+  unavailableText?: string;
 }
 
 type MarkState = "checked" | "mixed" | "unchecked";
@@ -18,6 +20,8 @@ type MarkState = "checked" | "mixed" | "unchecked";
 /** What the grid does with the selection. */
 interface SelectActions {
   allState: MarkState;
+  /** Whether any listed row may be selected; select all is disabled when none may. */
+  canSelect: boolean;
   /** Selected rows among those listed that may be selected. */
   count: number;
   /** Null for a row that may not be selected. */
@@ -33,6 +37,7 @@ const noop = () => undefined;
 /** A grid without bulk actions: nothing is selected and nothing can be. */
 const INERT: SelectActions = {
   allState: "unchecked",
+  canSelect: false,
   count: 0,
   isSelected: () => false,
   toggleRowAt: noop,
@@ -77,11 +82,14 @@ export function useGridSelection(
 
   return {
     allState,
+    canSelect: selectableIds.length > 0,
     count,
     isSelected: (id: string) => (isSelectable?.(id) === false ? null : selectedIds.has(id)),
     toggleRowAt,
-    toggleAll: () =>
-      selection.onChange(allState === "checked" ? new Set() : new Set(selectableIds)),
+    toggleAll: () => {
+      if (selectableIds.length === 0) return;
+      selection.onChange(allState === "checked" ? new Set() : new Set(selectableIds));
+    },
     clear: () => selection.onChange(new Set()),
   };
 }

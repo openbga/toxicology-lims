@@ -108,13 +108,26 @@ describe("OrderDetailPage (REQ-ORD-001, REQ-ORD-005)", { timeout: WALKTHROUGH_TI
     await expectNoA11yViolations(container, { wholePage: true });
   });
 
+  it("opens order billing at once when New order saved the order to add it", async () => {
+    const getBilling = vi.fn(() => new Promise(() => {}));
+    renderPage(
+      ORDER,
+      { get_order_billing: getBilling },
+      ["enter_orders"],
+      `/orders/${ORDER_ID}?billing=open`,
+    );
+    expect(await screen.findByRole("button", { name: "Refresh order billing" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Open order billing" })).toBeNull();
+    expect(getBilling).toHaveBeenCalledWith({ input: { orderId: ORDER_ID } });
+  });
+
   it("says a legacy item's sequence role was not recorded instead of assuming one", async () => {
     renderPage({
       ...ORDER,
       items: ORDER.items.map((item) => ({ ...item, sequenceRole: null })),
     });
     expect(await screen.findByRole("gridcell", { name: "Not recorded" })).toBeTruthy();
-    expect(screen.queryByRole("gridcell", { name: "First-line test" })).toBeNull();
+    expect(screen.queryByRole("gridcell", { name: "First-line (screen)" })).toBeNull();
   });
 
   it("keeps receiving available when the current catalog cannot load", async () => {
@@ -315,7 +328,9 @@ describe("OrderDetailPage (REQ-ORD-001, REQ-ORD-005)", { timeout: WALKTHROUGH_TI
       within(dialog).getByText("This order has no point-of-care result to trigger a reflex."),
     ).toBeTruthy();
     expect(within(dialog).queryByText(/laboratory result/i)).toBeNull();
-    await user.click(within(dialog).getByRole("button", { name: /Kind of request$/ }));
+    await user.click(
+      within(dialog).getByRole("button", { name: /Kind of request$/, expanded: false }),
+    );
     await user.click(await screen.findByRole("option", { name: "Add-on, with new authority" }));
     await pickRecord(user, /^Test/, "SYN-CNF");
     await chooseWithKeyboard(user, /Testing sequence role$/, "Confirmation");

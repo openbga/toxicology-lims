@@ -74,7 +74,8 @@ Never stack two growing grids. They create nested scrollbars and push the second
 
 **Tabs split one subject.** Use `Tabs` only for peer views of one record or one subject, which a person uses one at a time. Examples: a method's Content and Versions, or the Targets, Runs and Restore tests of backups.
 
-- Use at most 6 tabs. The first holds the main task (ENG-160, ENG-163, ENG-168).
+- Use at most 6 tabs. The first holds the main task (ENG-160, ENG-163, ENG-168). A seventh tab is allowed only for exception records that exist on few subjects, and it is shown only while there is one, such as a report's Incidents tab for preservation incidents (ENG-163 allows 7).
+- A tab that lists records shows their count after its label, such as "Delivery 3". A tab that is no list, such as a preview, has no count.
 - Each tab has its own URL, so Back, reload and links work.
 - Never use tabs for steps done in order (use a task flow), or for content people compare side by side (show it together).
 - A grid inside a tab follows the one-scrolling-grid rule.
@@ -97,13 +98,13 @@ Never stack two growing grids. They create nested scrollbars and push the second
 - Space toggles a row;
 - a bar above the grid shows how many rows are selected, the bulk actions and Clear;
 - changing the find or a filter clears the selection and says so;
-- a row the bulk action cannot take shows no check box, select all skips it, and a column says why, such as an analyte whose QC cannot be accepted with others on Run QC review.
+- a row the bulk action cannot take shows no check box, select all skips it, and a column says why; when no row can be taken, the header check box is disabled and its hover text says why, such as an analyte whose QC cannot be accepted with others on Run QC review.
 
 No action on one record ever requires ticking a box first, and no toolbar button waits for a selection.
 
 **Where a record's actions live:**
 
-- **On the record view.** Every action on one record is in its side panel or page header. The main action is a primary button, up to two more are buttons, and the rest go in a "More" menu.
+- **On the record view.** Every action on one record is in its side panel or page header. The main action is a primary button, up to two more are buttons, and the rest go in a "More" menu. A page may keep only its main action as a button and name the menu "More actions", as the report page does. A destructive action in a menu is its last item, in `danger` text below a line (`ActionItem.isSeparated`).
 - **On the row, as a shortcut.** A grid may add a last column with a "⋯" button (`RowActions`, named "Actions for" plus the row's identifier). Its menu holds the same actions as the record view, from the same `allowedActions`. Right-clicking the row opens the same menu. A queue may also show one inline button for its usual next step, such as "Verify" on a destination waiting for verification. No action exists only on the row (ENG-167).
 - **Only what the engine allows.** Show the actions in the record's `allowedActions` and hide the rest. When the engine says why an action is blocked, such as gate reasons or holds, the record view shows that reason where the action would be. Do not show a disabled button without a reason (ENG-164).
 - **No usage hints.** A hint that explains how to use a grid ("Select a row to …") means the interaction is hidden, and these rules remove the need for it. Toolbar text is for counts and limits.
@@ -125,10 +126,10 @@ No action on one record ever requires ticking a box first, and no toolbar button
 | View | Use when | Rules |
 | --- | --- | --- |
 | Side panel (`DetailPanel`) | The record fits one column: up to about 12 facts and at most one short child list, and people move between records of one list (directories, workspaces) | See [Side panel](#side-panel). |
-| Record page | The record is a hub: several child lists, versions, long content, or a decision in several parts | Own route. Breadcrumb to the list it was opened from, keeping that list's find and filters. The `h1` is the identifier and name. Previous and Next when opened from a list or queue, in that list's order. |
+| Record page | The record is a hub: several child lists, versions, long content, or a decision in several parts | Own route. Breadcrumb to the list it was opened from, keeping that list's find and filters. The `h1` is the identifier and name; one status sits beside it, several sit as chips in a row under it (`PageHeader` `chips`). Previous and Next when opened from a list or queue, in that list's order. |
 | Dialog | A short task on one record: create with the required fields, one edit, one decision with its reason, or a confirmation | Never used to view a record. Titled with the action and the record. |
 
-Sources: ENG-161 to ENG-163, ENG-165 to ENG-167. Clinical systems use the same side panel: OpenMRS calls it a workspace and warns about unsaved changes (ENG-191).
+Sources: ENG-161 to ENG-163, ENG-165 to ENG-167.
 
 ### Side panel
 
@@ -180,7 +181,7 @@ Opening a patient, order, report or audit record is an audited read ([security s
 
 - **Engine state** goes through TanStack Query, via the command hooks only. Each query key starts with the command name. Mutations invalidate the queries they affect, and the success path does not refetch by hand.
 - **Local UI state** uses `useState` or `useReducer`. There is no global store; the [library policy](library-policy.md#rejected-or-avoided) explains why.
-- **The URL holds the view:** the find text, filters, sort, the open record (`?open=`), the tab (a path segment) and the version shown (`?version=`). Back closes the panel, or returns to the list exactly as it was. Multi-row selection is session state, not part of the URL.
+- **The URL holds the view:** the find text, filters, sort, the open record (`?open=`), the tab (a path segment) and the version shown (`?version=`). Back closes the panel, or returns to the list exactly as it was. Changing the find text closes the open panel, because a new find is a new look at the list. Multi-row selection is session state, not part of the URL.
 - **Reference data** (catalog, clients, practitioners, instruments, users) changes only through this app's own commands, which invalidate it. Its queries may therefore stay fresh until invalidated (a long `staleTime`), so moving between screens is instant. Signing out, locking and the MFA step already reset every query, so cached data never carries over to another session.
 - **Sensitive reads** load only when the person explicitly opens the record ([record views](#sensitive-records)).
 - **Effects.** Never use `useEffect` to fetch or derive data. Use it only to synchronize with something outside React.
@@ -209,6 +210,7 @@ Each screen design and each feature test names which of these states apply, and 
 - Labels are always visible, and required fields are marked.
 - Engine field errors (`CommandError.fieldErrors`) map onto the matching fields. Editing a field hides its engine error at once; the next submit checks it again. An error for a whole list of choices or rows, such as an empty test-code map, shows under that list's legend until the next submit. A field error that no field on the form shows, such as one about the instrument behind the form, appears in the error box above the fields; when no field is highlighted it replaces the engine's "Check the highlighted fields" message.
 - An invalid field shows its label, border and message in the danger tone until it is corrected; an empty choice also shows its "Select…" placeholder in that tone. Submitting moves focus to the first invalid field.
+- **A form's dropdown can be emptied again** (`Select` with `isClearable`, which `ChoiceInput` sets, and the searchable `RecordPicker`, which `RecordPickerInput` makes clearable). While it holds a value, its arrow turns into an X when the pointer is on it or the field has keyboard focus. The X is a separate "Clear <label>" button beside the trigger, never inside it, and the next Tab stop after the field; Delete or Backspace on the field clears it too. Clearing shows the placeholder, leaves focus on the field and does not open the list. A required field may be cleared; the usual required message shows when the form is checked. Collection filters do not clear this way: their options name every state, and "Clear filters" resets them.
 - Client-side checks are limited to presence and format, for faster feedback. The engine validates everything again.
 - Submit is disabled while pending. Input is kept after an error.
 - **Barcode scanners** act as keyboards: a text field that submits on Enter. Do not use keystroke-timing heuristics.
@@ -243,7 +245,7 @@ It must stay smooth at 10,000 rows in WebView2, WKWebView and WebKitGTK (NFR-33)
   - a 4px spacing scale;
   - a light gray page with white panels, grids and dialogs, because a tinted page reduces glare over a long shift (ENG-176, ENG-187).
 - **Accessibility tokens.** A visible 2px focus ring. Controls at least 32px high; never below the WCAG 2.2 minimum target size of 24×24.
-- **Light and dark themes.** Each person chooses Light, Dark or System under Appearance in the user menu; System, the default, follows the operating system. The choice is remembered on this computer for each account and applies at once, title bar included. Light stays the reference design, because light text on a dark background is not easier to read for most people (ENG-189); dark is an option for long shifts and dim rooms (ticket #4487).
+- **Light and dark themes.** Each person chooses Light, Dark or System under Appearance in the user menu; System, the default, follows the operating system. The choice is remembered on this computer for each account and applies at once, title bar included. The sign-in screen shows the appearance last used on this computer, at start and after sign-out; `ui/public/appearance.js`, a script file in `<head>` (the CSP allows no inline script), paints it before the first render so it never flashes light (ticket #4789). Light stays the reference design, because light text on a dark background is not easier to read for most people (ENG-189); dark is an option for long shifts and dim rooms (ticket #4487).
   - The dark theme is a second set of values for the same role tokens (`:root[data-theme="dark"]` in `tokens.css`). Screens never test the theme or add their own dark colors.
   - `color-scheme` follows the theme, so native scrollbars and controls match it.
   - The dark values apply on screen only. Printing stays light, and the neutral scale is not themed: `--color-neutral-0` remains the white of paper behind QR codes and report thumbnails. Report PDFs and labels are rendered by the engine and never use these tokens.
@@ -273,6 +275,7 @@ The palette supports clinical bench work: routine states are neutral, and distin
 | Control border | `--color-border-control` | `#6a7484` | Inputs and other controls | 4.7:1 on white |
 | Accent | `--color-accent` | `#0b5cad` | Primary buttons, links, the open-row bar | 6.7:1 on white; white text on it 6.7:1 |
 | Accent hover | `--color-accent-hover` | `#094b8e` | Hovered primary button | White text 8.7:1 |
+| Selected | `--color-selected`, `--color-on-selected` | Same as the accent; white text | Solid fill of the current step pill and a chosen segmented option | White text 6.7:1 |
 | Accent subtle | `--color-accent-subtle` | `#e7eff9` | Open-row and selected-row tint | Text 14.3:1 on it |
 | Focus | `--color-focus` | Same as the accent | Focus ring | 6.7:1 on white, 5.8:1 on the row tint |
 
@@ -282,22 +285,24 @@ The accent is blue because blue carries no hazard meaning in medical alarm and s
 
 | Tone | Means | Badge | Values | Examples |
 | --- | --- | --- | --- | --- |
-| `neutral` | Routine, finished or inactive | Quiet gray tint and border with a muted icon | Fill `#eceef2`, border `#6a7484`, text `#3c4550` | Enabled, Reviewed, Final, Current, Superseded, Retired, Withdrawn, Rejected, Closed |
-| `info` | The system is working or waiting; informational notices | Quiet tint | Fill `#edf1f6`, border `#7d8ca1`, text `#3a4b61` | Queued, Rendering, Received |
+| `neutral` | Neutral, finished or no longer in use | Quiet gray tint and border with a muted icon | Fill `#eceef2`, border `#6a7484`, text `#3c4550` | Not assessed, Final, Superseded, Replaced, Withdrawn, Retired, Expired, Resolved, Declined, Cancelled, Closed, Stopped; an analyzer Disabled, Out of service or Manual loading only |
+| `info` | The system is working or waiting; informational notices | Blue tint | Fill `#e3eefb`, border `#2f6fb7`, text `#154a85` | Queued, Rendering, Received; an analyzer Listening |
 | `warning` | A person needs to act, but nothing is blocked yet | Tint | Fill `#fff1c7`, border `#b07800`, text `#6b4500` | Draft awaiting approval, Needs a decision, Review out of date, Partial, Not connected |
 | `hold` | A hold stops release until someone resolves it | Solid | Fill `#9c1f6e` with white text; alert tint `#f8e8f3` with text `#7d1858` | Identity hold, QC hold, Clarification hold |
-| `danger` | Clinical work is stopped or has failed, or the laboratory's rules flag a result as critical | Solid | Fill `#b3221b` with white text; alert tint `#fdeceb` with text `#a3170f` | Label print failed, Out of service, Quarantined, Release blocked |
-| `success` | A check or action has passed, or a record is active or approved | Tint, in toasts, outcome columns (where it pairs with a red Failed) and the Active, Approved and Accepted statuses | Fill `#e5f3e9`, border `#2f7d4a`, text `#165c31` | Active, Approved, an accepted order, Saved, Restore test passed, Chain verified, audit Succeeded, backup Verified, import Processed |
+| `danger` | Clinical work is stopped or has failed, the laboratory's rules flag a result as critical, or a report must no longer be relied on | Solid; a tint with a border (`variant="tint"`) for a state that needs no action | Fill `#b3221b` with white text; tint `#fdeceb`, border `#b3221b`, text `#a3170f` | Rejected, Failed, Alert, Key missing, Label print failed, Quarantined, Release blocked; an analyzer listener Error; a Withdrawn report (tint) |
+| `success` | A check, decision or action succeeded and is in effect | Tint with a ✓ icon, in toasts, outcome columns (where it pairs with a red Failed) and every positive status | Fill `#e5f3e9`, border `#2f7d4a`, text `#165c31` | Accepted, Approved, Verified, Passed, OK, Reviewed, Released, Current, a version in effect, Written, Uploaded, Sent, Received, Handed off, Acknowledged, Installed, Key available, Available, Completed, Active, In service, Set up; an analyzer Connected, Receiving or Enabled; Saved, audit Succeeded, import Processed |
 
-**Dark theme values.** The same roles and minimums. Surfaces get lighter as they rise: page `#15191e`, panels `#1e232a`, hover `#2a3039`. Text `#e6e9ee` (13.0:1 on panels), muted text `#a9b2bf` (8.2:1 on the page), control border `#7d8797` (4.4:1), accent `#6aa8ec` (6.3:1 on panels), row tint `#1c3250`. Text on the accent and on solid badges is dark (`--color-text-inverse` `#11151a`, 7.4:1 on the accent). Tones keep their meaning with dark tints and light text: info `#232c38`/`#c0cbdb`, warning `#362a0a`/`#f2d081`, success `#143021`/`#a3dbb4`, danger `#3d1715`/`#ffb3ad` with solid `#f08a84`, hold `#371830`/`#f7bde1` with solid `#e48ac2`, neutral `#2a3039`/`#c8ced8`. Checked on 2026-11-02 under the Machado 2009 model: hold, danger and the accent stay apart under protanopia and deuteranopia (smallest CIELAB difference 17, hold against accent under protanopia).
+**Dark theme values.** The same roles and minimums. Surfaces get lighter as they rise: page `#15191e`, panels `#1e232a`, hover `#2a3039`. Text `#e6e9ee` (13.0:1 on panels), muted text `#a9b2bf` (8.2:1 on the page), control border `#7d8797` (4.4:1), accent `#6aa8ec` (6.3:1 on panels), row tint `#1c3250`, selected fill `#2f6fb7` with white text (5.2:1). Text on the accent and on solid badges is dark (`--color-text-inverse` `#11151a`, 7.4:1 on the accent). Tones keep their meaning with dark tints and light text: info `#172b42`/`#b9d6f7`, warning `#362a0a`/`#f2d081`, success `#143021`/`#a3dbb4`, danger `#3d1715`/`#ffb3ad` with solid `#f08a84`, hold `#371830`/`#f7bde1` with solid `#e48ac2`, neutral `#2a3039`/`#c8ced8`. Checked on 2026-11-02 under the Machado 2009 model: hold, danger and the accent stay apart under protanopia and deuteranopia (smallest CIELAB difference 17, hold against accent under protanopia).
 
 Every text value is at least 6.6:1 on its fill, above the 4.5:1 that WCAG AA requires. Fills and borders are at least 3:1 against white, except tints, which always carry text and an icon. All values were checked on 2026-10-13 for WCAG contrast. They were also checked for separation under simulated protanopia and deuteranopia (the Machado 2009 model, ENG-190). Hold, danger and the accent stay apart under both.
 
 **Rules for using color:**
 
-- **Green for Active, Approved, Accepted and passed outcomes, no red for a finished one.** Active, Approved and Accepted statuses show green, so an active, approved or accepted record, connection, lot or order stands apart from stopped, retired, withdrawn or draft ones. A record that is final is neutral. The outcome of an action or check is not a steady state: a success shows green with its ✓ icon, as a failure shows red. A record that is withdrawn, rejected or expired and needs nothing more is neutral too, and its label says what happened.
+- **One color rule for every status badge.** A status word has the same tone and icon on every screen. Green with a ✓: a check, decision or action that succeeded and is in effect (Accepted, Approved, Verified, Passed, OK, Reviewed, Released, Current, a version in effect, Written, Uploaded, Sent, Received, Handed off, Acknowledged, Installed, Key available, Available, Completed, Active, In service, Set up). Yellow: needs attention or waits for someone (Awaiting approval, Needs a decision, Received – not yet accepted, Warning). Red: failed, rejected or blocked (Rejected, Failed, Alert, Key missing); Rejected is red on every screen. Gray: neutral, finished or no longer in use (Not assessed, Superseded, Replaced, Withdrawn, Retired, Expired, Resolved, Declined, Cancelled, Closed, Stopped, Disabled). A rejection a person later resolved reads "Resolved" in gray. Exceptions: "Final" (report completeness) stays gray as a description next to the green Current; clinical result comparisons (Meets cutoff, Does not meet cutoff) are never colored, because a result is not good or bad; a Withdrawn report shows the danger tone as a tint (`<StatusBadge tone="danger" variant="tint">`), never solid, because nobody needs to act on it. Report availability comes from `AVAILABILITY` in `features/reports/labels.ts`, so the report list, report, revision and workspace pages agree. Green on Written, Uploaded, Sent, Received and Handed off says what the channel did, never that the other system processed the message: the wording still names the channel and the evidence level, and a written file keeps its Outcome unknown, never Delivered (REQ-RPT-011). New badges follow this rule; the shared check is `src/lib/statusTones.test.ts`.
+- **Analyzer states use one set of colors.** The listener window, the top-bar summary, the sign-in screen, Bench setup and Instruments color an analyzer's state alike, from `ANALYZER_TONES` in `lib/listenerDetail.ts`: green while it works or is ready (Connected, Receiving, In service, Enabled), blue while it waits for the analyzer or its files (Listening, Watching), gray when it is off (Disabled, Out of service, Manual loading only) and red when it failed (Error, with the reason beside it). The top-bar summary takes the tone of the state it counts first.
 - **A state shared by every row is plain text.** When every row of a list is in the state the list is about, such as every row of the identity-holds queue, that column shows plain text, not a column of identical badges.
 - **Alerts** (banners) use the tone's tint, a solid left edge in the tone's color, its icon and a title. Critical alerts never close on their own. Notes that explain a form, such as what a correction keeps or why a field is locked, sit at the top of the dialog in one compact `info` alert (`<Alert tone="info" compact>`) without a title, as a short list when there are several. Use `warning` only when the person must act.
+- **A link-styled button opens something in place.** Where a card shows links, an action that opens a dialog rather than a page, such as Collection history on Finish receiving, uses the `link` button variant, so it reads like the links beside it. Navigation stays a real link.
 - **Red fill is only for status.** Destructive buttons, such as Withdraw report or Reject order, use the `danger` text style on a neutral button. Their `ConfirmDialog` states the consequence.
 - **Rows.** Hover uses `--color-surface-hover`. The open or selected row uses the accent-subtle tint plus a 3px accent bar on its left edge, so the shape marks it without relying on color. There is no zebra striping.
 - **Result flags.** Flags come only from the engine, which applies the laboratory's rules. The flag's text and icon sit next to the value. A critical flag uses `danger`, and any other flag uses `warning`. A result with no flag gets no color and no "Normal" label, because a missing flag does not mean normal (ENG-180). Never color a value merely because it is positive or high; this is a project display rule.
@@ -311,7 +316,7 @@ These come from health-IT safety guidance for clinical software. They apply to e
 - **Identity banner.** Every screen about one patient, order, specimen or report shows the identity banner under the page title. It stays in view while the page scrolls (ENG-179 to ENG-181).
   - It shows at least two identifiers: the family name in capitals, the given names, the date of birth with the month as text and the age, and the medical record number.
   - On specimen screens, it adds the accession number and the container label code.
-  - The primary identifier is bold (ENG-191).
+  - The primary identifier is bold.
   - When the engine reports an identity hold or a possible match, the banner shows it.
   - The banner is one shared part (`IdentityBanner` in `lib/`). It reads identity from the engine, so it lives in `lib/`, not in the domain-free `components/`.
 - **Two identifiers per row.** Lists of patients or specimens show two identifiers on every row, so similar names stay apart (ENG-180, ENG-181).
@@ -328,7 +333,7 @@ These come from health-IT safety guidance for clinical software. They apply to e
 
 - Plain language, sentence case, and laboratory terms rather than developer terms. Status labels are adjectives or past participles ("Held", "Approved"), not verbs (ENG-187).
 - **Decimals** display exactly as the engine string, with units always shown. Comparators appear as received, for example `<0.50 ng/mL`.
-- **Times** display in the laboratory time zone, formatted `2026-10-12 14:03`, with the zone where it could be ambiguous. Unknown or estimated times display as such, never as a guess.
+- **Times** display in the laboratory time zone, formatted `2026-10-12 14:03`, with the zone where it could be ambiguous. A short status line, such as an analyzer's last activity on the sign-in and lock screens, may read `today 15:53` or `yesterday 15:53` by the laboratory's calendar (`formatRecentTime`), with the full time and zone on hover (ticket #4885). Unknown or estimated times display as such, never as a guess.
 - **Dates of birth** display with the month as text and the age, for example `Nov 9, 1961 (64 y)`. People read them aloud and compare them with a requisition or an ID card, where a numeric month and day are easy to swap (ENG-179).
 - **Delivery status** always names the channel and evidence level, never a bare "Delivered" (REQ-RPT-011).
 - **Payload text** (analyzer, HL7 or imported) renders as plain text.
@@ -394,4 +399,3 @@ These rules rest on these sources, registered with their checked dates in the [e
 | ENG-188 | One blue for links and primary actions. No blank table cells. |
 | ENG-189 | Light mode reads better for most people; dark mode is optional. |
 | ENG-190 | The color-vision simulation used to check the palette. |
-| ENG-191 | The clinical side panel ("workspace") with an unsaved-changes warning, and identifiers emphasized in the patient header. |

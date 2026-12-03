@@ -220,6 +220,38 @@ fn a_second_label_is_a_reprint_with_a_reason_and_the_same_code() {
 }
 
 #[test]
+fn label_jobs_carry_the_printer_the_requester_and_the_reprint_reason() {
+    let f = fixture();
+    let created = f.accession(1);
+    let accession_id = created.accession_id;
+    let container = created.specimens[0].containers[0].container_id;
+    let printer_id = printer(&f, 9100, true);
+    let first = print(&f, vec![container], printer_id, LabelJobKind::Print, None).unwrap();
+    assert_eq!(first[0].printer_code, "bench-9100");
+    assert_eq!(first[0].printer_name, "Synthetic bench printer");
+    assert_eq!(first[0].reason, None);
+    assert!(!first[0].requested_by.is_empty());
+    print(
+        &f,
+        vec![container],
+        printer_id,
+        LabelJobKind::Reprint,
+        Some("Label smudged"),
+    )
+    .unwrap();
+    let detail = read(&f.t, move |conn| {
+        lis_specimens::get_accession(conn, accession_id)
+    });
+    let jobs = &detail.specimens[0].containers[0].label_jobs;
+    assert_eq!(jobs.len(), 2);
+    assert_eq!(jobs[1].kind, LabelJobKind::Reprint);
+    assert_eq!(jobs[1].reason.as_deref(), Some("Label smudged"));
+    // Each `print` call runs as its own synthetic user, so the two requesters differ.
+    assert!(!jobs[1].requested_by.is_empty());
+    assert_eq!(jobs[1].requested_by_display, None);
+}
+
+#[test]
 fn an_inactive_printer_is_refused() {
     let f = fixture();
     let container = f.accession(1).specimens[0].containers[0].container_id;
@@ -292,4 +324,71 @@ fn a_failed_label_stays_queued_until_a_reprint_is_requested() {
     )
     .unwrap();
     assert!(read(&f.t, |conn| lis_specimens::failed_label_jobs(conn, 10)).is_empty());
+}
+
+#[test]
+fn label_jobs_are_audit_records_named_by_their_container_and_found_by_it() {
+    let f = fixture();
+    let container = f.accession(1).specimens[0].containers[0].container_id;
+    let printer_id = printer(&f, 9100, true);
+    let first = print(&f, vec![container], printer_id, LabelJobKind::Print, None).unwrap();
+    let again = print(
+        &f,
+        vec![container],
+        printer_id,
+        LabelJobKind::Reprint,
+        Some("Label smudged"),
+    )
+    .unwrap();
+    let (first_id, again_id) = (first[0].job_id.to_string(), again[0].job_id.to_string());
+
+    let id = first_id.clone();
+    let label = read(&f.t, move |conn| {
+        lis_specimens::audit_record_label(conn, "label_job", &id)
+    });
+    let label = label.unwrap();
+    assert!(label.starts_with("for C00000001 · print 20"), "{label}");
+    assert!(label.ends_with(" UTC"), "{label}");
+
+    let found = read(&f.t, |conn| {
+        let search = lis_audit::RecordSearch {
+            record_type: None,
+            text: "c0000",
+            limit: 20,
+        };
+        lis_specimens::audit_record_search(conn, &search)
+    });
+    assert!(
+        found.contains(&("label_job", first_id.clone())),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&("label_job", again_id.clone())),
+        "{found:?}"
+    );
+
+    let (first_text, again_text) = (first_id.clone(), again_id.clone());
+    let facts = read(&f.t, move |conn| {
+        lis_specimens::label_job_audit_facts(conn, &[&first_text, &again_text, "not-a-job"])
+    });
+    assert_eq!(facts.len(), 2);
+    assert_eq!(facts[&first_id].kind, LabelJobKind::Print);
+    assert_eq!(facts[&again_id].kind, LabelJobKind::Reprint);
+    assert_eq!(facts[&again_id].outcome, None);
+
+    let names = read(&f.t, move |conn| {
+        Ok((
+            lis_specimens::audit_detail_label(conn, "printer", &printer_id.to_string())?,
+            lis_specimens::audit_detail_label(conn, "container", &container.to_string())?,
+            lis_specimens::audit_detail_label(conn, "reason", "x")?,
+        ))
+    });
+    assert_eq!(
+        names,
+        (
+            Some("bench-9100 — Synthetic bench printer".to_owned()),
+            Some("C00000001".to_owned()),
+            None
+        )
+    );
 }

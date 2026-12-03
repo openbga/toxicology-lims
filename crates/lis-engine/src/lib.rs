@@ -57,9 +57,9 @@ pub use lis_identity::{
     AddClientLocation, AddSubjectIdentifier, AssertDemographics, ClientId, ClientLocationId,
     ClientView, ConfirmDistinctSubjects, CreateClient, DeactivateSubjectIdentifier,
     IdentifierAdded, IdentityHoldResolved, IdentityHoldView, LaboratoryProfileView, PractitionerId,
-    PractitionerView, RegisterPractitioner, RegisterSubject, SetLaboratoryProfile,
-    SubjectCandidates, SubjectMatchQuery, SubjectRegistered, SubjectRevision, SubjectSearch,
-    SubjectSummary, SubjectView,
+    PractitionerView, RegisterPractitioner, RegisterSubject, SetLaboratoryProfile, SetSubjectEmail,
+    SubjectCandidates, SubjectEmailSet, SubjectMatchQuery, SubjectRegistered, SubjectRevision,
+    SubjectSearch, SubjectSummary, SubjectView,
 };
 // identity: end
 // catalog: begin
@@ -97,13 +97,14 @@ pub use lis_orders::{
     AcceptOrderInput, AmendOrderEvidenceInput, AuthorityEvidenceInput, AuthorityEvidenceKind,
     BillingResponsibility, BillingReviewElement, CancellationView, ClarificationDeficiency,
     ClarificationHoldView, CreateBillingReviewItemInput, DecideCancellationInput,
-    DecideFollowOnInput, Decision, DiagnosisInput, EvidenceInput, GetOrderInput, ItemKind,
-    ListOrdersInput, ListStandingOrdersInput, MedicationInput, MedicationSource, OrderDetail,
-    OrderEvidenceId, OrderFilter, OrderId, OrderItemId, OrderItemInput, OrderStatus, OrderSummary,
-    PlaceClarificationHoldInput, PointOfCareResultInput, RecordTriggerNotMetInput,
-    ReflexAuthorization, RegisterOrderInput, RegisterStandingOrderInput, RejectOrderInput,
-    RequestCancellationInput, RequestFollowOnInput, ResolveClarificationHoldInput, SequenceRole,
-    SourceKind, StandingOrderId, StandingOrderView, TemplateUseInput, TriggerSource,
+    DecideFollowOnInput, Decision, DiagnosisInput, EvidenceInput, FindOrderPatientsInput,
+    GetOrderInput, ItemKind, ListOrdersInput, ListStandingOrdersInput, MedicationInput,
+    MedicationSource, OrderDetail, OrderEvidenceId, OrderFilter, OrderId, OrderItemId,
+    OrderItemInput, OrderPatientChoices, OrderStatus, OrderSummary, PlaceClarificationHoldInput,
+    PointOfCareResultInput, RecordTriggerNotMetInput, ReflexAuthorization, RegisterOrderInput,
+    RegisterStandingOrderInput, RejectOrderInput, RequestCancellationInput, RequestFollowOnInput,
+    ResolveClarificationHoldInput, SequenceRole, SourceKind, StandingOrderId, StandingOrderView,
+    TemplateUseInput, TriggerSource,
 };
 // orders: end
 // specimens: begin
@@ -137,7 +138,10 @@ pub use lis_analytical::{
     CompletePrepBatchInput, PrepBatchState, QcConflictId, QcConflictResolution, QcConflictState,
     QcConflictView, ResolveQcConflictInput,
 };
-pub use lis_analytical::{ListPrepBatchesInput, PrepBatchSummary, RecordRunPerformingSiteInput};
+pub use lis_analytical::{
+    CorrectLotInput, ListPrepBatchesInput, LotHistoryEntry, LotHistoryInput, PrepBatchSummary,
+    RecordRunPerformingSiteInput,
+};
 // analytical: end
 // results: begin
 mod result_import;
@@ -148,12 +152,13 @@ pub use commands::results::{
 pub use lis_orders::TriggerAssessmentView;
 pub use lis_results::{
     AddOnComponentView, ImportAttemptDetail, ImportAttemptId, ImportAttemptSummary, ImportFileView,
-    MeasuredNotOrderedView, MeasurementForm, MeasurementId, QuarantineItemId, QuarantineResolution,
-    RecordReflexDecisionInput, RecordResultDispositionInput, RecordValidityAssessmentInput,
-    ReflexDecision, ReflexTriggerView, ResolveQuarantineItemInput, ResultId, ResultOutcome,
-    ResultRevisionId, ResultRevisionView, RetryImportInput, ReviewQueueEntry, ReviewQueueFilter,
-    ReviewQueuePage, ReviewView, SelectResultEvidenceInput, SetAsideKind, SetAsideRowView,
-    SpecimenResults, SubmitTechnicalReviewInput, UseMeasuredResultInput, ValidityAssessmentView,
+    ImportRowOutcome, ImportRowView, MeasuredNotOrderedView, MeasurementForm, MeasurementId,
+    QuarantineItemId, QuarantineResolution, RecordReflexDecisionInput,
+    RecordResultDispositionInput, RecordValidityAssessmentInput, ReflexDecision, ReflexTriggerView,
+    ResolveQuarantineItemInput, ResultId, ResultOutcome, ResultRevisionId, ResultRevisionView,
+    RetryImportInput, ReviewQueueEntry, ReviewQueueFilter, ReviewQueuePage, ReviewView,
+    SelectResultEvidenceInput, SetAsideKind, SetAsideRowView, SpecimenResults,
+    SubmitTechnicalReviewInput, UseMeasuredResultInput, ValidityAssessmentView,
 };
 // results: end
 // reporting: begin
@@ -197,7 +202,8 @@ pub use lis_billing::{
 // billing: end
 // work_queues: begin
 pub use commands::work_queues::{
-    ListWorkQueueItemsInput, WorkQueueCursor, WorkQueueItem, WorkQueuePage, WorkQueueSummary,
+    ListWorkQueueItemsInput, WorkQueueArea, WorkQueueCursor, WorkQueueItem, WorkQueuePage,
+    WorkQueueSummary,
 };
 // work_queues: end
 // backup: begin
@@ -317,8 +323,8 @@ pub use commands::specimens::material::{
 pub use lis_specimens::{ExcursionPage, MaterialHistoryPage};
 
 pub use lis_identity::{
-    IntakeDeferralView, ListIntakeDeferralsInput, RecordIntakeDeferralInput,
-    ResolveIntakeDeferralInput,
+    IntakeDeferralCounts, IntakeDeferralPage, IntakeDeferralView, IntakeShow,
+    ListIntakeDeferralsInput, RecordIntakeDeferralInput, ResolveIntakeDeferralInput,
 };
 
 pub use lis_identity::{

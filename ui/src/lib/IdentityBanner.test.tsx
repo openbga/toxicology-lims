@@ -17,6 +17,7 @@ const sessionWith = (capabilities: string[]): SessionInfo => ({
   username: "synthetic.user",
   displayName: "Synthetic User",
   roles: [],
+  roleLabels: [],
   capabilities,
   idleTimeoutSeconds: 900,
   locked: false,
@@ -68,6 +69,8 @@ const VIEW: SubjectView = {
     { ...identifier("MR", "SYN-OLD", "MR-0001"), active: false },
   ],
   openHolds: [],
+  resolvedIntakes: [],
+  email: null,
 };
 
 const renderBanner = (banner: ReactElement) =>

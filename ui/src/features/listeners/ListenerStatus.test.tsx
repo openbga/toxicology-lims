@@ -14,12 +14,13 @@ const ANALYZER: ListenerStatusView = {
   detail: null,
 };
 
-describe("ListenerStatus (REQ-OPS-013)", () => {
+describe("ListenerStatus (REQ-OPS-013, #4885)", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("shows each listener's state and last activity", async () => {
+  it("sums the analyzers up in one line and opens one row per analyzer on request", async () => {
+    vi.useFakeTimers({ now: new Date("2026-10-12T20:00:00Z"), shouldAdvanceTime: true });
     mockCommands({
       list_listener_status: () => [
         ANALYZER,
@@ -33,13 +34,37 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
         },
       ],
     });
-    const { container } = renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("Synthetic Analyzer 1")).toBeTruthy();
-    expect(screen.getByText("Receiving")).toBeTruthy();
-    expect(screen.getByText("2026-10-12 14:03 UTC")).toBeTruthy();
-    expect(screen.getByText("Error")).toBeTruthy();
-    expect(screen.getByText("Could not open the connection")).toBeTruthy();
+    const { user, container } = renderWithProviders(<ListenerStatus />);
+    const summary = await screen.findByRole("button", {
+      name: /^Analyzers\s*2 analyzers: 1 error, 1 receiving/,
+    });
+    expect(screen.getByText("Results are received while nobody is signed in.")).toBeTruthy();
+    expect(summary.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("table")).toBeNull();
+    await user.click(summary);
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("rowheader", { name: "Synthetic Analyzer 1" })).toBeTruthy();
+    expect(within(table).getByText("Receiving")).toBeTruthy();
+    expect(within(table).getByText("today 14:03").getAttribute("title")).toBe(
+      "2026-10-12 14:03 UTC",
+    );
+    // The reason sits under the analyzer's name, in its row.
+    expect(
+      within(table).getByRole("rowheader", {
+        name: /Synthetic Analyzer 2.*Could not open the connection/,
+      }),
+    ).toBeTruthy();
+    expect(within(table).getByText("None yet")).toBeTruthy();
     await expectNoA11yViolations(container);
+    await user.click(summary);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("starts closed on every start, even if it was left open (#4951)", async () => {
+    mockCommands({ list_listener_status: () => [ANALYZER] });
+    renderWithProviders(<ListenerStatus />);
+    expect(await screen.findByText(/1 analyzer/)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("after an update, says how many analyzers listen again and why others did not", async () => {
@@ -56,7 +81,7 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("says when a watched folder cannot be read or has files waiting (result files §6)", async () => {
+  it("says when a folder cannot be read, has files waiting or too large (result files §6)", async () => {
     mockCommands({
       list_listener_status: () => [
         { ...ANALYZER, state: "error", detail: "folder_unavailable", filesWaiting: 0 },
@@ -68,29 +93,18 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
           detail: "files_waiting",
           filesWaiting: 1,
         },
-      ],
-    });
-    renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("The watched folder cannot be read")).toBeTruthy();
-    expect(screen.getByText("1 file waiting to be read for more than 5 minutes")).toBeTruthy();
-  });
-
-  it("says when an instrument is loaded by hand only, or a file was too large to read", async () => {
-    mockCommands({
-      list_listener_status: () => [
-        { ...ANALYZER, state: "manual_only", lastActivityAt: null },
         {
           ...ANALYZER,
-          instrumentId: "00000000-0000-7000-8000-0000000000a2",
-          instrumentName: "Synthetic LC-MS/MS 2",
+          instrumentId: "00000000-0000-7000-8000-0000000000a3",
           state: "listening",
           detail: "file_too_large",
           filesTooLarge: 2,
         },
       ],
     });
-    renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("Manual loading only")).toBeTruthy();
+    renderWithProviders(<ListenerStatus initiallyOpen />);
+    expect(await screen.findByText("The watched folder cannot be read")).toBeTruthy();
+    expect(screen.getByText("1 file waiting to be read for more than 5 minutes")).toBeTruthy();
     expect(
       screen.getByText(
         "2 files in the folder are larger than the 20 MiB the LIS reads and were not read",
@@ -98,10 +112,11 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
     ).toBeTruthy();
   });
 
-  it("says when no instruments are configured", async () => {
+  it("says when no instruments are configured, without a list to open", async () => {
     mockCommands({ list_listener_status: () => [] });
     renderWithProviders(<ListenerStatus />);
     expect(await screen.findByText("No instruments configured")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows a neutral unavailable state when the status cannot be read", async () => {
@@ -109,7 +124,8 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
       list_listener_status: () => Promise.reject(engineError("internal", "Not available.")),
     });
     renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("Status unavailable")).toBeTruthy();
+    expect(await screen.findByText("Analyzers: status unavailable")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("asks for the status again every 10 seconds", async () => {
@@ -120,9 +136,9 @@ describe("ListenerStatus (REQ-OPS-013)", () => {
       .mockReturnValue([ANALYZER]);
     mockCommands({ list_listener_status: list });
     renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("Listening")).toBeTruthy();
+    expect(await screen.findByText("1 analyzer: 1 listening")).toBeTruthy();
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(await screen.findByText("Receiving")).toBeTruthy();
+    expect(await screen.findByText("1 analyzer: 1 receiving")).toBeTruthy();
     expect(list).toHaveBeenCalledTimes(2);
   });
 });
@@ -154,20 +170,38 @@ describe("ListenerSummary (REQ-OPS-013)", () => {
     expect(within(dialog).getAllByText("2026-10-12 14:03 UTC")).toHaveLength(2);
   });
 
-  it("shows Connected in the same badge style as Listening (ticket #4484)", async () => {
+  it("colors each state: Connected green, Listening blue, Disabled grey, Error red (#4792)", async () => {
     mockCommands({
       list_listener_status: () => [
         { ...ANALYZER, state: "listening" },
         { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a2", state: "connected" },
         { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a3", state: "disabled" },
+        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a4", state: "error" },
+        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a5", state: "manual_only" },
       ],
     });
-    renderWithProviders(<ListenerStatus />);
+    renderWithProviders(<ListenerStatus initiallyOpen />);
     const tone = async (label: string) =>
       (await screen.findByText(label)).closest("[data-tone]")?.getAttribute("data-tone");
     expect(await tone("Listening")).toBe("info");
-    expect(await tone("Connected")).toBe("info");
+    expect(await tone("Connected")).toBe("success");
     expect(await tone("Disabled")).toBe("neutral");
+    expect(await tone("Error")).toBe("danger");
+    expect(await tone("Manual loading only")).toBe("neutral");
+  });
+
+  it("gives the summary the tone of the state it counts first (#4792)", async () => {
+    mockCommands({
+      list_listener_status: () => [
+        { ...ANALYZER, state: "listening" },
+        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a2", state: "connected" },
+      ],
+    });
+    renderWithProviders(<ListenerSummary />);
+    const summary = await screen.findByRole("button", {
+      name: "2 analyzers: 1 connected, 1 listening",
+    });
+    expect(summary.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("success");
   });
 
   it("names one analyzer in the singular", async () => {

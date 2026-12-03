@@ -1,114 +1,91 @@
-import { Fragment } from "react";
-import { Link } from "react-router";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Timestamp } from "@/components/Timestamp";
+import type { Tone } from "@/components/tones";
 import type { OrderSummary } from "@/generated/OrderSummary";
-import { subjectName } from "../subjects";
 import { orderStatus } from "./labels";
+import { AccessionCell, PatientCell, patientName, ReceivedCell } from "./OrderCells";
+import { OrderedTests } from "./OrderedTests";
 
 export const orderPath = (orderId: string) => `/orders/${orderId}`;
-
-const patientName = (order: OrderSummary) =>
-  subjectName({ familyName: order.patientFamilyName, givenNames: order.patientGivenNames });
-
-const sampleBarcodes = (order: OrderSummary) => order.sampleBarcodes.join("; ");
 
 const accessionNumbers = (order: OrderSummary) =>
   order.accessions.map((accession) => accession.accessionNumber).join(", ");
 
-/** Each accession of the order, linked to its page, or that none is received yet. */
-function Accessions({ order }: { order: OrderSummary }) {
-  if (order.accessions.length === 0) return "Not received yet";
-  return order.accessions.map((accession, index) => (
-    <Fragment key={accession.accessionId}>
-      {index > 0 && ", "}
-      <Link to={`/accessions/${accession.accessionId}`}>{accession.accessionNumber}</Link>
-    </Fragment>
-  ));
+/**
+ * Where the order is, from what the list knows: not yet accepted, accepted and waiting for
+ * material, accepted with specimens received, or rejected. The list carries no testing or
+ * report state, so it cannot say "In testing" or "Reported".
+ */
+function listStatus(order: OrderSummary): { label: string; tone: Tone } {
+  if (order.status === "received") return { label: "Received – not yet accepted", tone: "warning" };
+  if (order.status === "rejected") return orderStatus("rejected");
+  return order.accessions.length === 0
+    ? { label: "Accepted – waiting for specimens", tone: "info" }
+    : { label: "Accepted – specimens received", tone: "success" };
 }
 
-/** Patient identity and source context remain visible before opening an order. */
-export const ORDER_COLUMNS: readonly DataGridColumn<OrderSummary>[] = [
-  {
-    id: "patient",
-    header: "Patient",
-    cell: patientName,
-    sortValue: patientName,
-    identifier: true,
-  },
-  { id: "birthDate", header: "Birth date", cell: (order) => order.patientBirthDate, width: 120 },
-  {
-    id: "identifiers",
-    header: "Patient identifiers",
-    cell: (order) =>
-      order.patientIdentifiers
-        .map((i) => `${i.assigningAuthority} / ${i.identifierType}: ${i.value}`)
-        .join("; ") || "None supplied",
-  },
-  {
-    id: "placer",
-    header: "Order number",
-    cell: (order) => order.placerOrderId ?? "Not supplied",
-    sortValue: (order) => order.placerOrderId ?? "",
-    width: 130,
-  },
-  {
-    id: "sampleBarcodes",
-    header: "Sample barcode",
-    cell: (order) => sampleBarcodes(order) || "None received",
-    sortValue: sampleBarcodes,
-    width: 150,
-  },
-  {
-    id: "accessions",
-    header: "Accession",
-    cell: (order) => <Accessions order={order} />,
-    sortValue: accessionNumbers,
-    width: 150,
-  },
-  {
-    id: "client",
-    header: "Client",
-    cell: (order) => order.clientName,
-    sortValue: (order) => order.clientName,
-  },
-  {
-    id: "items",
-    header: "Tests",
-    cell: (order) => order.itemCount,
-    sortValue: (order) => order.itemCount,
-    align: "end",
-    width: 80,
-  },
-  {
-    id: "received",
-    header: "Received",
-    cell: (order) => <Timestamp value={order.receivedAt} />,
-    sortValue: (order) => order.receivedAt,
-    width: 180,
-  },
-  {
-    id: "status",
-    header: "Status",
-    cell: (order) => {
-      const status = orderStatus(order.status);
-      return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
+/**
+ * The order of a laboratory's work in seven columns: when the order came in (its number under
+ * it, the zone named once in the header), the patient (birth date and identifiers under the
+ * name), the client, the tests, the accession with its container, open holds only, and where
+ * the order is, last. Nothing supplied is a gray dash (#4960).
+ */
+export function orderColumns(zone: string): readonly DataGridColumn<OrderSummary>[] {
+  return [
+    {
+      id: "received",
+      header: `Order received (${zone})`,
+      cell: (order) => <ReceivedCell order={order} />,
+      sortValue: (order) => order.receivedAt,
+      width: 150,
+      wrap: true,
     },
-    sortValue: (order) => order.status,
-    width: 230,
-  },
-  {
-    id: "holds",
-    header: "Open holds",
-    cell: (order) =>
-      order.openHoldCount === 0 ? (
-        0
-      ) : (
-        <StatusBadge tone="hold">{`${order.openHoldCount} open`}</StatusBadge>
-      ),
-    sortValue: (order) => order.openHoldCount,
-    align: "end",
-    width: 110,
-  },
-];
+    {
+      id: "patient",
+      header: "Patient",
+      cell: (order) => <PatientCell order={order} />,
+      sortValue: patientName,
+      wrap: true,
+    },
+    {
+      id: "client",
+      header: "Client",
+      cell: (order) => order.clientName,
+      sortValue: (order) => order.clientName,
+    },
+    {
+      id: "items",
+      header: "Tests",
+      cell: (order) => <OrderedTests order={order} />,
+      sortValue: (order) => order.itemCount,
+      width: 90,
+    },
+    {
+      id: "accessions",
+      header: "Accession · container",
+      cell: (order) => <AccessionCell order={order} />,
+      sortValue: accessionNumbers,
+      wrap: true,
+    },
+    {
+      id: "holds",
+      header: "Holds",
+      // Empty unless a hold is open.
+      cell: (order) =>
+        order.openHoldCount === 0 ? null : (
+          <StatusBadge tone="hold">{`${order.openHoldCount} open`}</StatusBadge>
+        ),
+      sortValue: (order) => order.openHoldCount,
+      width: 100,
+    },
+    {
+      id: "status",
+      header: "Status",
+      cell: (order) => {
+        const status = listStatus(order);
+        return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
+      },
+      sortValue: (order) => listStatus(order).label,
+    },
+  ];
+}

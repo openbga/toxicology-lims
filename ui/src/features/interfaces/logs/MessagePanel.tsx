@@ -1,20 +1,27 @@
-import { useId } from "react";
+import { Copy } from "lucide-react";
+import { Fragment, useId } from "react";
 import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
+import { Button } from "@/components/Button";
 import { DetailPanel, useWidePanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
 import { QueryContent } from "@/components/QueryContent";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
+import { useToast } from "@/components/Toast";
 import type { MessageContent } from "@/generated/MessageContent";
 import type { PartnerAttempt } from "@/generated/PartnerAttempt";
 import type { PartnerMessageDetail } from "@/generated/PartnerMessageDetail";
 import type { PartnerMessageRow } from "@/generated/PartnerMessageRow";
 import { useCommandQuery } from "@/lib/commands";
+import { useFormatTime } from "@/lib/format";
+import { usePersonText } from "@/lib/person";
 import { GET_MESSAGE } from "../contract";
 import { applicationOf, MESSAGE_TYPES, problemText, recordText, transportOf } from "../labels";
+import { answers } from "../mllpLabels";
 import { connectionPath } from "../paths";
 import styles from "./MessagePanel.module.css";
+import { MessageDetails } from "./messageColumns";
 
 /** Why the message itself is not shown. */
 const NOT_SHOWN: Record<Exclude<MessageContent, "sent">, string> = {
@@ -36,7 +43,8 @@ interface MessagePanelProps {
 }
 
 /**
- * One outgoing message (ticket #4678): its control ID, the partner's answer, the HL7 message
+ * One outgoing message (ticket #4678): what became of it and why it waits, as in the Details
+ * column the open panel pushes out of view (#4726), its control ID, the partner's answer, the HL7 message
  * exactly as sent and every attempt. The message is the copy kept when it was made, checked
  * against its digest by the engine, never made again. It holds patient data: it is read only
  * when the panel opens, and each read is recorded in the audit trail.
@@ -49,6 +57,8 @@ export function MessagePanel({
 }: MessagePanelProps) {
   const detail = useCommandQuery<PartnerMessageDetail>(GET_MESSAGE, { input: { deliveryId } });
   useWidePanel(detail.data?.content === "sent");
+  const formatTime = useFormatTime();
+  const person = usePersonText();
   const transport = transportOf(row);
   return (
     <DetailPanel
@@ -70,6 +80,10 @@ export function MessagePanel({
                       (row.connection?.name ?? "None matched")
                     ),
                 },
+                {
+                  label: "Details",
+                  value: <MessageDetails row={row} formatTime={formatTime} person={person} />,
+                },
                 { label: "Control ID (MSH-10)", value: loaded.controlId ?? "—" },
                 { label: "Partner's answer", value: <Answer row={row} /> },
               ]}
@@ -83,10 +97,10 @@ export function MessagePanel({
   );
 }
 
-/** The partner's MSA code and text, or why there is none. */
+/** The MLLP partner's MSA code and text, or the portal's answer, or why there is none. */
 function Answer({ row }: { row: PartnerMessageRow }) {
   const answer = applicationOf(row);
-  if (row.connection?.protocol !== "mllp_connect") {
+  if (!answers(row)) {
     return <>None: a folder or SFTP server never answers.</>;
   }
   if (row.ackCode !== null && answer) {
@@ -99,6 +113,36 @@ function Answer({ row }: { row: PartnerMessageRow }) {
   }
   if (row.errorCode !== null) return <>No answer: {problemText(row.errorCode)}.</>;
   return <>None yet.</>;
+}
+
+/** The message's text exactly as sent: one inline span per segment, joined by the original
+ * line breaks, so copying gives the bytes as sent while CSS wraps and indents continuations.
+ * The copy icon in the corner copies the whole message, one segment per line. */
+function SegmentLines({ segments }: { segments: readonly string[] }) {
+  const toast = useToast();
+  const copy = () =>
+    void navigator.clipboard.writeText(segments.join("\n")).then(
+      () => toast.show({ tone: "success", title: "Message copied" }),
+      () => toast.show({ tone: "danger", title: "Message not copied" }),
+    );
+  return (
+    <div className={styles.messageBox}>
+      <pre className={styles.message}>
+        {segments.map((segment, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments repeat and never reorder
+          <Fragment key={index}>
+            {index > 0 && "\n"}
+            <span className={styles.segment}>{segment}</span>
+          </Fragment>
+        ))}
+      </pre>
+      <div className={styles.copy}>
+        <Button variant="quiet" aria-label="Copy message" onPress={copy}>
+          <Copy aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function SentMessage({ detail, test }: { detail: PartnerMessageDetail; test: boolean }) {
@@ -114,7 +158,7 @@ function SentMessage({ detail, test }: { detail: PartnerMessageDetail; test: boo
       {detail.content === "sent" ? (
         <>
           {test && <p className={styles.note}>Synthetic test message: no patient data.</p>}
-          <pre className={styles.message}>{detail.segments.join("\n")}</pre>
+          <SegmentLines segments={detail.segments} />
         </>
       ) : detail.content === "unavailable" ? (
         <Alert tone="danger" compact>

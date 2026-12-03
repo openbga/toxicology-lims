@@ -11,7 +11,9 @@ import { expectNextKeepsFocus, renderFromList } from "@/lib/test/sequence";
 import {
   ACCESSION,
   ACCESSION_ID,
+  CLIENTS,
   container,
+  labelJob,
   ORDER,
   ORDER_ID,
   SUBJECT_VIEW,
@@ -62,6 +64,8 @@ function withContainers(containers: AccessionDetail["specimens"][number]["contai
   };
 }
 
+const LABEL_JOB = labelJob();
+
 function renderPage(
   accession: AccessionDetail | (() => unknown),
   commands: Record<string, (args: unknown) => unknown> = {},
@@ -72,6 +76,7 @@ function renderPage(
     get_accession: getAccession,
     get_order: () => ORDER,
     get_subject: () => SUBJECT_VIEW,
+    list_clients: () => CLIENTS,
     list_printers: () => PRINTERS,
     ...commands,
   });
@@ -97,31 +102,33 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
 
   it("shows the collection as recorded, the specimen and its containers", async () => {
     const { container: page, getAccession } = renderPage(ACCESSION);
-    expect(screen.getByRole("heading", { level: 1, name: "Accession" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Finish receiving" })).toBeTruthy();
     expect(screen.getByText("Loading accession…")).toBeTruthy();
-    expect(await screen.findByRole("heading", { name: "Accession A26000001" })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Finish receiving · A26000001" }),
+    ).toBeTruthy();
     expect(getAccession).toHaveBeenCalledWith({ input: { accessionId: ACCESSION_ID } });
     expect(screen.getByText("2026-10-12 13:30 UTC (site clock UTC−05:00)")).toBeTruthy();
-    expect(screen.getByText("Received, not yet decided")).toBeTruthy();
+    expect(screen.getByText("Waiting for a receipt decision")).toBeTruthy();
     expect(screen.getByText("30.0 mL, estimated")).toBeTruthy();
     expect(screen.getByText("No label requested")).toBeTruthy();
-    expect(await screen.findByRole("link", { name: "Order PO-0001" })).toHaveProperty(
-      "href",
-      expect.stringContaining(`/orders/${ORDER_ID}`),
-    );
-    expect(screen.getByRole("link", { name: "Order" })).toHaveProperty(
-      "href",
-      expect.stringContaining(`/orders/${ORDER_ID}`),
-    );
-    expect(screen.getByRole("list", { name: "Tests in this accession" }).textContent).toContain(
-      "SYN-SCR Synthetic drug screen",
-    );
+    // The breadcrumb and the strip both open the order, never named by an internal ID (#4890).
+    for (const link of [
+      within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", {
+        name: "Order",
+      }),
+      await screen.findByRole("link", { name: "PO-0001" }),
+    ]) {
+      expect(link).toHaveProperty("href", expect.stringContaining(`/orders/${ORDER_ID}`));
+    }
     expect(screen.getByText("0 of 1 recorded")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Print labels" })).toBeTruthy();
     expect(await screen.findByRole("link", { name: "Patient, Test" })).toBeTruthy();
-    const banner = screen.getByRole("region", { name: "Patient and specimen identity" });
+    const banner = screen.getByRole("region", { name: "Patient identity" });
     expect(within(banner).getByText("MRN-00001")).toBeTruthy();
-    expect(within(banner).getByText("A26000001")).toBeTruthy();
+    expect(within(banner).getByRole("link", { name: "PO-0001" })).toBeTruthy();
+    expect(await within(banner).findByText("Synthetic Clinic")).toBeTruthy();
+    expect(within(banner).getByText(/SYN-SCR Synthetic drug screen/)).toBeTruthy();
     // Two identifiers on every container row: the label and the accession.
     const grid = screen.getByRole("grid", { name: "Containers of Specimen 1 (urine)" });
     const row = within(grid).getByRole("gridcell", { name: "C00000001" }).closest("[role=row]");
@@ -154,7 +161,9 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
       current_session: () => sessionWith(["accession"]),
       get_order: getOrder,
     });
-    expect(await screen.findByRole("heading", { name: "Finish receiving" })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Finish receiving · A26000001" }),
+    ).toBeTruthy();
     expect(screen.getByText("0 of 1 recorded")).toBeTruthy();
     expect(getOrder).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: /^Order/ })).toBeNull();
@@ -162,12 +171,17 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
 
   it("lets quality read an accession without offering accession or billing mutations", async () => {
     renderPage(ACCESSION, { current_session: () => sessionWith(["manage_quality"]) });
-    expect(await screen.findByRole("heading", { name: "Finish receiving" })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Finish receiving · A26000001" }),
+    ).toBeTruthy();
     expect(
       screen.queryByRole("button", {
         name: /Print labels|Record receipt decision|Open order billing/,
       }),
     ).toBeNull();
+    expect(
+      screen.getByText("Someone who receives specimens scans the label and records the decision."),
+    ).toBeTruthy();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Material history and actions: C00000001" }),
@@ -180,10 +194,82 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
       ...ACCESSION,
       specimens: ACCESSION.specimens.map((specimen) => ({ ...specimen, acceptance: "held" })),
     });
-    expect(await screen.findByRole("heading", { name: "Receipt decisions recorded" })).toBeTruthy();
-    expect(screen.getByText("1 of 1 recorded")).toBeTruthy();
+    expect(await screen.findByText("1 of 1 recorded")).toBeTruthy();
     expect(screen.getByText("Held specimens need review under laboratory policy.")).toBeTruthy();
+    expect(screen.getByText("Receipt decision recorded: held.")).toBeTruthy();
     expect(screen.queryByText(/ready for testing/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Go to Worklist" })).toBeNull();
+  });
+
+  it("says a receipt decision is still needed, and after it where work continues (#4816)", async () => {
+    let accession: AccessionDetail = ACCESSION;
+    const accepted: AccessionDetail = {
+      ...ACCESSION,
+      specimens: ACCESSION.specimens.map((specimen) => ({
+        ...specimen,
+        acceptance: "accepted",
+        revision: 2,
+        allowedActions: [],
+        decisions: [
+          {
+            decisionId: "00000000-0000-7000-8000-000000001701",
+            decision: "accepted",
+            discrepancies: [],
+            policyReference: null,
+            scope: null,
+            reason: null,
+            decidedBy: "00000000-0000-7000-8000-000000000e12",
+            decidedByDisplay: "Test Receiver",
+            decidedAt: "2026-11-05T10:00:00.000000000Z",
+            causalSequence: 1,
+          },
+        ],
+      })),
+    };
+    const record = vi.fn(() => {
+      accession = accepted;
+      return accepted;
+    });
+    const { user, router } = renderPage(() => accession, {
+      current_session: () => sessionWith(["accession", "perform_analysis"]),
+      record_receipt_decision: record,
+    });
+    expect(await screen.findByText(/^Scan the label on container/)).toBeTruthy();
+    expect(screen.getByText("C00000001", { selector: "code" })).toBeTruthy();
+    expect(screen.getByText("0 of 1 recorded")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Record receipt decision" })).toHaveLength(1);
+
+    const dialog = await startReceiptDecision(user);
+    await chooseWithKeyboard(user, /Decision$/, "Accept");
+    await user.click(within(dialog).getByRole("button", { name: "Record decision" }));
+    expect(await screen.findByText("Receipt finished. Next: put C00000001 on a run.")).toBeTruthy();
+    expect(screen.getByText(/Accepted by Test Receiver/)).toBeTruthy();
+    expect(screen.getByText("Accepted").closest("[data-tone]")?.getAttribute("data-tone")).toBe(
+      "success",
+    );
+    expect(screen.queryByText(/^Scan the label/)).toBeNull();
+    expect(screen.getByText("1 of 1 recorded")).toBeTruthy();
+    expect(screen.queryByText(/ready for testing/i)).toBeNull();
+    expect(screen.getByRole("button", { name: "Runs" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Go to Worklist" }));
+    expect(router.state.location.pathname).toBe("/bench/worklist");
+  });
+
+  it("offers the bench next step only to people who may open it", async () => {
+    renderPage({
+      ...ACCESSION,
+      specimens: ACCESSION.specimens.map((specimen) => ({
+        ...specimen,
+        acceptance: "accepted",
+        allowedActions: [],
+      })),
+    });
+    expect(await screen.findByText("Receipt finished. Next: put C00000001 on a run.")).toBeTruthy();
+    // Every step of the intake is done: none is current any more.
+    const steps = screen.getByRole("list", { name: "Intake progress" });
+    expect(steps.querySelector("[aria-current]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Go to Worklist" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Runs" })).toBeNull();
   });
 
   it("shows a date-only or unknown collection time as such", async () => {
@@ -195,15 +281,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
   });
 
   it("names label outcomes by evidence level and never as printed", async () => {
-    const jobs = (outcome: "handed_off" | "failed" | null, kind: "print" | "reprint") => ({
-      jobId: `job-${outcome}`,
-      containerId: "c",
-      printerId: "printer-1",
-      kind,
-      requestedAt: "2026-10-12T15:01:00Z",
-      outcome,
-      errorCode: outcome === "failed" ? "printer_unreachable" : null,
-    });
+    const jobs = (outcome: "handed_off" | "failed" | null, kind: "print" | "reprint") =>
+      labelJob({
+        jobId: `job-${outcome}`,
+        kind,
+        outcome,
+        errorCode: outcome === "failed" ? "printer_unreachable" : null,
+      });
     renderPage(
       withContainers([
         container({ labelCode: "C00000001", labelJobs: [jobs(null, "print")] }),
@@ -221,7 +305,10 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     );
     expect(await screen.findByText("Print: Queued")).toBeTruthy();
     expect(screen.getByText("Print: Handed off to printer")).toBeTruthy();
-    expect(screen.getByText("Reprint: Failed (printer_unreachable)")).toBeTruthy();
+    // A failure is a whole badge, with its reason under it and the whole text as the tooltip.
+    expect(screen.getByText("Reprint: Failed")).toBeTruthy();
+    expect(screen.getByText("printer_unreachable")).toBeTruthy();
+    expect(screen.getByTitle("Reprint: Failed (printer_unreachable)")).toBeTruthy();
     expect(screen.queryByText(/printed/i)).toBeNull();
   });
 
@@ -231,15 +318,12 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         containerId,
         labelCode: `C-${containerId}`,
         labelJobs: [
-          {
+          labelJob({
             jobId: `job-${containerId}`,
             containerId,
-            printerId: "printer-1",
-            kind: "print",
-            requestedAt: "2026-10-12T15:01:00Z",
             outcome: "failed",
             errorCode,
-          },
+          }),
         ],
       });
     renderPage(
@@ -249,9 +333,12 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         failed("c3", "synthetic_new_code"),
       ]),
     );
-    expect(await screen.findByText("Print: Failed (Printer not in service)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (Print service did not answer)")).toBeTruthy();
-    expect(screen.getByText("Print: Failed (synthetic_new_code)")).toBeTruthy();
+    expect(await screen.findByText("Printer not in service")).toBeTruthy();
+    expect(screen.getByText("Print service did not answer")).toBeTruthy();
+    expect(screen.getByText("synthetic_new_code")).toBeTruthy();
+    // The badge itself is short, so it is never cut: icon first, then Print: Failed.
+    expect(screen.getAllByText("Print: Failed")).toHaveLength(3);
+    expect(screen.getByTitle("Print: Failed (Printer not in service)")).toBeTruthy();
     expect(screen.queryByText(/printer_inactive/)).toBeNull();
   });
 
@@ -287,7 +374,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     const check = await screen.findByRole("dialog", {
       name: "Receipt decision for Specimen 1 (urine)",
     });
-    const field = within(check).getByRole("textbox", { name: /^Container label/ });
+    // The field says whose label it is and why (#4999).
+    const field = within(check).getByRole("textbox", {
+      name: /^Label of a container of Specimen 1 \(urine\)/,
+    });
+    expect(
+      within(check).getByText(/Scan or type the label of one of this specimen's containers/),
+    ).toBeTruthy();
     expect(document.activeElement).toBe(field);
     expect(screen.queryByRole("button", { name: "Record decision" })).toBeNull();
 
@@ -383,7 +476,15 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     await user.click(within(menu).getByRole("menuitem", { name: "Create aliquot" }));
     const check = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     expect(within(check).queryByRole("button", { name: "Create aliquot" })).toBeNull();
-    await user.type(within(check).getByRole("textbox", { name: /^Container label/ }), "C00000001");
+    // The label to scan is the container the aliquot is taken from, not the new aliquot's.
+    expect(
+      within(check).getByText(/taking the aliquot from, to confirm it is C00000001/),
+    ).toBeTruthy();
+    expect(within(check).getByText(/The new aliquot gets its own label/)).toBeTruthy();
+    await user.type(
+      within(check).getByRole("textbox", { name: /^Label of C00000001/ }),
+      "C00000001",
+    );
     await user.click(within(check).getByRole("button", { name: "Check label" }));
     const dialog = await screen.findByRole("dialog", { name: "Create aliquot from C00000001" });
     await user.type(within(dialog).getByRole("textbox", { name: /^Volume taken/ }), "1.50");
@@ -428,6 +529,43 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     expect(within(menu).queryByRole("menuitem", { name: "Create aliquot" })).toBeNull();
   });
 
+  it("offers a reprint instead of a print once a container has a label job (#4995)", async () => {
+    const { user } = renderPage(withContainers([container({ labelJobs: [LABEL_JOB] })]));
+    expect(await screen.findByRole("button", { name: "Reprint labels" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
+    const menu = await openRowActions(user, "C00000001");
+    expect(within(menu).getByRole("menuitem", { name: "Reprint label" })).toBeTruthy();
+    expect(within(menu).queryByRole("menuitem", { name: "Print label" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Reprint labels" }));
+    const dialog = await screen.findByRole("dialog", { name: "Reprint labels" });
+    expect(within(dialog).getByText("Containers: C00000001")).toBeTruthy();
+    expect(within(dialog).getByRole("textbox", { name: /Reason/ })).toBeTruthy();
+  });
+
+  it("offers a never-labelled container only Print, and a mixed selection neither (#4995)", async () => {
+    const { user } = renderPage(
+      withContainers([
+        container(),
+        container({ containerId: "c2", labelCode: "C00000002", labelJobs: [LABEL_JOB] }),
+      ]),
+    );
+    const menu = await openRowActions(user, "C00000001");
+    expect(within(menu).getByRole("menuitem", { name: "Print label" })).toBeTruthy();
+    expect(within(menu).queryByRole("menuitem", { name: "Reprint label" })).toBeNull();
+    await user.keyboard("{Escape}");
+    // The banner prints the container never labelled; the labelled one is reprinted from its menu.
+    await user.click(screen.getByRole("button", { name: "Print labels" }));
+    const dialog = await screen.findByRole("dialog", { name: "Print labels" });
+    expect(within(dialog).getByText("Containers: C00000001")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await selectRow(user, "C00000001");
+    await selectRow(user, "C00000002");
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reprint labels" })).toBeNull();
+    expect(screen.getByText(/Select only labelled or only never-labelled/)).toBeTruthy();
+  });
+
   it("prints to an active printer, and requires a reason for a reprint", async () => {
     const print = vi.fn(() => [
       {
@@ -439,9 +577,13 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
         errorCode: null,
       },
     ]);
-    const { user, getAccession } = renderPage(ACCESSION, { print_labels: print });
+    const { user, getAccession } = renderPage(
+      withContainers([container({ labelJobs: [LABEL_JOB] })]),
+      { print_labels: print },
+    );
     await selectRow(user, "C00000001");
     expect(screen.getByText(/^1 selected/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Print labels" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Reprint labels" }));
     const dialog = await screen.findByRole("dialog", { name: "Reprint labels" });
     await user.click(await within(dialog).findByRole("button", { name: /Printer$/ }));
@@ -467,7 +609,7 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
     });
 
     // Outcomes come from the printer worker; the screen asks for them on request.
-    await user.click(screen.getByRole("button", { name: "Check label status" }));
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
     expect(getAccession.mock.calls.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -487,15 +629,15 @@ describe("AccessionPage (REQ-SPC-001 to REQ-SPC-003)", { timeout: WALKTHROUGH_TI
       ids,
     });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Accession A26000001" }),
+      await screen.findByRole("heading", { level: 1, name: "Finish receiving · A26000001" }),
     ).toBeTruthy();
-    await expectNextKeepsFocus(user, "Accession A26000002");
+    await expectNextKeepsFocus(user, "Finish receiving · A26000002");
   });
 
   it("shows the engine error with a retry", async () => {
     renderPage(() => Promise.reject(engineError("not_found", "The accession was not found.")));
     expect(await screen.findByText("The accession was not found.")).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Accession" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Finish receiving" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });

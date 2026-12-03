@@ -2,7 +2,7 @@
   "id": "catalog-vocabulary",
   "title": "Analytes and specimen types",
   "summary": "Maintain named catalog items and the versioned validity policies attached to specimen types.",
-  "reviewedOn": "2026-10-30",
+  "reviewedOn": "2026-11-28",
   "routes": [
     "/configuration/analytes",
     "/configuration/specimen-types",
@@ -19,7 +19,7 @@
     {
       "title": "Good practice",
       "paragraphs": [
-        "Use codes and names provided by the laboratory’s configuration owner. Confirm analyte identity before assigning external codes or drug classes; do not infer them from a similar name.",
+        "Use codes and names provided by the laboratory\u2019s configuration owner. Confirm analyte identity before assigning external codes or drug classes; do not infer them from a similar name.",
         "Validity categories and their consequences are laboratory decisions. Enter only the approved categories and wording. A missing policy or identifier should remain visible as a configuration issue until the responsible person supplies it."
       ]
     },
@@ -83,13 +83,13 @@
           "name": "Correct analyte: Code, Name, LOINC code, Drug class code, Availability for new use, Reason",
           "meaning": "Corrects the same analyte from supplied evidence, or retires it from new use.",
           "values": "Current values prefilled; Active or Retired preselected to the current state; Reason starts blank.",
-          "rules": "Name 1–200 characters; LOINC and drug class codes optional, same syntax as Code; Reason 1–1000 characters and required. At least one value must change. Code is editable only while unused (see Code). An information box at the top says whether the code can change, lists the method versions in effect or in draft that include the analyte, and says what issued records keep. Retired is refused while any method version is listed."
+          "rules": "Name 1\u2013200 characters; LOINC and drug class codes optional, same syntax as Code; Reason 1\u20131000 characters and required. At least one value must change. Code is editable only while unused (see Code). An information box at the top says whether the code can change, lists the method versions in effect or in draft that include the analyte, and says what issued records keep. Retired is refused while any method version is listed."
         },
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
-          "meaning": "Shows the analyte's addition and each correction or retirement in revision order.",
+          "meaning": "Shows the analyte's addition and each correction or retirement, newest revision first.",
           "values": "Saved code, name, LOINC, drug class and availability; time; the acting person's account name; reason.",
-          "rules": "Read-only and immutable; loaded when you choose Show correction history. Analytes added before history was kept start with Unknown — legacy baseline and their creation time; no author is invented."
+          "rules": "Read-only and immutable; loaded when you choose Show correction history. Analytes added before history was kept start with Unknown \u2014 legacy baseline and their creation time; no author is invented."
         }
       ],
       "actions": [
@@ -144,7 +144,7 @@
     {
       "title": "Specimen types",
       "routes": ["/configuration/specimen-types"],
-      "purpose": "Find registered specimen types and open their version history, or add a new record.",
+      "purpose": "Find registered specimen types and open their version history, start a draft, or add a new record.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
         {
@@ -152,6 +152,12 @@
           "meaning": "Narrow the displayed directory without changing saved records.",
           "values": "Any part of the code or name; blank shows all.",
           "rules": "Optional; matching is on the loaded directory."
+        },
+        {
+          "name": "Validity policy filter",
+          "meaning": "Show only the specimen types in one policy state.",
+          "values": "All, In effect, Awaiting approval, No validity policy, each with its count over all types. A type with both a version in effect and a draft counts under both. No validity policy means neither a version in effect nor a draft.",
+          "rules": "Kept in the address; Clear filters removes it."
         },
         {
           "name": "Code",
@@ -166,10 +172,10 @@
           "rules": "Required; up to 200 characters; surrounding spaces are removed and control characters are refused."
         },
         {
-          "name": "Versions",
-          "meaning": "Distinguish the version in effect from a draft awaiting approval.",
-          "values": "Version numbers, or no version in effect / no draft.",
-          "rules": "Read-only; a record can have a current version and a draft at the same time."
+          "name": "Validity policy",
+          "meaning": "The state of the specimen type's validity policy: which version is in effect and whether a draft awaits approval.",
+          "values": "v1 in effect (green); v1 in effect, v2 awaiting approval (yellow); v1 awaiting approval (yellow); No validity policy (yellow). A type without an approved policy cannot have a validity assessment.",
+          "rules": "Read-only; a record can have a version in effect and a draft at the same time."
         }
       ],
       "actions": [
@@ -184,6 +190,12 @@
           "does": "Show the selected record and its versions.",
           "availableWhen": "A listed row is available.",
           "result": "The record page opens. Click its row or press Enter."
+        },
+        {
+          "name": "Row menu (\u22ef)",
+          "does": "Open the specimen type, start a new draft version (or open the draft awaiting approval), or view it in the audit trail.",
+          "availableWhen": "New draft version and Open draft version need Manage configuration; View in audit trail needs View audit.",
+          "result": "New draft version opens the record page with the draft dialog open."
         },
         {
           "name": "Clear find / Clear filters",
@@ -257,10 +269,16 @@
           "name": "Qualifier text",
           "meaning": "Exact report wording for a category that reports with a qualifier.",
           "values": "Laboratory-approved text up to 200 characters.",
-          "rules": "Shown and required only for Report with a qualifier. Other actions save no qualifier text."
+          "rules": "Shown and required only for Report with a qualifier. Other actions save no qualifier text. A category without qualifier text shows \u2014."
         }
       ],
       "actions": [
+        {
+          "name": "View in audit trail",
+          "does": "Open the Audit trail filtered on this specimen type.",
+          "availableWhen": "View audit.",
+          "result": "The record's audit events are listed; nothing changes."
+        },
         {
           "name": "Choose Version / Previous / Next",
           "does": "Inspect a particular saved definition or move through the records from the directory.",
@@ -346,13 +364,14 @@
     "crates/lis-catalog/src/content.rs",
     "ui/src/features/configuration/analytes/AnalytesPage.tsx",
     "ui/src/features/configuration/analytes/CorrectAnalyteDialog.tsx",
-    "ui/src/features/configuration/CorrectionHistory.tsx",
+    "ui/src/lib/CorrectionHistory.tsx",
     "crates/lis-catalog/src/commands/analytes.rs",
     "crates/lis-catalog/src/repo/analytes.rs",
     "ui/src/features/configuration/validity/SpecimenTypesPage.tsx",
     "ui/src/features/configuration/validity/ValidityDraftDialog.tsx",
     "ui/src/features/configuration/validity/ValidityPolicyPage.tsx",
     "crates/lis-catalog/src/commands/reference.rs",
-    "crates/lis-catalog/src/commands/validity.rs"
+    "crates/lis-catalog/src/commands/validity.rs",
+    "ui/src/features/configuration/validity/policyState.tsx"
   ]
 }

@@ -1,3 +1,4 @@
+import type { BadgeVariant } from "@/components/StatusBadge";
 import type { Tone } from "@/components/tones";
 import type { ToxOtherTestStatus } from "@/generated/ToxOtherTestStatus";
 import type { Choice } from "@/lib/choices";
@@ -23,10 +24,15 @@ import type {
 // Engine codes in laboratory terms: the one place the reports feature labels them. Delivery
 // status labels are never built here; they come from the engine (REQ-RPT-011).
 
-export const AVAILABILITY: Record<RevisionAvailability, { label: string; tone: Tone }> = {
-  current: { label: "Current", tone: "neutral" },
+// Current is the revision to rely on; Withdrawn must no longer be relied on, but needs no
+// action, so it is a danger tint rather than solid (#4837).
+export const AVAILABILITY: Record<
+  RevisionAvailability,
+  { label: string; tone: Tone; variant?: BadgeVariant }
+> = {
+  current: { label: "Current", tone: "success" },
   superseded: { label: "Superseded", tone: "neutral" },
-  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "danger", variant: "tint" },
 };
 
 export const COMPLETENESS: Record<ReportCompleteness, { label: string; tone: Tone }> = {
@@ -44,13 +50,13 @@ export const CANDIDATE_STATE: Record<CandidateState, { label: string; tone: Tone
   rendering: { label: "Rendering", tone: "info" },
   // "ready" means rendered, not releasable: gates are shown beside it (UI review finding 4).
   ready: { label: "Prepared", tone: "neutral" },
-  released: { label: "Released", tone: "neutral" },
+  released: { label: "Released", tone: "success" },
   superseded: { label: "Superseded", tone: "neutral" },
   failed: { label: "Rendering failed", tone: "danger" },
 };
 
 export const DISPOSITION: Record<LineDisposition, { label: string; tone: Tone }> = {
-  reported: { label: "Reported", tone: "neutral" },
+  reported: { label: "Reported", tone: "success" },
   pending: { label: "Pending", tone: "info" },
   held: { label: "Held", tone: "hold" },
   cancelled: { label: "Cancelled", tone: "neutral" },

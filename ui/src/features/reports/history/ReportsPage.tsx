@@ -15,11 +15,11 @@ import { choiceOf, optionalText } from "@/lib/choices";
 import { useFindParam } from "@/lib/findParam";
 import { useOpenRecordPage } from "@/lib/recordSequence";
 import { useSearchParam } from "@/lib/searchParam";
+import { useCursorPages } from "@/lib/useCursorPages";
 import styles from "@/styles/layout.module.css";
 import { LIST_LIMIT, LIST_REPORTS, type ReportSummary } from "../contract";
 import { REPORT_FILTERS } from "../labels";
 import { reportPath } from "../paths";
-import { useCursorPages } from "../useCursorPages";
 import { statusColumns } from "./columns";
 
 const COLUMNS: readonly DataGridColumn<ReportSummary>[] = [
@@ -35,29 +35,26 @@ const COLUMNS: readonly DataGridColumn<ReportSummary>[] = [
     header: "Accession",
     cell: (row) => row.accessionNumber,
     sortValue: (row) => row.accessionNumber,
-    width: 160,
   },
   {
     id: "revision",
     header: "Latest revision",
     cell: (row) => row.latestRevisionNo,
     sortValue: (row) => row.latestRevisionNo,
-    align: "end",
-    width: 140,
   },
-  ...statusColumns<ReportSummary>(),
+  // Every column shares the width equally, so the list fills its width with even gaps.
+  ...statusColumns<ReportSummary>().map((column) => ({ ...column, width: undefined })),
   {
     id: "released",
     header: "Released",
     cell: (row) => <Timestamp value={row.releasedAt} />,
     sortValue: (row) => row.releasedAt,
-    width: 190,
   },
 ];
 
 /**
  * Released reports (REQ-RPT-002), latest release first: partial, withdrawn or all, searchable
- * by the start of the report number. The filter and the find text (`?q=`) stay in the address. The list
+ * by any part of the report or accession number. The filter and the find text (`?q=`) stay in the address. The list
  * carries no patient details. Older releases load on request, a page at a time, from where
  * the engine's last page ended.
  */
@@ -66,7 +63,7 @@ export function ReportsPage() {
   const [, setParams] = useSearchParams();
   const [filterParam, setFilter] = useSearchParam("filter");
   const filter = choiceOf(REPORT_FILTERS, filterParam) ?? "all";
-  // The engine finds reports whose number starts with the text, kept in `?q=`.
+  // The engine finds reports whose report or accession number contains the text, kept in `?q=`.
   const [search, setSearch] = useFindParam();
   const searched = optionalText(search) ?? undefined;
   const reports = useCursorPages<ReportSummary[]>(LIST_REPORTS, {
@@ -98,8 +95,8 @@ export function ReportsPage() {
         }
       >
         <FindField
-          label="Find by report number"
-          placeholder="Report number"
+          label="Find by report or accession number"
+          placeholder="Report or accession number"
           value={search}
           onChange={setSearch}
         />

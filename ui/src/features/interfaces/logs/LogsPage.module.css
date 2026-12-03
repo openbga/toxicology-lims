@@ -1,4 +1,4 @@
-/* The filter row of the Logs mockup: boxed choices and search, Export CSV at the far end. */
+/* The filter row of the Logs mockup: boxed choices and search, Refresh and Export CSV at the far end. */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -25,6 +25,13 @@
   white-space: nowrap;
 }
 
+/* As wide as the field, so the hint naming the control ID fits. */
 .search {
-  flex-basis: 16rem;
+  flex-basis: 20rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

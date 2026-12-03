@@ -1,21 +1,16 @@
-import { useState } from "react";
-import { Alert } from "@/components/Alert";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useId, useState } from "react";
 import { Button } from "@/components/Button";
-import { Dialog } from "@/components/Dialog";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Timestamp } from "@/components/Timestamp";
 import type { Tone } from "@/components/tones";
-import type { ListenerRestartView } from "@/generated/ListenerRestartView";
 import type { ListenerState } from "@/generated/ListenerState";
-import type { ListenerStatusView } from "@/generated/ListenerStatusView";
-import { useCommandQuery } from "@/lib/commands";
-import { LISTENER_STATES, listenerDetailText } from "@/lib/listenerDetail";
+import { LISTENER_STATES } from "@/lib/listenerDetail";
+import { type ListenersQuery, RestartSummary, useListeners } from "./ListenerList";
+import { ListenersDialog } from "./ListenersDialog";
+import { ListenerTable } from "./ListenerTable";
 import styles from "./listeners.module.css";
 
-/** How often the state is asked for again while it is on screen. */
-const POLL_INTERVAL_MS = 10_000;
-
-/** The order states are counted in the top-bar summary: the ones needing attention first. */
+/** The order states are counted in the summaries: the ones needing attention first. */
 const SUMMARY_ORDER: readonly ListenerState[] = [
   "error",
   "receiving",
@@ -25,64 +20,55 @@ const SUMMARY_ORDER: readonly ListenerState[] = [
   "disabled",
 ];
 
-type ListenersQuery = ReturnType<typeof useCommandQuery<ListenerStatusView[]>>;
-
-function useListeners(): ListenersQuery {
-  return useCommandQuery<ListenerStatusView[]>("list_listener_status", undefined, {
-    refetchInterval: POLL_INTERVAL_MS,
-  });
-}
-
 /**
- * Each analyzer listener's state and last activity, on the sign-in screen (REQ-OPS-013). The
- * engine keeps listening whoever is signed in.
+ * The analyzers on the sign-in and lock screens, as a card under the form (REQ-OPS-013,
+ * ticket #4885): one line counting them by state, which opens one row per analyzer with its
+ * state and last activity. The card starts closed on every start (ticket #4951); the engine
+ * keeps listening whoever is signed in.
  */
-export function ListenerStatus() {
+export function ListenerStatus({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const listeners = useListeners();
+  const [isOpen, setOpen] = useState(initiallyOpen);
+  const listId = useId();
+  const { tone, text } = summarize(listeners);
+  const all = listeners.isSuccess ? listeners.data : [];
+  const summary = <StatusBadge tone={tone}>{text}</StatusBadge>;
+  const toggle = () => setOpen(!isOpen);
+  const Chevron = isOpen ? ChevronDown : ChevronRight;
   return (
-    <section aria-label="Analyzer listeners" className={styles.listeners}>
-      <span className={styles.heading}>Analyzer listeners</span>
+    <section aria-label="Analyzers" className={styles.card}>
       <RestartSummary />
-      <ListenerList listeners={listeners} />
+      {all.length === 0 ? (
+        <span className={styles.summary}>{summary}</span>
+      ) : (
+        <>
+          <Button
+            variant="quiet"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? listId : undefined}
+            onPress={toggle}
+          >
+            <span className={styles.summary}>
+              <span className={styles.title}>
+                <span className={styles.heading}>Analyzers</span>
+                {summary}
+              </span>
+              <Chevron aria-hidden="true" className={styles.chevron} />
+            </span>
+          </Button>
+          <p className={styles.note}>Results are received while nobody is signed in.</p>
+        </>
+      )}
+      {isOpen && all.length > 0 && <ListenerTable id={listId} listeners={all} />}
     </section>
-  );
-}
-
-/**
- * After the first start of a new version: how many listeners the app started again, and each
- * enabled one that did not start, with the reason (ADR 0020).
- */
-function RestartSummary() {
-  const restart = useCommandQuery<ListenerRestartView | null>("get_listener_restart");
-  const summary = restart.data;
-  if (!summary || (summary.listening === 0 && summary.failed.length === 0)) return null;
-  const listening = `${summary.listening} ${summary.listening === 1 ? "analyzer" : "analyzers"} listening again`;
-  if (summary.failed.length === 0) {
-    return (
-      <Alert tone="success" title="Updated">
-        {listening}.
-      </Alert>
-    );
-  }
-  return (
-    <Alert tone="warning" title="Updated; some analyzers did not start listening">
-      {listening}. These did not start:
-      <ul>
-        {summary.failed.map((listener) => (
-          <li key={listener.instrumentId}>
-            {listener.instrumentName}: {listenerDetailText(listener) ?? "No reason was reported."}
-          </li>
-        ))}
-      </ul>
-      Check them in Laboratory setup › Instruments.
-    </Alert>
   );
 }
 
 /**
  * One badge in the top bar counting the listeners by state, for example "2 analyzers:
  * 1 connected, 1 listening" (REQ-OPS-013). Pressing it shows every listener's state and last
- * activity, after an update with the restart summary.
+ * activity, after an update with the restart summary; people who manage analyzers enable and
+ * disable them there (ticket #4746).
  */
 export function ListenerSummary() {
   const listeners = useListeners();
@@ -93,15 +79,7 @@ export function ListenerSummary() {
       <Button variant="quiet" onPress={() => setOpen(true)}>
         <StatusBadge tone={tone}>{text}</StatusBadge>
       </Button>
-      <Dialog
-        title="Analyzer listeners"
-        isOpen={isOpen}
-        onOpenChange={setOpen}
-        actions={<Button onPress={() => setOpen(false)}>Close</Button>}
-      >
-        <RestartSummary />
-        <ListenerList listeners={listeners} stacked />
-      </Dialog>
+      {isOpen && <ListenersDialog listeners={listeners} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -121,40 +99,8 @@ function summarize(listeners: ListenersQuery): { tone: Tone; text: string } {
   };
 }
 
-/** The tone of the state needing the most attention: an error, then any working listener. */
+/** The tone of the state counted first: an error, then a working, then a waiting listener. */
 function summaryTone(states: Set<ListenerState>): Tone {
-  if (states.has("error")) return "danger";
-  if (states.has("listening") || states.has("connected") || states.has("receiving")) return "info";
-  return "neutral";
-}
-
-function ListenerList({ listeners, stacked }: { listeners: ListenersQuery; stacked?: boolean }) {
-  if (listeners.isPending) return <StatusBadge tone="neutral">Checking</StatusBadge>;
-  // Stale states are not shown as current: a failed refresh shows "unavailable".
-  if (listeners.isError) return <StatusBadge tone="neutral">Status unavailable</StatusBadge>;
-  if (listeners.data.length === 0) return <span>No instruments configured</span>;
-  return (
-    <ul className={stacked ? styles.stacked : styles.list}>
-      {listeners.data.map((listener) => (
-        <ListenerItem key={listener.instrumentId} listener={listener} />
-      ))}
-    </ul>
-  );
-}
-
-function ListenerItem({ listener }: { listener: ListenerStatusView }) {
-  const state = LISTENER_STATES[listener.state];
-  const detail = listenerDetailText(listener);
-  return (
-    <li className={styles.listener}>
-      <span className={styles.name}>{listener.instrumentName}</span>
-      <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
-      {listener.lastActivityAt && (
-        <span className={styles.detail}>
-          Last activity <Timestamp value={listener.lastActivityAt} />
-        </span>
-      )}
-      {detail && <span className={styles.detail}>{detail}</span>}
-    </li>
-  );
+  const first = SUMMARY_ORDER.find((state) => states.has(state));
+  return first === undefined ? "neutral" : LISTENER_STATES[first].tone;
 }

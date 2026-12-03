@@ -40,3 +40,163 @@
   margin: 0;
   padding-inline-start: var(--space-5);
 }
+
+/* A receipt notice's actions sit apart from its text, so they read as the next step. */
+.noticeActions {
+  margin-top: var(--space-3);
+}
+
+/* Finish receiving: the specimens, and a narrow side column for collection and billing. */
+.receivingLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 23rem);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 70rem) {
+  .receivingLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.specimens,
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* The card waiting for a decision has the accent border; an accepted one, green. */
+.specimenCard[data-state="pending"] > section {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.specimenCard[data-state="accepted"] > section {
+  border-color: var(--tone-success-border);
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.progressLabel,
+.progressCounts {
+  color: var(--color-text-muted);
+}
+
+.progressBar {
+  flex: 0 1 18rem;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone-success-border);
+}
+
+/* One specimen's next step: a marker, what to do, and its buttons at the end. */
+.nextStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--tone-info-border);
+  border-radius: var(--radius-md);
+  background: var(--tone-info-bg);
+}
+
+.nextStep[data-tone="success"] {
+  border-color: var(--tone-success-border);
+  background: var(--tone-success-bg);
+}
+
+.nextStep[data-tone="hold"] {
+  border-color: var(--tone-hold-border);
+  background: var(--tone-hold-bg);
+}
+
+.nextStep[data-tone="neutral"] {
+  border-color: var(--tone-neutral-border);
+  background: var(--tone-neutral-bg);
+}
+
+.stepMarker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+}
+
+.nextStep[data-tone="success"] .stepMarker {
+  background: var(--tone-success-border);
+}
+
+.stepMarker svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.nextText {
+  display: grid;
+  flex: 1 1 20rem;
+  gap: var(--space-1);
+}
+
+.nextTitle {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.nextHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.labelCode {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-family-mono);
+}
+
+.nextActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+/* Finish receiving: the intake steps, and Refresh at the far right of the same row. */
+.stepsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

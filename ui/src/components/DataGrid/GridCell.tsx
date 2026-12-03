@@ -45,6 +45,8 @@ interface GridCellProps extends CellBehavior {
   className: string | undefined;
   children: ReactNode;
   "aria-sort"?: "ascending" | "descending" | "none" | undefined;
+  "aria-disabled"?: true | undefined;
+  title?: string | undefined;
   "data-sortable"?: true | undefined;
   "data-align"?: "end" | undefined;
   "data-wrap"?: true | undefined;

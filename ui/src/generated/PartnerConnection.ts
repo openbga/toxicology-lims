@@ -21,6 +21,10 @@ folder: string,
  */
 processedFolder: string | null, failedFolder: string | null, 
 /**
+ * For the LIMSiq Patient Portal: the address each message is posted to.
+ */
+ingestUrl: string | null, 
+/**
  * For SFTP password sign-in: whether a password is kept. The password itself never
  * leaves the engine.
  */
@@ -34,7 +38,8 @@ verification: PartnerVerification | null, lastAttempt: LastAttempt | null,
  */
 waiting: number, 
 /**
- * Messages whose attempts failed, retrying or given up.
+ * Messages whose attempts failed, retrying or given up; for an incoming connection, its
+ * refused messages a person has not resolved yet (#4887).
  */
 failing: number, 
 /**

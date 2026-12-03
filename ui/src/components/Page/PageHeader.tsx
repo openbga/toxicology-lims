@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
+import { useRecordSwitching } from "@/lib/recordQuery";
 import styles from "./Page.module.css";
 import { type SequenceLinks, SequenceNav } from "./SequenceNav";
 
@@ -20,6 +21,8 @@ interface PageHeaderProps {
   breadcrumbs?: readonly Crumb[];
   /** A record's status, such as a `StatusBadge`, beside the `h1`. */
   status?: ReactNode;
+  /** A record's several status chips, in a row under the `h1`. */
+  chips?: ReactNode;
   /** Record pages opened from a list: Previous and Next in its order (`useRecordSequence`). */
   sequence?: SequenceLinks | null;
 }
@@ -31,8 +34,10 @@ export function PageHeader({
   actions,
   breadcrumbs,
   status,
+  chips,
   sequence,
 }: PageHeaderProps) {
+  const switching = useRecordSwitching();
   const hasEnd = Boolean(actions) || Boolean(sequence);
   return (
     <header className={styles.header}>
@@ -60,12 +65,20 @@ export function PageHeader({
             <h1 className={styles.title}>{title}</h1>
             {status}
           </div>
+          {chips && <div className={styles.chips}>{chips}</div>}
           {description && <p className={styles.description}>{description}</p>}
         </div>
         {hasEnd && (
           <div className={styles.actions}>
             {sequence && <SequenceNav sequence={sequence} />}
-            {actions}
+            {actions && (
+              <div
+                className={switching ? `${styles.pageActions} ${styles.stale}` : styles.pageActions}
+                inert={switching}
+              >
+                {actions}
+              </div>
+            )}
           </div>
         )}
       </div>

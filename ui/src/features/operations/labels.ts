@@ -19,7 +19,7 @@ function statusOf(statuses: Record<string, Status>, code: string): Status {
 }
 
 const HEALTH_STATES: Record<HealthState, Status> = {
-  ok: { label: "OK", tone: "neutral" },
+  ok: { label: "OK", tone: "success" },
   warning: { label: "Warning", tone: "warning" },
   alert: { label: "Alert", tone: "danger" },
   // The engine counts unknown as a warning, so it is never shown as fine.

@@ -218,6 +218,7 @@ pub(super) fn settings() -> PartnerConnectionSettings {
         }),
         mllp: None,
         mllp_listener: None,
+        portal: None,
     }
 }
 
@@ -305,6 +306,7 @@ async fn logs_show_it_waiting(orders: &Orders) {
             search: None,
             hide_tests: false,
             row_ids: Vec::new(),
+            report_id: None,
         })
         .await
         .unwrap();
@@ -343,6 +345,7 @@ pub(super) async fn register_patient(orders: &Orders) {
                 value: Phi::new("MRN-00042".to_owned()),
             }],
             acknowledged_candidates: Vec::new(),
+            email: None,
         })
         .await
         .unwrap();

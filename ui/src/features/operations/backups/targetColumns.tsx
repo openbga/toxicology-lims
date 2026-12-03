@@ -10,7 +10,7 @@ import { TARGET_KINDS, TARGET_PURPOSES } from "../labels";
 export function TargetBadge({ target }: { target: TargetView }) {
   if (target.retired) return <StatusBadge tone="neutral">Retired</StatusBadge>;
   return target.available ? (
-    <StatusBadge tone="neutral">Available</StatusBadge>
+    <StatusBadge tone="success">Available</StatusBadge>
   ) : (
     <StatusBadge tone="warning">Not connected</StatusBadge>
   );

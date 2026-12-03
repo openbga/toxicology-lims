@@ -14,8 +14,10 @@ use super::contracts::partner_contract;
 use super::error::PartnerError;
 use super::mllp::NO_ACK;
 use super::model::{PartnerConnectionId, PartnerMessageType};
+use super::portal_settings::PortalSettings;
 use super::received_queries::intake_counts;
 use super::repo::{self, ConnectionRow};
+use crate::folder_path::without_verbatim_prefix;
 use crate::model::ChangeStamp;
 
 /// Every connection by name (`manage_configuration`, checked by the engine).
@@ -153,20 +155,24 @@ fn connection_view(
         "set_partner_connection_active".to_owned(),
         "test_partner_folder".to_owned(),
     ];
-    // An incoming connection only reads: the LIS sends it nothing.
-    if !row.settings.message_type.incoming() {
+    // An incoming connection only reads: the LIS sends it nothing. The portal would file a
+    // test message as a patient's results.
+    if !row.settings.message_type.incoming() && row.settings.portal.is_none() {
         allowed_actions.push("send_partner_test_message".to_owned());
     }
     if verification.is_none() {
         allowed_actions.push("record_partner_destination_check".to_owned());
     }
+    // Shown in their usual form; stored as they are (#4888).
     let (processed_folder, failed_folder) = row.moved_to.map_or((None, None), |moved_to| {
-        (Some(moved_to.processed), Some(moved_to.failed))
+        let shown = |folder: &str| Some(without_verbatim_prefix(folder));
+        (shown(&moved_to.processed), shown(&moved_to.failed))
     });
     Ok(PartnerConnection {
         id: row.id,
+        ingest_url: row.settings.portal.as_ref().map(PortalSettings::ingest_url),
         settings: row.settings,
-        folder: row.folder,
+        folder: without_verbatim_prefix(&row.folder),
         processed_folder,
         failed_folder,
         has_password: row.sealed_password.is_some(),

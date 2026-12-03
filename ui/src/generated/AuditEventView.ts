@@ -30,7 +30,7 @@ principalKind: "user" | "instrument" | "partner" | "system",
  */
 principalId: string, 
 /**
- * The user's display name, when the principal is a known user.
+ * The display name of a known user, or the current name of a known instrument.
  */
 principalDisplay: string | null, 
 /**
@@ -45,6 +45,15 @@ actionLabel?: string,
  * How it ended.
  */
 outcome: "succeeded" | "denied" | "failed", 
+/**
+ * What the event recorded when that is not how the recording ended: a label outcome
+ * event succeeded in recording a failed hand-off to the printer.
+ */
+resultLabel?: string, 
+/**
+ * Whether `result_label` is a failure.
+ */
+resultFailed?: boolean, 
 /**
  * Type of the affected record.
  */

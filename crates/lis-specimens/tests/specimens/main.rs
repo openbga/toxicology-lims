@@ -91,6 +91,7 @@ pub(crate) fn fixture() -> Fixture {
                 npi: "1234567893".to_owned(),
                 family_name: "Synthetic".to_owned(),
                 given_names: Some("Prescriber".to_owned()),
+                phone: "(555) 555-0100".to_owned(),
             },
         )
     });
@@ -117,6 +118,7 @@ fn synthetic_subject() -> RegisterSubject {
         source: "requisition".to_owned(),
         identifiers: Vec::new(),
         acknowledged_candidates: Vec::new(),
+        email: None,
     }
 }
 

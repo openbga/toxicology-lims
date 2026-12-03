@@ -8,7 +8,9 @@
 //!   log; no event means not ready. The latest event is chosen by a
 //!   per-instrument sequence assigned in the writing transaction, never by
 //!   the host clock (a trigger refuses any other number). Lots move `active` → `withdrawn`; expiry
-//!   is derived from `expires_on` (usable through that UTC date).
+//!   is derived from `expires_on` (usable through that UTC date). [`correct_lot`] corrects an
+//!   active lot's values, never its material, as a new revision with a reason in an immutable
+//!   history; a run shows its lots as they were when it was created.
 //!   [`create_run`] rechecks, in its transaction, that the instrument is in
 //!   service, the pinned method version remains approved and every lot
 //!   is active and unexpired.
@@ -71,8 +73,9 @@
 //!   lists an order component's executions and their states (billing's
 //!   failed-attempt flag); [`qc_work_queue`] lists run × analyte QC that is
 //!   pending, stale, or rejected on an open run, by the same status rule as
-//!   the review gate; [`open_deviations`] lists open deviations
-//!   (REQ-OPS-004).
+//!   the review gate, and [`qc_runs_work_queue`] groups it by run, named by
+//!   method version, instrument and analyte; [`open_deviations`] lists open
+//!   deviations (REQ-OPS-004).
 //!
 //! Capabilities: readiness, lots, QC assessments and deviations
 //! `manage_quality`; registrations `manage_configuration`, approval
@@ -88,6 +91,7 @@
 
 pub mod actions;
 mod au_profile;
+mod audit_records;
 mod commands;
 mod dependency;
 mod deviation_targets;
@@ -104,12 +108,14 @@ use lis_core::{Migration, ModuleSchema};
 
 pub use au_profile::{AuSourceProfile, AuTestDefinition};
 
+pub use audit_records::{audit_record_label, audit_record_search};
 pub use commands::components::attach_served_component;
 pub use commands::conflicts::{ResolveQcConflictInput, resolve_qc_conflict};
 pub use commands::deviations::{
     CloseDeviationInput, DeviationTarget, OpenDeviationInput, close_deviation, open_deviation,
 };
 pub use commands::file_sources::{RegisterFileSourceInput, register_file_source};
+pub use commands::lot_corrections::{CorrectLotInput, correct_lot};
 pub use commands::lots::{
     CompletePrepBatchInput, CreatePrepBatchInput, RecordPrepStepInput, RegisterLotInput,
     WithdrawLotInput, complete_prep_batch, create_prep_batch, record_prep_step, register_lot,
@@ -139,10 +145,13 @@ pub use model::{
     QcConflictState, QcObservationId, QcOutcome, QcRole, QcScope, QcStatus, RegistrationState,
     RevisionIndicator, RunId, RunState, SampleIdField, SourceRegistrationId,
 };
+pub use queries::lot_history::{LotHistoryInput, audit_record_changes, lot_history};
 pub use queries::lot_list::{ExpiringLot, list_lots, lots_expiring_soon};
 pub use queries::preparation::{ListPrepBatchesInput, PrepBatchSummary, list_prep_batches};
 pub use queries::qc::get_run_qc;
-pub use queries::queues::{component_executions, get_deviation, open_deviations, qc_work_queue};
+pub use queries::queues::{
+    component_executions, get_deviation, open_deviations, qc_runs_work_queue, qc_work_queue,
+};
 pub use queries::runs::{ListRunsPageInput, get_run, list_runs, list_runs_page, run_created_at};
 pub use queries::{
     active_registration, execution_components, execution_dilution_factor,
@@ -152,10 +161,11 @@ pub use queries::{
 };
 pub use views::{
     ComponentExecution, DependencySnapshot, DeviationView, ExecutionView, InstrumentReadinessView,
-    LotView, PositionMatch, PositionRef, PrepBatchQcView, PrepBatchView, PrepStepView,
-    QcAssessmentHistory, QcAssessmentView, QcConflictView, QcObservationView, QcWorkItem,
-    RegistrationSummary, RunDetail, RunPositionView, RunQcAnalyteView, RunQcView, RunSummary,
-    SourceRegistrationView, SourceTestCodeView, WorklistEntry,
+    LotHistoryEntry, LotView, PositionMatch, PositionRef, PrepBatchQcView, PrepBatchView,
+    PrepStepView, QcAssessmentHistory, QcAssessmentView, QcConflictView, QcObservationView,
+    QcRunWorkItem, QcWorkAnalyte, QcWorkItem, RegistrationSummary, RunDetail, RunPositionView,
+    RunQcAnalyteView, RunQcView, RunSummary, SourceRegistrationView, SourceTestCodeView,
+    WorklistEntry,
 };
 
 /// Forward-only migrations, numbered from `0001` (coding standards).
@@ -204,6 +214,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 9,
         name: "qc_receipt_positions",
         sql: include_str!("../migrations/0009_qc_receipt_positions.sql"),
+    },
+    Migration {
+        version: 10,
+        name: "lot_corrections",
+        sql: include_str!("../migrations/0010_lot_corrections.sql"),
     },
 ];
 

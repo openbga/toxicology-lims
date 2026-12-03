@@ -9,9 +9,10 @@ import { Section } from "@/components/Section";
 import { Timestamp } from "@/components/Timestamp";
 import type { IdentityAssertionView } from "@/generated/IdentityAssertionView";
 import type { SubjectView } from "@/generated/SubjectView";
-import { useCommandQuery, useHasCapability } from "@/lib/commands";
+import { useHasCapability } from "@/lib/commands";
 import { useFormatBirthDate } from "@/lib/format";
 import { IdentityBanner, subjectSummary } from "@/lib/IdentityBanner";
+import { useRecordQuery } from "@/lib/recordQuery";
 import { useRecordSequence } from "@/lib/recordSequence";
 import styles from "../accessioning.module.css";
 import { PatientBillingSection } from "../billing/PatientBillingSection";
@@ -19,7 +20,9 @@ import { GET_SUBJECT } from "../contract";
 import { StandingOrders } from "../orders/StandingOrders";
 import { newOrderPath, orNotRecorded, patientPath, subjectName } from "../subjects";
 import { MANAGE_QUALITY } from "./contract";
+import { IdentityHistory } from "./IdentityHistory";
 import { IdentityHolds } from "./IdentityHolds";
+import { PatientEmailSection } from "./PatientEmailSection";
 import { PatientMaintenance } from "./PatientMaintenance";
 
 const PATIENTS = { label: "Patients", href: "/patients" };
@@ -55,14 +58,15 @@ function assertionColumns(
 const getAssertionId = (assertion: IdentityAssertionView) => assertion.id;
 
 /**
- * One patient: identifiers, open identity holds and demographic history (REQ-IDN-001). The
- * header stays in place while another patient loads, so focus stays on Previous or Next.
+ * One patient: identifiers, open identity holds, the incomplete intake it resolved and
+ * demographic history (REQ-IDN-001, DM-06). The header stays in place while another patient
+ * loads, so focus stays on Previous or Next.
  */
 export function PatientDetailPage() {
   const { subjectId = "" } = useParams();
   const navigate = useNavigate();
   const canEnterOrders = useHasCapability("enter_orders");
-  const subject = useCommandQuery<SubjectView>(GET_SUBJECT, { input: { subjectId } });
+  const subject = useRecordQuery<SubjectView>(GET_SUBJECT, { input: { subjectId } });
   const { list, sequence } = useRecordSequence(subjectId, PATIENTS, patientPath);
   const summary = subject.data && subjectSummary(subject.data);
   const name = summary ? subjectName(summary) : "Patient";
@@ -103,6 +107,8 @@ function PatientDetail({ subject }: { subject: SubjectView }) {
   return (
     <>
       <IdentityHolds subjectId={subject.id} holds={subject.openHolds} canResolve={canResolve} />
+      <IdentityHistory intakes={subject.resolvedIntakes} />
+      <PatientEmailSection subject={subject} />
       <PatientMaintenance subject={subject} />
       {canEnterOrders && <StandingOrders subjectId={subject.id} />}
       {(canEnterOrders || canBill) && (

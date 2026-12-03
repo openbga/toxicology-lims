@@ -71,8 +71,8 @@ pub use queries::{
 };
 pub use reconciliation::{ReconciliationSummary, reconcile_receipts};
 pub use result_files::{
-    present_at_selection, receipt_file, receivable_instrument, receive_result_file,
-    record_oversize_file, result_file_instruments, seen_file,
+    loadable_instrument, present_at_selection, receipt_file, receivable_instrument,
+    receive_result_file, record_oversize_file, result_file_instruments, seen_file,
 };
 pub use status::{ListenerDetailCode, ListenerState, ListenerStatus, StatusReport};
 
@@ -169,6 +169,16 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 17,
         name: "report_file_name_placeholder",
         sql: include_str!("../migrations/0017_report_file_name_placeholder.sql"),
+    },
+    Migration {
+        version: 18,
+        name: "reject_held_received",
+        sql: include_str!("../migrations/0018_reject_held_received.sql"),
+    },
+    Migration {
+        version: 19,
+        name: "portal_connections",
+        sql: include_str!("../migrations/0019_portal_connections.sql"),
     },
 ];
 

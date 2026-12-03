@@ -1,45 +1,138 @@
-.listeners {
+/* The sign-in and lock screens' card under the form (ticket #4885). */
+.card {
+  composes: section from "../../components/Section/Section.module.css";
+  align-items: stretch;
+}
+
+.card > button {
+  width: 100%;
+}
+
+/* The one summary line: the counts, then that results arrive without anyone signed in. */
+.summary {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: start;
+}
+
+/* The heading and the counts wrap together; the arrow stays on the first row. */
+.title {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-text-muted);
+  min-width: 0;
 }
 
 .heading {
   font-weight: var(--font-weight-semibold);
 }
 
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+/* The arrow ends the header line. */
+.chevron {
+  flex: none;
+  margin-inline-start: auto;
 }
 
-.listener {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+/* One row per analyzer, its name, state and last activity in aligned columns. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  white-space: nowrap;
+  border-top: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-top: none;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table tbody th {
+  color: var(--color-text);
+  font-weight: var(--font-weight-regular);
+  /* A long reason wraps, so the table stays inside the card. */
+  white-space: normal;
+}
+
+.table td:last-child {
+  color: var(--color-text-muted);
+}
+
+/* A reason sits under the name, in the same row. */
+.reason {
+  display: block;
+  color: var(--color-text-muted);
 }
 
 .name {
   color: var(--color-text);
 }
 
-.detail {
-  font-size: var(--font-size-sm);
-}
-
+/* The window's list: one row per analyzer, separated by a rule (ticket #4746). */
 .stacked {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.stacked .listener {
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title action"
+    "meta action";
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.row:first-child {
+  padding-block-start: 0;
+}
+
+.row:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.row .name {
+  grid-area: title;
+  font-weight: var(--font-weight-semibold);
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
-.stacked .name {
-  white-space: nowrap;
+.action {
+  grid-area: action;
 }

@@ -2,7 +2,8 @@
 //! changed field, read from the record's own history when the event is opened.
 //!
 //! Events hold no values (ADR 0008). Owner modules read them: identity
-//! (patients, laboratory profile, directory), catalog (analytes), and the
+//! (patients, laboratory profile, directory), catalog (analytes), analytical
+//! (lots), and the
 //! instrument state its events record (`enabled`, `transport`). Patient values
 //! are returned only to a user who also holds the record's read capability;
 //! otherwise only the names of the changed fields are. The engine records the
@@ -133,11 +134,7 @@ pub(super) fn read_changes(
         new_revision: facts.new_revision,
         patient: None,
         fields: Vec::new(),
-        facts: facts
-            .details
-            .iter()
-            .map(|(key, value)| (lis_audit::detail_label(key), lis_audit::detail_text(value)))
-            .collect(),
+        facts: readable_facts(conn, &facts)?,
         read_capabilities: Vec::new(),
     };
     let Some(record) = record else {
@@ -185,6 +182,26 @@ pub(super) fn read_changes(
     })
 }
 
+/// The facts recorded with the event, labeled; a container or printer shows by its label code
+/// or name, as its owner module names it, instead of its ID.
+fn readable_facts(
+    conn: &rusqlite::Connection,
+    facts: &EventFacts,
+) -> Result<Vec<(String, String)>, AuditReadError> {
+    facts
+        .details
+        .iter()
+        .map(|(key, value)| -> Result<(String, String), AuditReadError> {
+            let named = match value {
+                serde_json::Value::String(id) => lis_specimens::audit_detail_label(conn, key, id)?,
+                _ => None,
+            };
+            let text = named.unwrap_or_else(|| lis_audit::detail_text(value));
+            Ok((lis_audit::detail_label(key), text))
+        })
+        .collect()
+}
+
 fn names_only(change: FieldChange) -> AuditFieldChange {
     AuditFieldChange {
         field: change.field,
@@ -217,6 +234,9 @@ fn record_changes(
         return Ok(Some(changes));
     }
     if let Some(changes) = lis_catalog::audit_record_changes(conn, &query)? {
+        return Ok(Some(changes));
+    }
+    if let Some(changes) = lis_analytical::audit_record_changes(conn, &query)? {
         return Ok(Some(changes));
     }
     Ok(instrument_changes(conn, stream, &query)?)

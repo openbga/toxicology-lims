@@ -63,7 +63,7 @@ These expected outcomes are the acceptance basis for release-versus-change tests
 | Concurrent change | Change commits first | Release commits first |
 | --- | --- | --- |
 | QC rejection/supersession | Release refuses stale candidate/review (`qc_rejected` or corresponding dependency reason). | Issued bytes remain unchanged; impact review opens for the changed QC dependency. |
-| Applicable deviation | Release refuses stale candidate/review (`deviation_opened`). | Impact review opens for that deviation. |
+| Applicable deviation | Release refuses stale candidate/review (`deviation_open`). | Impact review opens for that deviation. |
 | Identity hold | Release refuses `identity_hold_open`. | Impact review opens for the hold, even if it is later cleared. |
 | Accepted cancellation | Release refuses stale candidate/component cancellation. | Impact review opens for the cancelled reported component. |
 | Result supersession | Release refuses stale candidate/review (`revision_superseded`). | Impact review opens for the superseded revision. |
@@ -130,6 +130,6 @@ Implemented for REQ-IDN-001, REQ-ORD-005, REQ-SPC-002, REQ-BIL-001/002/005/006 a
 
 ## Work queues and verification
 
-The engine composes owner queries into capability-filtered queues showing state, age and next action. Identity/clinical holds, missing results, stale review, impact, corrections, delivery exceptions, preservation, billing and operational failures remain visible until their owner resolves them. Reconciliation counts distinguish final, partial, unreleased, withdrawn and rejected specimens.
+The engine composes owner queries into capability-filtered queues showing state, age and next action; each queue names the navigation work area its work belongs to. Identity/clinical holds, incomplete identity intake awaiting verified identity, missing results, stale review, impact, corrections, delivery exceptions, preservation, billing and operational failures remain visible until their owner resolves them. Reconciliation counts distinguish final, partial, unreleased, withdrawn and rejected specimens. Each queue counts the records its items open: QC requiring review lists a run once, with its waiting analytes counted by status, because the run's Run QC review assesses them together. Items name their record in laboratory terms (a run by method version, instrument and creation time in the laboratory's zone; a deviation by its description) rather than by internal IDs.
 
 Verify real gates, authorization, migrations, audit, digests, decimal representation and both commit orders. Use synthetic values and independent expected outcomes from this contract and the [validation plan](../quality/validation-plan.md). Implementation reference points: `lis-reporting/src/commands/release.rs`, `lis-reporting/src/policy.rs`, `lis-engine/src/commands/reporting.rs`, `lis-results/src/commands/review.rs`, and current operator guidance.

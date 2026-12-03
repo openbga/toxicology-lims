@@ -316,6 +316,7 @@ async fn register_parties(desk: &Desk) -> Parties {
             npi: "1234567893".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: None,
+            phone: "(555) 555-0100".to_owned(),
         })
         .await
         .unwrap();
@@ -331,6 +332,7 @@ async fn register_parties(desk: &Desk) -> Parties {
             source: "requisition".to_owned(),
             identifiers: Vec::new(),
             acknowledged_candidates: Vec::new(),
+            email: None,
         })
         .await
         .unwrap()
