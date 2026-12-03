@@ -46,7 +46,6 @@ export function clientColumns(summaries: Summaries): readonly DataGridColumn<Cli
     {
       id: "client",
       header: "Client",
-      identifier: true,
       cell: (client) => <ClientCell client={client} />,
       sortValue: (client) => client.name,
       wrap: true,
