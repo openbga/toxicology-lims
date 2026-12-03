@@ -12,7 +12,7 @@ import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import styles from "./configuration.module.css";
 import { MANAGE_CONFIGURATION } from "./contract";
 import type { DraftMode } from "./DraftDialog";
-import { VersionActions, type VersionWorkflow } from "./VersionActions";
+import { ApprovalNote, VersionActions, type VersionWorkflow } from "./VersionActions";
 import { VersionFacts, VersionStatusBadge } from "./VersionFacts";
 
 /** Opens the draft dialog of one kind of version; it reports the saved draft. */
@@ -80,6 +80,7 @@ export function VersionPanel<Approve, Retire, View extends { status: CatalogVers
           </Toolbar>
         </div>
       </div>
+      <ApprovalNote version={version} />
       <VersionFacts version={version} />
       {content.isPending && <LoadingState label="Loading the version's content…" rows={4} />}
       {content.isError && (

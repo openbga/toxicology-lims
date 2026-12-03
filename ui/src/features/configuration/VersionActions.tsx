@@ -38,7 +38,7 @@ interface VersionActionsProps<Approve, Retire> {
  * Approve and retire, for people with `approve_configuration`. Shown by the version's status
  * as a convenience; the engine decides. It refuses an approval by the draft's author unless the
  * laboratory's separation-of-duties policy allows it, and then asks the author to confirm
- * (ADR 0015). The approver rule is stated beside Approve, not checked here.
+ * (ADR 0015). The approver rule is stated under the version heading (`ApprovalNote`), not checked here.
  */
 export function VersionActions<Approve, Retire>({
   version,
@@ -55,10 +55,6 @@ export function VersionActions<Approve, Retire>({
           <Button variant="primary" onPress={() => setDialog("approve")}>
             Approve version
           </Button>
-          <span className={styles.muted}>
-            Approval needs someone other than the author, unless your laboratory's
-            separation-of-duties policy allows self-approval.
-          </span>
         </>
       )}
       {version.status === "approved" && (
@@ -163,5 +159,17 @@ function RetireDialog<Approve, Retire>({
         it, and the version itself is kept.
       </p>
     </ReasonConfirmDialog>
+  );
+}
+
+/** What approving a draft needs, under the version's heading, for people who can approve. */
+export function ApprovalNote({ version }: { version: CatalogVersionSummary }) {
+  const canApprove = useHasCapability(APPROVE_CONFIGURATION);
+  if (!canApprove || version.status !== "draft") return null;
+  return (
+    <p className={styles.muted}>
+      Approval needs someone other than the author, unless your laboratory's separation-of-duties
+      policy allows self-approval.
+    </p>
   );
 }
