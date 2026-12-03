@@ -65,7 +65,6 @@ export const CHECK_FILE_LAYOUT = "check_file_layout";
 
 /** Catalog reads (any signed-in session). */
 export const LIST_METHODS = "list_methods";
-export const LIST_METHOD_VERSIONS = "list_method_versions";
 export const LIST_ANALYTES = "list_analytes";
 export const GET_VALIDITY_POLICY = "get_validity_policy";
 

@@ -248,7 +248,12 @@ pub(super) fn waiting_containers<T>(
             .iter()
             .find(|specimen| specimen.specimen_id == container.specimen_id);
         if let (Some(specimen), false) = (received, pending.is_empty()) {
-            waiting.push(shape(container, specimen, &method.specimen_type_code, pending));
+            waiting.push(shape(
+                container,
+                specimen,
+                &method.specimen_type_code,
+                pending,
+            ));
         }
     }
     Ok(waiting)

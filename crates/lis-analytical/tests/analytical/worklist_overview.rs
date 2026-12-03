@@ -44,10 +44,7 @@ fn the_overview_counts_waiting_containers_for_each_method() {
     assert_eq!(oral.waiting, 0);
     assert_eq!(oral.oldest_received_at, None);
     assert_eq!(methods[0].method_id, urine.method_id, "most waiting first");
-    assert!(
-        methods.iter().all(|method| !method.last_used),
-        "no run yet"
-    );
+    assert!(methods.iter().all(|method| !method.last_used), "no run yet");
     let method = f.urine.method;
     let listed = read(&f, move |conn| lis_analytical::list_worklist(conn, method));
     assert_eq!(listed[0].label_code, pending.label);
