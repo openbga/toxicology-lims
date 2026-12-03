@@ -45,6 +45,7 @@ export function SearchResults({
   );
   const offset = criteria.offset ?? 0;
   const subjects = results.data?.slice(0, PAGE_SIZE) ?? [];
+  const hasNextPage = (results.data?.length ?? 0) > PAGE_SIZE;
   const count = resultCount(results, offset, filtered);
   return (
     <>
@@ -77,22 +78,24 @@ export function SearchResults({
                 registrationPath={registrationPath}
               />
             )}
-            <div className={styles.pagination}>
-              <Toolbar>
-                <Button
-                  isDisabled={offset === 0 || results.isFetching}
-                  onPress={() => onPage(Math.max(0, offset - PAGE_SIZE))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  isDisabled={(results.data?.length ?? 0) <= PAGE_SIZE || results.isFetching}
-                  onPress={() => onPage(offset + PAGE_SIZE)}
-                >
-                  Next
-                </Button>
-              </Toolbar>
-            </div>
+            {(offset > 0 || hasNextPage) && (
+              <div className={styles.pagination}>
+                <Toolbar>
+                  <Button
+                    isDisabled={offset === 0 || results.isFetching}
+                    onPress={() => onPage(Math.max(0, offset - PAGE_SIZE))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    isDisabled={!hasNextPage || results.isFetching}
+                    onPress={() => onPage(offset + PAGE_SIZE)}
+                  >
+                    Next
+                  </Button>
+                </Toolbar>
+              </div>
+            )}
           </>
         )}
       </div>

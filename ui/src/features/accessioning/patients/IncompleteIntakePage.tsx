@@ -35,14 +35,15 @@ const emptyText = (searched: boolean) =>
           "Choose another Show filter, or record incomplete intake when source evidence exists.",
       };
 
-/** Work queues opens this page with `{ fromWorkQueues: true }`, so the breadcrumb leads back there. */
-function isFromWorkQueues(state: unknown): boolean {
-  return (
-    typeof state === "object" &&
-    state !== null &&
-    "fromWorkQueues" in state &&
-    state.fromWorkQueues === true
-  );
+const TITLE = "Incomplete identity intake";
+
+/**
+ * Work queues opens this page with `{ fromWorkQueues: <its address> }`, so the breadcrumb leads
+ * back to the list with its filters; null when the page was opened from elsewhere.
+ */
+function workQueuesAddress(state: unknown): string | null {
+  if (typeof state !== "object" || state === null || !("fromWorkQueues" in state)) return null;
+  return typeof state.fromWorkQueues === "string" ? state.fromWorkQueues : null;
 }
 
 /**
@@ -56,7 +57,7 @@ function isFromWorkQueues(state: unknown): boolean {
  */
 export function IncompleteIntakePage() {
   const record = useOpenRecord();
-  const fromWorkQueues = isFromWorkQueues(useLocation().state);
+  const workQueues = workQueuesAddress(useLocation().state);
   const [show, setShow] = useShowParam();
   const [search, setSearch] = useState("");
   const searched = optionalText(search);
@@ -87,12 +88,13 @@ export function IncompleteIntakePage() {
   return (
     <Page layout="collection">
       <PageHeader
-        title="Incomplete identity intake"
-        breadcrumbs={
-          fromWorkQueues
-            ? [{ label: "Work queues", href: "/work-queues" }]
-            : [{ label: "Patients", href: "/patients" }]
-        }
+        title={TITLE}
+        breadcrumbs={[
+          workQueues === null
+            ? { label: "Patients", href: "/patients" }
+            : { label: "Work queues", href: workQueues },
+          { label: TITLE, href: "/patients/incomplete-intake" },
+        ]}
         description={DESCRIPTION}
         actions={
           <Button variant="primary" onPress={() => setRecording(true)}>

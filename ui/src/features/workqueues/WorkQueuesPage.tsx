@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/Button";
 import { Checkbox } from "@/components/Checkbox";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
@@ -92,6 +92,7 @@ function NoQueuesShown({
  */
 export function WorkQueuesPage() {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const [params, setParams] = useSearchParams();
   const queues = useCommandQuery<WorkQueueSummary[]>(LIST_WORK_QUEUES);
   const checked = useCheckedCounts();
@@ -155,7 +156,9 @@ export function WorkQueuesPage() {
               columns={COLUMNS}
               rows={view.shown}
               getRowId={(row) => row.queue}
-              onRowAction={(row) => navigate(queuePath(row), { state: { fromWorkQueues: true } })}
+              onRowAction={(row) =>
+                navigate(queuePath(row), { state: { fromWorkQueues: `/work-queues${search}` } })
+              }
               fill
             />
           )

@@ -189,7 +189,7 @@ describe("PatientsPage (REQ-IDN-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =
     await user.type(find(), "Nobody{Enter}");
     expect(await screen.findByText("Updating patients…")).toBeTruthy();
     expect(screen.getByRole("gridcell", { name: "Patient, Test" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Next" })).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
     finish([]);
     expect(await screen.findByText("No matching patients")).toBeTruthy();
   });
