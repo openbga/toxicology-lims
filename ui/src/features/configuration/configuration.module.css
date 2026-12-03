@@ -115,3 +115,19 @@
 .usedByLabel {
   color: var(--color-text-muted);
 }
+
+/* A note under a version's content, with an icon in front. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.noteIcon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-top: 0.2em;
+}

@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -38,7 +39,7 @@ interface VersionActionsProps<Approve, Retire> {
  * Approve and retire, for people with `approve_configuration`. Shown by the version's status
  * as a convenience; the engine decides. It refuses an approval by the draft's author unless the
  * laboratory's separation-of-duties policy allows it, and then asks the author to confirm
- * (ADR 0015). The approver rule is stated under the version heading (`ApprovalNote`), not checked here.
+ * (ADR 0015). The approver rule is stated under the version's content (`ApprovalNote`), not checked here.
  */
 export function VersionActions<Approve, Retire>({
   version,
@@ -162,12 +163,13 @@ function RetireDialog<Approve, Retire>({
   );
 }
 
-/** What approving a draft needs, under the version's heading, for people who can approve. */
+/** What approving a draft needs, under the version's content, for people who can approve. */
 export function ApprovalNote({ version }: { version: CatalogVersionSummary }) {
   const canApprove = useHasCapability(APPROVE_CONFIGURATION);
   if (!canApprove || version.status !== "draft") return null;
   return (
-    <p className={styles.muted}>
+    <p className={styles.note}>
+      <Info aria-hidden="true" className={styles.noteIcon} />
       Approval needs someone other than the author, unless your laboratory's separation-of-duties
       policy allows self-approval.
     </p>

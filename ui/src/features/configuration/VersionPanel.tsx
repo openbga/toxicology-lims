@@ -80,7 +80,6 @@ export function VersionPanel<Approve, Retire, View extends { status: CatalogVers
           </Toolbar>
         </div>
       </div>
-      <ApprovalNote version={version} />
       <VersionFacts version={version} />
       {content.isPending && <LoadingState label="Loading the version's content…" rows={4} />}
       {content.isError && (
@@ -91,6 +90,7 @@ export function VersionPanel<Approve, Retire, View extends { status: CatalogVers
         />
       )}
       {view && renderContent(view)}
+      <ApprovalNote version={version} />
       {mode && renderDraftDialog(mode, onDraftSaved, () => setMode(null))}
     </section>
   );
