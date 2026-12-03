@@ -125,7 +125,7 @@ pub use lis_specimens::{
     StorageLocationView,
 };
 pub use lis_specimens::{
-    LocationActivity, OpenExcursion, PrinterActivity, StoredContainer, TestLabelResult,
+    LocationActivity, OpenExcursion, PrinterActivity, PrinterJob, StoredContainer, TestLabelResult,
 };
 // specimens: end
 // analytical: begin

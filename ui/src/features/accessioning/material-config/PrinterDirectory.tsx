@@ -14,6 +14,7 @@ import { openRecordPanel } from "@/lib/openRecordPanel";
 import {
   activityColumns,
   FailedToday,
+  LastHandedOff,
   LastPrint,
   PrintTestLabelButton,
   RecentLabelJobs,
@@ -60,6 +61,7 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
   const filters = useRetiredFilter<LabelPrinterView>("printers");
   const canEdit = useHasCapability("manage_configuration");
   const canAudit = useHasCapability("view_audit");
+  const canSeeJobs = useHasCapability("accession") || useHasCapability("manage_quality");
   const [editing, setEditing] = useState(false);
   const rowActions = useSetupRowActions<LabelPrinterView>({
     label: (row) => row.code,
@@ -118,7 +120,14 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
               },
               { label: "Destination", value: destination(open) },
               { label: "Availability", value: availabilityText(open) },
-              { label: "Last print", value: <LastPrint activity={activity.get(open.printerId)} /> },
+              {
+                label: "Last print",
+                value: <LastPrint activity={activity.get(open.printerId)} detail />,
+              },
+              {
+                label: "Last handed off",
+                value: <LastHandedOff activity={activity.get(open.printerId)} />,
+              },
               {
                 label: "Failed today",
                 value: <FailedToday activity={activity.get(open.printerId)} />,
@@ -136,7 +145,7 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
                 : []),
             ]}
           />
-          <RecentLabelJobs key={open.printerId} printerId={open.printerId} />
+          <RecentLabelJobs key={open.printerId} printerId={open.printerId} canSee={canSeeJobs} />
           {editing && <PrinterDialog printer={open} onClose={() => setEditing(false)} />}
         </DetailPanel>
       ))}

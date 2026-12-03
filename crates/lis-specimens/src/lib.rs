@@ -81,8 +81,9 @@ mod views;
 use lis_core::{Migration, ModuleSchema};
 
 pub use activity::{
-    LocationActivity, OpenExcursion, PrinterActivity, StoredContainer, location_activity,
-    location_containers, location_open_excursions, printer_activity, printer_jobs,
+    LocationActivity, OpenExcursion, PrinterActivity, PrinterJob, StoredContainer,
+    location_activity, location_containers, location_open_excursions, printer_activity,
+    printer_jobs,
 };
 pub use audit_records::{
     LabelJobAuditFacts, audit_detail_label, audit_record_label, audit_record_search,

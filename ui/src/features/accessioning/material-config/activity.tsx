@@ -6,11 +6,11 @@ import { QueryContent } from "@/components/QueryContent";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
 import { useToast } from "@/components/Toast";
-import type { LabelJobView } from "@/generated/LabelJobView";
 import type { LabelPrinterView } from "@/generated/LabelPrinterView";
 import type { LocationActivity } from "@/generated/LocationActivity";
 import type { OpenExcursion } from "@/generated/OpenExcursion";
 import type { PrinterActivity } from "@/generated/PrinterActivity";
+import type { PrinterJob } from "@/generated/PrinterJob";
 import type { StorageLocationView } from "@/generated/StorageLocationView";
 import type { StoredContainer } from "@/generated/StoredContainer";
 import type { TestLabelResult } from "@/generated/TestLabelResult";
@@ -50,13 +50,51 @@ export function useLocationActivity(): Map<string, LocationActivity> {
   );
 }
 
-/** "No print yet" before a printer's first label, else when the last was handed off. */
-export function LastPrint({ activity }: { activity: PrinterActivity | undefined }) {
+/** What a failed label job's error code means, in words; an unknown code is shown as it is. */
+const FAILURES: Record<string, string> = {
+  connect_timeout: "Printer did not answer",
+  connection_refused: "Printer refused the connection",
+  printer_inactive: "Printer is retired",
+  printer_misconfigured: "Printer address is wrong",
+  printer_unavailable: "Printer is not available",
+  invalid_queue: "Queue name is not valid",
+  render_failed: "Label could not be made",
+};
+
+export const failureText = (code: string | null) => (code && FAILURES[code]) || code || "error";
+
+/**
+ * The printer's last label job: when it ended, and a red "Failed – reason" when it failed, so a
+ * failure is not hidden behind "No print yet". `detail` adds the reason in words.
+ */
+export function LastPrint({
+  activity,
+  detail,
+}: {
+  activity: PrinterActivity | undefined;
+  detail?: boolean;
+}) {
   if (!activity) return null;
-  return activity.lastPrintAt === null ? (
-    "No print yet"
+  if (activity.lastPrintAt === null) return "No print yet";
+  if (activity.lastPrintOutcome !== "failed")
+    return <Timestamp value={activity.lastPrintAt} short />;
+  return (
+    <span className={styles.lastPrint}>
+      <StatusBadge tone="danger">
+        {detail ? `Failed – ${failureText(activity.lastPrintError)}` : "Failed"}
+      </StatusBadge>
+      <Timestamp value={activity.lastPrintAt} short />
+    </span>
+  );
+}
+
+/** When a label was last handed off to the printer, or Never. */
+export function LastHandedOff({ activity }: { activity: PrinterActivity | undefined }) {
+  if (!activity) return null;
+  return activity.lastHandedOffAt === null ? (
+    "Never"
   ) : (
-    <Timestamp value={activity.lastPrintAt} short />
+    <Timestamp value={activity.lastHandedOffAt} short />
   );
 }
 
@@ -123,7 +161,7 @@ export function locationActivityColumns(
 const JOB_KINDS: Record<string, string> = { print: "Print", reprint: "Reprint" };
 
 /** A job's outcome as a badge: failed is red, handed off is green, no outcome yet is gray. */
-function JobOutcome({ job }: { job: LabelJobView }) {
+function JobOutcome({ job }: { job: PrinterJob }) {
   if (job.outcome === null) return <StatusBadge tone="neutral">Waiting</StatusBadge>;
   return job.outcome === "handed_off" ? (
     <StatusBadge tone="success">Handed off</StatusBadge>
@@ -132,11 +170,18 @@ function JobOutcome({ job }: { job: LabelJobView }) {
   );
 }
 
-/** The printer's newest label jobs, with their outcomes. */
-export function RecentLabelJobs({ printerId }: { printerId: string }) {
-  const jobs = useCommandQuery<LabelJobView[]>("list_printer_jobs", {
-    input: { printerId, limit: PANEL_ROWS },
-  });
+/**
+ * The printer's newest label jobs, each with its kind, the label code of its container and its
+ * outcome. The codes identify samples, so the list needs the accession or manage quality
+ * authority and reading it is audited.
+ */
+export function RecentLabelJobs({ printerId, canSee }: { printerId: string; canSee: boolean }) {
+  const jobs = useCommandQuery<PrinterJob[]>(
+    "list_printer_jobs",
+    { input: { printerId, limit: PANEL_ROWS } },
+    { enabled: canSee },
+  );
+  if (!canSee) return null;
   return (
     <section aria-label="Recent label jobs" className={styles.jobs}>
       <h3 className={styles.jobsHeading}>Recent label jobs</h3>
@@ -156,7 +201,7 @@ export function RecentLabelJobs({ printerId }: { printerId: string }) {
                 <li key={job.jobId} className={styles.job}>
                   <JobOutcome job={job} />
                   <span>
-                    {JOB_KINDS[job.kind] ?? job.kind}
+                    {JOB_KINDS[job.kind] ?? job.kind} {job.labelCode}
                     {job.errorCode && <span className={styles.jobCode}> · {job.errorCode}</span>}
                   </span>
                   <Timestamp value={job.requestedAt} short />

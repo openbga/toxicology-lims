@@ -1,19 +1,19 @@
 //! What is going on at each label printer and storage location (REQ-SPC-001, REQ-SPC-003): the
 //! counts the setup lists show and the recent jobs and stored containers their panels list.
-//! Printer reads carry no container and any signed-in user may read them, like the printers
-//! themselves. The container list discloses label codes and accession numbers, so it is an
-//! audited read with the material authority.
+//! The counts carry no container and any signed-in user may read them, like the printers
+//! themselves. The lists of jobs and containers disclose label codes and accession numbers, so
+//! they are audited reads with the material authority.
 
 use lis_audit::AuditDetail;
 use lis_core::{CommandError, UtcTimestamp};
 use lis_specimens::{
-    LabelJobView, LocationActivity, LocationId, OpenExcursion, PrinterActivity, PrinterId,
+    LocationActivity, LocationId, OpenExcursion, PrinterActivity, PrinterId, PrinterJob,
     SpecimenError, StoredContainer, TestLabelResult, actions,
 };
 use serde::Deserialize;
 use ts_rs::TS;
 
-use super::{MANAGE_CONFIGURATION, MATERIAL_READ, names};
+use super::{MANAGE_CONFIGURATION, MATERIAL_READ};
 use crate::engine::Engine;
 use crate::pipeline::{Failure, access};
 use crate::registry::{Access, CommandSpec, spec};
@@ -29,7 +29,7 @@ pub(crate) const LIST_PRINTER_ACTIVITY: CommandSpec = spec(
 pub(crate) const LIST_PRINTER_JOBS: CommandSpec = spec(
     "list_printer_jobs",
     "specimen.list_printer_jobs",
-    Access::Session,
+    MATERIAL_READ,
 );
 pub(crate) const LIST_LOCATION_ACTIVITY: CommandSpec = spec(
     "list_location_activity",
@@ -151,21 +151,27 @@ impl Engine {
         .await
     }
 
-    /// `list_printer_jobs`, with who requested each job named on every read.
+    /// `list_printer_jobs` (audited read): the printer's recent label jobs with their label codes.
     pub async fn list_printer_jobs(
         &self,
         input: ListPrinterJobsInput,
-    ) -> Result<Vec<LabelJobView>, CommandError> {
+    ) -> Result<Vec<PrinterJob>, CommandError> {
         self.run(&LIST_PRINTER_JOBS, |call| async move {
-            self.read(&call, move |conn| {
-                let mut jobs = lis_specimens::printer_jobs(
-                    conn,
-                    input.printer_id,
-                    limit_in_range(input.limit)?,
-                )?;
-                names::label_jobs(conn, jobs.iter_mut().collect())?;
-                Ok::<_, SpecimenError>(jobs)
-            })
+            self.audited_read(
+                &call,
+                move |conn| {
+                    lis_specimens::printer_jobs(
+                        conn,
+                        input.printer_id,
+                        limit_in_range(input.limit)?,
+                    )
+                },
+                move |rows| {
+                    access(LIST_PRINTER_JOBS.action)
+                        .record("printer", input.printer_id)
+                        .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
             .await
         })
         .await

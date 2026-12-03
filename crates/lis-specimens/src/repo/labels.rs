@@ -79,19 +79,6 @@ pub(crate) fn container_jobs(
     .collect()
 }
 
-/// The printer's newest jobs first, at most `limit`.
-pub(crate) fn printer_jobs(
-    conn: &Connection,
-    printer_id: PrinterId,
-    limit: u32,
-) -> rusqlite::Result<Vec<LabelJobView>> {
-    conn.prepare_cached(&format!(
-        "SELECT {JOB_COLUMNS} WHERE j.printer_id = ?1 ORDER BY j.requested_at DESC, j.id DESC LIMIT ?2"
-    ))?
-    .query_map(params![printer_id, limit], job_view)?
-    .collect()
-}
-
 pub(crate) fn job(conn: &Connection, id: LabelJobId) -> rusqlite::Result<Option<LabelJobView>> {
     conn.prepare_cached(&format!("SELECT {JOB_COLUMNS} WHERE j.id = ?1"))?
         .query_row([id], job_view)

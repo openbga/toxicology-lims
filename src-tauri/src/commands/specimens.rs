@@ -10,7 +10,7 @@ use lis_engine::{
     GetAccessionInput, GetOrderInput, LabelJobView, LabelPrinterView, ListLocationContainersInput,
     ListPrinterActivityInput, ListPrinterJobsInput, LocationActivity, MarkContainerDepletedInput,
     MoveContainerInput, OpenExcursion, OrderAccessionContext, PlaceContainerHoldInput,
-    PrintLabelsInput, PrintTestLabelInput, PrinterActivity, RecordExcursionInput,
+    PrintLabelsInput, PrintTestLabelInput, PrinterActivity, PrinterJob, RecordExcursionInput,
     RecordReceiptDecisionInput, ReleaseContainerHoldInput, StorageLocationView, StoredContainer,
     TestLabelResult,
 };
@@ -115,7 +115,7 @@ pub(crate) async fn list_printer_activity(
 pub(crate) async fn list_printer_jobs(
     engine: State<'_, Engine>,
     input: ListPrinterJobsInput,
-) -> Result<Vec<LabelJobView>, CommandError> {
+) -> Result<Vec<PrinterJob>, CommandError> {
     engine.list_printer_jobs(input).await
 }
 

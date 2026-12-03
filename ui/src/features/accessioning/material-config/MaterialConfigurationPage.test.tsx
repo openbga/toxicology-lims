@@ -154,23 +154,25 @@ describe("Printers and storage", () => {
 
   it("shows a printer's last print, today's failures and recent jobs, and sends a test label (#5020)", async () => {
     const sendTest = vi.fn(() => ({ outcome: "handed_off", errorCode: null }));
-    const { user } = renderPage(["manage_configuration"], {
+    const { user } = renderPage(["manage_configuration", "accession"], {
       list_printer_activity: () => [
-        { printerId: PRINTER.printerId, lastPrintAt: "2026-10-12T09:30:00Z", failedToday: 2 },
+        {
+          printerId: PRINTER.printerId,
+          lastPrintAt: "2026-10-12T09:30:00Z",
+          lastPrintOutcome: "failed",
+          lastPrintError: "connect_timeout",
+          lastHandedOffAt: null,
+          failedToday: 2,
+        },
       ],
       list_printer_jobs: () => [
         {
           jobId: "00000000-0000-7000-8000-000000000e01",
-          containerId: "00000000-0000-7000-8000-000000000e02",
-          printerId: PRINTER.printerId,
-          kind: "print",
+          kind: "reprint",
           requestedAt: "2026-10-12T09:30:00Z",
           outcome: "failed",
           errorCode: "connection_refused",
-          printerCode: "bench",
-          printerName: "Synthetic bench printer",
-          reason: null,
-          requestedBy: "00000000-0000-7000-8000-000000000e03",
+          labelCode: "C00000002",
         },
       ],
       print_test_label: sendTest,
@@ -180,7 +182,10 @@ describe("Printers and storage", () => {
     const failed = (await screen.findAllByText("2")).find((node) => node.closest("[data-tone]"));
     expect(failed?.closest("[data-tone]")?.getAttribute("data-tone")).toBe("warning");
     await openRow(user, "bench");
+    expect(await screen.findByText("Failed – Printer did not answer")).toBeTruthy();
+    expect(screen.getByText("Never")).toBeTruthy();
     expect(await screen.findByText("Failed")).toBeTruthy();
+    expect(screen.getByText(/Reprint C00000002/)).toBeTruthy();
     expect(screen.getByText(/connection_refused/)).toBeTruthy();
     expect(screen.getByText("A handed-off job does not prove a label printed.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Print test label" }));

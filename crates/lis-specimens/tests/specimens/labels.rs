@@ -414,13 +414,20 @@ fn printer_activity_counts_today_failures_and_lists_the_jobs() {
     };
     let today = row(activity(long_ago));
     assert_eq!(today.failed_today, 1, "the loopback printer is refused");
-    assert_eq!(today.last_print_at, None, "nothing was handed off");
+    assert!(
+        today.last_print_at.is_some(),
+        "the failed job is the last print"
+    );
+    assert_eq!(today.last_print_outcome, Some(LabelOutcome::Failed));
+    assert!(today.last_print_error.is_some());
+    assert_eq!(today.last_handed_off_at, None, "nothing was handed off");
     assert_eq!(row(activity(far_ahead)).failed_today, 0);
     let listed = read(&f.t, move |conn| {
         lis_specimens::printer_jobs(conn, printer_id, 10)
     });
     assert_eq!(listed.len(), 1);
     assert_eq!(listed[0].outcome, Some(LabelOutcome::Failed));
+    assert!(!listed[0].label_code.is_empty());
 }
 
 #[test]

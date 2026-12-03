@@ -1,7 +1,7 @@
 //! What is going on at each label printer and storage location (REQ-SPC-001, REQ-SPC-003):
-//! the setup lists combine these counts with the configuration. Printer reads carry no
-//! container; the container list discloses label codes and accession numbers, so the engine
-//! audits it.
+//! the setup lists combine these counts with the configuration. The counts carry no
+//! container; the lists of jobs and containers disclose label codes and accession numbers, so
+//! the engine audits them.
 
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, params};
@@ -9,19 +9,26 @@ use serde::Serialize;
 use ts_rs::TS;
 
 use crate::error::SpecimenError;
-use crate::model::{ContainerId, ExcursionId, LocationId, PrinterId};
-use crate::repo::labels;
-use crate::views::LabelJobView;
+use crate::model::{
+    ContainerId, ExcursionId, LabelJobId, LabelJobKind, LabelOutcome, LocationId, PrinterId,
+};
 
-/// A printer's recent work: the last label handed off and the failures since a given time.
+/// A printer's recent work: its last label job, the last label handed off and the failures
+/// since a given time.
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct PrinterActivity {
     /// The printer.
     pub printer_id: PrinterId,
-    /// When the last label was handed off to it; none before the first.
+    /// When the outcome of its latest label job was recorded; none before the first job.
     pub last_print_at: Option<UtcTimestamp>,
+    /// What became of that job: handed off or failed.
+    pub last_print_outcome: Option<LabelOutcome>,
+    /// A PHI-free error code when that job failed.
+    pub last_print_error: Option<String>,
+    /// When a label was last handed off to the printer; none until the first.
+    pub last_handed_off_at: Option<UtcTimestamp>,
     /// Jobs that failed since the start of the period asked for.
     #[ts(type = "number")]
     pub failed_today: i64,
@@ -35,6 +42,15 @@ pub fn printer_activity(
     Ok(conn
         .prepare_cached(
             "SELECT p.id, \
+             (SELECT o.recorded_at FROM spc_label_jobs j \
+              JOIN spc_label_job_outcomes o ON o.job_id = j.id \
+              WHERE j.printer_id = p.id ORDER BY o.recorded_at DESC, o.job_id DESC LIMIT 1), \
+             (SELECT o.outcome FROM spc_label_jobs j \
+              JOIN spc_label_job_outcomes o ON o.job_id = j.id \
+              WHERE j.printer_id = p.id ORDER BY o.recorded_at DESC, o.job_id DESC LIMIT 1), \
+             (SELECT o.error_code FROM spc_label_jobs j \
+              JOIN spc_label_job_outcomes o ON o.job_id = j.id \
+              WHERE j.printer_id = p.id ORDER BY o.recorded_at DESC, o.job_id DESC LIMIT 1), \
              (SELECT MAX(o.recorded_at) FROM spc_label_jobs j \
               JOIN spc_label_job_outcomes o ON o.job_id = j.id \
               WHERE j.printer_id = p.id AND o.outcome = 'handed_off'), \
@@ -47,19 +63,60 @@ pub fn printer_activity(
             Ok(PrinterActivity {
                 printer_id: row.get(0)?,
                 last_print_at: row.get(1)?,
-                failed_today: row.get(2)?,
+                last_print_outcome: row.get(2)?,
+                last_print_error: row.get(3)?,
+                last_handed_off_at: row.get(4)?,
+                failed_today: row.get(5)?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?)
 }
 
-/// The printer's most recent label jobs, newest first, at most `limit`.
+/// One of a printer's recent label jobs, with the label code of its container.
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PrinterJob {
+    /// The job.
+    pub job_id: LabelJobId,
+    /// Print or reprint.
+    pub kind: LabelJobKind,
+    /// When it was requested.
+    pub requested_at: UtcTimestamp,
+    /// The outcome, once the worker has recorded one.
+    pub outcome: Option<LabelOutcome>,
+    /// A PHI-free error code for a failed job.
+    pub error_code: Option<String>,
+    /// The label code of the container the label is for.
+    pub label_code: String,
+}
+
+/// The printer's most recent label jobs, newest first, at most `limit`. The result discloses
+/// label codes, so the engine audits the read.
 pub fn printer_jobs(
     conn: &Connection,
     printer_id: PrinterId,
     limit: u32,
-) -> Result<Vec<LabelJobView>, SpecimenError> {
-    Ok(labels::printer_jobs(conn, printer_id, limit)?)
+) -> Result<Vec<PrinterJob>, SpecimenError> {
+    Ok(conn
+        .prepare_cached(
+            "SELECT j.id, j.kind, j.requested_at, o.outcome, o.error_code, c.label_code \
+             FROM spc_label_jobs j \
+             LEFT JOIN spc_label_job_outcomes o ON o.job_id = j.id \
+             JOIN spc_containers c ON c.id = j.container_id \
+             WHERE j.printer_id = ?1 ORDER BY j.requested_at DESC, j.id DESC LIMIT ?2",
+        )?
+        .query_map(params![printer_id, limit], |row| {
+            Ok(PrinterJob {
+                job_id: row.get(0)?,
+                kind: row.get(1)?,
+                requested_at: row.get(2)?,
+                outcome: row.get(3)?,
+                error_code: row.get(4)?,
+                label_code: row.get(5)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?)
 }
 
 /// A storage location's current contents and open excursions, in counts.
