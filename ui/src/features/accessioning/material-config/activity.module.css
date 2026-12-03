@@ -42,12 +42,12 @@
   font-size: var(--font-size-sm);
 }
 
-/* A failed last print: the red badge and the time beside it. */
+/* A failed last print in the list: the red badge and the time on one line. */
 .lastPrint {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  white-space: nowrap;
 }
 
 /* In the side panel the time sits under the badge, smaller and gray. */
