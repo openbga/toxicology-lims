@@ -62,3 +62,14 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+/* A count that opens the record's panel: it looks like a link. */
+.countLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

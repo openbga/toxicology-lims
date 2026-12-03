@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { Check } from "lucide-react";
 import { Menu, MenuItem, Popover, type PopoverProps } from "react-aria-components";
 import styles from "./RowActions.module.css";
@@ -18,6 +19,8 @@ export interface ActionItem {
   isDisabled?: boolean;
   /** The keyboard shortcut for the action, shown at the right, such as "Ctrl+W". */
   shortcut?: string;
+  /** An icon in front of the label; give one to every item of a menu, or to none. */
+  icon?: LucideIcon;
 }
 
 /**
@@ -76,6 +79,7 @@ export function ActionMenu({
                     visibility={isSelected ? "visible" : "hidden"}
                   />
                 )}
+                {item.icon && <item.icon aria-hidden="true" className={styles.icon} />}
                 {item.label}
                 {item.shortcut && <span className={styles.shortcut}>{item.shortcut}</span>}
               </>

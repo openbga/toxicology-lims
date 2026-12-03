@@ -1,3 +1,4 @@
+import { Package, Thermometer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/Button";
@@ -46,7 +47,11 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
   const locations = useCommandQuery<StorageLocationView[]>("list_locations");
   const activity = useLocationActivity();
   const columns = useMemo(
-    () => [...LEADING_COLUMNS, ...locationActivityColumns(activity), AVAILABILITY],
+    () => [
+      ...LEADING_COLUMNS,
+      ...locationActivityColumns(activity, (row) => record.open(row.locationId)),
+      AVAILABILITY,
+    ],
     [activity],
   );
   const record = useOpenRecord();
@@ -68,12 +73,19 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
         setEditing(true);
       },
     },
-    more: () =>
+    more: (row) =>
       canSeeExcursions
         ? [
             {
+              id: "containers",
+              label: "View containers here",
+              icon: Package,
+              onAction: () => record.open(row.locationId),
+            },
+            {
               id: "excursions",
               label: "View storage excursions",
+              icon: Thermometer,
               onAction: () => navigate(EXCURSIONS_PATH),
             },
           ]

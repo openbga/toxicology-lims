@@ -146,13 +146,13 @@
         {
           "name": "Containers here",
           "meaning": "Containers stored at the location now.",
-          "values": "A number: containers whose latest move is to this location and that are not disposed.",
+          "values": "A number that opens the location's panel with the containers stored there, or — when none.",
           "rules": "Read-only; moves are recorded on the accession page."
         },
         {
           "name": "Open excursions",
           "meaning": "Storage excursions at the location that are not assessed yet.",
-          "values": "0, or a yellow number that opens Storage excursions.",
+          "values": "— when none, or a yellow N open that opens Storage excursions.",
           "rules": "Read-only; an excursion is assessed on the Storage excursions page."
         }
       ],
@@ -177,8 +177,8 @@
         },
         {
           "name": "Row menu (⋯)",
-          "does": "Open, Configure printer or location, View storage excursions (locations) and View in audit trail.",
-          "availableWhen": "Configure needs Manage configuration; excursions need Accession or Manage quality; audit needs View audit.",
+          "does": "Open, View containers here and View storage excursions (locations), Configure printer or location, and View in audit trail, each with an icon; the audit trail sits below a line.",
+          "availableWhen": "Configure needs Manage configuration; containers and excursions need Accession or Manage quality; audit needs View audit.",
           "result": "Items you may not use are not shown."
         },
         {

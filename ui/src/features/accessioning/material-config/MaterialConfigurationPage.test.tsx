@@ -144,7 +144,7 @@ describe("Printers and storage", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Open", "Configure location", "View storage excursions"]);
+    ).toEqual(["Open", "View containers here", "View storage excursions", "Configure location"]);
     await user.click(within(menu).getByRole("menuitem", { name: "Open" }));
     const panel = await screen.findByRole("region", { name: "fridge-1" });
     expect(within(panel).getByText("2-8 C")).toBeTruthy();

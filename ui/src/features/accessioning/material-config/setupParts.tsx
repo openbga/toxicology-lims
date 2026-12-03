@@ -1,3 +1,4 @@
+import { History, Pencil, SquareArrowOutUpRight } from "lucide-react";
 import { useNavigate } from "react-router";
 import type { GridRowActions } from "@/components/DataGrid";
 import type { ActionItem } from "@/components/RowActions";
@@ -40,12 +41,12 @@ interface RowActionOptions<Row> {
   configure: { label: string; run: (row: Row) => void };
   recordType: string;
   recordId: (row: Row) => string;
-  /** More items before View in audit trail, such as a link to the excursions. */
+  /** More items after Open, such as the containers stored here and a link to the excursions. */
   more?: (row: Row) => ActionItem[];
 }
 
 /**
- * The row menu: Open, Configure for editors, the page's own links, then View in audit trail
+ * The row menu: Open, the page's own links, Configure for editors, then View in audit trail
  * for people with `view_audit`. Every person who can open the page can open a row.
  */
 export function useSetupRowActions<Row>(options: RowActionOptions<Row>): GridRowActions<Row> {
@@ -56,22 +57,25 @@ export function useSetupRowActions<Row>(options: RowActionOptions<Row>): GridRow
     label: options.label,
     hasItems: () => true,
     items: (row) => [
-      { id: "open", label: "Open", onAction: () => options.open(row) },
+      { id: "open", label: "Open", icon: SquareArrowOutUpRight, onAction: () => options.open(row) },
+      ...(options.more?.(row) ?? []),
       ...(canEdit
         ? [
             {
               id: "configure",
               label: options.configure.label,
+              icon: Pencil,
               onAction: () => options.configure.run(row),
             },
           ]
         : []),
-      ...(options.more?.(row) ?? []),
       ...(canAudit
         ? [
             {
               id: "audit",
               label: "View in audit trail",
+              icon: History,
+              isSeparated: true,
               onAction: () => navigate(auditPath(options.recordType, options.recordId(row))),
             },
           ]

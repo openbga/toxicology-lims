@@ -147,29 +147,50 @@ export function activityColumns(
   ];
 }
 
-/** The two location columns: containers stored now and open excursions, the latter a link. */
+/**
+ * The two location columns: containers stored now, a link that opens the location's panel with
+ * its contents, and open excursions, a yellow "N open" link to Storage excursions, or a dash.
+ */
 export function locationActivityColumns(
   activity: Map<string, LocationActivity>,
+  open: (row: StorageLocationView) => void,
 ): DataGridColumn<StorageLocationView>[] {
   return [
     {
       id: "containersHere",
       header: "Containers here",
-      cell: (row) => activity.get(row.locationId)?.containersHere ?? null,
+      cell: (row) => {
+        const here = activity.get(row.locationId)?.containersHere;
+        if (here === undefined) return null;
+        return here > 0 ? (
+          <button
+            type="button"
+            className={styles.countLink}
+            onClick={(event) => {
+              event.stopPropagation();
+              open(row);
+            }}
+          >
+            {here}
+          </button>
+        ) : (
+          "—"
+        );
+      },
       sortValue: (row) => activity.get(row.locationId)?.containersHere ?? 0,
     },
     {
       id: "openExcursions",
       header: "Open excursions",
       cell: (row) => {
-        const open = activity.get(row.locationId)?.openExcursions;
-        if (open === undefined) return null;
-        return open > 0 ? (
+        const count = activity.get(row.locationId)?.openExcursions;
+        if (count === undefined) return null;
+        return count > 0 ? (
           <Link to={EXCURSIONS_PATH}>
-            <StatusBadge tone="warning">{String(open)}</StatusBadge>
+            <StatusBadge tone="warning">{`${count} open`}</StatusBadge>
           </Link>
         ) : (
-          "0"
+          "—"
         );
       },
       sortValue: (row) => activity.get(row.locationId)?.openExcursions ?? 0,
