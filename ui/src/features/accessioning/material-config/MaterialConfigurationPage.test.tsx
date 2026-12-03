@@ -224,8 +224,9 @@ describe("Printers and storage", () => {
     expect(await screen.findByRole("columnheader", { name: /Containers here/ })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /Open excursions/ })).toBeTruthy();
     await openRow(user, "fridge-1");
-    expect(await screen.findByText(/C00000007 · A26000007/)).toBeTruthy();
+    expect(await screen.findByText("C00000007")).toBeTruthy();
+    expect(screen.getByText("Containers here (3)")).toBeTruthy();
     expect(screen.getByText(/Synthetic temperature alarm/)).toBeTruthy();
-    expect(screen.getByText("Showing the 1 most recently moved of 3.")).toBeTruthy();
+    expect(screen.getByText("+2 more")).toBeTruthy();
   });
 });

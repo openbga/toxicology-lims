@@ -129,7 +129,7 @@
           "name": "Side panel",
           "meaning": "The selected printer or location: name, transport and destination or storage condition, availability, revision, activity and View in audit trail with View audit.",
           "values": "Opened from a Code, a row or the row menu; Previous and Next follow the list order.",
-          "rules": "Read-only; changes go through Configure. A printer's panel lists its ten most recent label jobs. A location's panel lists its open excursions and the ten containers most recently moved there; both lists need the accession or manage quality authority, and reading them is recorded in the audit trail."
+          "rules": "Read-only; changes go through Configure. A printer's panel lists its ten most recent label jobs, each with its container's label code and its outcome. A location's panel has Open excursions, with a link to Storage excursions, and Containers here: the ten most recently moved, then +N more, and View all for up to a hundred. The lists need the accession or manage quality authority, and reading them is recorded in the audit trail."
         },
         {
           "name": "Last print",

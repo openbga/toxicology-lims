@@ -126,15 +126,6 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
               { label: "Name", value: open.name },
               { label: "Storage condition", value: condition(open) },
               { label: "Availability", value: availabilityText(open) },
-              {
-                label: "Containers here",
-                value: activity.get(open.locationId)?.containersHere ?? null,
-              },
-              {
-                label: "Open excursions",
-                value: activity.get(open.locationId)?.openExcursions ?? null,
-              },
-              { label: "Revision", value: open.revision },
               ...(canAudit
                 ? [
                     {

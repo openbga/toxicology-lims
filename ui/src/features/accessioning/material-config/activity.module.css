@@ -73,3 +73,58 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* The side panel's sections for a location: a heading row with a link at its end, then rows. */
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.panelHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.panelRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.excursionRow,
+.containerRow {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.excursionRow {
+  grid-template-columns: auto 1fr auto;
+}
+
+.containerRow {
+  grid-template-columns: 1fr auto;
+}
+
+.panelRows li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.code {
+  font-family: var(--font-family-mono);
+}
+
+.panelNote {
+  margin: 0;
+  color: var(--color-text-muted);
+}

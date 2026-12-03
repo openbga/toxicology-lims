@@ -1,4 +1,4 @@
-import { useContext, useMemo } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import type { DataGridColumn } from "@/components/DataGrid";
@@ -262,8 +262,16 @@ interface LocationContentsProps {
   canSee: boolean;
 }
 
-/** The location's open excursions and the containers stored there now, newest first. */
+/** The most rows "View all" asks for. */
+const ALL_CONTAINERS = 100;
+
+/**
+ * The location's open excursions, with a link to Storage excursions, and the containers stored
+ * there now, most recently moved first: ten of them, then "+N more", and "View all" for up to a
+ * hundred.
+ */
 export function LocationContents({ locationId, containersHere, canSee }: LocationContentsProps) {
+  const [all, setAll] = useState(false);
   const excursions = useCommandQuery<OpenExcursion[]>(
     "list_location_excursions",
     { input: { locationId, limit: PANEL_ROWS } },
@@ -271,63 +279,69 @@ export function LocationContents({ locationId, containersHere, canSee }: Locatio
   );
   const containers = useCommandQuery<StoredContainer[]>(
     "list_location_containers",
-    { input: { locationId, limit: PANEL_ROWS } },
+    { input: { locationId, limit: all ? ALL_CONTAINERS : PANEL_ROWS } },
     { enabled: canSee },
   );
   if (!canSee) return null;
   return (
     <>
-      <section aria-label="Open excursions">
-        <h3>Open excursions</h3>
-        <QueryContent
-          query={excursions}
-          what="open excursions"
-          empty={{
-            when: (rows) => rows.length === 0,
-            title: "No open excursion",
-            description: "No excursion at this location is waiting for an assessment.",
-          }}
-        >
-          {(rows) => (
-            <ul>
-              {rows.map((excursion) => (
-                <li key={excursion.excursionId}>
-                  <Timestamp value={excursion.observedFrom} short /> · {excursion.description}
-                </li>
-              ))}
-            </ul>
-          )}
-        </QueryContent>
-        <Link to={EXCURSIONS_PATH}>View storage excursions</Link>
-      </section>
-      <section aria-label="Containers stored here">
-        <h3>Containers stored here</h3>
-        <QueryContent
-          query={containers}
-          what="stored containers"
-          empty={{
-            when: (rows) => rows.length === 0,
-            title: "Nothing stored here",
-            description: "No container is stored at this location now.",
-          }}
-        >
-          {(rows) => (
-            <>
-              <ul>
-                {rows.map((container) => (
-                  <li key={container.containerId}>
-                    {container.labelCode} · {container.accessionNumber} · moved{" "}
-                    <Timestamp value={container.movedAt} short />
+      <section aria-label="Open excursions" className={styles.panelSection}>
+        <div className={styles.panelHeading}>
+          <h3 className={styles.panelTitle}>Open excursions</h3>
+          <Link to={EXCURSIONS_PATH}>View storage excursions</Link>
+        </div>
+        <QueryContent query={excursions} what="open excursions">
+          {(rows) =>
+            rows.length === 0 ? (
+              <p className={styles.panelNote}>No excursion here is waiting for an assessment.</p>
+            ) : (
+              <ul className={styles.panelRows}>
+                {rows.map((excursion) => (
+                  <li key={excursion.excursionId} className={styles.excursionRow}>
+                    <StatusBadge tone="warning">Open</StatusBadge>
+                    <span>{excursion.description}</span>
+                    <Timestamp value={excursion.observedFrom} short />
                   </li>
                 ))}
               </ul>
-              {containersHere > rows.length && (
-                <p>
-                  Showing the {rows.length} most recently moved of {containersHere}.
-                </p>
-              )}
-            </>
+            )
+          }
+        </QueryContent>
+      </section>
+      <section aria-label="Containers here" className={styles.panelSection}>
+        <div className={styles.panelHeading}>
+          <h3 className={styles.panelTitle}>Containers here ({containersHere})</h3>
+          {containersHere > PANEL_ROWS && (
+            <button type="button" className={styles.countLink} onClick={() => setAll(!all)}>
+              {all ? "Show fewer" : "View all"}
+            </button>
           )}
+        </div>
+        <QueryContent query={containers} what="stored containers">
+          {(rows) =>
+            rows.length === 0 ? (
+              <p className={styles.panelNote}>No container is stored at this location now.</p>
+            ) : (
+              <>
+                <ul className={styles.panelRows}>
+                  {rows.map((container) => (
+                    <li key={container.containerId} className={styles.containerRow}>
+                      <span>
+                        <span className={styles.code}>{container.labelCode}</span>{" "}
+                        {container.accessionNumber}
+                      </span>
+                      <span className={styles.panelNote}>
+                        since <Timestamp value={container.movedAt} short />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {containersHere > rows.length && (
+                  <p className={styles.panelNote}>+{containersHere - rows.length} more</p>
+                )}
+              </>
+            )
+          }
         </QueryContent>
       </section>
     </>
