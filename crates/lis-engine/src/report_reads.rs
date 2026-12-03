@@ -5,14 +5,15 @@
 use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
-    CountReportsInput, DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
-    ListDeliveryObligationsInput, ListReportsInput, ReportCounts, ReportId, ReportSummary,
-    ReportingError,
+    ClientActivityView, CountReportsInput, DeliveryQueuePage, DestinationView,
+    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportsInput, ReportCounts,
+    ReportId, ReportSummary, ReportingError,
 };
 use rusqlite::Connection;
 
 use crate::commands::reporting::{
-    COUNT_REPORTS, LIST_DELIVERY_DESTINATIONS, LIST_DELIVERY_OBLIGATIONS, LIST_REPORTS,
+    COUNT_REPORTS, LIST_CLIENT_ACTIVITY, LIST_DELIVERY_DESTINATIONS, LIST_DELIVERY_OBLIGATIONS,
+    LIST_REPORTS,
 };
 use crate::engine::Engine;
 use crate::pipeline::{Call, Failure, access};
@@ -119,6 +120,24 @@ impl Engine {
                     access(LIST_DELIVERY_DESTINATIONS.action)
                         .detail("client_scoped", AuditDetail::boolean(client_scoped))
                         .detail("state_scoped", AuditDetail::boolean(state_scoped))
+                        .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
+            .await
+        })
+        .await
+    }
+
+    /// `list_client_activity`: each client's latest order, orders of the last 30 days and
+    /// released reports, for the Clients list and page. Counts only; one audited access.
+    pub async fn list_client_activity(&self) -> Result<Vec<ClientActivityView>, CommandError> {
+        self.run(&LIST_CLIENT_ACTIVITY, |call| async move {
+            let now = self.clock.now();
+            self.audited_read(
+                &call,
+                move |conn| lis_reporting::client_activity(conn, now),
+                move |rows| {
+                    access(LIST_CLIENT_ACTIVITY.action)
                         .detail("returned", AuditDetail::count(rows.len()))
                 },
             )

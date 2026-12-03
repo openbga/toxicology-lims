@@ -5,6 +5,7 @@
 pub(crate) mod audit_records;
 pub(crate) mod billing;
 pub(crate) mod candidate;
+pub(crate) mod client_activity;
 pub(crate) mod delivery;
 pub(crate) mod destinations;
 pub(crate) mod incidents;

@@ -201,6 +201,7 @@ async fn delivery_call(engine: &Engine, name: &str) -> Option<Result<(), Command
             })
             .await
             .map(drop),
+        "list_client_activity" => engine.list_client_activity().await.map(drop),
         "create_delivery_destination" => engine
             .create_delivery_destination(fax(ClientId::generate(), "555-0100"))
             .await

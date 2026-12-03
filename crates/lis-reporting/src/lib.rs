@@ -124,6 +124,7 @@ pub use model::*;
 pub use queries::audit_records::{audit_record_label, audit_record_search};
 pub use queries::billing::{CurrentFinalRelease, ReportedLine, current_final_release};
 pub use queries::candidate::{candidate_artifact, get_candidate};
+pub use queries::client_activity::{ClientActivityView, client_activity};
 pub use queries::delivery::{
     DeliveryQueueFilter, DeliveryQueuePage, ListDeliveryObligationsInput, delivery_queue,
     delivery_queue_page,
