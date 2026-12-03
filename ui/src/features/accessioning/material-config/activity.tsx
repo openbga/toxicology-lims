@@ -118,6 +118,7 @@ export function activityColumns(
     {
       id: "lastPrint",
       header: "Last print",
+      wrap: true,
       cell: (row) => <LastPrint activity={activity.get(row.printerId)} />,
       sortValue: (row) => activity.get(row.printerId)?.lastPrintAt ?? "",
     },
