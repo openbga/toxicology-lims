@@ -14,8 +14,10 @@ use lis_labels::{
     LabelTemplateRef, Marking, PrintError, PrinterDestinations, QueueName, Transport,
 };
 use rusqlite::Connection;
+use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use ts_rs::TS;
 
 use crate::error::SpecimenError;
 use crate::model::{LabelJobId, LabelOutcome, PrinterTransport};
@@ -66,6 +68,45 @@ pub struct LabelDelivery {
     pub label_sha256: Option<String>,
     /// Whether a field was cut to fit, when rendering succeeded.
     pub truncated: Option<bool>,
+}
+
+/// The result of sending a synthetic test label to a printer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct TestLabelResult {
+    /// Handed off to the printer or spooler, or failed. Handed off does not mean it printed.
+    pub outcome: LabelOutcome,
+    /// A PHI-free code for a failure.
+    pub error_code: Option<String>,
+}
+
+impl From<&LabelDelivery> for TestLabelResult {
+    fn from(delivery: &LabelDelivery) -> Self {
+        Self {
+            outcome: delivery.outcome,
+            error_code: delivery.error_code.map(str::to_owned),
+        }
+    }
+}
+
+/// A synthetic label for `printer`: no container, no patient, only the words TEST. It is
+/// never stored as a label job.
+#[must_use]
+pub fn test_label_request(printer: LabelPrinterView) -> LabelRequest {
+    LabelRequest {
+        job_id: LabelJobId::generate(),
+        template: LabelTemplateRef {
+            id: SPECIMEN_TEMPLATE.0.to_owned(),
+            version: SPECIMEN_TEMPLATE.1,
+        },
+        printer,
+        container_code: "TEST-LABEL".to_owned(),
+        subject_name: Phi::new("TEST, PRINTER".to_owned()),
+        birth_date: Phi::new("2000-01-01".to_owned()),
+        accession_number: "TEST".to_owned(),
+        matrix: "TEST".to_owned(),
+    }
 }
 
 /// The label request of a job, or `None` when its outcome is already

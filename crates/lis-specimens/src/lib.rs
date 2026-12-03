@@ -59,6 +59,7 @@
 #![warn(clippy::wildcard_enum_match_arm)]
 
 pub mod actions;
+mod activity;
 mod audit_records;
 mod collection_history;
 mod commands;
@@ -79,6 +80,10 @@ mod views;
 
 use lis_core::{Migration, ModuleSchema};
 
+pub use activity::{
+    LocationActivity, OpenExcursion, PrinterActivity, StoredContainer, location_activity,
+    location_containers, location_open_excursions, printer_activity, printer_jobs,
+};
 pub use audit_records::{
     LabelJobAuditFacts, audit_detail_label, audit_record_label, audit_record_search,
     label_job_audit_facts,
@@ -97,7 +102,7 @@ pub use commands::collection::{
 };
 pub use commands::configuration::{
     ConfigureLabelPrinterInput, ConfigureStorageLocationInput, configure_location,
-    configure_printer,
+    configure_printer, record_test_label_result, start_test_label,
 };
 pub use commands::containers::{
     CreateAliquotInput, DisposeContainerInput, MarkContainerDepletedInput, MoveContainerInput,
@@ -120,7 +125,8 @@ pub use commands::receipt::{
 pub use error::SpecimenError;
 pub use input::CollectionTimeInput;
 pub use label_delivery::{
-    LABEL_PRINT_TOPIC, LabelDelivery, LabelRequest, deliver_label, label_job_id, label_request,
+    LABEL_PRINT_TOPIC, LabelDelivery, LabelRequest, TestLabelResult, deliver_label, label_job_id,
+    label_request,
 };
 pub use material_history::{
     ExcursionPage, MaterialHistoryEntry, MaterialHistoryPage, MaterialHistorySnapshot,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import type { DataGridColumn } from "@/components/DataGrid";
@@ -11,6 +11,7 @@ import type { StorageLocationView } from "@/generated/StorageLocationView";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
+import { LocationContents, locationActivityColumns, useLocationActivity } from "./activity";
 import { LocationDialog } from "./LocationDialog";
 import {
   AvailabilityBadge,
@@ -42,6 +43,8 @@ const byLocation = (row: StorageLocationView) => row.locationId;
 /** The Storage locations tab: Find, Show retired, Refresh, and a side panel for every user. */
 export function LocationDirectory({ links }: { links: React.ReactNode }) {
   const locations = useCommandQuery<StorageLocationView[]>("list_locations");
+  const activity = useLocationActivity();
+  const columns = useMemo(() => [...COLUMNS, ...locationActivityColumns(activity)], [activity]);
   const record = useOpenRecord();
   const navigate = useNavigate();
   const filters = useRetiredFilter<StorageLocationView>("locations");
@@ -81,7 +84,7 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
       description="Label printers for container labels, and named locations where material is stored."
       noun={{ many: "locations", one: "location", named: "storage locations" }}
       query={locations}
-      columns={COLUMNS}
+      columns={columns}
       filters={filters}
       tabs={setupTabs("locations")}
       links={links}
@@ -107,6 +110,14 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
               { label: "Name", value: open.name },
               { label: "Storage condition", value: condition(open) },
               { label: "Availability", value: availabilityText(open) },
+              {
+                label: "Containers here",
+                value: activity.get(open.locationId)?.containersHere ?? null,
+              },
+              {
+                label: "Open excursions",
+                value: activity.get(open.locationId)?.openExcursions ?? null,
+              },
               { label: "Revision", value: open.revision },
               ...(canAudit
                 ? [
@@ -119,6 +130,12 @@ export function LocationDirectory({ links }: { links: React.ReactNode }) {
                   ]
                 : []),
             ]}
+          />
+          <LocationContents
+            key={open.locationId}
+            locationId={open.locationId}
+            containersHere={activity.get(open.locationId)?.containersHere ?? 0}
+            canSee={canSeeExcursions}
           />
           {editing && <LocationDialog location={open} onClose={() => setEditing(false)} />}
         </DetailPanel>

@@ -2,14 +2,17 @@
   "id": "material-configuration",
   "title": "Printers, storage and excursions",
   "summary": "Configure local label printers and storage locations, then record and assess observed storage incidents.",
-  "reviewedOn": "2026-11-28",
-  "routes": ["/setup/material", "/specimens/storage"],
+  "reviewedOn": "2026-12-03",
+  "routes": [
+    "/setup/material",
+    "/specimens/storage"
+  ],
   "sections": [
     {
       "title": "Printer and storage configuration",
       "paragraphs": [
         "Administrators with Manage configuration add and configure records in the Label printers and Storage locations tabs; each tab has its own Find, More filters (Show retired), count and Refresh. Anyone who can open the page can open a row in the side panel; only Manage configuration shows Configure printer / Configure location. Retired records stay out of the list and its count until Show retired is chosen, and remain available for historical reference. Cancelling a dialog discards unsaved edits.",
-        "Printer Code is unique, 1\u201364 lowercase letters, digits, dots, dashes or underscores. Name is operator-facing, up to 200 characters. Transport defaults to TCP: supply a numeric private or link-local IP address and TCP port 1\u201365535 (default 9100). CUPS instead requires an existing raw queue name using letters, digits, dots, dashes or underscores, without a leading dash. Only fields for the selected transport are sent. Active defaults to yes; inactive printers cannot receive new label requests.",
+        "Printer Code is unique, 1–64 lowercase letters, digits, dots, dashes or underscores. Name is operator-facing, up to 200 characters. Transport defaults to TCP: supply a numeric private or link-local IP address and TCP port 1–65535 (default 9100). CUPS instead requires an existing raw queue name using letters, digits, dots, dashes or underscores, without a leading dash. Only fields for the selected transport are sent. Active defaults to yes; inactive printers cannot receive new label requests.",
         "Saving records the destination and acting administrator; it does not certify physical output. Return to an accession and print a synthetic label to qualify the printer, barcode scanner, media and physical layout. Failed/unavailable destinations retain typed errors and label jobs. Check queued or handed-off jobs and physical output before a reasoned reprint; never assume a delivery acknowledgement proves printing.",
         "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves defaults to Active. Deactivation prevents selection for new moves; changing a location record does not move containers or assess an excursion. No temperature threshold is invented."
       ]
@@ -49,13 +52,17 @@
     "ui/src/features/accessioning/material-config/PrinterDirectory.tsx",
     "ui/src/features/accessioning/material-config/LocationDirectory.tsx",
     "ui/src/features/accessioning/material-config/setupParts.tsx",
-    "ui/src/features/configuration/Directory.tsx"
+    "ui/src/features/configuration/Directory.tsx",
+    "ui/src/features/accessioning/material-config/activity.tsx",
+    "crates/lis-engine/src/commands/specimens/activity.rs"
   ],
   "pages": [
     {
       "title": "Printers and storage",
-      "routes": ["/setup/material"],
-      "purpose": "Maintain local label destinations and named storage locations. Opened from Laboratory setup \u203a Printers and storage.",
+      "routes": [
+        "/setup/material"
+      ],
+      "purpose": "Maintain local label destinations and named storage locations. Opened from Laboratory setup › Printers and storage.",
       "access": "Manage configuration adds and configures records; anyone who can open the page can open a row in the side panel and, with View audit, its audit trail. Receiving and quality staff see the Storage excursions link.",
       "fields": [
         {
@@ -71,7 +78,7 @@
           "rules": "Retired records are hidden until Show retired is chosen under More filters."
         },
         {
-          "name": "More filters \u203a Show retired",
+          "name": "More filters › Show retired",
           "meaning": "Includes retired printers or locations in the list.",
           "values": "Off by default; kept in the address.",
           "rules": "The count excludes retired records until shown; Clear filters switches it off."
@@ -79,7 +86,7 @@
         {
           "name": "Code / Name",
           "meaning": "Stable configuration code and operator-facing label.",
-          "values": "Code 1\u201364 lowercase letters/digits/dot/dash/underscore; Name up to 200 characters.",
+          "values": "Code 1–64 lowercase letters/digits/dot/dash/underscore; Name up to 200 characters.",
           "rules": "Both required; code unique."
         },
         {
@@ -91,7 +98,7 @@
         {
           "name": "Printer IP address / TCP port",
           "meaning": "Local destination.",
-          "values": "Numeric private or link-local IP; port1\u201365535, default9100.",
+          "values": "Numeric private or link-local IP; port1–65535, default9100.",
           "rules": "IP required for TCP; no hostname. Blank port uses9100."
         },
         {
@@ -115,14 +122,38 @@
         {
           "name": "Directory columns",
           "meaning": "Current configuration evidence.",
-          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge: Active or Retired.",
-          "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog."
+          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge: Active or Retired. Label printers also show Last print and Failed today; storage locations also show Containers here and Open excursions.",
+          "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog. The counts are read again every minute."
         },
         {
           "name": "Side panel",
-          "meaning": "The selected printer or location: name, transport and destination or storage condition, availability, revision, and View in audit trail with View audit.",
+          "meaning": "The selected printer or location: name, transport and destination or storage condition, availability, revision, activity and View in audit trail with View audit.",
           "values": "Opened from a Code, a row or the row menu; Previous and Next follow the list order.",
-          "rules": "Read-only; changes go through Configure. Last print, failed jobs, containers stored and open excursions are not shown."
+          "rules": "Read-only; changes go through Configure. A printer's panel lists its ten most recent label jobs. A location's panel lists its open excursions and the ten containers most recently moved there; both lists need the accession or manage quality authority, and reading them is recorded in the audit trail."
+        },
+        {
+          "name": "Last print",
+          "meaning": "When the printer's most recent label was handed off to it or its queue.",
+          "values": "A short date and time, or No print yet.",
+          "rules": "Counts label jobs only; a test label is not a label job. Handed off means the bytes reached the printer or spooler, not that a label came out."
+        },
+        {
+          "name": "Failed today",
+          "meaning": "Label jobs that failed since midnight in the laboratory time zone.",
+          "values": "0, or a yellow number.",
+          "rules": "Counts failed hand-offs of label jobs; a failed test label is not counted. See the Delivery work queue for the failed jobs to reprint."
+        },
+        {
+          "name": "Containers here",
+          "meaning": "Containers stored at the location now.",
+          "values": "A number: containers whose latest move is to this location and that are not disposed.",
+          "rules": "Read-only; moves are recorded on the accession page."
+        },
+        {
+          "name": "Open excursions",
+          "meaning": "Storage excursions at the location that are not assessed yet.",
+          "values": "0, or a yellow number that opens Storage excursions.",
+          "rules": "Read-only; an excursion is assessed on the Storage excursions page."
         }
       ],
       "actions": [
@@ -145,7 +176,7 @@
           "result": "Save carries the expected revision and records actor and time."
         },
         {
-          "name": "Row menu (\u22ef)",
+          "name": "Row menu (⋯)",
           "does": "Open, Configure printer or location, View storage excursions (locations) and View in audit trail.",
           "availableWhen": "Configure needs Manage configuration; excursions need Accession or Manage quality; audit needs View audit.",
           "result": "Items you may not use are not shown."
@@ -167,6 +198,12 @@
           "does": "Open the retained storage incident directory from the link in the toolbar, after Refresh.",
           "availableWhen": "Authorized receiving/quality role.",
           "result": "Record or assess an observed incident."
+        },
+        {
+          "name": "Print test label",
+          "does": "Sends a synthetic label, with TEST in place of a container, a patient and an accession, to the selected printer.",
+          "availableWhen": "Manage configuration, from the side panel of an active printer. Retired printers cannot be tested.",
+          "result": "A message says whether the printer or its queue took the label or why not. It is not a label job: it is not counted in Last print or Failed today and appears in no accession. The audit trail records the request and the result."
         }
       ],
       "restrictions": [
@@ -195,7 +232,9 @@
     },
     {
       "title": "Storage excursions",
-      "routes": ["/specimens/storage"],
+      "routes": [
+        "/specimens/storage"
+      ],
       "purpose": "Retain observed incidents and attributable quality assessment with material links.",
       "access": "Accession or Manage quality can read incidents and find affected material by barcode. Accession records incidents. Manage quality assesses open incidents and releases individual holds; read access alone does not grant accession mutations.",
       "fields": [
@@ -214,20 +253,20 @@
         {
           "name": "Observed start / Observed end",
           "meaning": "Source-backed interval.",
-          "values": "ISO date/time with seconds and explicit UTC offset or Z, optional 1\u20139 fractional digits. Start required; end blank means unknown.",
+          "values": "ISO date/time with seconds and explicit UTC offset or Z, optional 1–9 fractional digits. Start required; end blank means unknown.",
           "rules": "No default time; start cannot be future; end cannot precede start; offset converted preserving exact instant."
         },
         {
           "name": "Observed condition",
           "meaning": "What happened.",
-          "values": "Required 1\u20131,000 characters.",
+          "values": "Required 1–1,000 characters.",
           "rules": "Does not infer affected material or threshold."
         },
         {
           "name": "Assessment outcome",
           "meaning": "Quality conclusion.",
           "values": "No impact or Place holds on identified containers; none preselected.",
-          "rules": "No impact submits no containers; holds require 1\u2013500 distinct material IDs."
+          "rules": "No impact submits no containers; holds require 1–500 distinct material IDs."
         },
         {
           "name": "Affected container barcode",

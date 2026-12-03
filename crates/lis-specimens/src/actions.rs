@@ -27,6 +27,10 @@ pub const CONFIGURE_LOCATION: &str = "specimen.configure_location";
 pub const CONFIGURE_PRINTER: &str = "specimen.configure_printer";
 /// `print_labels`: one event per label job.
 pub const PRINT_LABEL: &str = "specimen.print_label";
+/// A synthetic test label was sent to a printer (setup; no container, no patient).
+pub const PRINT_TEST_LABEL: &str = "specimen.print_test_label";
+/// What became of a test label: handed off or failed, with a PHI-free code.
+pub const TEST_LABEL_RESULT: &str = "specimen.test_label_result";
 /// The label worker's outcome of one job.
 pub const RECORD_LABEL_OUTCOME: &str = "specimen.record_label_outcome";
 /// `raise_number_floors` and recording a restore: one event per floor (REQ-OPS-002).

@@ -7,10 +7,12 @@ use lis_engine::{
     AccessionDetail, AssessExcursionInput, ConfigureLabelPrinterInput,
     ConfigureStorageLocationInput, ContainerHoldView, ContainerLookup, CreateAccessionInput,
     CreateAliquotInput, DisposeContainerInput, Engine, ExcursionView, FindContainerInput,
-    GetAccessionInput, GetOrderInput, LabelJobView, LabelPrinterView, MarkContainerDepletedInput,
-    MoveContainerInput, OrderAccessionContext, PlaceContainerHoldInput, PrintLabelsInput,
-    RecordExcursionInput, RecordReceiptDecisionInput, ReleaseContainerHoldInput,
-    StorageLocationView,
+    GetAccessionInput, GetOrderInput, LabelJobView, LabelPrinterView, ListLocationContainersInput,
+    ListPrinterActivityInput, ListPrinterJobsInput, LocationActivity, MarkContainerDepletedInput,
+    MoveContainerInput, OpenExcursion, OrderAccessionContext, PlaceContainerHoldInput,
+    PrintLabelsInput, PrintTestLabelInput, PrinterActivity, RecordExcursionInput,
+    RecordReceiptDecisionInput, ReleaseContainerHoldInput, StorageLocationView, StoredContainer,
+    TestLabelResult,
 };
 use tauri::State;
 
@@ -99,6 +101,53 @@ pub(crate) async fn list_printers(
     engine: State<'_, Engine>,
 ) -> Result<Vec<LabelPrinterView>, CommandError> {
     engine.list_printers().await
+}
+
+#[tauri::command]
+pub(crate) async fn list_printer_activity(
+    engine: State<'_, Engine>,
+    input: ListPrinterActivityInput,
+) -> Result<Vec<PrinterActivity>, CommandError> {
+    engine.list_printer_activity(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn list_printer_jobs(
+    engine: State<'_, Engine>,
+    input: ListPrinterJobsInput,
+) -> Result<Vec<LabelJobView>, CommandError> {
+    engine.list_printer_jobs(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn list_location_activity(
+    engine: State<'_, Engine>,
+) -> Result<Vec<LocationActivity>, CommandError> {
+    engine.list_location_activity().await
+}
+
+#[tauri::command]
+pub(crate) async fn list_location_excursions(
+    engine: State<'_, Engine>,
+    input: ListLocationContainersInput,
+) -> Result<Vec<OpenExcursion>, CommandError> {
+    engine.list_location_excursions(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn print_test_label(
+    engine: State<'_, Engine>,
+    input: PrintTestLabelInput,
+) -> Result<TestLabelResult, CommandError> {
+    engine.print_test_label(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn list_location_containers(
+    engine: State<'_, Engine>,
+    input: ListLocationContainersInput,
+) -> Result<Vec<StoredContainer>, CommandError> {
+    engine.list_location_containers(input).await
 }
 
 #[tauri::command]

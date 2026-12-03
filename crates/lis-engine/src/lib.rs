@@ -111,6 +111,10 @@ pub use lis_orders::{
 // specimens: begin
 pub use lis_specimens::ResolveReceiptChronologyInput;
 mod specimen_labels;
+pub use commands::specimens::activity::{
+    ListLocationContainersInput, ListPrinterActivityInput, ListPrinterJobsInput,
+    PrintTestLabelInput,
+};
 pub use commands::specimens::{FindContainerInput, GetAccessionInput};
 pub use lis_specimens::{
     AccessionDetail, AssessExcursionInput, ConfigureLabelPrinterInput,
@@ -119,6 +123,9 @@ pub use lis_specimens::{
     MarkContainerDepletedInput, MoveContainerInput, OrderAccessionContext, PlaceContainerHoldInput,
     PrintLabelsInput, RecordExcursionInput, RecordReceiptDecisionInput, ReleaseContainerHoldInput,
     StorageLocationView,
+};
+pub use lis_specimens::{
+    LocationActivity, OpenExcursion, PrinterActivity, StoredContainer, TestLabelResult,
 };
 // specimens: end
 // analytical: begin
