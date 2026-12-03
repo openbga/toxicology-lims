@@ -12,6 +12,7 @@ mod lifecycle;
 mod orderables;
 mod review;
 mod separation;
+mod specimen_types;
 mod standard;
 mod upgrade;
 mod validity;

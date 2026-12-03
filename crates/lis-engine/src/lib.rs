@@ -76,9 +76,10 @@ pub use lis_catalog::{
     CreateOrderable, DraftMethodVersion, DraftOrderableVersion, DraftValidityPolicyVersion,
     MethodId, MethodVersion, MethodVersionView, MethodView, OrderableId, OrderableVersion,
     OrderableVersionView, OrderableView, RetireMethodVersion, RetireOrderableVersion,
-    RetireValidityPolicyVersion, SpecimenTypeId, SpecimenTypeView, UpdateAnalyte,
-    UpdateMethodDraft, UpdateOrderableDraft, UpdateValidityPolicyDraft, ValidityPolicyVersion,
-    ValidityPolicyView, VersionRef, VersionSummary,
+    RetireValidityPolicyVersion, SpecimenTypeHistoryEntry, SpecimenTypeId, SpecimenTypeInput,
+    SpecimenTypeUsage, SpecimenTypeView, UpdateAnalyte, UpdateMethodDraft, UpdateOrderableDraft,
+    UpdateSpecimenType, UpdateValidityPolicyDraft, ValidityPolicyVersion, ValidityPolicyView,
+    VersionRef, VersionSummary,
 };
 pub use lis_catalog::{
     CatalogBlankCutoff, CatalogPreviewBlankCutoff, CatalogPreviewId, CatalogPreviewSummary,
@@ -100,11 +101,11 @@ pub use lis_orders::{
     DecideFollowOnInput, Decision, DiagnosisInput, EvidenceInput, FindOrderPatientsInput,
     GetOrderInput, ItemKind, ListOrdersInput, ListStandingOrdersInput, MedicationInput,
     MedicationSource, OrderDetail, OrderEvidenceId, OrderFilter, OrderId, OrderItemId,
-    OrderItemInput, OrderPatientChoices, OrderProgress, OrderStatus, OrderSummary, PlaceClarificationHoldInput,
-    PointOfCareResultInput, RecordTriggerNotMetInput, ReflexAuthorization, RegisterOrderInput,
-    RegisterStandingOrderInput, RejectOrderInput, RequestCancellationInput, RequestFollowOnInput,
-    ResolveClarificationHoldInput, SequenceRole, SourceKind, StandingOrderId, StandingOrderView,
-    TemplateUseInput, TriggerSource,
+    OrderItemInput, OrderPatientChoices, OrderProgress, OrderStatus, OrderSummary,
+    PlaceClarificationHoldInput, PointOfCareResultInput, RecordTriggerNotMetInput,
+    ReflexAuthorization, RegisterOrderInput, RegisterStandingOrderInput, RejectOrderInput,
+    RequestCancellationInput, RequestFollowOnInput, ResolveClarificationHoldInput, SequenceRole,
+    SourceKind, StandingOrderId, StandingOrderView, TemplateUseInput, TriggerSource,
 };
 // orders: end
 // specimens: begin

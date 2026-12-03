@@ -99,6 +99,10 @@ pub use commands::review::{
     ApproveReviewedCatalog, CatalogBlankCutoff, CatalogReviewApproved, RecordCatalogPreview,
     approve_reviewed_catalog, catalog_preview_capability, record_catalog_preview,
 };
+pub use commands::specimen_types::{
+    SpecimenTypeHistoryEntry, SpecimenTypeInput, SpecimenTypeUsage, SpecimenTypeUse,
+    UpdateSpecimenType, specimen_type_history, specimen_type_usage, update_specimen_type,
+};
 pub use commands::standard::{
     LoadStandardCatalog, StandardCatalogLoaded, StandardOmittedAnalyte, load_standard_catalog,
 };
@@ -190,6 +194,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 8,
         name: "analyte_corrections",
         sql: include_str!("../migrations/0008_analyte_corrections.sql"),
+    },
+    Migration {
+        version: 9,
+        name: "specimen_type_corrections",
+        sql: include_str!("../migrations/0009_specimen_type_corrections.sql"),
     },
 ];
 

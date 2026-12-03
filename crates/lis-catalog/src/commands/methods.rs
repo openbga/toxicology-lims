@@ -245,6 +245,15 @@ fn check_references(conn: &Connection, content: &MethodVersionContent) -> Result
             "Choose an existing specimen type.",
         ));
     }
+    if crate::repo::specimen_types::get(conn, content.specimen_type_id)?
+        .is_some_and(|found| !found.active)
+    {
+        return Err(invalid(
+            "specimenTypeId",
+            "retired",
+            "Choose a specimen type that is offered for new use.",
+        ));
+    }
     for (index, analyte) in content.analytes.iter().enumerate() {
         let field = format!("analytes[{index}].analyteId");
         match analytes::get(conn, analyte.analyte_id)?.map(|found| found.active) {

@@ -10,6 +10,8 @@ export const APPROVE_CONFIGURATION = "approve_configuration";
 
 export const LIST_SPECIMEN_TYPES = "list_specimen_types";
 export const LIST_ANALYTES = "list_analytes";
+export const SPECIMEN_TYPE_USAGE = "specimen_type_usage";
+export const SPECIMEN_TYPE_HISTORY = "specimen_type_history";
 export const LIST_METHODS = "list_methods";
 export const LIST_ORDERABLES = "list_orderables";
 /** `list_active_orderables() → OrderableVersionView[]`: what order entry offers. */

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Button } from "@/components/Button";
 import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
@@ -14,13 +15,16 @@ import {
   GET_VALIDITY_POLICY,
   LIST_SPECIMEN_TYPES,
   LIST_VALIDITY_POLICY_VERSIONS,
+  MANAGE_CONFIGURATION,
   VALIDITY_POLICY_QUERIES,
 } from "../contract";
 import { VALIDITY_ACTIONS } from "../labels";
 import type { VersionWorkflow } from "../VersionActions";
 import { VersionedRecordPage } from "../VersionedRecordPage";
 import type { VersionDetailQuery } from "../VersionPanel";
+import { CorrectSpecimenTypeDialog } from "./CorrectSpecimenTypeDialog";
 import { PolicyState } from "./policyState";
+import { SpecimenTypeUsedBy } from "./SpecimenTypeUsedBy";
 import { ValidityDraftDialog } from "./ValidityDraftDialog";
 
 const VALIDITY_WORKFLOW: VersionWorkflow<
@@ -58,10 +62,13 @@ export function ValidityPolicyPage() {
   const { specimenTypeId = "" } = useParams();
   const navigate = useNavigate();
   const canAudit = useHasCapability("view_audit");
+  const canManage = useHasCapability(MANAGE_CONFIGURATION);
+  const [correcting, setCorrecting] = useState(false);
   const specimenTypes = useCommandQuery<SpecimenTypeView[]>(LIST_SPECIMEN_TYPES);
   const versions = useCommandQuery<CatalogVersionSummary[]>(LIST_VALIDITY_POLICY_VERSIONS, {
     input: { specimenTypeId },
   });
+  const record = specimenTypes.data?.find((row) => row.id === specimenTypeId);
   return (
     <VersionedRecordPage<
       ApproveValidityPolicyVersion,
@@ -77,17 +84,30 @@ export function ValidityPolicyPage() {
       versions={versions}
       status={(record) => <PolicyState record={record} />}
       headerActions={
-        canAudit && (
-          <Button
-            onPress={() =>
-              void navigate(
-                `/audit?${new URLSearchParams({ recordType: "specimen_type", recordId: specimenTypeId })}`,
-              )
-            }
-          >
-            View in audit trail
-          </Button>
-        )
+        <>
+          {canAudit && (
+            <Button
+              onPress={() =>
+                void navigate(
+                  `/audit?${new URLSearchParams({ recordType: "specimen_type", recordId: specimenTypeId })}`,
+                )
+              }
+            >
+              View in audit trail
+            </Button>
+          )}
+          {canManage && record && (
+            <Button onPress={() => setCorrecting(true)}>Correct specimen type</Button>
+          )}
+        </>
+      }
+      above={
+        <>
+          <SpecimenTypeUsedBy specimenTypeId={specimenTypeId} />
+          {correcting && record && (
+            <CorrectSpecimenTypeDialog specimenType={record} onClose={() => setCorrecting(false)} />
+          )}
+        </>
       }
       workflow={VALIDITY_WORKFLOW}
       detail={DETAIL}

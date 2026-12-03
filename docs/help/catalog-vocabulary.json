@@ -2,7 +2,7 @@
   "id": "catalog-vocabulary",
   "title": "Analytes and specimen types",
   "summary": "Maintain named catalog items and the versioned validity policies attached to specimen types.",
-  "reviewedOn": "2026-11-28",
+  "reviewedOn": "2026-12-03",
   "routes": [
     "/configuration/analytes",
     "/configuration/specimen-types",
@@ -19,7 +19,7 @@
     {
       "title": "Good practice",
       "paragraphs": [
-        "Use codes and names provided by the laboratory\u2019s configuration owner. Confirm analyte identity before assigning external codes or drug classes; do not infer them from a similar name.",
+        "Use codes and names provided by the laboratory’s configuration owner. Confirm analyte identity before assigning external codes or drug classes; do not infer them from a similar name.",
         "Validity categories and their consequences are laboratory decisions. Enter only the approved categories and wording. A missing policy or identifier should remain visible as a configuration issue until the responsible person supplies it."
       ]
     },
@@ -33,7 +33,9 @@
   "pages": [
     {
       "title": "Analytes",
-      "routes": ["/configuration/analytes"],
+      "routes": [
+        "/configuration/analytes"
+      ],
       "purpose": "Register the drugs and specimen-validity markers referenced by analytical methods.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
@@ -83,13 +85,13 @@
           "name": "Correct analyte: Code, Name, LOINC code, Drug class code, Availability for new use, Reason",
           "meaning": "Corrects the same analyte from supplied evidence, or retires it from new use.",
           "values": "Current values prefilled; Active or Retired preselected to the current state; Reason starts blank.",
-          "rules": "Name 1\u2013200 characters; LOINC and drug class codes optional, same syntax as Code; Reason 1\u20131000 characters and required. At least one value must change. Code is editable only while unused (see Code). An information box at the top says whether the code can change, lists the method versions in effect or in draft that include the analyte, and says what issued records keep. Retired is refused while any method version is listed."
+          "rules": "Name 1–200 characters; LOINC and drug class codes optional, same syntax as Code; Reason 1–1000 characters and required. At least one value must change. Code is editable only while unused (see Code). An information box at the top says whether the code can change, lists the method versions in effect or in draft that include the analyte, and says what issued records keep. Retired is refused while any method version is listed."
         },
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
           "meaning": "Shows the analyte's addition and each correction or retirement, newest revision first.",
           "values": "Saved code, name, LOINC, drug class and availability; time; the acting person's account name; reason.",
-          "rules": "Read-only and immutable; loaded when you choose Show correction history. Analytes added before history was kept start with Unknown \u2014 legacy baseline and their creation time; no author is invented."
+          "rules": "Read-only and immutable; loaded when you choose Show correction history. Analytes added before history was kept start with Unknown — legacy baseline and their creation time; no author is invented."
         }
       ],
       "actions": [
@@ -143,8 +145,10 @@
     },
     {
       "title": "Specimen types",
-      "routes": ["/configuration/specimen-types"],
-      "purpose": "Find registered specimen types and open their version history, start a draft, or add a new record.",
+      "routes": [
+        "/configuration/specimen-types"
+      ],
+      "purpose": "Find registered specimen types and open their version history, start a draft, correct or retire one, or add a new record.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
         {
@@ -156,14 +160,14 @@
         {
           "name": "Validity policy filter",
           "meaning": "Show only the specimen types in one policy state.",
-          "values": "All, In effect, Awaiting approval, No validity policy, each with its count over all types. A type with both a version in effect and a draft counts under both. No validity policy means neither a version in effect nor a draft.",
-          "rules": "Kept in the address; Clear filters removes it."
+          "values": "All, In effect, Awaiting approval, No validity policy, each with its count over the types shown (retired types are counted only after Show retired). A type with both a version in effect and a draft counts under both. No validity policy means neither a version in effect nor a draft.",
+          "rules": "Kept in the address; Clear filters removes it and Show retired."
         },
         {
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique for this record type. Choose carefully: this screen does not rename codes."
+          "rules": "Required; at most 64 characters; unique for this record type. The code can be corrected with Correct specimen type only while nothing uses the specimen type."
         },
         {
           "name": "Name",
@@ -176,6 +180,18 @@
           "meaning": "The state of the specimen type's validity policy: which version is in effect and whether a draft awaits approval.",
           "values": "v1 in effect (green); v1 in effect, v2 awaiting approval (yellow); v1 awaiting approval (yellow); No validity policy (yellow). A type without an approved policy cannot have a validity assessment.",
           "rules": "Read-only; a record can have a version in effect and a draft at the same time."
+        },
+        {
+          "name": "Used by",
+          "meaning": "How many methods and how many tests and panels have a version that uses the specimen type.",
+          "values": "For example 2 methods, 3 tests, or Not used.",
+          "rules": "Read-only; counts every version, including earlier ones. The specimen type's page lists the methods, tests and panels in effect or in draft."
+        },
+        {
+          "name": "Availability",
+          "meaning": "Whether the specimen type is offered for new use.",
+          "values": "Active or Retired.",
+          "rules": "Retired types are hidden, and out of the Validity policy counts, until Show retired under More filters is selected. A retired type is not offered to new method versions; existing records keep it."
         }
       ],
       "actions": [
@@ -192,9 +208,15 @@
           "result": "The record page opens. Click its row or press Enter."
         },
         {
-          "name": "Row menu (\u22ef)",
-          "does": "Open the specimen type, start a new draft version (or open the draft awaiting approval), or view it in the audit trail.",
-          "availableWhen": "New draft version and Open draft version need Manage configuration; View in audit trail needs View audit.",
+          "name": "Correct specimen type",
+          "does": "Corrects the code, name or availability as a new revision with a reason, or retires the type.",
+          "availableWhen": "Manage configuration. The code changes only while nothing uses the specimen type. Retirement is refused while a method, test or panel version in effect or in draft uses it.",
+          "result": "The correction is saved as a new revision with its reason and recorded in the audit trail. Methods and tests show the corrected values; issued reports keep what they showed."
+        },
+        {
+          "name": "Row menu (⋯)",
+          "does": "Open the specimen type, start a new draft version (or open the draft awaiting approval), correct it, or view it in the audit trail.",
+          "availableWhen": "New draft version, Open draft version and Correct specimen type need Manage configuration; View in audit trail needs View audit.",
           "result": "New draft version opens the record page with the draft dialog open."
         },
         {
@@ -204,7 +226,9 @@
           "result": "The list expands; no saved configuration changes."
         }
       ],
-      "restrictions": ["Adding a name and code alone does not create an approved definition."],
+      "restrictions": [
+        "Adding a name and code alone does not create an approved definition."
+      ],
       "workflow": [
         "Search before adding a record to avoid duplicates.",
         "Open the existing record or add the laboratory-approved code and name.",
@@ -219,7 +243,9 @@
     },
     {
       "title": "Specimen type validity policy",
-      "routes": ["/configuration/specimen-types/:specimenTypeId"],
+      "routes": [
+        "/configuration/specimen-types/:specimenTypeId"
+      ],
       "purpose": "Define the laboratory-approved categories and required consequences of specimen-validity assessment.",
       "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
       "fields": [
@@ -269,10 +295,22 @@
           "name": "Qualifier text",
           "meaning": "Exact report wording for a category that reports with a qualifier.",
           "values": "Laboratory-approved text up to 200 characters.",
-          "rules": "Shown and required only for Report with a qualifier. Other actions save no qualifier text. A category without qualifier text shows \u2014."
+          "rules": "Shown and required only for Report with a qualifier. Other actions save no qualifier text. A category without qualifier text shows —."
+        },
+        {
+          "name": "Used by",
+          "meaning": "The methods, tests and panels whose version in effect or draft uses this specimen type.",
+          "values": "Links to each method, test or panel with its version and state, or a note that none uses it.",
+          "rules": "Read-only. Earlier or retired versions are not listed."
         }
       ],
       "actions": [
+        {
+          "name": "Correct specimen type",
+          "does": "Corrects the code, name or availability as a new revision with a reason, or retires the type.",
+          "availableWhen": "Manage configuration. The code changes only while nothing uses the specimen type; retirement is refused while a method, test or panel version in effect or in draft uses it.",
+          "result": "Saved as a new revision with its reason and recorded in the audit trail."
+        },
         {
           "name": "View in audit trail",
           "does": "Open the Audit trail filtered on this specimen type.",
@@ -372,6 +410,8 @@
     "ui/src/features/configuration/validity/ValidityPolicyPage.tsx",
     "crates/lis-catalog/src/commands/reference.rs",
     "crates/lis-catalog/src/commands/validity.rs",
-    "ui/src/features/configuration/validity/policyState.tsx"
+    "ui/src/features/configuration/validity/policyState.tsx",
+    "ui/src/features/configuration/validity/CorrectSpecimenTypeDialog.tsx",
+    "ui/src/features/configuration/validity/SpecimenTypeUsedBy.tsx"
   ]
 }

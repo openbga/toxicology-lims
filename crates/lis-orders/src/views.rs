@@ -11,8 +11,8 @@ use crate::{
     AcceptanceBlocker, AuthorityEvidenceKind, BillingResponsibility, BillingReviewElement,
     BillingReviewItemId, CancellationRequestId, ClarificationDeficiency, ClarificationHoldId,
     ComponentState, ItemKind, ItemState, MedicationSource, OrderComponentId, OrderEvidenceId,
-    OrderId, OrderItemId, OrderProgress, OrderStatus, ReflexAuthorization, SequenceRole, SourceKind,
-    StandingOrderId, TriggerAssessmentId, TriggerSource,
+    OrderId, OrderItemId, OrderProgress, OrderStatus, ReflexAuthorization, SequenceRole,
+    SourceKind, StandingOrderId, TriggerAssessmentId, TriggerSource,
 };
 
 /// Frozen component of an order item.

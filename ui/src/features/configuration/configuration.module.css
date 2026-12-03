@@ -73,3 +73,9 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
 }
+
+/* The methods, tests and panels that use a record, one per line. */
+.usedBy {
+  margin: 0;
+  padding-left: var(--space-4);
+}

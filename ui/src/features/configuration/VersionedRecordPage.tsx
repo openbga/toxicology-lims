@@ -47,6 +47,8 @@ type VersionedRecordPageProps<Approve, Retire, View> = Omit<
   status?: (record: CatalogRecord) => ReactNode;
   /** Header buttons before the draft action, for everyone who can open the page. */
   headerActions?: ReactNode;
+  /** Content between the header and the versions, such as where the record is used. */
+  above?: ReactNode;
 };
 
 /**
@@ -104,6 +106,7 @@ export function VersionedRecordPage<Approve, Retire, View extends { status: Cata
           )
         }
       />
+      {props.above}
       <div className={styles.versionLayout}>
         <VersionList versions={versions} shownId={shown?.id} />
         {shown && (

@@ -10,9 +10,10 @@ use lis_engine::{
     ListMethodVersionsInput, ListOrderableVersionsInput, ListValidityPolicyVersionsInput, MethodId,
     MethodVersion, MethodVersionView, MethodView, OrderableId, OrderableVersion,
     OrderableVersionView, OrderableView, RetireMethodVersion, RetireOrderableVersion,
-    RetireValidityPolicyVersion, SpecimenTypeId, SpecimenTypeView, UpdateAnalyte,
-    UpdateMethodDraft, UpdateOrderableDraft, UpdateValidityPolicyDraft, ValidityPolicyVersion,
-    ValidityPolicyView, VersionRef, VersionSummary,
+    RetireValidityPolicyVersion, SpecimenTypeHistoryEntry, SpecimenTypeId, SpecimenTypeInput,
+    SpecimenTypeUsage, SpecimenTypeView, UpdateAnalyte, UpdateMethodDraft, UpdateOrderableDraft,
+    UpdateSpecimenType, UpdateValidityPolicyDraft, ValidityPolicyVersion, ValidityPolicyView,
+    VersionRef, VersionSummary,
 };
 use tauri::State;
 
@@ -68,6 +69,30 @@ pub(crate) async fn analyte_usage(
     input: AnalyteInput,
 ) -> Result<AnalyteUsage, CommandError> {
     engine.analyte_usage(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn update_specimen_type(
+    engine: State<'_, Engine>,
+    input: UpdateSpecimenType,
+) -> Result<SpecimenTypeView, CommandError> {
+    engine.update_specimen_type(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn specimen_type_history(
+    engine: State<'_, Engine>,
+    input: SpecimenTypeInput,
+) -> Result<Vec<SpecimenTypeHistoryEntry>, CommandError> {
+    engine.specimen_type_history(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn specimen_type_usage(
+    engine: State<'_, Engine>,
+    input: SpecimenTypeInput,
+) -> Result<SpecimenTypeUsage, CommandError> {
+    engine.specimen_type_usage(input).await
 }
 
 #[tauri::command]
