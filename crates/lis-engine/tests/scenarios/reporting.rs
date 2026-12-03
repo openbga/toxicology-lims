@@ -634,6 +634,25 @@ async fn assert_listed_and_audited(desk: &Desk) {
         })
         .await
         .unwrap();
+    assert_client_activity(desk).await;
+    desk.lab.sign_in(Role::Quality).await;
+    let access = desk.lab.t().events("access");
+    for action in [
+        "report.list_client_activity",
+        "report.list_reports",
+        "report.list_obligations",
+        "report.list_destinations",
+        "report.get_workspace",
+        "report.prepare_candidate",
+        "report.get_revision",
+    ] {
+        assert!(access.iter().any(|(a, _)| a == action), "{action}");
+    }
+}
+
+/// The Clients list's activity: the ordering client has one released report and a latest order,
+/// every other client has neither.
+async fn assert_client_activity(desk: &Desk) {
     desk.lab.sign_in(Role::Admin).await;
     let activity = desk.engine().list_client_activity().await.unwrap();
     let mine = activity
@@ -649,19 +668,6 @@ async fn assert_listed_and_audited(desk: &Desk) {
             .filter(|row| row.client_id != desk.client)
             .all(|row| row.reports_released == 0 && row.last_order_at.is_none())
     );
-    desk.lab.sign_in(Role::Quality).await;
-    let access = desk.lab.t().events("access");
-    for action in [
-        "report.list_client_activity",
-        "report.list_reports",
-        "report.list_obligations",
-        "report.list_destinations",
-        "report.get_workspace",
-        "report.prepare_candidate",
-        "report.get_revision",
-    ] {
-        assert!(access.iter().any(|(a, _)| a == action), "{action}");
-    }
 }
 
 /// The report page summary is what the released revision printed.

@@ -592,7 +592,6 @@
     "ui/src/features/configuration/clients/clientFilters.tsx",
     "ui/src/features/configuration/clients/clientSummary.ts",
     "ui/src/features/configuration/clients/useClientActions.tsx",
-    "ui/src/features/configuration/clients/DeliveryCard.tsx",
     "ui/src/features/configuration/clients/AddLocationDialog.tsx",
     "ui/src/features/configuration/CodedNameFields.tsx",
     "ui/src/features/configuration/clients/ClientCards.tsx",

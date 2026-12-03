@@ -31,14 +31,9 @@
   gap: var(--space-3);
 }
 
+/* The same tile as the connection summary: a label, a value and a link. */
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  composes: tile from "../../interfaces/connections/ConnectionsPage.module.css";
 }
 
 .card[data-tone="danger"] {
