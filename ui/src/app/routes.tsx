@@ -2,7 +2,6 @@ import { Navigate, type RouteObject } from "react-router";
 import { AriaRouter } from "@/lib/AriaRouter";
 import { detailScreens } from "./detailScreens";
 import { GALLERY_PATH, HOME_PATH, navigation, type PageLoader } from "./navigation";
-import { SessionRoot } from "./SessionRoot";
 
 /**
  * A route whose screen module loads on first navigation. The router waits for it before it
@@ -23,30 +22,26 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 
 const screens = [...navigation.flatMap((section) => section.screens), ...detailScreens];
 
-// The shell and the sign-in screens load with the app; every screen loads when first opened.
-export const routes: RouteObject[] = [
+/**
+ * The screens one tab shows, each loading when first opened. Every tab runs its own router on
+ * these routes (`app/tabs`), so a tab keeps its page, filters and typed input while another
+ * tab is shown. The frame and the sign-in screens load with the app.
+ */
+export const tabRoutes: RouteObject[] = [
   {
     element: <AriaRouter />,
+    // Nothing to show while the first screen's module loads; it is local and takes milliseconds.
+    hydrateFallbackElement: null,
     children: [
+      { index: true, element: <Navigate to={HOME_PATH} replace /> },
+      // The single Catalog screen became the Test catalog area's four directories.
       {
-        path: "/",
-        element: <SessionRoot />,
-        // Nothing to show while the first screen's module loads; it is local and takes milliseconds.
-        hydrateFallbackElement: null,
-        children: [
-          { index: true, element: <Navigate to={HOME_PATH} replace /> },
-          // The single Catalog screen became the Test catalog area's four directories.
-          {
-            path: "/configuration/catalog",
-            element: <Navigate to="/configuration/orderables" replace />,
-          },
-          ...screens.map(({ path, page, tabbed }) =>
-            lazyRoute(tabbed ? `${path}/:tab?` : path, page),
-          ),
-        ],
+        path: "/configuration/catalog",
+        element: <Navigate to="/configuration/orderables" replace />,
       },
       ...devRoutes,
+      ...screens.map(({ path, page, tabbed }) => lazyRoute(tabbed ? `${path}/:tab?` : path, page)),
+      { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
-  { path: "*", element: <Navigate to="/" replace /> },
 ];

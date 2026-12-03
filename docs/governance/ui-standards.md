@@ -338,6 +338,16 @@ These come from health-IT safety guidance for clinical software. They apply to e
 - **Delivery status** always names the channel and evidence level, never a bare "Delivered" (REQ-RPT-011).
 - **Payload text** (analyzer, HL7 or imported) renders as plain text.
 
+## Tabs in the window (ticket #4958)
+
+Open pages are tabs of the application window, above the page, in one session. They are separate from the in-page `Tabs` of a record, which split one subject.
+
+- **One router per tab.** Each tab runs its own memory router on the screens' routes (`app/tabs`, `tabRoutes`) and stays mounted while hidden, so it keeps its page, URL filters, scroll position and typed input. A router cannot sit inside another, so the frame (top bar, navigation, banners, page help) is a sibling under a `ChromeRouter` that follows the shown tab: its links open their page in that tab. Screens need nothing from the tabs; new screens only join `navigation.ts` or `detailScreens.ts`.
+- **Opening.** A normal click opens a page in the tab you are in. Ctrl+click (Command on a Mac) and the middle button open it in a new tab beside the current one. A right click on an application link shows an application menu with Open in new tab (not on a grid cell, where it opens the row's menu). The web view's own menu is never shown, except Cut, Copy and Paste in text fields (`lib/noBrowserMenu`, ticket #4956).
+- **Limits and closing.** At most 10 tabs, counted next to the bar. A tab whose page holds an `UnsavedChangesGuard` with typed input shows a dot; closing it, alone or through Close other tabs or Close tabs to the right, asks "Close tab without saving?" once. The last tab closing opens Work queues.
+- **Session.** Sign-out, or another person signing in, closes every tab. Locking keeps the same person's tabs as paths only (`lib/tabStore`); after Unlock each tab mounts again and loads its page, so audited reads run again. Nothing typed is kept.
+- **Keys:** Ctrl+T new tab, Ctrl+W close the shown tab, Ctrl+Tab and Ctrl+Shift+Tab next and previous tab. With a tab focused, arrow keys, Home and End move between tabs, Delete closes it and Shift+F10 opens its menu.
+
 ## Accessibility (WCAG 2.2 AA, NFR-09)
 
 - Build on `react-aria-components`, which provides semantics, keyboard support and focus management.

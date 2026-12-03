@@ -1,7 +1,12 @@
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { mockCommands } from "@/lib/test/ipc";
-import { unsavedFormNames, useUnsavedForm } from "./unsavedForms";
+import {
+  TabIdContext,
+  unsavedFormNames,
+  useTabsWithUnsavedInput,
+  useUnsavedForm,
+} from "./unsavedForms";
 
 function Form({ name, when }: { name: string; when: boolean }) {
   useUnsavedForm(name, when);
@@ -37,5 +42,25 @@ describe("unsaved forms", () => {
     expect(unsavedFormNames()).toEqual([]);
     await waitFor(() => expect(published.at(-1)).toEqual([]));
     expect(published).toContainEqual(["Register patient", "New order"]);
+  });
+
+  it("marks the tab of a form with unsaved input, until the form is saved or gone", () => {
+    mockCommands({ set_unsaved_forms: () => null });
+    function Marked() {
+      const ids = useTabsWithUnsavedInput();
+      return <p>Unsaved in: {[...ids].join(",") || "no tab"}</p>;
+    }
+    const page = (when: boolean) => (
+      <>
+        <TabIdContext.Provider value="tab-7">
+          <Form name="New order" when={when} />
+        </TabIdContext.Provider>
+        <Marked />
+      </>
+    );
+    const { rerender } = render(page(true));
+    expect(screen.getByText("Unsaved in: tab-7")).toBeTruthy();
+    rerender(page(false));
+    expect(screen.getByText("Unsaved in: no tab")).toBeTruthy();
   });
 });

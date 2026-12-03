@@ -1,10 +1,11 @@
-import { type ComponentType, type ReactNode, useContext } from "react";
+import { type ComponentType, type ReactNode, useContext, useEffect } from "react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import type { SetupStatus } from "@/generated/SetupStatus";
 import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
 import { SecurityKeyPrompt } from "@/lib/securityKeyPrompt";
+import { dropHeldTabs, holdTabsForLock } from "@/lib/tabStore";
 import { AuthLayout } from "./AuthLayout";
 import { SETUP_STATUS } from "./contract";
 import { DemoSetupContext } from "./demoSetupSlot";
@@ -40,6 +41,14 @@ function AuthGateContent({ children, aside, footer }: AuthGateProps) {
   const setup = useCommandQuery<SetupStatus>(SETUP_STATUS, undefined, {
     enabled: DemoSetup !== null && session.isSuccess && !!session.data && !session.data.locked,
   });
+  // The tabs open when the session locked wait for the same person's unlock (ticket #4958);
+  // signing out drops them.
+  const locked = session.isSuccess && !!session.data?.locked;
+  const signedOut = session.isSuccess && session.data === null;
+  useEffect(() => {
+    if (locked) holdTabsForLock();
+    else if (signedOut) dropHeldTabs();
+  }, [locked, signedOut]);
   // A failed refresh keeps the old data; the engine's latest answer wins (idle lock).
   if (session.isSuccess && session.data && !session.data.locked) {
     const progress = DemoSetup ? demoSetupView(setup, DemoSetup) : null;

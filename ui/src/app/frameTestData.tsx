@@ -1,11 +1,11 @@
-import { createMemoryRouter, RouterProvider } from "react-router";
 import { TEST_SESSION } from "@/features/auth/testSession";
 import { hostHealth } from "@/features/operations/testData";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import type { WorkQueueSummary } from "@/generated/WorkQueueSummary";
 import { mockCommands } from "@/lib/test/ipc";
 import { renderWithProviders } from "@/lib/test/render";
-import { routes } from "./routes";
+import { SessionRoot } from "./SessionRoot";
+import type { TabRouter } from "./tabs/tabsState";
 
 /** Synthetic frame data for the shell tests. No real laboratory data. */
 
@@ -49,7 +49,8 @@ export function queue(overrides: Partial<WorkQueueSummary>): WorkQueueSummary {
 
 /**
  * Renders the whole app at `path` for a session holding `capabilities`, with the frame's
- * commands answered; `commands` adds or replaces answers.
+ * commands answered; `commands` adds or replaces answers. `router` is the router of the tab
+ * that is shown, for checking where a screen navigated to.
  */
 export function renderApp(
   path: string,
@@ -68,6 +69,22 @@ export function renderApp(
     app_info: () => ({ appVersion: "0.1.0", webviewVersion: null, platform: "linux-x86_64" }),
     ...commands,
   });
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return { ...renderWithProviders(<RouterProvider router={router} />), router };
+  let shown: TabRouter | null = null;
+  const result = renderWithProviders(
+    <SessionRoot
+      initialPath={path}
+      onActiveRouter={(router) => {
+        shown = router;
+      }}
+    />,
+  );
+  // Stands for the shown tab's router before the tab exists, and follows tab changes.
+  const router = new Proxy({} as TabRouter, {
+    get: (_target, property) => {
+      const current = shown as unknown as Record<string | symbol, unknown>;
+      const value = current[property];
+      return typeof value === "function" ? value.bind(current) : value;
+    },
+  });
+  return { ...result, router };
 }
