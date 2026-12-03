@@ -8,6 +8,20 @@ import { CLERK, INTAKE, intakePage, REVIEWER, renderIntake } from "./intakeTestD
 
 describe("Incomplete identity intake mocked IPC", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
   beforeEach(mockGridLayout);
+  it("leads back to Patients, or to Work queues when Work queues opened the page", async () => {
+    const first = renderIntake();
+    const trail = async () =>
+      within(await screen.findByRole("navigation", { name: "Breadcrumb" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+    expect(await trail()).toEqual(["Patients", "Incomplete identity intake"]);
+    first.unmount();
+    renderIntake({}, { state: { fromWorkQueues: "/work-queues?empty=show" } });
+    expect(await trail()).toEqual(["Work queues", "Incomplete identity intake"]);
+    expect(screen.getByRole("link", { name: "Work queues" }).getAttribute("href")).toContain(
+      "/work-queues?empty=show",
+    );
+  });
   it("retains unknown birth information without constructing a DOB or creating a patient", async () => {
     const record = vi.fn(() => INTAKE);
     const register = vi.fn();

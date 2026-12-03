@@ -1,0 +1,4 @@
+/* Space between the alert and the facts below it. */
+.phoneAlert {
+  margin-bottom: var(--space-4);
+}
