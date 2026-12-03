@@ -34,10 +34,10 @@ active: boolean,
  */
 revision: number, 
 /**
- * Methods with any version for this specimen type.
+ * Methods with a version in effect or in draft for this specimen type.
  */
 methodsUsing: number, 
 /**
- * Tests and panels with any version whose methods use this specimen type.
+ * Tests and panels with a version in effect or in draft whose methods use this specimen type.
  */
 testsUsing: number, };

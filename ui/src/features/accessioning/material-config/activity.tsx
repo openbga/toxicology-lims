@@ -28,7 +28,7 @@ import { EXCURSIONS_PATH } from "./setupParts";
 /** How often the activity counts are asked for again. */
 const ACTIVITY_POLL_MS = 60_000;
 /** Rows a panel list shows before "Show all". */
-export const PANEL_ROWS = 10;
+const PANEL_ROWS = 10;
 
 /** Printer activity by printer ID: the last label handed off and today's failures. */
 export function usePrinterActivity(): Map<string, PrinterActivity> {
@@ -67,7 +67,7 @@ const FAILURES: Record<string, string> = {
   render_failed: "Label could not be made",
 };
 
-export const failureText = (code: string | null) => (code && FAILURES[code]) || code || "error";
+const failureText = (code: string | null) => (code && FAILURES[code]) || code || "error";
 
 /**
  * The printer's last label job: when it ended, and a red "Failed – reason" when it failed, so a

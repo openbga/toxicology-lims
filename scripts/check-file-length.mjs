@@ -8,13 +8,17 @@ const roots = ["crates", "src-tauri/src", "ui/src"];
 const skipDirs = new Set(["node_modules", "target", "dist", "generated", "tests", "corpus", "test"]);
 const sourceFile = /\.(rs|ts|tsx|css)$/;
 const testFile = /(\.test\.tsx?$)|(_tests?\.rs$)|(^tests\.rs$)/;
+// Declarative command tables, one command per line, that grow with every command: the engine's
+// registry and the desktop shell's handler list (NFR-31). Splitting them would hide the one list
+// each check compares against the capability files.
+const commandTables = new Set(["crates/lis-engine/src/registry.rs", "src-tauri/src/commands/handler.rs"]);
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       if (!skipDirs.has(name)) yield* walk(path);
-    } else if (sourceFile.test(name) && !testFile.test(name)) {
+    } else if (sourceFile.test(name) && !testFile.test(name) && !commandTables.has(path)) {
       yield path;
     }
   }

@@ -54,7 +54,7 @@ export const orderablePath = (id: string) => `/configuration/orderables/${id}`;
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** "2 methods, 3 tests", or "Not used". */
-export const usedBy = (row: SpecimenTypeView) =>
+const usedBy = (row: SpecimenTypeView) =>
   row.methodsUsing === 0 && row.testsUsing === 0
     ? "Not used"
     : [count(row.methodsUsing, "method", "methods"), count(row.testsUsing, "test", "tests")].join(

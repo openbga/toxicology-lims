@@ -64,7 +64,6 @@ pub(crate) fn update(
 
 /// The columns [`view`] reads, after the shared directory columns. The use counts cover the
 /// versions in effect or in draft, the same ones the usage query lists and retirement checks.
-
 pub(crate) const VIEW_COLUMNS: &str = ", p.active, p.revision, \
      (SELECT COUNT(DISTINCT mv.method_id) FROM cat_method_versions mv \
       WHERE mv.specimen_type_id = p.id \

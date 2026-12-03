@@ -3,8 +3,7 @@
 //! is open and how far its delivery has come, and the counts behind the list's Show filter
 //! (#5005). It names the patient, so the engine authorizes and audits every read.
 
-use std::collections::BTreeMap;
-use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, btree_map::Entry};
 use std::fmt::Display;
 
 use lis_core::{Phi, UtcTimestamp};
