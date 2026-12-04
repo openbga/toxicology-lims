@@ -16,9 +16,9 @@ export const revisionText = (report: ReportSummary) =>
  * How far delivery has come, from the engine's counts: the blocked reason (red) when an
  * obligation cannot be used, otherwise "N of M handed off", green once every obligation that
  * is still owed has a hand-off and yellow until then. A blocked reason is split: the badge
- * says "Blocked" and `detail` holds the reason, for a second line; `full` is the whole text. `null` when nothing is owed, such as a
- * withdrawn report whose obligations are closed. "Handed off" is staff attestation, never
- * proof of receipt (REQ-RPT-011).
+ * says "Blocked" and `detail` holds the reason, for a second line; `full` is the whole text.
+ * `null` when nothing is owed, such as a withdrawn report whose obligations are closed.
+ * "Handed off" is staff attestation, never proof of receipt (REQ-RPT-011).
  */
 export function deliveryStatus(
   report: ReportSummary,

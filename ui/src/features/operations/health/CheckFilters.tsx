@@ -18,8 +18,9 @@ const unknownHint = (unknown: number) =>
   `Includes ${unknown} ${unknown === 1 ? "check" : "checks"} that could not be read (Unknown); ${unknown === 1 ? "it counts" : "they count"} as a warning so ${unknown === 1 ? "it is" : "they are"} never shown as fine.`;
 
 /**
- * The State filter and the count of checks in each state ("6 Alert, 2 Warning, 5 OK"; Warning adds "(1 Unknown)" when an Unknown check is counted in it). Pressing
- * a count applies the same filter as choosing it; All shows every check again.
+ * The State filter and the count of checks in each state ("6 Alert, 2 Warning, 5 OK"). Warning
+ * adds "(1 Unknown)" when an Unknown check is counted in it, with a hint saying why. Pressing a
+ * count applies the same filter as choosing it; All shows every check again.
  */
 export function CheckFilters({ checks, filter, onApply }: CheckFiltersProps) {
   const counts = countByState(checks);
