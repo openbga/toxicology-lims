@@ -107,7 +107,7 @@ function renderPage(path: string, commands: Record<string, (args: unknown) => un
 }
 
 describe("Delivery destinations opened from a client page", () => {
-  it("leads back to the client by a breadcrumb", async () => {
+  it("leads back to the client by a breadcrumb when filtered by one client", async () => {
     mockCommands({
       current_session: () => sessionWith(MANAGER),
       list_clients: () => [CLIENT],
@@ -116,7 +116,6 @@ describe("Delivery destinations opened from a client page", () => {
     renderRoutes(
       [{ path: "/configuration/destinations", element: <DestinationsPage /> }],
       `/configuration/destinations?client=${CLIENT.id}`,
-      { fromClient: { id: CLIENT.id, name: CLIENT.name } },
     );
     const crumbs = await screen.findByRole("navigation", { name: /breadcrumb/i });
     expect(within(crumbs).getByRole("link", { name: "Clients" })).toBeTruthy();

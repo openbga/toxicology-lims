@@ -90,6 +90,15 @@ function renderPage(commands: Record<string, (args: unknown) => unknown> = {}, p
 describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
   beforeEach(mockGridLayout);
 
+  it("says so when the destinations or the latest orders could not be loaded", async () => {
+    renderPage({
+      list_delivery_destinations: () => Promise.reject(engineError("internal", "No destinations.")),
+      list_client_activity: () => Promise.reject(engineError("internal", "No activity.")),
+    });
+    expect(await screen.findByText("Where reports go could not be loaded")).toBeTruthy();
+    expect(await screen.findByText("The latest orders could not be loaded")).toBeTruthy();
+  });
+
   it("lists clients with their count of locations", async () => {
     const { container } = renderPage();
     expect(await screen.findByRole("gridcell", { name: /Synthetic Clinic/ })).toBeTruthy();

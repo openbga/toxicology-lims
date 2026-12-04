@@ -1,4 +1,13 @@
-import { lazy, type RefObject, Suspense, useEffect, useId, useRef, useState } from "react";
+import {
+  lazy,
+  type RefObject,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { BrandLockup } from "@/components/BrandLockup";
 import { LoadingState } from "@/components/LoadingState";
 import { RecentLookupsProvider } from "@/features/accessioning/specimens/recentLookups";
@@ -62,6 +71,8 @@ export function AppShell({
   const helpLayout = useHelpLayout(main, helpPane, helpOpen);
   const tabs = useTabs(session.userId, initialPath);
   const router = tabs.activeTab.router;
+  const { open: openTab, activeId } = tabs;
+  const openInNewTab = useCallback((path: string) => openTab(path, activeId), [openTab, activeId]);
   const { pathname } = useTabLocation(router);
   usePageHeading(main, `${tabs.activeId}:${pathname}`);
   useEffect(() => onActiveRouter?.(router), [onActiveRouter, router]);
@@ -95,7 +106,7 @@ export function AppShell({
             </section>
             <Sidebar capabilities={session.capabilities} />
           </ChromeRouter>
-          <OpenInNewTabContext.Provider value={(path) => tabs.open(path, tabs.activeId)}>
+          <OpenInNewTabContext.Provider value={openInNewTab}>
             <TabHost tabs={tabs} mainRef={main} />
           </OpenInNewTabContext.Provider>
           <div ref={helpPane} id={helpId} className={styles.help} hidden={!helpOpen}>

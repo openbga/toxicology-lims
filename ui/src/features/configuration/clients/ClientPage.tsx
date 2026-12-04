@@ -4,6 +4,7 @@ import { MenuTrigger } from "react-aria-components";
 import { useParams } from "react-router";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
 import { ActionMenu } from "@/components/RowActions";
@@ -82,6 +83,13 @@ export function ClientPage() {
           return found ? (
             <>
               {historyOpen && <DirectoryHistoryTable record={{ kind: "client", id: found.id }} />}
+              {activity.isError && (
+                <ErrorState
+                  title="The latest orders could not be loaded"
+                  error={activity.error}
+                  onRetry={() => void activity.refetch()}
+                />
+              )}
               <ClientCards
                 client={found}
                 activity={activity.data?.find((each) => each.clientId === found.id)}

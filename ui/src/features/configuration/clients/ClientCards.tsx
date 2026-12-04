@@ -12,23 +12,18 @@ function Card({
   to,
   link,
   tone,
-  state,
 }: {
   label: string;
   value: ReactNode;
   to: string;
   link: string;
   tone?: "danger";
-  /** Sent with the link, for the page it opens. */
-  state?: unknown;
 }) {
   return (
     <div className={styles.card} data-tone={tone}>
       <span className={styles.cardLabel}>{label}</span>
       <span className={styles.cardValue}>{value}</span>
-      <Link to={to} state={state}>
-        {link}
-      </Link>
+      <Link to={to}>{link}</Link>
     </div>
   );
 }
@@ -78,7 +73,6 @@ export function ClientCards({
         value={deliveryText(summary)}
         to={`/configuration/destinations?client=${client.id}`}
         link="Open in Delivery"
-        state={{ fromClient: { id: client.id, name: client.name } }}
         tone={summary && summary.blocked > 0 ? "danger" : undefined}
       />
     </div>

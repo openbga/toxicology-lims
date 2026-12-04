@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
+import { ErrorState } from "@/components/ErrorState";
 import type { ClientActivityView } from "@/generated/ClientActivityView";
 import type { ClientView } from "@/generated/ClientView";
 import type { CreateClient } from "@/generated/CreateClient";
@@ -61,6 +62,24 @@ export function ClientsPage() {
         rowActions={rowActions}
         openRowId={record.openId}
         onOrderChange={record.followOrder}
+        notice={
+          <>
+            {destinations.isError && (
+              <ErrorState
+                title="Where reports go could not be loaded"
+                error={destinations.error}
+                onRetry={() => void destinations.refetch()}
+              />
+            )}
+            {activity.isError && (
+              <ErrorState
+                title="The latest orders could not be loaded"
+                error={activity.error}
+                onRetry={() => void activity.refetch()}
+              />
+            )}
+          </>
+        }
         panel={openRecordPanel(record, query.data, byId, (open) => (
           <ClientPanel
             client={open}

@@ -41,7 +41,8 @@ pub fn client_activity(
     let since = now.unix_seconds() - WINDOW_SECONDS;
     let mut statement = conn.prepare_cached(
         "SELECT c.id, \
-            (SELECT max(o.received_at) FROM ord_orders o WHERE o.client_id = c.id), \
+            (SELECT o.received_at FROM ord_orders o WHERE o.client_id = c.id \
+             ORDER BY o.received_at DESC, o.id DESC LIMIT 1), \
             (SELECT o.placer_order_id FROM ord_orders o WHERE o.client_id = c.id \
              ORDER BY o.received_at DESC, o.id DESC LIMIT 1), \
             (SELECT count(*) FROM ord_orders o \
