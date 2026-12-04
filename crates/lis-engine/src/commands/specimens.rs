@@ -8,6 +8,7 @@
 //! data; any signed-in user may list them, because accessioning and
 //! configuration both need them.
 
+pub(crate) mod activity;
 pub(crate) mod chronology;
 pub(crate) mod material;
 mod names;

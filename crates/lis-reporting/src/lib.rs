@@ -150,6 +150,7 @@ pub use queries::report_list::{
     CountReportsInput, ListReportsInput, ReportCounts, ReportDelivery, ReportListFilter,
     ReportSummary, count_reports, list_reports,
 };
+pub use queries::reported_specimens::reported_specimens;
 pub use queries::workspace::report_workspace;
 pub use repo::quality::IncidentSubject;
 pub use stored::ContentIncident;

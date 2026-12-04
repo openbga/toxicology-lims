@@ -23,7 +23,7 @@ These budgets are enforced by tools where possible and by review otherwise. A bu
 | Cognitive complexity per function | 15 or less | clippy `cognitive_complexity`; Biome `noExcessiveCognitiveComplexity` |
 | Nesting depth | 4 levels or fewer; use early returns | clippy `excessive_nesting`; review |
 | Parameters | 6 or fewer; otherwise pass an input struct | clippy `too_many_arguments`; review |
-| File length (excluding tests) | About 400 lines; split by responsibility before that | `quality-gate` script; review |
+| File length (excluding tests) | About 400 lines; split by responsibility before that. The engine registry and the shell's command handler list, one command per line, are exempt | `quality-gate` script; review |
 | Duplication | No clone of 8 or more lines or 60 tokens in non-test code; total under 2% | `jscpd` |
 | Unused code and dependencies | None | rustc `dead_code`, `unreachable_pub`, `cargo machete`, `knip` |
 

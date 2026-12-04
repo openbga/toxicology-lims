@@ -30,6 +30,7 @@ function renderPage(commands: Record<string, (args: unknown) => unknown> = {}) {
     list_specimen_types: () => [{ ...URINE, versionInEffect: 1 }],
     list_validity_policy_versions: () => [APPROVED_VERSION],
     get_validity_policy: () => POLICY,
+    specimen_type_usage: () => ({ codeInUse: false, methods: [], tests: [] }),
     ...commands,
   });
   return renderRoutes(
@@ -110,5 +111,22 @@ describe("ValidityPolicyPage (REQ-SPC-008)", { timeout: WALKTHROUGH_TIMEOUT_MS }
         },
       },
     });
+  });
+
+  it("lists where the specimen type is used and offers its correction (#5003)", async () => {
+    renderPage({
+      specimen_type_usage: () => ({
+        codeInUse: true,
+        methods: [
+          { id: "m1", code: "SYN-M1", name: "Synthetic method", version: 1, status: "approved" },
+        ],
+        tests: [{ id: "t1", code: "SYN-T1", name: "Synthetic test", version: 2, status: "draft" }],
+      }),
+    });
+    expect(await screen.findByRole("heading", { name: "Used by" })).toBeTruthy();
+    const method = await screen.findByRole("link", { name: "SYN-M1" });
+    expect(method.getAttribute("href")).toBe("/configuration/methods/m1");
+    expect(screen.getByRole("link", { name: "SYN-T1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Correct specimen type" })).toBeTruthy();
   });
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import type { DataGridColumn } from "@/components/DataGrid";
@@ -11,6 +11,15 @@ import type { LabelPrinterView } from "@/generated/LabelPrinterView";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
+import {
+  activityColumns,
+  FailedToday,
+  LastHandedOff,
+  LastPrint,
+  PrintTestLabelButton,
+  RecentLabelJobs,
+  usePrinterActivity,
+} from "./activity";
 import { PrinterDialog } from "./PrinterDialog";
 import {
   AvailabilityBadge,
@@ -24,17 +33,18 @@ import {
 const destination = (row: LabelPrinterView) =>
   row.transport === "tcp" ? `${row.ipAddress}:${row.port}` : `CUPS ${row.queue}`;
 
-const COLUMNS: readonly DataGridColumn<LabelPrinterView>[] = [
+/** Code, name and destination; the activity columns follow, then Availability. */
+const LEADING_COLUMNS: readonly DataGridColumn<LabelPrinterView>[] = [
   ...codedColumns<LabelPrinterView>(),
   { id: "destination", header: "Destination", cell: destination, sortValue: destination },
-  {
-    id: "state",
-    header: "Availability",
-    cell: (row) => <AvailabilityBadge active={row.active} />,
-    sortValue: availabilityText,
-    width: 140,
-  },
 ];
+
+const AVAILABILITY: DataGridColumn<LabelPrinterView> = {
+  id: "state",
+  header: "Availability",
+  cell: (row) => <AvailabilityBadge active={row.active} />,
+  sortValue: availabilityText,
+};
 
 const FIND_FIELDS = (row: LabelPrinterView) => [row.code, row.name, row.ipAddress, row.queue];
 const byPrinter = (row: LabelPrinterView) => row.printerId;
@@ -42,10 +52,18 @@ const byPrinter = (row: LabelPrinterView) => row.printerId;
 /** The Label printers tab: Find, Show retired, Refresh, and a side panel for every user. */
 export function PrinterDirectory({ links }: { links: React.ReactNode }) {
   const printers = useCommandQuery<LabelPrinterView[]>("list_printers");
+  const activity = usePrinterActivity();
+  const columns = useMemo(
+    () => [...LEADING_COLUMNS, ...activityColumns(activity), AVAILABILITY],
+    [activity],
+  );
   const record = useOpenRecord();
   const filters = useRetiredFilter<LabelPrinterView>("printers");
   const canEdit = useHasCapability("manage_configuration");
   const canAudit = useHasCapability("view_audit");
+  const accession = useHasCapability("accession");
+  const quality = useHasCapability("manage_quality");
+  const canSeeJobs = accession || quality;
   const [editing, setEditing] = useState(false);
   const rowActions = useSetupRowActions<LabelPrinterView>({
     label: (row) => row.code,
@@ -67,7 +85,7 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
       description="Label printers for container labels, and named locations where material is stored."
       noun={{ many: "printers", one: "printer", named: "label printers" }}
       query={printers}
-      columns={COLUMNS}
+      columns={columns}
       filters={filters}
       tabs={setupTabs("printers")}
       links={links}
@@ -83,7 +101,14 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
         <DetailPanel
           identifier={open.code}
           status={<AvailabilityBadge active={open.active} />}
-          actions={canEdit && <Button onPress={() => setEditing(true)}>Configure printer</Button>}
+          actions={
+            canEdit && (
+              <>
+                <Button onPress={() => setEditing(true)}>Configure printer</Button>
+                <PrintTestLabelButton printer={open} />
+              </>
+            )
+          }
           onClose={record.close}
           onPrevious={record.previous}
           onNext={record.next}
@@ -97,6 +122,18 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
               },
               { label: "Destination", value: destination(open) },
               { label: "Availability", value: availabilityText(open) },
+              {
+                label: "Last print",
+                value: <LastPrint activity={activity.get(open.printerId)} detail />,
+              },
+              {
+                label: "Last handed off",
+                value: <LastHandedOff activity={activity.get(open.printerId)} />,
+              },
+              {
+                label: "Failed today",
+                value: <FailedToday activity={activity.get(open.printerId)} />,
+              },
               { label: "Revision", value: open.revision },
               ...(canAudit
                 ? [
@@ -110,6 +147,7 @@ export function PrinterDirectory({ links }: { links: React.ReactNode }) {
                 : []),
             ]}
           />
+          <RecentLabelJobs key={open.printerId} printerId={open.printerId} canSee={canSeeJobs} />
           {editing && <PrinterDialog printer={open} onClose={() => setEditing(false)} />}
         </DetailPanel>
       ))}

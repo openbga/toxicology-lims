@@ -7,26 +7,36 @@
 }
 
 .versionColumn {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  gap: var(--space-3);
   width: min(20rem, 100%);
+}
+
+.versionsHeading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .versionItems {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* One version: a link that shows its content; the shown one is marked like an open grid row. */
+/* One version: a box that links to its content; hovered it changes colour, shown it is outlined. */
 .versionLink {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -36,8 +46,7 @@
 }
 
 .versionLink[aria-current="true"] {
-  background: var(--color-accent-subtle);
-  box-shadow: inset 3px 0 0 var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .versionTitle {
@@ -45,7 +54,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-accent);
+  color: var(--color-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -53,13 +62,27 @@
   color: var(--color-text-muted);
 }
 
-/* The shown version: its heading and actions, its facts, then its content grid filling the rest. */
+/* The shown version in one box: its heading, status and actions, its facts, then its content. */
 .versionContent {
   display: flex;
   flex: 1 1 24rem;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* A version whose content has no grid filling the height is only as tall as its content. */
+.versionContent:not(:has([data-fill])) {
+  align-self: flex-start;
+}
+
+/* The version's buttons sit at the end of the heading row. */
+.versionActions {
+  margin-left: auto;
 }
 
 .versionHeader {
@@ -72,4 +95,39 @@
 .versionHeading {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
+}
+
+/* Where a record is used: a gray label, then the codes of what uses it as links. */
+.usedBy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.usedByGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.usedByLabel {
+  color: var(--color-text-muted);
+}
+
+/* A note under a version's content, with an icon in front. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.noteIcon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-top: 0.2em;
 }

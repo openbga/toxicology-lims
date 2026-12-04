@@ -10,6 +10,7 @@
 pub(crate) mod analytes;
 pub(crate) mod preview;
 mod preview_document;
+pub(crate) mod specimen_types;
 pub(crate) mod standard;
 pub(crate) mod versions;
 

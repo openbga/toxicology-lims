@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { Tooltip, TooltipTriggerStateContext, VisuallyHidden } from "react-aria-components";
+import type { ItemKind } from "@/generated/ItemKind";
 import tooltipStyles from "@/lib/cellTooltip.module.css";
 import { useCellTooltip } from "@/lib/useCellTooltip";
 import styles from "./TestsTooltip.module.css";
@@ -8,6 +9,8 @@ import styles from "./TestsTooltip.module.css";
 export interface TestRef {
   code: string;
   name: string;
+  /** How it was ordered; with it a repeated test says how each time was ordered. */
+  kind?: ItemKind;
 }
 
 /** The tooltip title: "1 test ordered", "4 tests ordered". */
@@ -18,13 +21,34 @@ const testsOrdered = (count: number) => `${count} ${count === 1 ? "test" : "test
  * listed once with how many times they were ordered, `Name (CODE) × 4`; one ordered once keeps
  * its own plain line (#4960).
  */
-function groupTests(tests: readonly TestRef[]): { text: string; count: number }[] {
-  const counts = new Map<string, number>();
+function groupTests(
+  tests: readonly TestRef[],
+): { text: string; count: number; how: string | null }[] {
+  const groups = new Map<string, TestRef[]>();
   for (const test of tests) {
     const text = `${test.name} (${test.code})`;
-    counts.set(text, (counts.get(text) ?? 0) + 1);
+    groups.set(text, [...(groups.get(text) ?? []), test]);
   }
-  return [...counts].map(([text, count]) => ({ text, count }));
+  return [...groups].map(([text, same]) => ({
+    text,
+    count: same.length,
+    how: same.length > 1 ? howOrdered(same) : null,
+  }));
+}
+
+const HOW_ORDERED: readonly [ItemKind, string][] = [
+  ["initial", "initial"],
+  ["add_on", "add-on"],
+  ["reflex", "reflex"],
+];
+
+/** "1 initial, 3 add-on": how many of the identical tests were ordered each way. */
+function howOrdered(same: readonly TestRef[]): string | null {
+  if (same.some((test) => test.kind === undefined)) return null;
+  return HOW_ORDERED.flatMap(([kind, word]) => {
+    const times = same.filter((test) => test.kind === kind).length;
+    return times > 0 ? [`${times} ${word}`] : [];
+  }).join(", ");
 }
 
 /**
@@ -46,7 +70,9 @@ export function TestsTooltip({
   const state = useCellTooltip(ref);
   const title = testsOrdered(count);
   const grouped = groupTests(tests);
-  const spoken = grouped.map(({ text, count: times }) => (times > 1 ? `${text} × ${times}` : text));
+  const spoken = grouped.map(({ text, count: times, how }) =>
+    times > 1 ? `${text} × ${times}${how ? ` (${how})` : ""}` : text,
+  );
   return (
     <>
       <span
@@ -63,15 +89,18 @@ export function TestsTooltip({
         <Tooltip triggerRef={ref} placement="bottom end" className={tooltipStyles.tooltip}>
           <div className={styles.title}>{title}</div>
           <ul className={styles.tests}>
-            {grouped.map(({ text, count: times }) => (
+            {grouped.map(({ text, count: times, how }) => (
               <li key={text}>
-                <span>{text}</span>
-                {times > 1 && (
-                  <>
-                    {" "}
-                    <strong className={styles.count}>× {times}</strong>
-                  </>
-                )}
+                <div className={styles.line}>
+                  <span>{text}</span>
+                  {times > 1 && (
+                    <>
+                      {" "}
+                      <strong className={styles.count}>× {times}</strong>
+                    </>
+                  )}
+                </div>
+                {how && <div className={styles.how}>{how}</div>}
               </li>
             ))}
           </ul>

@@ -178,6 +178,17 @@ pub struct SpecimenTypeView {
     /// Number of the validity policy draft awaiting approval, if any.
     #[ts(type = "number | null")]
     pub draft_version: Option<i64>,
+    /// Offered for new use; false once retired.
+    pub active: bool,
+    /// Revision of the specimen type's own facts (code, name, availability), from 1.
+    #[ts(type = "number")]
+    pub revision: i64,
+    /// Methods with a version in effect or in draft for this specimen type.
+    #[ts(type = "number")]
+    pub methods_using: i64,
+    /// Tests and panels with a version in effect or in draft whose methods use this specimen type.
+    #[ts(type = "number")]
+    pub tests_using: i64,
 }
 
 /// An analyte.

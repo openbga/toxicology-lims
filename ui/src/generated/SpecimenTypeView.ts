@@ -24,4 +24,20 @@ versionInEffect: number | null,
 /**
  * Number of the validity policy draft awaiting approval, if any.
  */
-draftVersion: number | null, };
+draftVersion: number | null, 
+/**
+ * Offered for new use; false once retired.
+ */
+active: boolean, 
+/**
+ * Revision of the specimen type's own facts (code, name, availability), from 1.
+ */
+revision: number, 
+/**
+ * Methods with a version in effect or in draft for this specimen type.
+ */
+methodsUsing: number, 
+/**
+ * Tests and panels with a version in effect or in draft whose methods use this specimen type.
+ */
+testsUsing: number, };

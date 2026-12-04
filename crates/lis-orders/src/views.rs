@@ -11,8 +11,8 @@ use crate::{
     AcceptanceBlocker, AuthorityEvidenceKind, BillingResponsibility, BillingReviewElement,
     BillingReviewItemId, CancellationRequestId, ClarificationDeficiency, ClarificationHoldId,
     ComponentState, ItemKind, ItemState, MedicationSource, OrderComponentId, OrderEvidenceId,
-    OrderId, OrderItemId, OrderStatus, ReflexAuthorization, SequenceRole, SourceKind,
-    StandingOrderId, TriggerAssessmentId, TriggerSource,
+    OrderId, OrderItemId, OrderProgress, OrderStatus, ReflexAuthorization, SequenceRole,
+    SourceKind, StandingOrderId, TriggerAssessmentId, TriggerSource,
 };
 
 /// Frozen component of an order item.
@@ -263,6 +263,9 @@ pub struct OrderSummary {
     pub item_count: i64,
     /// The test of each counted item, in request order.
     pub ordered_tests: Vec<OrderedTestRef>,
+    /// How far testing and reporting have gone; filled by the engine from the analytical
+    /// and reporting modules, none before any specimen was tested.
+    pub progress: Option<OrderProgress>,
     pub status: OrderStatus,
     pub received_at: UtcTimestamp,
     #[ts(type = "number")]
@@ -289,6 +292,8 @@ pub struct OrderAccessionRef {
 pub struct OrderedTestRef {
     pub code: String,
     pub name: String,
+    /// How the test was ordered: initially, as an add-on or by a reflex rule.
+    pub kind: ItemKind,
 }
 
 /// Patient-specific standing-order record.

@@ -69,6 +69,15 @@ pub fn create_specimen_type(
     )?;
     let id = SpecimenTypeId::generate();
     repo::insert_specimen_type(ctx.tx(), id, &code, &name, ctx.now())?;
+    super::specimen_types::record_registration(
+        ctx,
+        id,
+        crate::repo::specimen_types::SpecimenTypeFacts {
+            code: &code,
+            name: &name,
+            active: true,
+        },
+    )?;
     audit_created(ctx, "catalog.create_specimen_type", "specimen_type", id)?;
     Ok(id)
 }

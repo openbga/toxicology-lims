@@ -11,7 +11,10 @@ export function VersionStatusBadge({ version }: { version: CatalogVersionSummary
   return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
 }
 
-/** Who drafted, approved or retired a version and when, and its effective period. */
+/**
+ * Who drafted, approved or retired a version and when, and its effective period. The status
+ * is shown beside the version's heading.
+ */
 export function VersionFacts({ version }: { version: CatalogVersionSummary }) {
   const person = usePersonText();
   const formatTime = useFormatTime();
@@ -19,7 +22,6 @@ export function VersionFacts({ version }: { version: CatalogVersionSummary }) {
     <Facts
       layout="compact"
       items={[
-        { label: "Status", value: <VersionStatusBadge version={version} /> },
         {
           label: "Drafted",
           value: `${formatTime(version.createdAt)} by ${person(version.createdBy, version.createdByDisplay)}`,

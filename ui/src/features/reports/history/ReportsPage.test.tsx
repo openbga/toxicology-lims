@@ -46,9 +46,9 @@ const ENTRY: ReportSummary = {
   },
   clientName: "Synthetic Family Clinic",
   orderedTests: [
-    { code: "SYN-UR", name: "Synthetic urine panel" },
-    { code: "SYN-OPC", name: "Synthetic opiates confirmation" },
-    { code: "SYN-CRE", name: "Synthetic creatinine" },
+    { code: "SYN-UR", name: "Synthetic urine panel", kind: "initial" },
+    { code: "SYN-OPC", name: "Synthetic opiates confirmation", kind: "initial" },
+    { code: "SYN-CRE", name: "Synthetic creatinine", kind: "initial" },
   ],
   impactOpen: false,
   delivery: { owed: 1, handedOff: 0, blocked: null },

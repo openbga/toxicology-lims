@@ -3,8 +3,7 @@
 //! is open and how far its delivery has come, and the counts behind the list's Show filter
 //! (#5005). It names the patient, so the engine authorizes and audits every read.
 
-use std::collections::BTreeMap;
-use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, btree_map::Entry};
 use std::fmt::Display;
 
 use lis_core::{Phi, UtcTimestamp};
@@ -304,6 +303,7 @@ impl Names {
                     .map(|item| OrderedTestRef {
                         code: item.orderable_code.clone(),
                         name: item.orderable_name.clone(),
+                        kind: item.kind,
                     })
                     .collect();
                 let client = lis_identity::get_client(conn, order.client_id)?.name;

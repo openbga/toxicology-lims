@@ -217,6 +217,46 @@ pub(crate) async fn specimens_call(
             .map(drop),
         "list_printers" => engine.list_printers().await.map(drop),
         "list_locations" => engine.list_locations().await.map(drop),
+        _ => return activity_call(engine, name).await,
+    })
+}
+
+async fn activity_call(engine: &Engine, name: &str) -> Option<Result<(), CommandError>> {
+    Some(match name {
+        "list_printer_activity" => engine
+            .list_printer_activity(lis_engine::ListPrinterActivityInput {
+                since: UtcTimestamp::parse("2026-10-12T07:00:00.000000000Z").unwrap(),
+            })
+            .await
+            .map(drop),
+        "list_printer_jobs" => engine
+            .list_printer_jobs(lis_engine::ListPrinterJobsInput {
+                printer_id: PrinterId::generate(),
+                limit: 10,
+            })
+            .await
+            .map(drop),
+        "list_location_activity" => engine.list_location_activity().await.map(drop),
+        "list_location_containers" => engine
+            .list_location_containers(lis_engine::ListLocationContainersInput {
+                location_id: lis_specimens::LocationId::generate(),
+                limit: 10,
+            })
+            .await
+            .map(drop),
+        "list_location_excursions" => engine
+            .list_location_excursions(lis_engine::ListLocationContainersInput {
+                location_id: lis_specimens::LocationId::generate(),
+                limit: 10,
+            })
+            .await
+            .map(drop),
+        "print_test_label" => engine
+            .print_test_label(lis_engine::PrintTestLabelInput {
+                printer_id: PrinterId::generate(),
+            })
+            .await
+            .map(drop),
         _ => return None,
     })
 }

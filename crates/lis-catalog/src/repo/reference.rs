@@ -108,15 +108,23 @@ pub(crate) fn orderable_kind(
 
 /// Every specimen type by code, with its validity policy version state.
 pub(crate) fn specimen_types(conn: &Connection) -> rusqlite::Result<Vec<SpecimenTypeView>> {
-    directory::<ValidityPolicyVersion, _>(conn, "", |(id, code, name, in_effect, draft), _| {
-        Ok(SpecimenTypeView {
-            id,
-            code,
-            name,
-            version_in_effect: in_effect,
-            draft_version: draft,
-        })
-    })
+    directory::<ValidityPolicyVersion, _>(
+        conn,
+        super::specimen_types::VIEW_COLUMNS,
+        |(id, code, name, in_effect, draft), row| {
+            Ok(SpecimenTypeView {
+                id,
+                code,
+                name,
+                version_in_effect: in_effect,
+                draft_version: draft,
+                active: row.get(5)?,
+                revision: row.get(6)?,
+                methods_using: row.get(7)?,
+                tests_using: row.get(8)?,
+            })
+        },
+    )
 }
 
 pub(crate) fn analytes(conn: &Connection) -> rusqlite::Result<Vec<AnalyteView>> {

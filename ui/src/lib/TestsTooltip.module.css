@@ -9,11 +9,16 @@
 }
 
 /* A test and, at the end of its line, how many times it was ordered. */
-.tests li {
+.line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+/* How the repeated test was ordered, under its line. */
+.how {
+  color: var(--color-text-muted);
 }
 
 .count {

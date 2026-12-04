@@ -392,3 +392,76 @@ fn label_jobs_are_audit_records_named_by_their_container_and_found_by_it() {
         )
     );
 }
+
+#[test]
+fn printer_activity_counts_today_failures_and_lists_the_jobs() {
+    let f = fixture();
+    let container = f.accession(1).specimens[0].containers[0].container_id;
+    let printer_id = loopback_printer(&f);
+    let jobs = print(&f, vec![container], printer_id, LabelJobKind::Print, None).unwrap();
+    assert!(work(&f, &jobs[0]).is_some());
+    let long_ago = lis_core::UtcTimestamp::parse("2000-01-01T00:00:00.000000000Z").unwrap();
+    let far_ahead = lis_core::UtcTimestamp::parse("2999-01-01T00:00:00.000000000Z").unwrap();
+    let activity = |since| {
+        read(&f.t, move |conn| {
+            lis_specimens::printer_activity(conn, since)
+        })
+    };
+    let row = |rows: Vec<lis_specimens::PrinterActivity>| {
+        rows.into_iter()
+            .find(|row| row.printer_id == printer_id)
+            .unwrap()
+    };
+    let today = row(activity(long_ago));
+    assert_eq!(today.failed_today, 1, "the loopback printer is refused");
+    assert!(
+        today.last_print_at.is_some(),
+        "the failed job is the last print"
+    );
+    assert_eq!(today.last_print_outcome, Some(LabelOutcome::Failed));
+    assert!(today.last_print_error.is_some());
+    assert_eq!(today.last_handed_off_at, None, "nothing was handed off");
+    assert_eq!(row(activity(far_ahead)).failed_today, 0);
+    let listed = read(&f.t, move |conn| {
+        lis_specimens::printer_jobs(conn, printer_id, 10)
+    });
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].outcome, Some(LabelOutcome::Failed));
+    assert!(!listed[0].label_code.is_empty());
+}
+
+#[test]
+fn a_test_label_is_audited_and_never_becomes_a_label_job() {
+    let f = fixture();
+    let printer_id = loopback_printer(&f);
+    let jobs = |f: &Fixture| -> i64 {
+        crate::raw(f)
+            .query_row("SELECT count(*) FROM spc_label_jobs", [], |row| row.get(0))
+            .unwrap()
+    };
+    let request = run(&f.t, &[Capability::ManageConfiguration], move |ctx| {
+        lis_specimens::start_test_label(ctx, printer_id)
+    })
+    .unwrap();
+    assert_eq!(
+        last_event(&f.t).0,
+        "specimen.print_test_label",
+        "the request is audited before anything is sent"
+    );
+    let delivery = lis_specimens::deliver_label(
+        &request,
+        PrinterDestinations::LabNetwork,
+        lis_labels::Marking::Unmarked,
+    );
+    assert_eq!(delivery.outcome, LabelOutcome::Failed);
+    run(&f.t, &[Capability::ManageConfiguration], move |ctx| {
+        lis_specimens::record_test_label_result(ctx, printer_id, &delivery)
+    })
+    .unwrap();
+    assert_eq!(last_event(&f.t).0, "specimen.test_label_result");
+    assert_eq!(jobs(&f), 0, "no label job was written");
+    let refused = run(&f.t, &[Capability::Accession], move |ctx| {
+        lis_specimens::start_test_label(ctx, printer_id)
+    });
+    assert_eq!(code_of(refused.map(drop)), ErrorCode::Forbidden);
+}

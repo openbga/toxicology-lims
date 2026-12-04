@@ -35,6 +35,9 @@ id_type!(/// A laboratory result revision used only as verified trigger provenan
 
 text_enum!(/// Lifecycle state of an order.
     OrderStatus { Received = "received", Accepted = "accepted", Rejected = "rejected", });
+text_enum!(/// How far the work on an accepted order has gone, from the runs and reports of its
+    /// specimens; an order with no tested specimen has none.
+    OrderProgress { InTesting = "in_testing", Reported = "reported", });
 text_enum!(/// How the order reached the LIS in M2a.
     SourceKind { PaperRequisition = "paper_requisition", Fax = "fax", Hl7Interface = "hl7_interface", });
 text_enum!(/// Who is expected to pay, exactly as supplied.

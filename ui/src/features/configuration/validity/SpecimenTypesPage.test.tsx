@@ -14,6 +14,10 @@ const ORAL_FLUID = {
   name: "Oral fluid",
   versionInEffect: null,
   draftVersion: 1,
+  active: true,
+  revision: 1,
+  methodsUsing: 0,
+  testsUsing: 0,
 };
 
 function renderPage(
@@ -86,7 +90,7 @@ describe("SpecimenTypesPage (REQ-SPC-008)", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Open", "New draft version", "View in audit trail"]);
+    ).toEqual(["Open", "New draft version", "Correct specimen type", "View in audit trail"]);
     manager.unmount();
     const approver = renderPage({}, [...APPROVER, "view_audit"]);
     const draftMenu = await openRowActions(approver.user, "oral");
@@ -157,5 +161,49 @@ describe("SpecimenTypesPage (REQ-SPC-008)", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "The specimen types could not be loaded",
     );
+  });
+
+  it("shows Used by and Availability, hides retired types until asked, and corrects one (#5003)", async () => {
+    const correct = vi.fn(() => ({ ...URINE, name: "Urine corrected", revision: 2 }));
+    const retired = {
+      ...ORAL_FLUID,
+      active: false,
+      id: "00000000-0000-7000-8000-000000000a06",
+      code: "old-oral",
+      name: "Old oral fluid",
+    };
+    const { user } = renderPage({
+      list_specimen_types: () => [
+        { ...URINE, methodsUsing: 2, testsUsing: 1 },
+        ORAL_FLUID,
+        retired,
+      ],
+      specimen_type_usage: () => ({ codeInUse: true, methods: [], tests: [] }),
+      update_specimen_type: correct,
+    });
+    expect(await screen.findByText("2 methods, 1 test")).toBeTruthy();
+    expect(screen.getByText("Not used")).toBeTruthy();
+    expect(screen.queryByText("Old oral fluid")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /More filters/ }));
+    await user.click(await screen.findByRole("checkbox", { name: "Show retired" }));
+    expect(await screen.findByText("Old oral fluid")).toBeTruthy();
+    expect(screen.getByText("Retired")).toBeTruthy();
+    const menu = await openRowActions(user, "urine");
+    await user.click(within(menu).getByRole("menuitem", { name: "Correct specimen type" }));
+    const name = await screen.findByRole("textbox", { name: "Name" });
+    await user.clear(name);
+    await user.type(name, "Urine corrected");
+    await user.type(screen.getByRole("textbox", { name: "Reason" }), "Synthetic typo");
+    await user.click(screen.getByRole("button", { name: "Save correction" }));
+    expect(correct).toHaveBeenCalledWith({
+      input: expect.objectContaining({
+        specimenTypeId: URINE.id,
+        expectedRevision: 1,
+        code: "urine",
+        name: "Urine corrected",
+        active: true,
+        reason: "Synthetic typo",
+      }),
+    });
   });
 });

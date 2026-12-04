@@ -51,6 +51,16 @@ export const specimenTypePath = (id: string) => `/configuration/specimen-types/$
 export const methodPath = (id: string) => `/configuration/methods/${id}`;
 export const orderablePath = (id: string) => `/configuration/orderables/${id}`;
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "2 methods, 3 tests", or "Not used". */
+const usedBy = (row: SpecimenTypeView) =>
+  row.methodsUsing === 0 && row.testsUsing === 0
+    ? "Not used"
+    : [count(row.methodsUsing, "method", "methods"), count(row.testsUsing, "test", "tests")].join(
+        ", ",
+      );
+
 export const SPECIMEN_TYPE_COLUMNS: readonly DataGridColumn<SpecimenTypeView>[] = [
   ...codedColumns<SpecimenTypeView>(),
   {
@@ -58,8 +68,19 @@ export const SPECIMEN_TYPE_COLUMNS: readonly DataGridColumn<SpecimenTypeView>[] 
     header: "Validity policy",
     cell: (row) => <PolicyState record={row} />,
     sortValue: policyStateText,
-    width: 320,
     wrap: true,
+  },
+  {
+    id: "usedBy",
+    header: "Used by",
+    cell: usedBy,
+    sortValue: (row) => row.methodsUsing + row.testsUsing,
+  },
+  {
+    id: "state",
+    header: "Availability",
+    cell: (row) => (row.active ? "Active" : "Retired"),
+    sortValue: (row) => (row.active ? "Active" : "Retired"),
   },
 ];
 

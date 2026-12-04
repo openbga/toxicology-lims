@@ -10,8 +10,12 @@ import { renderRoutes } from "@/lib/test/router";
 import { ACCESSION_ID, ORDER_ID, SUBJECT_ID, SUBJECT_VIEW, sessionWith } from "../testData";
 import { OrdersPage } from "./OrdersPage";
 
-const SCREEN = { code: "SYN-DS", name: "Synthetic drug screen" };
-const CONFIRMATION = { code: "SYN-OPC", name: "Synthetic opiates confirmation" };
+const SCREEN = { code: "SYN-DS", name: "Synthetic drug screen", kind: "initial" } as const;
+const CONFIRMATION = {
+  code: "SYN-OPC",
+  name: "Synthetic opiates confirmation",
+  kind: "initial",
+} as const;
 
 const SUMMARY: OrderSummary = {
   orderId: ORDER_ID,
@@ -29,6 +33,7 @@ const SUMMARY: OrderSummary = {
   ],
   itemCount: 2,
   orderedTests: [SCREEN, CONFIRMATION],
+  progress: null,
   status: "received",
   receivedAt: "2026-10-12T14:05:00Z",
   version: 1,
@@ -221,6 +226,19 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     expect(badge("Rejected")?.getAttribute("data-tone")).toBe("danger");
   });
 
+  it("says In testing and Reported from the engine's progress (#4960)", async () => {
+    const accepted = { ...SUMMARY, status: "accepted" as const };
+    renderPage(() => [
+      { ...accepted, progress: "in_testing" as const },
+      { ...summary(2), status: "accepted" as const, progress: "reported" as const },
+    ]);
+    const grid = await screen.findByRole("grid", { name: "Orders" });
+    const badge = (text: string) => within(grid).getByText(text).closest("[data-tone]");
+    expect(badge("In testing")?.getAttribute("data-tone")).toBe("info");
+    expect(badge("Reported")?.getAttribute("data-tone")).toBe("success");
+    expect(within(grid).queryByText("Accepted – specimens received")).toBeNull();
+  });
+
   it("shows when the order came in as short as today, yesterday or a date (#4960)", async () => {
     const at = (receivedAt: string, index: number) => ({ ...summary(index), receivedAt });
     renderPage(() => [
@@ -239,11 +257,16 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
     const repeated = {
       ...summary(2),
       itemCount: 4,
-      orderedTests: [SCREEN, SCREEN, CONFIRMATION, SCREEN],
+      orderedTests: [
+        SCREEN,
+        { ...SCREEN, kind: "add_on" },
+        CONFIRMATION,
+        { ...SCREEN, kind: "add_on" },
+      ],
     };
     const { user } = renderPage(() => [repeated]);
     const cell = await screen.findByRole("gridcell", {
-      name: "4 tests ordered: Synthetic drug screen (SYN-DS) × 3; Synthetic opiates confirmation (SYN-OPC)",
+      name: "4 tests ordered: Synthetic drug screen (SYN-DS) × 3 (1 initial, 2 add-on); Synthetic opiates confirmation (SYN-OPC)",
     });
     await user.hover(within(cell).getByText("4"));
     const tooltip = await screen.findByRole("tooltip");
@@ -252,7 +275,10 @@ describe("OrdersPage (REQ-ORD-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => 
       within(tooltip)
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual(["Synthetic drug screen (SYN-DS) × 3", "Synthetic opiates confirmation (SYN-OPC)"]);
+    ).toEqual([
+      "Synthetic drug screen (SYN-DS) × 31 initial, 2 add-on",
+      "Synthetic opiates confirmation (SYN-OPC)",
+    ]);
   });
 
   it("opens an accession from its link in the Accession column", async () => {

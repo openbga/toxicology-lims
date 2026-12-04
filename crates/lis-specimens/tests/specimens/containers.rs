@@ -386,3 +386,33 @@ fn material_history_pages_committed_moves_and_retains_terminal_attribution() {
     );
     assert!(!depleted.actor.is_empty());
 }
+
+#[test]
+fn location_activity_counts_the_containers_stored_now_and_lists_them() {
+    let f = fixture();
+    let id = f.accession(1).specimens[0].containers[0].container_id;
+    let fridge = location(&f, "fridge-1", true);
+    let freezer = location(&f, "freezer-1", true);
+    move_to(&f, id, 1, fridge).unwrap();
+    let counts = |f: &Fixture| {
+        read(&f.t, lis_specimens::location_activity)
+            .into_iter()
+            .map(|row| (row.location_id, row.containers_here, row.open_excursions))
+            .collect::<Vec<_>>()
+    };
+    assert!(counts(&f).contains(&(fridge, 1, 0)));
+    assert!(counts(&f).contains(&(freezer, 0, 0)));
+    let stored = read(&f.t, move |conn| {
+        lis_specimens::location_containers(conn, fridge, 10)
+    });
+    assert_eq!(stored.len(), 1);
+    assert_eq!(stored[0].container_id, id);
+    // Moving it again takes it out of the first location's count.
+    move_to(&f, id, 2, freezer).unwrap();
+    assert!(counts(&f).contains(&(fridge, 0, 0)));
+    assert!(counts(&f).contains(&(freezer, 1, 0)));
+    let after = read(&f.t, move |conn| {
+        lis_specimens::location_containers(conn, fridge, 10)
+    });
+    assert!(after.is_empty());
+}

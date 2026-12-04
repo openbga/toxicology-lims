@@ -273,6 +273,35 @@ fn with_destination(
     Ok(event)
 }
 
+/// Audits the request to send a synthetic test label to a printer and returns the label to
+/// send, which the caller delivers outside the transaction. Needs `manage_configuration`.
+pub fn start_test_label(
+    ctx: &mut CommandContext<'_>,
+    printer_id: PrinterId,
+) -> Result<crate::label_delivery::LabelRequest, SpecimenError> {
+    require_user(ctx, Capability::ManageConfiguration)?;
+    let printer = repo::printer(ctx.tx(), printer_id)?.ok_or(SpecimenError::NotFound("printer"))?;
+    ctx.audit(clinical(actions::PRINT_TEST_LABEL).record("printer", printer_id))?;
+    Ok(crate::label_delivery::test_label_request(printer))
+}
+
+/// Audits what became of a test label.
+pub fn record_test_label_result(
+    ctx: &mut CommandContext<'_>,
+    printer_id: PrinterId,
+    delivery: &crate::label_delivery::LabelDelivery,
+) -> Result<(), SpecimenError> {
+    require_user(ctx, Capability::ManageConfiguration)?;
+    let mut event = clinical(actions::TEST_LABEL_RESULT)
+        .record("printer", printer_id)
+        .detail("outcome", AuditDetail::code(delivery.outcome.as_str()));
+    if let Some(code) = delivery.error_code {
+        event = event.detail("errorCode", AuditDetail::code(code));
+    }
+    ctx.audit(event)?;
+    Ok(())
+}
+
 fn configuration_event(action: &'static str, current: Option<i64>, revision: i64) -> AuditEvent {
     let event = clinical(action).new_revision(revision);
     match current {

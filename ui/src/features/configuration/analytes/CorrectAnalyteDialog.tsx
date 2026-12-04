@@ -1,4 +1,3 @@
-import { Alert } from "@/components/Alert";
 import { ChoiceInput, TextInput } from "@/components/FormFields";
 import { QueryContent } from "@/components/QueryContent";
 import type { AnalyteUsage } from "@/generated/AnalyteUsage";
@@ -7,6 +6,7 @@ import type { UpdateAnalyte } from "@/generated/UpdateAnalyte";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { optionalText } from "@/lib/choices";
 import { useCommandQuery } from "@/lib/commands";
+import { CodeAndNameFields, CorrectionNotes } from "../CorrectionFields";
 import { DIRECTORY_STATES } from "../clients/CorrectClientDialog";
 import { GET_METHOD_VERSION, LIST_ANALYTES } from "../contract";
 
@@ -84,21 +84,8 @@ export function CorrectAnalyteDialog({
           successTitle="Analyte correction saved"
           onClose={onClose}
         >
-          <Alert tone="info" compact>
-            <ul>
-              {notes(analyte, used).map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </Alert>
-          <TextInput
-            name="code"
-            label="Code"
-            isRequired
-            isDisabled={used.codeInUse}
-            description={used.codeInUse ? undefined : "Letters, digits, '.', '_' or '-'."}
-          />
-          <TextInput name="name" label="Name" isRequired />
+          <CorrectionNotes notes={notes(analyte, used)} />
+          <CodeAndNameFields codeInUse={used.codeInUse} />
           <TextInput name="loincCode" label="LOINC code" description="As provided, if any." />
           <TextInput
             name="drugClassCode"

@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useId } from "react";
 import { Link, useLocation } from "react-router";
 import { QueryContent } from "@/components/QueryContent";
-import { Section } from "@/components/Section";
 import type { CatalogVersionSummary } from "@/generated/CatalogVersionSummary";
 import type { CommandError } from "@/generated/CommandError";
 import { useFormatTime } from "@/lib/format";
@@ -16,7 +16,8 @@ interface VersionListProps {
 }
 
 /**
- * Every version of one record, newest first: its status, effective period, and who drafted
+ * Every version of one record, newest first, each in its own box that changes colour on hover
+ * and is outlined when shown: its status, effective period, and who drafted
  * and approved it. Each is a link to `?version=<number>`, which shows its content; following
  * one replaces the history entry and keeps the list the page was opened from.
  */
@@ -24,9 +25,13 @@ export function VersionList({ versions, shownId }: VersionListProps) {
   const { state } = useLocation();
   const person = usePersonText();
   const formatTime = useFormatTime();
+  const headingId = useId();
   return (
-    <div className={styles.versionColumn}>
-      <Section title="Versions">
+    <section aria-labelledby={headingId} className={styles.versionColumn}>
+      <h2 id={headingId} className={styles.versionsHeading}>
+        Versions
+      </h2>
+      <div>
         <QueryContent
           query={versions}
           what="versions"
@@ -60,8 +65,8 @@ export function VersionList({ versions, shownId }: VersionListProps) {
             </ul>
           )}
         </QueryContent>
-      </Section>
-    </div>
+      </div>
+    </section>
   );
 }
 

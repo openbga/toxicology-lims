@@ -133,6 +133,7 @@ pub(crate) fn fixture_on(modules: &[lis_core::ModuleSchema]) -> Fixture {
         ))
         .unwrap();
         conn.execute_batch(lis_catalog::MIGRATIONS[7].sql).unwrap();
+        conn.execute_batch(lis_catalog::MIGRATIONS[8].sql).unwrap();
     }
     let subject_id = setup(&db, |ctx| {
         lis_identity::register_subject(ctx, synthetic_subject()).map(|done| done.subject_id)

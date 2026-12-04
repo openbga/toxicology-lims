@@ -87,3 +87,11 @@
   color: var(--color-text-muted);
   cursor: default;
 }
+
+/* An icon in front of an item's label. */
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-right: var(--space-2);
+}

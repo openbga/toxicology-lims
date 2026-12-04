@@ -85,8 +85,21 @@ fn audit_standing_order_response(
     Ok(detail)
 }
 
+/// Reported when every tested specimen of the order has a report in effect, else in testing.
+fn order_progress(
+    tested: &[lis_specimens::SpecimenId],
+    reported: &std::collections::BTreeSet<lis_specimens::SpecimenId>,
+) -> lis_orders::OrderProgress {
+    if tested.iter().all(|specimen| reported.contains(specimen)) {
+        lis_orders::OrderProgress::Reported
+    } else {
+        lis_orders::OrderProgress::InTesting
+    }
+}
+
 /// The order worklist with each order's accessions and sample barcodes from the
-/// specimens module. Find text is resolved through each owner's published query:
+/// specimens module, and how far testing and reporting have gone from the analytical and
+/// reporting modules. Find text is resolved through each owner's published query:
 /// patients and clients by identity, accession numbers and barcodes by specimens.
 fn orders_with_receipts(
     conn: &rusqlite::Connection,
@@ -103,10 +116,16 @@ fn orders_with_receipts(
     let mut orders = lis_orders::list_orders(conn, input, &matches)?;
     let ids: Vec<_> = orders.iter().map(|order| order.order_id).collect();
     let mut receipts = lis_specimens::order_receipts(conn, &ids)?;
+    let tested = lis_analytical::tested_specimens(conn, &ids)?;
+    let every_tested: Vec<_> = tested.values().flatten().copied().collect();
+    let reported = lis_reporting::reported_specimens(conn, &every_tested)?;
     for order in &mut orders {
         let receipt = receipts.remove(&order.order_id).unwrap_or_default();
         order.accessions = receipt.accessions;
         order.sample_barcodes = receipt.sample_barcodes;
+        order.progress = tested
+            .get(&order.order_id)
+            .map(|specimens| order_progress(specimens, &reported));
     }
     Ok(orders)
 }

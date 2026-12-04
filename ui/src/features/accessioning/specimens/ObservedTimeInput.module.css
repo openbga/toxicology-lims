@@ -1,0 +1,5 @@
+/* The calendar and the clock, side by side at the end of the field. */
+.pickers {
+  display: flex;
+  align-items: center;
+}

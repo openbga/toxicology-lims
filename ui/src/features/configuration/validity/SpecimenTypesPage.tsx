@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { GridRowActions } from "@/components/DataGrid";
 import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
@@ -8,6 +9,7 @@ import { SPECIMEN_TYPE_COLUMNS, specimenTypePath } from "../catalogColumns";
 import { LIST_SPECIMEN_TYPES, MANAGE_CONFIGURATION } from "../contract";
 import { byId, Directory } from "../Directory";
 import { DRAFT_PARAM, NEW_DRAFT } from "../VersionedRecordPage";
+import { CorrectSpecimenTypeDialog } from "./CorrectSpecimenTypeDialog";
 import { usePolicyFilter } from "./policyState";
 
 const TITLE = "Specimen types";
@@ -31,6 +33,7 @@ export function SpecimenTypesPage() {
   const canManage = useHasCapability(MANAGE_CONFIGURATION);
   const canAudit = useHasCapability("view_audit");
   const filters = usePolicyFilter(specimenTypes.data);
+  const [correcting, setCorrecting] = useState<SpecimenTypeView | null>(null);
   const rowActions: GridRowActions<SpecimenTypeView> = {
     label: (row) => row.code,
     hasItems: () => true,
@@ -51,6 +54,15 @@ export function SpecimenTypesPage() {
                 },
           ]
         : []),
+      ...(canManage
+        ? [
+            {
+              id: "correct",
+              label: "Correct specimen type",
+              onAction: () => setCorrecting(row),
+            },
+          ]
+        : []),
       ...(canAudit
         ? [
             {
@@ -66,30 +78,35 @@ export function SpecimenTypesPage() {
     ],
   };
   return (
-    <Directory
-      title={TITLE}
-      noun={{ many: "specimen types", one: "specimen type" }}
-      query={specimenTypes}
-      columns={SPECIMEN_TYPE_COLUMNS}
-      filters={filters}
-      getRowId={byId}
-      findFields={FIND_FIELDS}
-      findPlaceholder="Code or name"
-      onRowAction={(row, order) => openPage(row.id, order)}
-      rowActions={rowActions}
-      add={{
-        label: "Add specimen type",
-        emptyText: "Add the specimen types the laboratory accepts.",
-        dialog: (onClose) => (
-          <AddCodedDialog
-            noun="Specimen type"
-            command="create_specimen_type"
-            invalidates={[LIST_SPECIMEN_TYPES]}
-            onSaved={(id) => openPage(id, [])}
-            onClose={onClose}
-          />
-        ),
-      }}
-    />
+    <>
+      <Directory
+        title={TITLE}
+        noun={{ many: "specimen types", one: "specimen type" }}
+        query={specimenTypes}
+        columns={SPECIMEN_TYPE_COLUMNS}
+        filters={filters}
+        getRowId={byId}
+        findFields={FIND_FIELDS}
+        findPlaceholder="Code or name"
+        onRowAction={(row, order) => openPage(row.id, order)}
+        rowActions={rowActions}
+        add={{
+          label: "Add specimen type",
+          emptyText: "Add the specimen types the laboratory accepts.",
+          dialog: (onClose) => (
+            <AddCodedDialog
+              noun="Specimen type"
+              command="create_specimen_type"
+              invalidates={[LIST_SPECIMEN_TYPES]}
+              onSaved={(id) => openPage(id, [])}
+              onClose={onClose}
+            />
+          ),
+        }}
+      />
+      {correcting && (
+        <CorrectSpecimenTypeDialog specimenType={correcting} onClose={() => setCorrecting(null)} />
+      )}
+    </>
   );
 }

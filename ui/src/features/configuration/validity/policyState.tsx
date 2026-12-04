@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import { useSearchParam } from "@/lib/searchParam";
 import { type DirectoryFilters, useClearParams } from "../Directory";
+import { RETIRED_PARAM, useShowRetired } from "../useShowRetired";
 import type { VersionNumbers } from "../VersionState";
 
 /**
@@ -41,21 +42,25 @@ const STATES: readonly { id: string; label: string; keep: (row: SpecimenTypeView
 ];
 
 /**
- * The validity policy filter, in the URL as `?policy=`, each option with its count over all
- * the types (a type with a version in effect and a draft counts under both).
+ * The validity policy filter, in the URL as `?policy=`, each option with its count over the
+ * types in scope (a type with a version in effect and a draft counts under both), and "Show
+ * retired" under More filters: retired types are out of the counts until shown.
  */
 export function usePolicyFilter(
   rows: readonly SpecimenTypeView[] | undefined,
 ): DirectoryFilters<SpecimenTypeView> {
   const [param, setParam] = useSearchParam(PARAM);
-  const clear = useClearParams([PARAM]);
+  const { showRetired, moreFilters, scopeLabel } = useShowRetired("specimen types");
+  const clear = useClearParams([PARAM, RETIRED_PARAM]);
   const state = STATES.find((each) => each.id === param);
   const keep = useMemo(() => state?.keep ?? (() => true), [state]);
+  const scope = useMemo(() => (row: SpecimenTypeView) => showRetired || row.active, [showRetired]);
+  const counted = rows?.filter(scope) ?? [];
   const options = [
-    { id: ALL, label: `All (${rows?.length ?? 0})` },
+    { id: ALL, label: `All (${counted.length})` },
     ...STATES.map((each) => ({
       id: each.id,
-      label: `${each.label} (${rows?.filter(each.keep).length ?? 0})`,
+      label: `${each.label} (${counted.filter(each.keep).length})`,
     })),
   ];
   return {
@@ -69,7 +74,10 @@ export function usePolicyFilter(
         onChange={(value) => setParam(value === ALL ? null : value)}
       />
     ),
-    isSet: state !== undefined,
+    moreFilters,
+    scopeLabel,
+    scope,
+    isSet: state !== undefined || showRetired,
     keep,
     clear,
   };

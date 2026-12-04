@@ -1,0 +1,130 @@
+/* The printer's recent label jobs, set apart from the facts above: a heading, a bordered list
+   of jobs (outcome badge, kind, time at the end) and a note under it. */
+.jobs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.jobsHeading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.jobList {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.job + .job {
+  border-top: 1px solid var(--color-border);
+}
+
+.jobCode,
+.jobsNote {
+  color: var(--color-text-muted);
+}
+
+.jobsNote {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* A failed last print in the list: the red badge and the time on one line. */
+.lastPrint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* In the side panel the time sits under the badge, smaller and gray. */
+.lastPrintStacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.lastPrintTime {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A count that opens the record's panel: it looks like a link. */
+.countLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The side panel's sections for a location: a heading row with a link at its end, then rows. */
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.panelHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.panelRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.excursionRow,
+.containerRow {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.excursionRow {
+  grid-template-columns: auto 1fr auto;
+}
+
+.containerRow {
+  grid-template-columns: 1fr auto;
+}
+
+.panelRows li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.code {
+  font-family: var(--font-family-mono);
+}
+
+.panelNote {
+  margin: 0;
+  color: var(--color-text-muted);
+}
