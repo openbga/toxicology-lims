@@ -121,7 +121,7 @@ export function RecordPicker(props: RecordPickerProps) {
   const search = (text: string) => {
     // Showing a record's text in the field is not a new search; searching for it again would
     // swap the text between the record's label and its label with description.
-    if (held === undefined || text !== optionText(held)) pause.later(text);
+    if (!held || text !== optionText(held)) pause.later(text);
   };
   return (
     <ComboBox<RecordOption, "single" | "multiple">
