@@ -49,18 +49,42 @@ function useTypeDefaults() {
   }, [messageType, getValues, setValue]);
 }
 
+const PORTAL_PARTNER = "LIMSiq Patient Portal";
+
 /**
- * The partner: free text for a connection that sends; for incoming orders, the laboratory's
- * client the orders are for, by code.
+ * Choosing the portal as the protocol names the partner after it, unless someone already
+ * typed another name; choosing another protocol takes that name away again.
+ */
+function usePortalPartner() {
+  const { control, getValues, setValue } = useFormContext<ConnectionValues>();
+  const protocol = useWatch({ control, name: "protocol" });
+  useEffect(() => {
+    const partner = getValues("partner");
+    if (protocol === "portal_https" && partner === "") setValue("partner", PORTAL_PARTNER);
+    if (protocol !== "portal_https" && partner === PORTAL_PARTNER) setValue("partner", "");
+  }, [protocol, getValues, setValue]);
+}
+
+/**
+ * The partner: free text for a connection that sends, who receives its messages; for
+ * incoming orders, the laboratory's client the orders are for, by code.
  */
 function PartnerInput() {
   const { control } = useFormContext<ConnectionValues>();
+  usePortalPartner();
   const messageType = useWatch({ control, name: "messageType" });
   const clients = useCommandQuery<ClientView[]>(LIST_CLIENTS, undefined, {
     enabled: isIncoming(messageType),
   });
   if (!isIncoming(messageType)) {
-    return <TextInput name="partner" label="Partner (client)" isRequired />;
+    return (
+      <TextInput
+        name="partner"
+        label="Partner"
+        description="Who receives the messages, such as a client's EHR or LIMSiq Patient Portal."
+        isRequired
+      />
+    );
   }
   const options = (clients.data ?? [])
     .filter((client) => client.active)

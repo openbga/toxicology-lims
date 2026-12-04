@@ -1,17 +1,21 @@
+import { ExternalLink, History, ShieldCheck, SquareArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DataGrid } from "@/components/DataGrid";
+import { useNavigate } from "react-router";
+import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { DetailLayout } from "@/components/DetailPanel";
 import { EmptyState } from "@/components/EmptyState";
+import type { ActionItem } from "@/components/RowActions";
 import type { HealthCheckView } from "@/generated/HealthCheckView";
 import type { HostHealthView } from "@/generated/HostHealthView";
-import { allowedActionItems, allowedRowActions } from "@/lib/allowedActions";
-import { useHasCapability } from "@/lib/commands";
+import { allowedActionItems } from "@/lib/allowedActions";
+import { useCan, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import { ATTEST_HEALTH_CHECK, HEALTH_QUERIES, MANAGE_CONFIGURATION } from "../contract";
 import { CheckFilters } from "./CheckFilters";
 import { CheckPanel } from "./CheckPanel";
 import { CHECK_COLUMNS } from "./checkColumns";
+import { checkFix } from "./checkFixes";
 import { severityRank } from "./healthLabels";
 import { NoteDialog } from "./NoteDialog";
 import { checksIn, useStateFilter } from "./stateFilter";
@@ -42,11 +46,42 @@ export function ChecksSection({ health }: { health: HostHealthView }) {
     canAttest && check.attestable ? [ATTEST_HEALTH_CHECK] : [];
   const actionsOf = (check: HealthCheckView) =>
     allowedActionItems(ACTIONS, allowed(check), () => setAttesting(check));
-  const rowActions = allowedRowActions(ACTIONS, {
-    label: (row: HealthCheckView) => row.label,
-    allowed,
-    onAction: (_, row) => setAttesting(row),
-  });
+  const navigate = useNavigate();
+  const can = useCan();
+  // Every check has a menu: its panel, the screen of its next action, Attest where the engine
+  // allows it, and the attestations in the audit trail (the record kind attestations are
+  // audited under; the engine has no audit record per check).
+  const rowActions: GridRowActions<HealthCheckView> = {
+    label: (row) => row.label,
+    hasItems: () => true,
+    items: (row) => {
+      const fix = checkFix(row.check);
+      const items: ActionItem[] = [
+        { id: "open", label: "Open", icon: ExternalLink, onAction: () => record.open(row.check) },
+      ];
+      if (fix && can(fix.capability)) {
+        items.push({
+          id: "fix",
+          label: `Open ${fix.place}`,
+          icon: SquareArrowRight,
+          onAction: () => void navigate(fix.path),
+        });
+      }
+      for (const item of allowedActionItems(ACTIONS, allowed(row), () => setAttesting(row))) {
+        items.push({ ...item, icon: ShieldCheck });
+      }
+      if (row.attestable && can("view_audit")) {
+        items.push({
+          id: "audit",
+          label: "View in audit trail",
+          icon: History,
+          isSeparated: true,
+          onAction: () => void navigate("/audit?recordType=attestation"),
+        });
+      }
+      return items;
+    },
+  };
   const panel = openRecordPanel(
     record,
     checks,

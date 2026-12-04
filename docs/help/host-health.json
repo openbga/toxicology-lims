@@ -2,7 +2,7 @@
   "id": "host-health",
   "title": "Host health and history",
   "summary": "Inspect the host’s current checks and investigate changes, stops and listening gaps.",
-  "reviewedOn": "2026-11-08",
+  "reviewedOn": "2026-12-04",
   "routes": ["/operations/health", "/operations/health/history/:tab?"],
   "sections": [
     {
@@ -73,7 +73,7 @@
         {
           "name": "State (filter) / state counts",
           "meaning": "Show only the checks in one state, and how many checks are in each.",
-          "values": "All (default), Alert, Warning or OK. The counts above the table read, for example, 6 Alert, 2 Warning, 5 OK. Warning includes Unknown checks and OK includes Attested checks, as Overall counts them.",
+          "values": "All (default), Alert, Warning or OK. The counts above the table read, for example, 6 Alert, 2 Warning, 5 OK. Warning includes Unknown checks and OK includes Attested checks, as Overall counts them; when an Unknown check is counted in Warning, the count says so, for example 7 Warning (1 Unknown), and hovering it explains that the check could not be read and counts as a warning so it is never shown as fine.",
           "rules": "Optional; filters the checks already loaded and is kept in the address, so reload and Back keep it. Pressing a count applies the same filter; a count of 0 cannot be pressed. A check opened in the panel stays open when the filter hides its row."
         },
         {
@@ -277,9 +277,15 @@
           "result": "Navigates to that screen; nothing is changed until you act there. Use Check now afterwards to see the new state."
         },
         {
+          "name": "Row menu (···)",
+          "does": "Every check has a menu: Open (the check’s panel), the link to the screen of its next action when it has one and you may act there (such as Open Backups), Attest on a check that offers it, and View in audit trail on that check.",
+          "availableWhen": "Always for Open; the other items as described. View in audit trail needs the Audit trail capability and shows the attestations, the record kind the audit trail keeps for them, not one per check.",
+          "result": "Open shows the panel; the links navigate and change nothing until you act there."
+        },
+        {
           "name": "Attest",
           "does": "Record manual verification of a supported check.",
-          "availableWhen": "Manage configuration and a check that offers Attest; required note.",
+          "availableWhen": "Manage configuration and a check that offers Attest; required note. From the panel or the row’s menu.",
           "result": "Saves who attested and the validity period; it does not perform the hardware or external check."
         },
         {

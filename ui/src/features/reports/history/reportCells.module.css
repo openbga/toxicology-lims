@@ -24,3 +24,9 @@
   align-items: flex-start;
   gap: var(--space-1);
 }
+
+/* The detail under a status badge sits close to it; the wrapping column centers both. */
+.statusDetail {
+  composes: detail;
+  line-height: 1.2;
+}

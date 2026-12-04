@@ -2,7 +2,7 @@
   "id": "interfaces",
   "title": "Interfaces",
   "summary": "Receive HL7 orders from a clinic's EMR and send HL7 results, report PDFs and billing handoff files to outside systems, through a folder or the partner's SFTP server, or HL7 over MLLP with a partner on the lab network, or HL7 results to the LIMSiq Patient Portal over HTTPS; map codes between the LIS and each partner, follow every message in Logs, and decide on messages no connection matched.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-04",
   "routes": [
     "/interfaces/connections",
     "/interfaces/connections/:connectionId/:tab?",
@@ -152,9 +152,9 @@
           "rules": "Required; up to 80 characters; no two connections may share a name (case is ignored)."
         },
         {
-          "name": "Partner (client)",
-          "meaning": "The client, clinic or billing company that receives the files; for HL7 Orders, the laboratory's client the orders are for.",
-          "values": "Free text, such as the clinic's or billing company's name. For HL7 Orders, one of the laboratory's active clients, chosen from the list (code – name).",
+          "name": "Partner",
+          "meaning": "Who receives the messages or files, such as a clinic's EHR, a billing company or the LIMSiq Patient Portal. Named Partner (client) for HL7 Orders, where it is the laboratory's client the orders are for.",
+          "values": "Free text, such as the clinic's or billing company's name. Choosing the LIMSiq Patient Portal protocol fills in \"LIMSiq Patient Portal\" when the field is empty; it can still be edited, and choosing another protocol takes that name away again. For HL7 Orders, one of the laboratory's active clients, chosen from the list (code – name).",
           "rules": "Required; up to 80 characters. Every order an HL7 Orders connection receives is for this client."
         },
         {
