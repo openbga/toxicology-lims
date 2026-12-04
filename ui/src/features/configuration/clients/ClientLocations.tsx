@@ -42,7 +42,6 @@ function columns(
       header: "Name",
       cell: (row) => row.name,
       sortValue: (row) => row.name,
-      width: 280,
     },
     {
       id: "state",
@@ -56,6 +55,7 @@ function columns(
       header: "Destinations",
       cell: using,
       sortValue: using,
+      width: 300,
     },
   ];
 }
