@@ -40,7 +40,9 @@ describe("Host health state filter (REQ-OPS-008)", () => {
     const { container } = renderPage();
     await screen.findByRole("grid", { name: "Health checks" });
     expect(screen.getByRole("button", { name: "1 Alert" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "2 Warning" })).toBeTruthy();
+    // One of the two Warnings is Unknown: the count says so, and its hint says why.
+    expect(screen.getByRole("button", { name: "2 Warning (1 Unknown)" })).toBeTruthy();
+    expect(screen.getByTitle(/Includes 1 check that could not be read \(Unknown\)/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "2 OK" })).toBeTruthy();
     expect(shownChecks()).toHaveLength(5);
     await expectNoA11yViolations(container, { wholePage: true });

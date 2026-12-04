@@ -43,7 +43,7 @@ async function addPortal(user: ReturnType<typeof renderPage>["user"]) {
   await user.click(await screen.findByRole("button", { name: "Add connection" }));
   const dialog = await screen.findByRole("dialog", { name: "Add connection" });
   await user.type(within(dialog).getByRole("textbox", { name: "Name" }), "Patient portal");
-  await user.type(within(dialog).getByRole("textbox", { name: "Partner (client)" }), "LIMSiq");
+  await user.type(within(dialog).getByRole("textbox", { name: "Partner" }), "LIMSiq");
   await user.click(within(dialog).getByRole("button", { name: /Message/ }));
   await user.click(await screen.findByRole("option", { name: /HL7 Results/ }));
   await user.click(within(dialog).getByRole("radio", { name: /LIMSiq Patient Portal/ }));
@@ -52,6 +52,20 @@ async function addPortal(user: ReturnType<typeof renderPage>["user"]) {
 
 describe("LIMSiq Patient Portal connection (#4672)", () => {
   beforeEach(mockGridLayout);
+
+  it("names the partner after the portal, and takes the name away with another protocol", async () => {
+    const { user } = renderPage({}, "/interfaces/connections");
+    await user.click(await screen.findByRole("button", { name: "Add connection" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add connection" });
+    const partner = within(dialog).getByRole("textbox", { name: "Partner" }) as HTMLInputElement;
+    expect(partner.value).toBe("");
+    await user.click(within(dialog).getByRole("button", { name: /Message/ }));
+    await user.click(await screen.findByRole("option", { name: /HL7 Results/ }));
+    await user.click(within(dialog).getByRole("radio", { name: /LIMSiq Patient Portal/ }));
+    expect(partner.value).toBe("LIMSiq Patient Portal");
+    await user.click(within(dialog).getByRole("radio", { name: /Folder/ }));
+    expect(partner.value).toBe("");
+  });
 
   it("offers the portal for HL7 results only", async () => {
     const { user } = renderPage({}, "/interfaces/connections");

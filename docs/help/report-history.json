@@ -2,7 +2,7 @@
   "id": "report-history",
   "title": "Reports and revisions",
   "summary": "Inspect issued reports, preserved revisions, delivery history and post-release work.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-04",
   "routes": ["/reports", "/reports/:reportId/:tab?", "/reports/revisions/:revisionId"],
   "sections": [
     {
@@ -164,7 +164,7 @@
         {
           "name": "Delivery",
           "meaning": "Says how far delivery of the report has come, counted as on the report page.",
-          "values": "“1 of 1 handed off” (green) once every delivery obligation still owed has a hand-off; “0 of 1 handed off” (yellow) until then; a red reason such as “Blocked: destination reported wrong” when an obligation cannot be used; a dash when nothing is owed, such as a withdrawn report.",
+          "values": "“1 of 1 handed off” (green) once every delivery obligation still owed has a hand-off; “0 of 1 handed off” (yellow) until then; a red “Blocked” badge when an obligation cannot be used, with the reason under it in small text (such as “Destination reported wrong”) and the whole text on hover; a dash when nothing is owed, such as a withdrawn report.",
           "rules": "Read-only. “Handed off” is staff attestation, never proof of receipt."
         },
         {

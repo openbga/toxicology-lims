@@ -34,6 +34,10 @@ export function countByState(checks: readonly HealthCheckView[]): Record<StateFi
   return counts;
 }
 
+/** How many checks are Unknown: counted under Warning, so the count says so. */
+export const countUnknown = (checks: readonly HealthCheckView[]) =>
+  checks.filter((check) => check.state === "unknown").length;
+
 /** The checks of `filter`'s group; every check when there is no filter. */
 export function checksIn(
   checks: readonly HealthCheckView[],

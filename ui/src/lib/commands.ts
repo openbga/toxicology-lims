@@ -103,8 +103,14 @@ export function useCommandQuery<T>(
  * may take it. Presentation only: the engine checks the capability on every command.
  */
 export function useHasCapability(capability: string): boolean {
+  return useCan()(capability);
+}
+
+/** `useHasCapability` for several capabilities at once, such as one per row of a list. */
+export function useCan(): (capability: string) => boolean {
   const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION);
-  return session.data?.capabilities.includes(capability) ?? false;
+  const capabilities = session.data?.capabilities;
+  return (capability) => capabilities?.includes(capability) ?? false;
 }
 
 interface PagesOptions<Item, Cursor> {

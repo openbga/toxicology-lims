@@ -123,7 +123,10 @@ describe("ReportsPage (REQ-RPT-002)", () => {
     expect(await tone("Partial")).toBe("warning");
     expect(await tone("Impact to assess")).toBe("warning");
     expect(await tone("1 of 1 handed off")).toBe("success");
-    expect(await tone("Blocked: destination reported wrong")).toBe("danger");
+    expect(await tone("Blocked")).toBe("danger");
+    // The reason goes under the short badge, and the cell's tooltip has the whole text.
+    expect(screen.getByText("Destination reported wrong")).toBeTruthy();
+    expect(screen.getByTitle("Blocked: destination reported wrong")).toBeTruthy();
     // Final reports show no completeness badge.
     expect(screen.queryByText("Final")).toBeNull();
   });

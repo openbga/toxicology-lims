@@ -160,8 +160,21 @@ describe("HealthPage (REQ-OPS-008, REQ-OPS-013)", () => {
   it("offers attestation in the row's menu only for an attestable check, to people who may", async () => {
     const { user, unmount } = renderPage(["manage_configuration"]);
     await screen.findByRole("gridcell", { name: "UPS" });
-    expect(screen.queryByRole("button", { name: "Actions for Backup age" })).toBeNull();
+    // Every check has a menu; Attest is only on an attestable check, and the audit trail
+    // (which needs `view_audit`) only there too.
+    const backup = await openRowActions(user, "Backup age");
+    expect(
+      within(backup)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open"]);
+    await user.keyboard("{Escape}");
     const menu = await openRowActions(user, "UPS");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open", "Attest"]);
     await user.click(within(menu).getByRole("menuitem", { name: "Attest" }));
     expect(await screen.findByRole("dialog", { name: "Attest check" })).toBeTruthy();
     unmount();
@@ -169,7 +182,6 @@ describe("HealthPage (REQ-OPS-008, REQ-OPS-013)", () => {
     renderPage([], {}, "/operations/health?open=ups");
     await screen.findByRole("region", { name: "UPS" });
     expect(screen.queryByRole("button", { name: "Attest" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Actions for UPS" })).toBeNull();
   });
 
   it("lists the most urgent check first and shows an attested check as finished", async () => {

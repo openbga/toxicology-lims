@@ -80,7 +80,10 @@ function AvailabilityCell({ report }: { report: ReportSummary }) {
 function DeliveryCell({ report }: { report: ReportSummary }) {
   const status = deliveryStatus(report);
   return status ? (
-    <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+    <span className={styles.stack} title={status.full}>
+      <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+      {status.detail && <span className={styles.detail}>{status.detail}</span>}
+    </span>
   ) : (
     <None meaning="Nothing to deliver" />
   );
