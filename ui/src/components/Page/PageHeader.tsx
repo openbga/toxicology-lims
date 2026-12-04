@@ -14,7 +14,8 @@ interface Crumb {
 interface PageHeaderProps {
   /** The page's only `h1`: the navigation label, or a record's identifier and name. */
   title: string;
-  description?: string;
+  /** What the page holds; a record page may add links, such as to its history. */
+  description?: ReactNode;
   /** Page-level buttons, aligned to the end. */
   actions?: ReactNode;
   /** Record pages: the list first and this page last, as "Tests and panels › TOXDEF". */

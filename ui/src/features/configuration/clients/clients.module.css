@@ -1,0 +1,86 @@
+/* Two-line cells as in the order list: the first line is what people read, the second adds detail. */
+.name {
+  composes: name from "../../accessioning/orders/OrderCells.module.css";
+}
+
+.detail {
+  composes: detail from "../../accessioning/orders/OrderCells.module.css";
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.destinations {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The counts after the Show filter. */
+.counts {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+/* The summary cards of a client page: three of equal width. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* The same tile as the connection summary: a label, a value and a link. */
+.card {
+  composes: tile from "../../interfaces/connections/ConnectionsPage.module.css";
+}
+
+.card[data-tone="danger"] {
+  border-color: var(--tone-danger-border);
+}
+
+.cardLabel {
+  color: var(--color-text-muted);
+}
+
+.cardValue {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+}
+
+.card[data-tone="danger"] .cardValue {
+  color: var(--tone-danger-text);
+}
+
+/* Verified by: the person, then the date and how it was checked under the name. */
+.verifier {
+  display: block;
+}
+
+/* Short lists inside a panel's facts. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Section buttons in a row. */
+.sectionActions {
+  display: flex;
+  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

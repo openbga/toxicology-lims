@@ -106,6 +106,23 @@ function renderPage(path: string, commands: Record<string, (args: unknown) => un
   );
 }
 
+describe("Delivery destinations opened from a client page", () => {
+  it("leads back to the client by a breadcrumb when filtered by one client", async () => {
+    mockCommands({
+      current_session: () => sessionWith(MANAGER),
+      list_clients: () => [CLIENT],
+      list_delivery_destinations: () => [UNVERIFIED],
+    });
+    renderRoutes(
+      [{ path: "/configuration/destinations", element: <DestinationsPage /> }],
+      `/configuration/destinations?client=${CLIENT.id}`,
+    );
+    const crumbs = await screen.findByRole("navigation", { name: /breadcrumb/i });
+    expect(within(crumbs).getByRole("link", { name: "Clients" })).toBeTruthy();
+    expect(within(crumbs).getByRole("link", { name: CLIENT.name })).toBeTruthy();
+  });
+});
+
 /** Opens the destination's panel from its row and returns the panel. */
 async function openDestination(user: ReturnType<typeof renderPage>["user"], label: string) {
   await openRow(user, label);

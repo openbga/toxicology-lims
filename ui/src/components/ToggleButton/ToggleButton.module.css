@@ -1,0 +1,4 @@
+/* The same box as a secondary button. */
+.toggle {
+  composes: button from "../Button/Button.module.css";
+}

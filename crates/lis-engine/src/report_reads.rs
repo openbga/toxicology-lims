@@ -5,9 +5,9 @@
 use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
-    CountReportsInput, DeliveryQueuePage, DestinationView, ListDeliveryDestinationsInput,
-    ListDeliveryObligationsInput, ListReportsInput, ReportCounts, ReportId, ReportSummary,
-    ReportingError,
+    ClientActivityView, CountReportsInput, DeliveryQueuePage, DestinationView,
+    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportsInput, ReportCounts,
+    ReportId, ReportSummary, ReportingError,
 };
 use rusqlite::Connection;
 
@@ -16,6 +16,14 @@ use crate::commands::reporting::{
 };
 use crate::engine::Engine;
 use crate::pipeline::{Call, Failure, access};
+use crate::registry::{Access, CommandSpec, spec};
+
+/// The Clients list and page read each client's activity with `manage_configuration`.
+pub(crate) const LIST_CLIENT_ACTIVITY: CommandSpec = spec(
+    "list_client_activity",
+    "report.list_client_activity",
+    Access::Capability(Capability::ManageConfiguration),
+);
 
 impl Engine {
     pub(crate) async fn record_workspace_incident(
@@ -119,6 +127,24 @@ impl Engine {
                     access(LIST_DELIVERY_DESTINATIONS.action)
                         .detail("client_scoped", AuditDetail::boolean(client_scoped))
                         .detail("state_scoped", AuditDetail::boolean(state_scoped))
+                        .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
+            .await
+        })
+        .await
+    }
+
+    /// `list_client_activity`: each client's latest order, orders of the last 30 days and
+    /// released reports, for the Clients list and page. Counts only; one audited access.
+    pub async fn list_client_activity(&self) -> Result<Vec<ClientActivityView>, CommandError> {
+        self.run(&LIST_CLIENT_ACTIVITY, |call| async move {
+            let now = self.clock.now();
+            self.audited_read(
+                &call,
+                move |conn| lis_reporting::client_activity(conn, now),
+                move |rows| {
+                    access(LIST_CLIENT_ACTIVITY.action)
                         .detail("returned", AuditDetail::count(rows.len()))
                 },
             )

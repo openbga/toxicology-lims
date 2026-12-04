@@ -178,7 +178,7 @@ pub use commands::reporting::{
     GetReportCandidateInput, GetReportInput, GetReportRevisionInput, GetReportWorkspaceInput,
 };
 pub use lis_reporting::{
-    AddDeliveryObligationInput, ApproveReportLayoutInput, CandidateView,
+    AddDeliveryObligationInput, ApproveReportLayoutInput, CandidateView, ClientActivityView,
     ClosePreservationIncidentInput, CountReportsInput, CreateDeliveryDestinationInput,
     DeliveryQueueFilter, DeliveryQueuePage, DestinationState, DestinationView,
     DraftReportLayoutInput, ExportReportPdfInput, ImpactView, ListDeliveryDestinationsInput,

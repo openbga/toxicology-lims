@@ -11,4 +11,8 @@ export type DestinationView = { destinationId: string, clientId: string, clientL
 /**
  * Unverified, verified, reported wrong by an attempt, or retired.
  */
-state: DestinationState, retired: boolean, retireReason: string | null, replacesId: string | null, createdBy: ReportUserView, revision: number, allowedActions: Array<string>, };
+state: DestinationState, retired: boolean, retireReason: string | null, replacesId: string | null, createdBy: ReportUserView, revision: number, allowedActions: Array<string>, 
+/**
+ * When the latest delivery attempt to this destination failed; absent when none did.
+ */
+lastFailedAt?: string, };

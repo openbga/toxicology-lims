@@ -156,5 +156,20 @@ pub(crate) fn destination_view(
         created_by: user_view(conn, row.created_by)?,
         revision: row.revision,
         allowed_actions: allowed_actions.into_iter().map(str::to_owned).collect(),
+        last_failed_at: last_failed_attempt(conn, row.id)?,
     })
+}
+
+/// The latest failed delivery attempt to the destination, over all its obligations.
+fn last_failed_attempt(
+    conn: &Connection,
+    destination: DestinationId,
+) -> Result<Option<UtcTimestamp>, ReportingError> {
+    Ok(conn.query_row(
+        "SELECT max(a.observed_at) FROM rpt_delivery_attempts a \
+         JOIN rpt_delivery_obligations o ON o.id = a.obligation_id \
+         WHERE o.destination_id = ?1 AND a.evidence = 'failed'",
+        [destination],
+        |row| row.get(0),
+    )?)
 }

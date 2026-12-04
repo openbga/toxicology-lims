@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { useLocation } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import type { ClientView } from "@/generated/ClientView";
 import { useCommandQuery } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
+import { useSearchParam } from "@/lib/searchParam";
 import { LIST_CLIENTS } from "../contract";
 import { Directory } from "../Directory";
 import { AddDestinationDialog } from "./AddDestinationDialog";
@@ -40,11 +42,23 @@ export function DestinationsPage() {
     [index],
   );
   const filters = useDestinationFilters(clientList);
+  const { pathname, search } = useLocation();
+  const [clientId] = useSearchParam("client");
+  const client = clientList.find((each) => each.id === clientId);
   const { actionsOf, rowActions, dialog } = useDestinationActions(rows);
   return (
     <>
       <Directory
         title="Delivery destinations"
+        breadcrumbs={
+          client
+            ? [
+                { label: "Clients", href: "/configuration/clients" },
+                { label: client.name, href: `/configuration/clients/${client.id}` },
+                { label: "Delivery destinations", href: `${pathname}${search}` },
+              ]
+            : undefined
+        }
         noun={{ many: "destinations", one: "destination", named: "delivery destinations" }}
         query={destinations}
         columns={columns}

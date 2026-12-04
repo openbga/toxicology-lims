@@ -99,17 +99,23 @@ export function formatRecentTime(timestamp: string, timeZone: string | null, now
  * year (`19 Nov 2025 21:49`) when it is not this year's; the zone is named once, in the list's
  * header (see `zoneName`). A value that does not parse is shown as received.
  */
-export function formatShortReceived(timestamp: string, timeZone: string | null, now: Date): string {
+export function formatShortReceived(
+  timestamp: string,
+  timeZone: string | null,
+  now: Date,
+  withTime = true,
+): string {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
   const shortIn = (zone: string) => {
     const { day, time } = zonedParts(date, zone, false);
     const today = zonedParts(now, zone, false).day;
-    if (day === today) return `today ${time}`;
-    if (day === dayBefore(today)) return `yesterday ${time}`;
+    const at = withTime ? ` ${time}` : "";
+    if (day === today) return `today${at}`;
+    if (day === dayBefore(today)) return `yesterday${at}`;
     const [year = "", month = "1", dayOfMonth = "1"] = day.split("-");
     const named = `${Number(dayOfMonth)} ${MONTHS[Number(month) - 1]}`;
-    return `${named}${year === today.slice(0, 4) ? "" : ` ${year}`} ${time}`;
+    return `${named}${year === today.slice(0, 4) ? "" : ` ${year}`}${at}`;
   };
   try {
     return shortIn(timeZone ?? "UTC");
@@ -117,6 +123,10 @@ export function formatShortReceived(timestamp: string, timeZone: string | null, 
     return shortIn("UTC");
   }
 }
+
+/** The same without the time: `today`, `yesterday`, `20 Nov` or `20 Nov 2025`. */
+export const formatShortDay = (timestamp: string, timeZone: string | null, now: Date) =>
+  formatShortReceived(timestamp, timeZone, now, false);
 
 /** The short name of `timeZone` at `now`, such as `GMT+2` or `CDT`; `UTC` for an unknown one. */
 export function zoneName(now: Date, timeZone: string | null): string {

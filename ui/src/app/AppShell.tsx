@@ -1,4 +1,13 @@
-import { lazy, type RefObject, Suspense, useEffect, useId, useRef, useState } from "react";
+import {
+  lazy,
+  type RefObject,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { BrandLockup } from "@/components/BrandLockup";
 import { LoadingState } from "@/components/LoadingState";
 import { RecentLookupsProvider } from "@/features/accessioning/specimens/recentLookups";
@@ -13,6 +22,7 @@ import type { SessionInfo } from "@/generated/SessionInfo";
 import { GET_LABORATORY_PROFILE, useCommandQuery } from "@/lib/commands";
 import { LabTimeZoneContext } from "@/lib/format";
 import { useRememberLabTimeZone } from "@/lib/lastLabTimeZone";
+import { OpenInNewTabContext } from "@/lib/openInNewTab";
 import styles from "./AppShell.module.css";
 import { helpGridStyle, PageHelpButton } from "./help/HelpResize";
 import { useHelpLayout } from "./help/useHelpLayout";
@@ -61,6 +71,8 @@ export function AppShell({
   const helpLayout = useHelpLayout(main, helpPane, helpOpen);
   const tabs = useTabs(session.userId, initialPath);
   const router = tabs.activeTab.router;
+  const { open: openTab, activeId } = tabs;
+  const openInNewTab = useCallback((path: string) => openTab(path, activeId), [openTab, activeId]);
   const { pathname } = useTabLocation(router);
   usePageHeading(main, `${tabs.activeId}:${pathname}`);
   useEffect(() => onActiveRouter?.(router), [onActiveRouter, router]);
@@ -94,7 +106,9 @@ export function AppShell({
             </section>
             <Sidebar capabilities={session.capabilities} />
           </ChromeRouter>
-          <TabHost tabs={tabs} mainRef={main} />
+          <OpenInNewTabContext.Provider value={openInNewTab}>
+            <TabHost tabs={tabs} mainRef={main} />
+          </OpenInNewTabContext.Provider>
           <div ref={helpPane} id={helpId} className={styles.help} hidden={!helpOpen}>
             {helpState !== "unopened" && (
               <ChromeRouter router={router}>

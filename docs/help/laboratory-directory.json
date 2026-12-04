@@ -2,7 +2,7 @@
   "id": "laboratory-directory",
   "title": "Laboratory and ordering directories",
   "summary": "Set the laboratory profile and register the clients and practitioners referenced by orders.",
-  "reviewedOn": "2026-11-25",
+  "reviewedOn": "2026-12-04",
   "routes": [
     "/configuration/laboratory",
     "/configuration/clients",
@@ -156,8 +156,8 @@
     {
       "title": "Clients",
       "routes": ["/configuration/clients"],
-      "purpose": "Find ordering organizations and register new authorized clients.",
-      "access": "Client creation requires Manage configuration.",
+      "purpose": "Find ordering organizations, see where their reports can go, open one in a side panel and register new authorized clients.",
+      "access": "Client creation and corrections require Manage configuration; View in audit trail requires View audit.",
       "fields": [
         {
           "name": "Find clients",
@@ -178,16 +178,40 @@
           "rules": "Required; up to 200 characters; surrounding spaces are removed and control characters are refused."
         },
         {
-          "name": "Locations",
-          "meaning": "Count of registered sites under the organization.",
-          "values": "Whole-number count.",
-          "rules": "Read-only; inspect or add sites on the client page."
+          "name": "Show",
+          "meaning": "Narrows the list to clients by availability or delivery state.",
+          "values": "All clients, Active, Retired, Destination blocked, each with its count over all clients; the same counts are listed after the filter (Active · Retired · Destination blocked). A destination is blocked when a delivery attempt reported its address wrong. Kept in the address as ?show=.",
+          "rules": "Default: All clients. Clear filters returns to it."
         },
         {
-          "name": "Availability / Revision",
-          "meaning": "Shows whether this retained directory identity may be selected for new orders and which correction revision is displayed.",
-          "values": "Active or Retired; positive revision number.",
-          "rules": "Read-only in the directory. Correct client, Correct location or Correct practitioner changes availability with a required explanation. Retired records remain available in configuration and historical lookups."
+          "name": "Client",
+          "meaning": "The client's name, styled as a link, with its code under it.",
+          "values": "Saved name and code.",
+          "rules": "Read-only. The list sorts by name."
+        },
+        {
+          "name": "Locations",
+          "meaning": "How many locations are in use and their names, such as 2 · Main office, Night desk; None when every location is retired or there is none.",
+          "values": "Count and names of active locations.",
+          "rules": "Read-only; add or correct locations from the row menu or the client page."
+        },
+        {
+          "name": "Delivery destinations",
+          "meaning": "Whether the client's reports can reach it.",
+          "values": "A red tag \"N blocked\" when a destination was reported wrong, then how many destinations are verified; None when the client has no destination that is not retired.",
+          "rules": "Read-only; destinations that are retired are not counted."
+        },
+        {
+          "name": "Last order",
+          "meaning": "When the client's latest order was received, as a short day (today, yesterday, 20 Nov), so clients that no longer send work stand out.",
+          "values": "A day, or None when the client has sent no order. Point at it for the full time.",
+          "rules": "Read-only; the list sorts by it."
+        },
+        {
+          "name": "Availability",
+          "meaning": "Whether this client may be selected for new orders.",
+          "values": "Active (green) or Retired (gray).",
+          "rules": "Read-only here; Correct client changes it with a required reason."
         }
       ],
       "actions": [
@@ -198,18 +222,30 @@
           "result": "Opens the new client page."
         },
         {
-          "name": "Open row",
-          "does": "Open the selected organization’s details, locations and destinations.",
+          "name": "Open row / Open (row menu)",
+          "does": "Opens the client in a side panel: its code under the name, Correct client and Open client page, its locations, each destination with its state (a blocked one in red), its last order with the clinic's order number, and a link to the audit trail.",
           "availableWhen": "A listed client.",
-          "result": "Shows the client page with navigation back to the directory."
+          "result": "Adds ?open= to the address; Open client page leads to the client's page; Previous and Next follow the list's order."
+        },
+        {
+          "name": "Row menu: Correct client, Add location, Add destination",
+          "does": "Opens the same dialogs as the client page for that row.",
+          "availableWhen": "Manage configuration.",
+          "result": "Corrections add a revision; a new location or destination appears on the client page."
+        },
+        {
+          "name": "Row menu: View in audit trail",
+          "does": "Opens the Audit trail filtered on this client.",
+          "availableWhen": "View audit.",
+          "result": "Navigation only."
         }
       ],
       "restrictions": [
         "A client is an organization; it is distinct from the ordering practitioner and the performing laboratory."
       ],
       "workflow": [
-        "Search for the organization.",
-        "Open the existing client or add its approved code and name.",
+        "Search for the organization, or choose Show > Destination blocked to see clients whose reports cannot reach them.",
+        "Open the existing client in its panel, or add its approved code and name.",
         "Review its locations and delivery destinations before using it in orders."
       ],
       "troubleshooting": [
@@ -222,14 +258,32 @@
     {
       "title": "Client details",
       "routes": ["/configuration/clients/:clientId"],
-      "purpose": "Maintain locations and view active report destinations for one ordering organization.",
+      "purpose": "See one ordering organization's name, availability and delivery state, maintain its locations and see where its reports go.",
       "access": "Manage configuration is required to add or correct clients, locations and destinations.",
       "fields": [
         {
-          "name": "Code and Name",
-          "meaning": "Identify the selected client organization.",
-          "values": "Saved client code and display name.",
-          "rules": "Read-only; verify these before adding related records."
+          "name": "Title, Availability, code and revision",
+          "meaning": "The client's name with its availability badge, and under it the code, the revision with when and by whom it was registered or corrected (for example revision 2, corrected 2 Dec 15:05 by a user), and the links Show correction history and View in audit trail.",
+          "values": "Saved name and code; Active (green) or Retired (gray); positive revision number.",
+          "rules": "Read-only; Correct client changes them with a required reason. A migrated legacy record shows only its revision. View in audit trail requires View audit."
+        },
+        {
+          "name": "Summary cards",
+          "meaning": "Orders in the last 30 days and Reports released for this client, each with a link (Open in Orders, Open in Reports) that finds the client's records by its name; and Delivery, which says whether the client's reports can reach it.",
+          "values": "Counts of orders received in the last 30 days (any state) and of reports with a released revision. Delivery: 1 destination blocked (red) when a delivery attempt reported an address wrong; All destinations verified; N not verified; or No delivery destinations. Open in Delivery lists the client's destinations in the directory.",
+          "rules": "Read-only."
+        },
+        {
+          "name": "Locations (N) / Show retired",
+          "meaning": "The client's locations as Code, Name, Availability and Destinations (how many destinations that are not retired use the location).",
+          "values": "N counts the rows shown; retired locations show only with Show retired.",
+          "rules": "Read-only; the row menu offers Correct location and View in audit trail."
+        },
+        {
+          "name": "Delivery destinations (N) / Show retired",
+          "meaning": "Label, Location (the client's location, or a dash for the whole client), Channel, Address (a dash when none), State (Blocked in red for an address a delivery attempt reported wrong) and Verified by (the person, with the date and how it was checked under the name; a blocked destination shows a dash with the last failed attempt under it).",
+          "values": "N counts the rows shown; retired destinations show only with Show retired.",
+          "rules": "Read-only; the row menu offers Open, the actions the engine allows (Verify, Replace, Retire) and View in audit trail."
         },
         {
           "name": "Location Code",
@@ -330,12 +384,6 @@
           "result": "Creates an unverified address; see Delivery destinations for verification and replacement requirements."
         },
         {
-          "name": "Open destination",
-          "does": "Open the destination’s full detail panel.",
-          "availableWhen": "An active destination is listed.",
-          "result": "Navigates to Delivery destinations for Verify, Replace or Retire as permitted."
-        },
-        {
           "name": "Previous / Next / Clients breadcrumb",
           "does": "Move between clients or return to the originating directory.",
           "availableWhen": "A neighboring record or directory link is available.",
@@ -350,14 +398,26 @@
         {
           "name": "Show correction history / Hide correction history",
           "does": "Loads or hides the selected record’s retained revision history.",
-          "availableWhen": "The client or practitioner detail or location panel is open.",
-          "result": "Shows all saved versions, newest revision first; opening history changes no records. In a side panel, the panel widens as far as the window allows while keeping the list at least 38rem wide, so all columns fit; you can still drag its left edge. Hide correction history returns the panel to its earlier width. A value shortened with … shows its full text when you point at it."
+          "availableWhen": "The client page, or the practitioner or location panel, is open.",
+          "result": "Shows all saved versions, newest revision first; opening history changes no records. On the client page it opens at full width under the title; in a side panel, the panel widens while keeping the list at least 38rem wide, and the table fills it. Hide correction history returns to the earlier layout. A value shortened with … shows its full text when you point at it."
         },
         {
           "name": "Cancel",
           "does": "Closes an unsaved correction dialog.",
           "availableWhen": "A correction dialog is open.",
           "result": "No correction, retirement or history entry is recorded."
+        },
+        {
+          "name": "Open destination",
+          "does": "Opens the destination in the Delivery destinations directory.",
+          "availableWhen": "A destination is listed.",
+          "result": "Navigates to Delivery destinations for Verify, Replace or Retire as permitted."
+        },
+        {
+          "name": "··· (page menu)",
+          "does": "Add location, Add destination and View in audit trail for this client.",
+          "availableWhen": "Manage configuration for the first two; View audit for the third.",
+          "result": "Opens the dialog or the Audit trail."
         }
       ],
       "restrictions": [
@@ -526,6 +586,17 @@
     "crates/lis-identity/migrations/0007_practitioner_phone.sql",
     "crates/lis-identity/src/directories.rs",
     "crates/lis-identity/migrations/0004_directory_history.sql",
-    "crates/lis-identity/src/directories/history.rs"
+    "crates/lis-identity/src/directories/history.rs",
+    "ui/src/features/configuration/clients/ClientPanel.tsx",
+    "ui/src/features/configuration/clients/clientColumns.tsx",
+    "ui/src/features/configuration/clients/clientFilters.tsx",
+    "ui/src/features/configuration/clients/clientSummary.ts",
+    "ui/src/features/configuration/clients/useClientActions.tsx",
+    "ui/src/features/configuration/clients/AddLocationDialog.tsx",
+    "ui/src/features/configuration/CodedNameFields.tsx",
+    "ui/src/features/configuration/clients/ClientCards.tsx",
+    "ui/src/features/configuration/clients/ClientHeaderLine.tsx",
+    "ui/src/features/configuration/clients/ClientDestinationBadge.tsx",
+    "crates/lis-reporting/src/queries/client_activity.rs"
   ]
 }

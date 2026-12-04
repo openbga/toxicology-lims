@@ -116,6 +116,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "hl7_interface_source",
         sql: include_str!("../migrations/0006_hl7_interface_source.sql"),
     },
+    Migration {
+        version: 7,
+        name: "client_order_index",
+        sql: include_str!("../migrations/0007_client_order_index.sql"),
+    },
 ];
 
 /// This module's schema; the engine applies it in crate-map order.

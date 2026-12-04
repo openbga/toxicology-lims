@@ -4,10 +4,10 @@
 
 use lis_core::CommandError;
 use lis_engine::{
-    AddDeliveryObligationInput, CandidateView, ClosePreservationIncidentInput, CountReportsInput,
-    CreateDeliveryDestinationInput, DestinationView, Engine, ExportReportPdfInput,
-    ExportedReportFile, GetReportCandidateInput, GetReportInput, GetReportRevisionInput,
-    GetReportWorkspaceInput, ImpactView, ListDeliveryDestinationsInput,
+    AddDeliveryObligationInput, CandidateView, ClientActivityView, ClosePreservationIncidentInput,
+    CountReportsInput, CreateDeliveryDestinationInput, DestinationView, Engine,
+    ExportReportPdfInput, ExportedReportFile, GetReportCandidateInput, GetReportInput,
+    GetReportRevisionInput, GetReportWorkspaceInput, ImpactView, ListDeliveryDestinationsInput,
     ListDeliveryObligationsInput, ListReportsInput, ObligationView, PrepareReportCandidateInput,
     PreservationIncidentView, RecordDeliveryAttemptInput, RecordImpactAssessmentInput,
     RedirectDeliveryObligationInput, ReleaseReportInput, ReplaceDeliveryDestinationInput,
@@ -144,6 +144,13 @@ pub(crate) async fn list_delivery_destinations(
     input: ListDeliveryDestinationsInput,
 ) -> Result<Vec<DestinationView>, CommandError> {
     engine.list_delivery_destinations(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn list_client_activity(
+    engine: State<'_, Engine>,
+) -> Result<Vec<ClientActivityView>, CommandError> {
+    engine.list_client_activity().await
 }
 
 #[tauri::command]

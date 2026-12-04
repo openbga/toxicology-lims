@@ -367,4 +367,7 @@ pub struct DestinationView {
     #[ts(type = "number")]
     pub revision: i64,
     pub allowed_actions: Vec<String>,
+    /// When the latest delivery attempt to this destination failed; absent when none did.
+    #[ts(optional)]
+    pub last_failed_at: Option<UtcTimestamp>,
 }

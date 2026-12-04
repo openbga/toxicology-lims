@@ -21,6 +21,8 @@ interface DetailPanelProps {
   identifier: string;
   /** The record's status beside the identifier, such as a `StatusBadge`. */
   status?: ReactNode;
+  /** A line under the identifier, such as the record's code. */
+  subtitle?: ReactNode;
   /** The record's allowed actions: a primary button, up to two more, then `MoreActions`. */
   actions?: ReactNode;
   /** The record's page, when it also has one; shows "Open page". */
@@ -88,6 +90,7 @@ export function DetailPanel(props: DetailPanelProps) {
             onClose={narrow ? undefined : onClose}
           />
         </div>
+        {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
         {props.actions && <div className={styles.actions}>{props.actions}</div>}
       </header>
       <PanelBody identifier={identifier}>{props.children}</PanelBody>
