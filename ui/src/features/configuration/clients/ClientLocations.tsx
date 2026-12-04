@@ -37,7 +37,13 @@ function columns(
       sortValue: (row) => row.code,
       width: 180,
     },
-    { id: "name", header: "Name", cell: (row) => row.name, sortValue: (row) => row.name },
+    {
+      id: "name",
+      header: "Name",
+      cell: (row) => row.name,
+      sortValue: (row) => row.name,
+      width: 280,
+    },
     {
       id: "state",
       header: "Availability",
@@ -50,7 +56,6 @@ function columns(
       header: "Destinations",
       cell: using,
       sortValue: using,
-      width: 140,
     },
   ];
 }
