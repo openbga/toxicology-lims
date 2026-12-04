@@ -80,8 +80,10 @@ function AvailabilityCell({ report }: { report: ReportSummary }) {
 function DeliveryCell({ report }: { report: ReportSummary }) {
   const status = deliveryStatus(report);
   return status ? (
-    <span className={styles.stack} title={status.full}>
-      <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+    <span title={status.full}>
+      <span className={styles.line}>
+        <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+      </span>
       {status.detail && <span className={styles.detail}>{status.detail}</span>}
     </span>
   ) : (
