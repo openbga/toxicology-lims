@@ -125,11 +125,13 @@ describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_
       list_delivery_destinations: () => [
         blocked,
         { ...blocked, destinationId: "b", state: "verified" },
+        { ...blocked, destinationId: "c", state: "unverified" },
       ],
     });
     await screen.findByRole("gridcell", { name: /Synthetic Clinic/ });
     expect(screen.getByText("1 blocked")).toBeTruthy();
     expect(screen.getByText("1 verified")).toBeTruthy();
+    expect(screen.getByText("1 not verified")).toBeTruthy();
     expect(screen.getByText("Retired")).toBeTruthy();
     expect(screen.getByText("2 Jan 2020")).toBeTruthy();
     expect(screen.getByText("Active (1) · Retired (1) · Destination blocked (1)")).toBeTruthy();

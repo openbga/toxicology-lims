@@ -6,11 +6,13 @@ import type { DestinationView } from "../destinations/contract";
 export interface DestinationSummary {
   active: number;
   verified: number;
+  /** Not verified yet: nobody has recorded a check of the address. */
+  unverified: number;
   /** Reported wrong by a delivery attempt: reports do not reach the client by them. */
   blocked: number;
 }
 
-const NONE: DestinationSummary = { active: 0, verified: 0, blocked: 0 };
+const NONE: DestinationSummary = { active: 0, verified: 0, unverified: 0, blocked: 0 };
 
 /** The summary of each client's destinations, by client ID; retired destinations do not count. */
 export function summarizeDestinations(
@@ -22,6 +24,7 @@ export function summarizeDestinations(
     const summary = summaries.get(destination.clientId) ?? { ...NONE };
     summary.active += 1;
     if (destination.state === "verified") summary.verified += 1;
+    if (destination.state === "unverified") summary.unverified += 1;
     if (destination.state === "reported_wrong") summary.blocked += 1;
     summaries.set(destination.clientId, summary);
   }

@@ -31,13 +31,16 @@ function LocationsText({ client }: { client: ClientView }) {
   return <>{`${active.length} · ${active.map((location) => location.name).join(", ")}`}</>;
 }
 
-/** A red tag for destinations reports cannot reach, then how many are verified. */
+/** A red tag for destinations reports cannot reach, a yellow one for those not verified yet, then how many are verified. */
 function DestinationsText({ summary }: { summary: DestinationSummary }) {
   if (summary.active === 0) return <span className={styles.muted}>None</span>;
   return (
     <span className={styles.destinations}>
       {summary.blocked > 0 && (
         <StatusBadge tone="danger">{`${summary.blocked} blocked`}</StatusBadge>
+      )}
+      {summary.unverified > 0 && (
+        <StatusBadge tone="warning">{`${summary.unverified} not verified`}</StatusBadge>
       )}
       <span className={styles.muted}>{`${summary.verified} verified`}</span>
     </span>
