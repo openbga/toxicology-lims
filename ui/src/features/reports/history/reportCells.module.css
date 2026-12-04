@@ -24,3 +24,19 @@
   align-items: flex-start;
   gap: var(--space-1);
 }
+
+/*
+ * A status badge with its detail under it. A flex column has no line-height strut, so the two
+ * lines sit close together and the cell centers them like the other two-line cells.
+ */
+.statusCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.statusDetail {
+  composes: detail;
+  line-height: 1.2;
+}
