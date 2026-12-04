@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useLocation } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import type { ClientView } from "@/generated/ClientView";
 import { useCommandQuery } from "@/lib/commands";
@@ -17,6 +18,15 @@ const getRowId = (row: DestinationView) => row.destinationId;
 const NO_DESTINATIONS: readonly DestinationView[] = [];
 const NO_CLIENTS: readonly ClientView[] = [];
 
+/** The client page's "Open in Delivery" sends `{ fromClient: { id, name } }` for the breadcrumb. */
+function fromClient(state: unknown): { id: string; name: string } | null {
+  if (typeof state !== "object" || state === null || !("fromClient" in state)) return null;
+  const client = state.fromClient;
+  if (typeof client !== "object" || client === null) return null;
+  const { id, name } = client as Record<string, unknown>;
+  return typeof id === "string" && typeof name === "string" ? { id, name } : null;
+}
+
 /**
  * Where each client's reports go (REQ-RPT-012), for people with `manage_configuration`. A
  * destination is used only once it is verified, by a second person unless the laboratory's
@@ -26,6 +36,8 @@ const NO_CLIENTS: readonly ClientView[] = [];
  * exact destination, as the work queue links it.
  */
 export function DestinationsPage() {
+  const { state, pathname, search } = useLocation();
+  const client = fromClient(state);
   const destinations = useCommandQuery<DestinationView[]>(LIST_DELIVERY_DESTINATIONS, {
     input: {},
   });
@@ -45,6 +57,15 @@ export function DestinationsPage() {
     <>
       <Directory
         title="Delivery destinations"
+        breadcrumbs={
+          client
+            ? [
+                { label: "Clients", href: "/configuration/clients" },
+                { label: client.name, href: `/configuration/clients/${client.id}` },
+                { label: "Delivery destinations", href: `${pathname}${search}` },
+              ]
+            : undefined
+        }
         noun={{ many: "destinations", one: "destination", named: "delivery destinations" }}
         query={destinations}
         columns={columns}

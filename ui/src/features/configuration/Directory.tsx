@@ -39,6 +39,8 @@ interface DirectoryProps<Row extends object> {
   /** The page's `h1`, equal to its navigation label, and the grid's name. */
   title: string;
   description?: string;
+  /** The steps leading here, the page itself last. */
+  breadcrumbs?: ComponentProps<typeof PageHeader>["breadcrumbs"];
   /** Fields searched, shown as the Find placeholder. */
   findPlaceholder?: string;
   /**
@@ -127,7 +129,12 @@ export function Directory<Row extends object>(props: DirectoryProps<Row>) {
   );
   return (
     <Page layout="collection">
-      <PageHeader title={title} description={props.description} actions={headerActions} />
+      <PageHeader
+        title={title}
+        description={props.description}
+        breadcrumbs={props.breadcrumbs}
+        actions={headerActions}
+      />
       {props.notice}
       {props.tabs ? (
         <Tabs {...props.tabs} contentLayout="collection">
