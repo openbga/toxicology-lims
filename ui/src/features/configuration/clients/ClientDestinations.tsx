@@ -10,6 +10,7 @@ import type { CommandError } from "@/generated/CommandError";
 import { labelOf } from "@/lib/choices";
 import { useHasCapability } from "@/lib/commands";
 import { formatShortReceived, LabTimeZoneContext } from "@/lib/format";
+import { useOpenInNewTab } from "@/lib/openInNewTab";
 import { auditPath } from "../../accessioning/material-config/setupParts";
 import { AddDestinationDialog } from "../destinations/AddDestinationDialog";
 import type { DestinationView } from "../destinations/contract";
@@ -112,6 +113,7 @@ export function ClientDestinations({
   destinations: UseQueryResult<DestinationView[], CommandError>;
 }) {
   const navigate = useNavigate();
+  const openInNewTab = useOpenInNewTab();
   const dialog = useDialog();
   const [showRetired, setShowRetired] = useState(false);
   const canAudit = useHasCapability("view_audit");
@@ -121,7 +123,7 @@ export function ClientDestinations({
     label: (row) => row.label,
     hasItems: () => true,
     items: (row) => [
-      { id: "open", label: "Open", onAction: () => void navigate(destinationPath(row)) },
+      { id: "open", label: "Open", onAction: () => openInNewTab(destinationPath(row)) },
       ...actionsOf(row),
       ...(canAudit
         ? [
@@ -162,7 +164,7 @@ export function ClientDestinations({
             columns={grid}
             rows={visible(rows)}
             getRowId={getRowId}
-            onRowAction={(row) => void navigate(destinationPath(row))}
+            onRowAction={(row) => openInNewTab(destinationPath(row))}
             rowActions={rowActions}
           />
         )}

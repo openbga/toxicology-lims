@@ -13,6 +13,7 @@ import type { SessionInfo } from "@/generated/SessionInfo";
 import { GET_LABORATORY_PROFILE, useCommandQuery } from "@/lib/commands";
 import { LabTimeZoneContext } from "@/lib/format";
 import { useRememberLabTimeZone } from "@/lib/lastLabTimeZone";
+import { OpenInNewTabContext } from "@/lib/openInNewTab";
 import styles from "./AppShell.module.css";
 import { helpGridStyle, PageHelpButton } from "./help/HelpResize";
 import { useHelpLayout } from "./help/useHelpLayout";
@@ -94,7 +95,9 @@ export function AppShell({
             </section>
             <Sidebar capabilities={session.capabilities} />
           </ChromeRouter>
-          <TabHost tabs={tabs} mainRef={main} />
+          <OpenInNewTabContext.Provider value={(path) => tabs.open(path, tabs.activeId)}>
+            <TabHost tabs={tabs} mainRef={main} />
+          </OpenInNewTabContext.Provider>
           <div ref={helpPane} id={helpId} className={styles.help} hidden={!helpOpen}>
             {helpState !== "unopened" && (
               <ChromeRouter router={router}>
