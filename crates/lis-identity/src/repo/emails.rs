@@ -27,20 +27,24 @@ pub(crate) fn current_view(
     subject_id: SubjectId,
 ) -> rusqlite::Result<Option<SubjectEmailView>> {
     conn.prepare_cached(
-        "SELECT email, recorded_at FROM idn_subject_emails WHERE subject_id = ?1 \
-         ORDER BY sequence DESC LIMIT 1",
+        "SELECT email, recorded_at, recorded_by_kind, recorded_by_id FROM idn_subject_emails \
+         WHERE subject_id = ?1 ORDER BY sequence DESC LIMIT 1",
     )?
     .query_row([subject_id], |row| {
         Ok((
             row.get::<_, Option<String>>(0)?,
             row.get::<_, UtcTimestamp>(1)?,
+            row.get::<_, String>(2)?,
+            row.get::<_, String>(3)?,
         ))
     })
     .optional()
     .map(|latest| match latest {
-        Some((Some(email), recorded_at)) => Some(SubjectEmailView {
+        Some((Some(email), recorded_at, kind, id)) => Some(SubjectEmailView {
             address: Phi::new(email),
             recorded_at,
+            recorded_by: (kind == "user").then_some(id),
+            recorded_by_display: None,
         }),
         _ => None,
     })

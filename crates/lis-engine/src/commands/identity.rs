@@ -26,6 +26,7 @@ use lis_identity::{
 use serde::Deserialize;
 use ts_rs::TS;
 
+use super::people::name_recorders;
 use crate::engine::Engine;
 use crate::pipeline::{access, domain_error};
 use crate::registry::{Access, CommandSpec, spec};
@@ -206,7 +207,8 @@ impl Engine {
     }
 
     /// `get_subject` (audited): every assertion, identifier, open hold and the incomplete
-    /// intake resolved with the subject, with who recorded and resolved each intake named.
+    /// intake resolved with the subject, with who recorded and resolved each intake named and
+    /// who recorded the portal email.
     pub async fn get_subject(&self, input: GetSubjectInput) -> Result<SubjectView, CommandError> {
         self.run(&GET_SUBJECT, |call| async move {
             let subject_id = input.subject_id;
@@ -215,6 +217,15 @@ impl Engine {
                 move |conn| {
                     let mut subject = lis_identity::get_subject(conn, subject_id)?;
                     intake::name_intake_people(conn, &mut subject.resolved_intakes)?;
+                    if let Some(email) = subject.email.as_mut() {
+                        name_recorders(
+                            conn,
+                            std::slice::from_mut(email),
+                            |email| email.recorded_by.as_deref(),
+                            |email, name| email.recorded_by_display = name,
+                        )
+                        .map_err(IdentityError::from)?;
+                    }
                     Ok::<_, IdentityError>(subject)
                 },
                 move |_| access(GET_SUBJECT.action).record("subject", subject_id),

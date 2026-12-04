@@ -8,7 +8,12 @@ import { PatientDetailPage } from "./PatientDetailPage";
 
 const WITH_EMAIL = {
   ...SUBJECT_VIEW,
-  email: { address: "test.patient@example.com", recordedAt: "1970-01-01T00:00:00Z" },
+  email: {
+    address: "test.patient@example.com",
+    recordedAt: "2026-12-02T15:05:00Z",
+    recordedBy: "00000000-0000-7000-8000-000000000101",
+    recordedByDisplay: "robertdanila",
+  },
 };
 
 function renderPage(commands: Record<string, (args: unknown) => unknown>) {
@@ -56,7 +61,36 @@ describe("Patient portal email", () => {
     });
   });
 
-  it("removes the email when the field is cleared", async () => {
+  it("shows who recorded the email, and links to the audit trail for people who may read it", async () => {
+    renderPage({
+      get_subject: () => WITH_EMAIL,
+      current_session: () => sessionWith(["enter_orders", "view_audit"]),
+    });
+    const section = await portalSection();
+    expect(within(section).getByText(/by robertdanila/)).toBeTruthy();
+    const link = within(section).getByRole("link", { name: "View in audit trail" });
+    expect(link.getAttribute("href")).toBe(
+      `/audit?recordType=subject&recordId=${SUBJECT_ID}&action=identity.set_email`,
+    );
+  });
+
+  it("refuses an empty email on Change email and points to Remove email", async () => {
+    const setEmail = vi.fn();
+    const { user } = renderPage({
+      get_subject: () => WITH_EMAIL,
+      current_session: () => sessionWith(["enter_orders"]),
+      set_subject_email: setEmail,
+    });
+    const section = await portalSection();
+    await user.click(within(section).getByRole("button", { name: "Change email" }));
+    const dialog = await screen.findByRole("dialog", { name: "Change patient email" });
+    await user.clear(within(dialog).getByRole("textbox", { name: "Email" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save email" }));
+    expect(await within(dialog).findByText("Enter an email, or use Remove email.")).toBeTruthy();
+    expect(setEmail).not.toHaveBeenCalled();
+  });
+
+  it("removes the email only after a confirmation", async () => {
     const setEmail = vi.fn(() => ({ revision: SUBJECT_VIEW.revision + 1, hasEmail: false }));
     const { user } = renderPage({
       get_subject: () => WITH_EMAIL,
@@ -64,11 +98,19 @@ describe("Patient portal email", () => {
       set_subject_email: setEmail,
     });
     const section = await portalSection();
-    expect(within(section).getByText("test.patient@example.com")).toBeTruthy();
-    await user.click(within(section).getByRole("button", { name: "Change email" }));
-    const dialog = await screen.findByRole("dialog", { name: "Change patient email" });
-    await user.clear(within(dialog).getByRole("textbox", { name: "Email" }));
-    await user.click(within(dialog).getByRole("button", { name: "Save email" }));
+    await user.click(within(section).getByRole("button", { name: "Remove email" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Remove the portal email?" });
+    expect(
+      within(dialog).getByText(
+        "Remove the portal email of Patient, Test? New results will not be sent to the patient portal. Results already sent stay in the portal.",
+      ),
+    ).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(setEmail).not.toHaveBeenCalled();
+    await user.click(within(section).getByRole("button", { name: "Remove email" }));
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove email" }),
+    );
     expect(await screen.findByText("Email removed")).toBeTruthy();
     expect(setEmail).toHaveBeenCalledWith({
       input: { subjectId: SUBJECT_ID, expectedRevision: SUBJECT_VIEW.revision, email: null },
@@ -103,5 +145,6 @@ describe("Patient portal email", () => {
     const section = await portalSection();
     expect(within(section).getByText("test.patient@example.com")).toBeTruthy();
     expect(within(section).queryByRole("button", { name: "Change email" })).toBeNull();
+    expect(within(section).queryByRole("button", { name: "Remove email" })).toBeNull();
   });
 });

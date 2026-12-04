@@ -26,6 +26,12 @@ pub struct SubjectEmailView {
     pub address: Phi<String>,
     /// When it was recorded.
     pub recorded_at: UtcTimestamp,
+    /// The user who recorded it; absent when an instrument or the system did.
+    #[ts(optional)]
+    pub recorded_by: Option<String>,
+    /// Current display name resolved by the engine from the account owner.
+    #[ts(optional)]
+    pub recorded_by_display: Option<String>,
 }
 
 /// Input of [`set_subject_email`].
