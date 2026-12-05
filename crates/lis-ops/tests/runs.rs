@@ -438,7 +438,6 @@ fn an_approval_needs_a_recent_retained_verified_backup() {
     ));
     let view = approve(&test, &configurator, approval("0.5.0", recent)).unwrap();
     assert_eq!((view.revision, view.installed), (1, false));
-    assert_eq!(view.package_size_bytes, Some(4096));
     let twice = approve(&test, &configurator, approval("0.5.0", recent));
     assert!(matches!(twice, Err(RuntimeError::VersionAlreadyApproved)));
     let event = &audit(&test, lis_ops::updates::APPROVE_UPDATE)[0];
@@ -501,23 +500,35 @@ fn manual_backup_migration_preserves_existing_approval_evidence() {
     let pre_update = backup_run(&test, "pre_update", test_start(), true);
     let manual = backup_run(&test, "manual", test_start(), true);
     let actor = principal(&[Capability::ManageConfiguration]);
-    let original = approve(&test, &actor, approval("0.5.0", pre_update)).unwrap();
-    assert!(insert_approval(&test, manual, test_start()).is_err());
-
+    // An approval recorded before the package size was kept: written as the old schema allows.
+    let original = lis_ops::updates::UpdateApprovalId::generate();
     connection(&test)
-        .execute_batch(lis_ops::RUNTIME_MIGRATIONS[4].sql)
-        .unwrap();
-    let added = approve(&test, &actor, approval("0.6.0", manual)).unwrap();
-    assert_eq!(added.pre_update_run_id, manual);
-    let saved: (String, i64) = connection(&test)
-        .query_row(
-            "SELECT pre_update_run_id, revision FROM ops_update_approvals WHERE id = ?1",
-            [original.approval_id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+        .execute(
+            "INSERT INTO ops_update_approvals (id, version, package_file_name, package_sha256, \
+             risk_class_text, pre_update_run_id, approved_by, approved_at, revision) \
+             VALUES (?1, '0.5.0', 'p.msi', ?2, 'Minor', ?3, 'x', ?4, 1)",
+            params![original, "c".repeat(64), pre_update, test_start()],
         )
         .unwrap();
-    assert_eq!(saved, (pre_update.to_string(), original.revision));
-    assert_eq!(audit(&test, lis_ops::updates::APPROVE_UPDATE).len(), 2);
+    assert!(insert_approval(&test, manual, test_start()).is_err());
+
+    for migration in &lis_ops::RUNTIME_MIGRATIONS[4..] {
+        connection(&test).execute_batch(migration.sql).unwrap();
+    }
+    let added = approve(&test, &actor, approval("0.6.0", manual)).unwrap();
+    assert_eq!(added.pre_update_run_id, manual);
+    assert_eq!(added.package_size_bytes, Some(4096));
+    let saved: (String, i64, Option<i64>) = connection(&test)
+        .query_row(
+            "SELECT pre_update_run_id, revision, package_size_bytes FROM ops_update_approvals \
+             WHERE id = ?1",
+            [original],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(saved, (pre_update.to_string(), 1, None));
+    // Only the approval recorded through the command is audited; the old one was inserted.
+    assert_eq!(audit(&test, lis_ops::updates::APPROVE_UPDATE).len(), 1);
 }
 
 #[test]
@@ -729,6 +740,25 @@ fn a_late_approval_needs_a_start_under_it_before_acceptance() {
     assert_eq!(facts(&test), (true, true));
     assert_eq!(accept(&test, "0.5.0").unwrap(), VersionStatus::Accepted);
     assert_eq!(facts(&test), (false, false));
+}
+
+#[test]
+fn an_approval_keeps_the_size_of_its_package() {
+    let test = open();
+    let run = backup_run(&test, "pre_update", test_start(), true);
+    let view = approve(
+        &test,
+        &principal(&[Capability::ManageConfiguration]),
+        approval("0.5.0", run),
+    )
+    .unwrap();
+    assert_eq!(view.package_size_bytes, Some(4096));
+    // The size cannot be changed afterwards, as the digest cannot.
+    let changed = connection(&test).execute(
+        "UPDATE ops_update_approvals SET package_size_bytes = 1 WHERE id = ?1",
+        params![view.approval_id],
+    );
+    assert!(changed.is_err());
 }
 
 #[test]
