@@ -1,10 +1,12 @@
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
 import { Tabs } from "@/components/Tabs";
+import type { InstalledVersionView } from "@/generated/InstalledVersionView";
 import type { SessionInfo } from "@/generated/SessionInfo";
+import type { UpdateApprovalView } from "@/generated/UpdateApprovalView";
 import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
 import { useRouteTabs } from "@/lib/routeTabs";
-import { MANAGE_CONFIGURATION } from "../contract";
+import { LIST_INSTALLED_VERSIONS, LIST_UPDATE_APPROVALS, MANAGE_CONFIGURATION } from "../contract";
 import { ApprovalsSection } from "./ApprovalsSection";
 import { AvailableUpdates } from "./AvailableUpdates";
 import { InstalledVersions } from "./InstalledVersions";
@@ -27,7 +29,16 @@ const TABS = [
 export function VersionsPage() {
   const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION);
   const canApprove = session.data?.capabilities.includes(MANAGE_CONFIGURATION) ?? false;
-  const routeTabs = useRouteTabs(PATH, TABS);
+  // The tabs' own lists: the same queries, so they are read once.
+  const installed = useCommandQuery<InstalledVersionView[]>(LIST_INSTALLED_VERSIONS);
+  const approvals = useCommandQuery<UpdateApprovalView[]>(LIST_UPDATE_APPROVALS, undefined, {
+    enabled: canApprove,
+  });
+  const routeTabs = useRouteTabs(PATH, [
+    TABS[0],
+    { ...TABS[1], count: installed.data?.length },
+    { ...TABS[2], count: approvals.data?.length },
+  ]);
   const tabs = canApprove ? routeTabs.tabs : routeTabs.tabs.filter(({ id }) => id !== "approvals");
   const tab =
     routeTabs.selectedId === "approvals" && !canApprove ? "available" : routeTabs.selectedId;

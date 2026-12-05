@@ -6,6 +6,7 @@ import type { UpdateApprovalView } from "@/generated/UpdateApprovalView";
 import styles from "@/styles/layout.module.css";
 import { Person } from "../Person";
 import { ApprovalBadge } from "./approvalColumns";
+import { sizeText } from "./packageLabels";
 
 /** The facts of an approval, which the version panel shows too. */
 export function approvalFacts(approval: UpdateApprovalView) {
@@ -16,6 +17,7 @@ export function approvalFacts(approval: UpdateApprovalView) {
       label: "Package SHA-256",
       value: <span className={styles.code}>{approval.packageSha256}</span>,
     },
+    { label: "Package size", value: sizeText(approval.packageSizeBytes) },
     {
       label: "Pre-update backup run",
       value: <span className={styles.code}>{approval.preUpdateRunId}</span>,

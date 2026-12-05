@@ -139,7 +139,7 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     const shown = await card();
     // An official release shows its version and release date: no build details or change lines.
     expect(within(shown).getByText(RELEASE.version)).toBeTruthy();
-    expect(within(shown).getByText(/2026-10-27/)).toBeTruthy();
+    expect(within(shown).getByText(/27 Oct/)).toBeTruthy();
     expect(within(shown).queryByText(RELEASE.changes[0] as string)).toBeNull();
     expect(within(shown).queryByRole("heading", { name: "What’s new" })).toBeNull();
     await expectNoA11yViolations(container, { wholePage: true });
@@ -271,7 +271,7 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
-  it("shows only the newest version, with three changes until asked", async () => {
+  it("shows only the newest version, with its first eight changes until asked", async () => {
     const changes = Array.from({ length: 15 }, (_, index) => `Synthetic change ${index + 1}`);
     const NEWEST = { ...NEWER, version: "0.1.2-nightly.20261029.21", changes };
     const { user } = renderTab({ list_nightly_builds: () => feed([NEWEST, NEWER, OLDER]) });
@@ -281,11 +281,66 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     ]);
     const newest = versions[0] as HTMLElement;
     expect(within(newest).getByRole("button", { name: `Update to version ${NEWEST.version}` }));
-    expect(within(newest).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(newest).getByRole("heading", { name: "What’s new (15 changes)" })).toBeTruthy();
+    expect(within(newest).getAllByRole("listitem")).toHaveLength(8);
     await user.click(within(newest).getByRole("button", { name: "Show all 15 changes" }));
     expect(within(newest).getAllByRole("listitem")).toHaveLength(15);
     await user.click(within(newest).getByRole("button", { name: "Show fewer changes" }));
-    expect(within(newest).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(newest).getAllByRole("listitem")).toHaveLength(8);
+  });
+
+  it("shows every change of up to eight, with the count and the ticket set apart", async () => {
+    const changes = ["Send results over HTTPS #4672", "Set up the portal #4672"];
+    renderTab({ list_nightly_builds: () => feed([{ ...NEWER, changes }, OLDER]) });
+    const shown = await card();
+    expect(await within(shown).findByRole("heading", { name: "What’s new (2 changes)" }));
+    expect(within(shown).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(shown).getAllByText("#4672")).toHaveLength(2);
+    expect(within(shown).getByText("Send results over HTTPS")).toBeTruthy();
+    expect(within(shown).queryByRole("button", { name: /Show all/ })).toBeNull();
+  });
+
+  it("counts the versions of each channel and shows when the build was installed", async () => {
+    const INSTALLED = {
+      version: NEWER.version,
+      firstStartedAt: "2026-10-28T05:00:00Z",
+      lastStartedAt: "2026-10-28T05:00:00Z",
+      running: false,
+      approval: null,
+      acceptance: null,
+      status: "previous",
+    };
+    renderTab({ list_installed_versions: () => [INSTALLED] });
+    const shown = await card();
+    expect(within(shown).getByRole("radio", { name: "Nightly (2)" })).toBeTruthy();
+    expect(within(shown).getByRole("radio", { name: "Release (1)" })).toBeTruthy();
+    await waitFor(() => expect(shown.textContent).toMatch(/installed 28 Oct 05:00/));
+    const link = within(shown).getByRole("link", { name: "Installed version record" });
+    expect(link.getAttribute("href")).toBe(
+      `${PATH}/installed?open=${encodeURIComponent(NEWER.version)}`,
+    );
+  });
+
+  it("says when the running version was accepted for clinical use, and when it last checked", async () => {
+    renderTab({
+      list_installed_versions: () => [
+        {
+          version: RUNNING,
+          firstStartedAt: "2026-10-27T05:00:00Z",
+          lastStartedAt: "2026-10-28T05:00:00Z",
+          running: true,
+          approval: null,
+          acceptance: { by: sessionWith([]).userId, at: "2026-10-27T06:00:00Z" },
+          status: "accepted",
+        },
+      ],
+    });
+    const summary = await status("An update is available");
+    await waitFor(() =>
+      expect(summary.textContent).toMatch(/accepted for clinical use 27 Oct 06:00 by /),
+    );
+    expect(summary.textContent).toMatch(/Last checked for updates today/);
+    expect(summary.textContent).not.toMatch(/Updated /);
   });
 
   it("shows the newest nightly build first, with its build details", async () => {
@@ -330,12 +385,12 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     expect(await within(await card()).findByText(/could not be reached/)).toBeTruthy();
   });
 
-  it("refreshes both channels from one Refresh button", async () => {
+  it("refreshes both channels from one Check now button", async () => {
     const release = vi.fn(() => feed([RELEASE]));
     const nightly = vi.fn(() => feed([NEWER, OLDER]));
     const { user } = renderTab({ check_release_update: release, list_nightly_builds: nightly });
     await user.click(
-      within(await status("An update is available")).getByRole("button", { name: "Refresh" }),
+      within(await status("An update is available")).getByRole("button", { name: "Check now" }),
     );
     await waitFor(() => expect(release).toHaveBeenCalledTimes(2));
     expect(nightly).toHaveBeenCalledTimes(2);
@@ -353,7 +408,7 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     expect(within(await status("This app is up to date")).getByText("0.2.1")).toBeTruthy();
     expect(screen.queryByRole("radio", { name: /^Nightly/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Update to/ })).toBeNull();
-    expect(screen.queryByRole("tab", { name: "Update approvals" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /^Update approvals/ })).toBeNull();
   });
 
   it("says when this build cannot install updates", async () => {

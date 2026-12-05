@@ -73,6 +73,11 @@ pub const RUNTIME_MIGRATIONS: &[Migration] = &[
         name: "lot_expiry_warning",
         sql: include_str!("../migrations/runtime/0006_lot_expiry_warning.sql"),
     },
+    Migration {
+        version: 7,
+        name: "update_package_size",
+        sql: include_str!("../migrations/runtime/0007_update_package_size.sql"),
+    },
 ];
 
 /// The runtime area's schema; applied after [`SCHEMA`], whose backup runs it references.

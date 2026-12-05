@@ -1,0 +1,41 @@
+/* Two-line cells: the date or name people read, then the person or detail under it. */
+.line {
+  composes: line from "../../analytics/runs/runCells.module.css";
+}
+
+.detail {
+  composes: detail from "../../analytics/runs/runCells.module.css";
+}
+
+.none {
+  composes: none from "../../analytics/runs/runCells.module.css";
+}
+
+/* The counts of some Show values, after the field. */
+.summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The version with its Running badge beside it. */
+.versionName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* An inline-flex box takes no underline from its cell, so the version carries it. */
+.versionText {
+  text-decoration: underline;
+}
+
+.packageTooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.packageFacts {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

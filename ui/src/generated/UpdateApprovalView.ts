@@ -34,6 +34,10 @@ packageFileName: string,
  */
 packageSha256: string, 
 /**
+ * The package's size in bytes; absent for approvals recorded before it was kept.
+ */
+packageSizeBytes?: number, 
+/**
  * The vendor's risk class, as published.
  */
 riskClassText: string, 

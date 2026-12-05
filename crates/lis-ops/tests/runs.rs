@@ -376,6 +376,7 @@ fn approval(version: &str, run: RunId) -> NewUpdateApproval {
         notes: "Release notes reviewed against lab SOP".into(),
         package_file_name: "vibe-tox-0.5.0.msi".into(),
         package_sha256: "b".repeat(64),
+        package_size_bytes: 4096,
     }
 }
 
@@ -437,6 +438,7 @@ fn an_approval_needs_a_recent_retained_verified_backup() {
     ));
     let view = approve(&test, &configurator, approval("0.5.0", recent)).unwrap();
     assert_eq!((view.revision, view.installed), (1, false));
+    assert_eq!(view.package_size_bytes, Some(4096));
     let twice = approve(&test, &configurator, approval("0.5.0", recent));
     assert!(matches!(twice, Err(RuntimeError::VersionAlreadyApproved)));
     let event = &audit(&test, lis_ops::updates::APPROVE_UPDATE)[0];

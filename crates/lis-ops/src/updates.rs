@@ -67,6 +67,8 @@ pub struct NewUpdateApproval {
     pub package_file_name: String,
     /// The package's SHA-256, lowercase hex, computed by the engine.
     pub package_sha256: String,
+    /// The package's size in bytes, read by the engine from the file.
+    pub package_size_bytes: u64,
 }
 
 /// Input of `withdraw_update_approval`.
@@ -103,6 +105,9 @@ pub struct UpdateApprovalView {
     pub package_file_name: String,
     /// The package's SHA-256.
     pub package_sha256: String,
+    /// The package's size in bytes; absent for approvals recorded before it was kept.
+    #[ts(optional, type = "number")]
+    pub package_size_bytes: Option<i64>,
     /// The vendor's risk class, as published.
     pub risk_class_text: String,
     /// The retained verified manual or pre-update backup.
@@ -229,14 +234,15 @@ pub fn record_update_approval(
     ctx.tx()
         .prepare_cached(
             "INSERT INTO ops_update_approvals (id, version, package_file_name, package_sha256, \
-             risk_class_text, pre_update_run_id, approved_by, approved_at, revision) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1)",
+             package_size_bytes, risk_class_text, pre_update_run_id, approved_by, approved_at, \
+             revision) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1)",
         )?
         .execute(params![
             id,
             version,
             approval.package_file_name.trim(),
             approval.package_sha256,
+            i64::try_from(approval.package_size_bytes).unwrap_or(i64::MAX),
             risk,
             approval.pre_update_run_id,
             ctx.principal().actor().id_text(),
@@ -303,7 +309,7 @@ pub fn withdraw_update_approval(
 
 const APPROVAL_COLUMNS: &str = "a.id, a.version, a.approved_by, a.approved_at, \
     a.package_file_name, a.package_sha256, a.risk_class_text, a.pre_update_run_id, \
-    a.withdrawn_by, a.withdrawn_at, a.revision, EXISTS (SELECT 1 FROM ops_app_runs r \
+    a.withdrawn_by, a.withdrawn_at, a.revision, a.package_size_bytes, EXISTS (SELECT 1 FROM ops_app_runs r \
     WHERE r.app_version = a.version AND r.started_at >= a.approved_at)";
 
 fn approval_view(row: &Row<'_>) -> rusqlite::Result<UpdateApprovalView> {
@@ -325,7 +331,8 @@ fn approval_view(row: &Row<'_>) -> rusqlite::Result<UpdateApprovalView> {
             at,
         }),
         revision: row.get(10)?,
-        installed: row.get(11)?,
+        package_size_bytes: row.get(11)?,
+        installed: row.get(12)?,
     })
 }
 
