@@ -11,13 +11,14 @@ import type { WithdrawUpdateApprovalInput } from "@/generated/WithdrawUpdateAppr
 import { allowedActionItems, type OfferedAction } from "@/lib/allowedActions";
 import { useCommandMutation, useCommandQuery, useHasCapability } from "@/lib/commands";
 import { LabTimeZoneContext, zoneName } from "@/lib/format";
-import { OPEN_PARAM, useOpenRecord } from "@/lib/openRecord";
+import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import { LIST_UPDATE_APPROVALS, VERSION_QUERIES, WITHDRAW_UPDATE_APPROVAL } from "../contract";
 import { ApprovalPanel } from "./ApprovalPanel";
 import { approvalColumns, isPending } from "./approvalColumns";
 import { RecordApprovalDialog } from "./RecordApprovalDialog";
-import { NoMatches, RowViewToolbar, type ShowChoice, useRowView } from "./rowView";
+import { openPath } from "./recordLinks";
+import { NO_ROWS, NoMatches, RowViewToolbar, type ShowChoice, useRowView } from "./rowView";
 
 const approvalId = (row: UpdateApprovalView) => row.approvalId;
 const ACTIONS: readonly OfferedAction<typeof WITHDRAW_UPDATE_APPROVAL>[] = [
@@ -53,7 +54,7 @@ export function ApprovalsSection() {
   const zone = useContext(LabTimeZoneContext);
   const columns = useMemo(() => approvalColumns(zoneName(new Date(), zone)), [zone]);
   const canAudit = useHasCapability("view_audit");
-  const view = useRowView(query.data ?? [], SHOW, findFields);
+  const view = useRowView(query.data ?? NO_ROWS, SHOW, findFields);
   const [withdrawing, setWithdrawing] = useState<UpdateApprovalView | null>(null);
   const [recording, setRecording] = useState(false);
   const actionsOf = (approval: UpdateApprovalView) =>
@@ -74,8 +75,7 @@ export function ApprovalsSection() {
               id: "installed",
               label: "View installed version",
               icon: PackageCheck,
-              onAction: () =>
-                navigate(`/operations/versions/installed?${OPEN_PARAM}=${row.version}`),
+              onAction: () => navigate(openPath("/operations/versions/installed", row.version)),
             },
           ]
         : []),

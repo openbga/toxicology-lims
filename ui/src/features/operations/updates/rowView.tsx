@@ -7,6 +7,9 @@ import { useFindParam } from "@/lib/findParam";
 import { useSearchParam } from "@/lib/searchParam";
 import styles from "./updates.module.css";
 
+/** The rows of a list that is not loaded yet; one array, so the memoized views hold. */
+export const NO_ROWS: readonly never[] = [];
+
 /** One value of "Show": the rows it keeps, with the label its count follows. */
 export interface ShowChoice<Row, Id extends string> {
   id: Id;

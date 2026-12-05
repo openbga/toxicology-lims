@@ -615,6 +615,32 @@ describe("VersionsPage (REQ-OPS-006)", () => {
     expect(router.state.location.search).toBe(`?open=${APPROVAL.approvalId}`);
   });
 
+  it("offers the pre-update backup only with backup authority, and encodes the version in links", async () => {
+    const plus = {
+      ...RUNNING,
+      version: "0.4.0+build5",
+      approval: { ...APPROVAL, version: "0.4.0+build5" },
+    };
+    const { user, router } = renderPage({ list_installed_versions: () => [plus] }, [
+      "manage_configuration",
+      "approve_configuration",
+    ]);
+    const menu = await openRowActions(user, "version 0.4.0+build5");
+    const items = within(menu)
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+    expect(items).toContain("View update approval");
+    expect(items).not.toContain("View pre-update backup");
+    await user.keyboard("{Escape}");
+    await router.navigate(`${PATH}/approvals`);
+    const approvals = await openRowActions(user, "approval of version 0.4.0");
+    expect(
+      within(approvals)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toContain("View installed version");
+  });
+
   it("shows approvals with a short risk class, product and platform, and the file on hover", async () => {
     const named = { ...PENDING, packageFileName: "toxicology-lims_0.5.0_windows-x64-setup.exe" };
     const { user } = renderPage(

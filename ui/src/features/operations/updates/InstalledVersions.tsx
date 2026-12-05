@@ -4,24 +4,64 @@ import { useNavigate } from "react-router";
 import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { DetailLayout } from "@/components/DetailPanel";
 import { QueryContent } from "@/components/QueryContent";
+import type { ActionItem } from "@/components/RowActions";
 import type { InstalledVersionView } from "@/generated/InstalledVersionView";
 import { allowedActionItems } from "@/lib/allowedActions";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { formatShortReceived, LabTimeZoneContext, zoneName } from "@/lib/format";
-import { OPEN_PARAM, useOpenRecord } from "@/lib/openRecord";
+import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import {
   ACCEPT_INSTALLED_VERSION,
   APPROVE_CONFIGURATION,
+  BACKUP_RESTORE,
   LIST_INSTALLED_VERSIONS,
   MANAGE_CONFIGURATION,
 } from "../contract";
 import { AcceptVersionDialog } from "./AcceptVersionDialog";
-import { NoMatches, RowViewToolbar, type ShowChoice, useRowView } from "./rowView";
+import { openPath } from "./recordLinks";
+import { NO_ROWS, NoMatches, RowViewToolbar, type ShowChoice, useRowView } from "./rowView";
 import { VersionPanel } from "./VersionPanel";
 import { approvalStamp, VERSION_STATUS_LABELS, versionColumns } from "./versionColumns";
 
 const versionId = (row: InstalledVersionView) => row.version;
+
+/**
+ * The version's approval and its pre-update backup, for a version that has an approval: the
+ * approval opens on Update approvals (`manage_configuration`), the backup on Backups → Runs
+ * (`backup_restore`), each only for people who may open that page.
+ */
+function approvalItems(
+  approval: InstalledVersionView["approval"],
+  canSeeApprovals: boolean,
+  canSeeBackups: boolean,
+  navigate: (path: string) => void,
+): ActionItem[] {
+  if (!approval) return [];
+  return [
+    ...(canSeeApprovals
+      ? [
+          {
+            id: "approval",
+            label: "View update approval",
+            icon: FileCheck,
+            onAction: () =>
+              navigate(openPath("/operations/versions/approvals", approval.approvalId)),
+          },
+        ]
+      : []),
+    ...(canSeeBackups
+      ? [
+          {
+            id: "backup",
+            label: "View pre-update backup",
+            icon: DatabaseBackup,
+            onAction: () => navigate(openPath("/operations/backups/runs", approval.preUpdateRunId)),
+          },
+        ]
+      : []),
+  ];
+}
 const ACCEPT = [{ id: ACCEPT_INSTALLED_VERSION, label: "Accept this version for clinical use" }];
 
 const SHOW: readonly [
@@ -50,6 +90,7 @@ export function InstalledVersions() {
   const columns = useMemo(() => versionColumns(zoneName(new Date(), zone)), [zone]);
   const canAccept = useHasCapability(APPROVE_CONFIGURATION);
   const canSeeApprovals = useHasCapability(MANAGE_CONFIGURATION);
+  const canSeeBackups = useHasCapability(BACKUP_RESTORE);
   const canAudit = useHasCapability("view_audit");
   const [accepting, setAccepting] = useState<InstalledVersionView | null>(null);
   const findFields = useCallback(
@@ -61,7 +102,7 @@ export function InstalledVersions() {
     ],
     [zone],
   );
-  const view = useRowView(query.data ?? [], SHOW, findFields);
+  const view = useRowView(query.data ?? NO_ROWS, SHOW, findFields);
   // Engine request: `allowedActions` on `InstalledVersionView` would replace this condition.
   const allowed = (row: InstalledVersionView) =>
     canAccept && row.status === "awaiting_acceptance" && row.running
@@ -79,26 +120,7 @@ export function InstalledVersions() {
         icon: ExternalLink,
         onAction: () => record.open(row.version, []),
       },
-      ...(row.approval && canSeeApprovals
-        ? [
-            {
-              id: "approval",
-              label: "View update approval",
-              icon: FileCheck,
-              onAction: () =>
-                navigate(
-                  `/operations/versions/approvals?${OPEN_PARAM}=${row.approval?.approvalId}`,
-                ),
-            },
-            {
-              id: "backup",
-              label: "View pre-update backup",
-              icon: DatabaseBackup,
-              onAction: () =>
-                navigate(`/operations/backups/runs?${OPEN_PARAM}=${row.approval?.preUpdateRunId}`),
-            },
-          ]
-        : []),
+      ...approvalItems(row.approval, canSeeApprovals, canSeeBackups, navigate),
       ...allowedActionItems(ACCEPT, allowed(row), () => setAccepting(row)).map((item) => ({
         ...item,
         icon: ShieldCheck,

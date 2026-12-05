@@ -294,15 +294,16 @@ impl Engine {
     }
 }
 
-/// The package's file name and SHA-256 (lowercase hex), streamed on a blocking thread.
-/// The package's file name, SHA-256 and size in bytes.
+/// The package's file name, SHA-256 (lowercase hex) and size in bytes, streamed on a blocking
+/// thread; the size is the number of bytes hashed, so it always describes the digest.
 async fn package_digest(package: PathBuf) -> Result<(String, String, u64), Failure> {
     let read = tokio::task::spawn_blocking(move || -> io::Result<(String, String, u64)> {
         let name = package
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .ok_or_else(|| io::Error::from(io::ErrorKind::InvalidInput))?;
-        Ok((name, sha256_of(&package)?, package.metadata()?.len()))
+        let (digest, size) = digest_and_size(&package)?;
+        Ok((name, digest, size))
     })
     .await
     .map_err(|_| Failure::Internal("package digest task stopped".to_owned()))?;
@@ -316,16 +317,19 @@ async fn package_digest(package: PathBuf) -> Result<(String, String, u64), Failu
     })
 }
 
-fn sha256_of(path: &Path) -> io::Result<String> {
+/// The SHA-256 of the file and how many bytes were read to compute it.
+fn digest_and_size(path: &Path) -> io::Result<(String, u64)> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0; READ_CHUNK];
+    let mut size = 0_u64;
     loop {
         let read = file.read(&mut buffer)?;
         if read == 0 {
-            return Ok(hex::encode(hasher.finalize()));
+            return Ok((hex::encode(hasher.finalize()), size));
         }
         hasher.update(&buffer[..read]);
+        size += read as u64;
     }
 }
 
