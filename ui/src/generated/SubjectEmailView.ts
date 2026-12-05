@@ -11,4 +11,12 @@ address: string,
 /**
  * When it was recorded.
  */
-recordedAt: string, };
+recordedAt: string, 
+/**
+ * The user who recorded it; absent when an instrument or the system did.
+ */
+recordedBy?: string, 
+/**
+ * Current display name resolved by the engine from the account owner.
+ */
+recordedByDisplay?: string, };

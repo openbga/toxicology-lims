@@ -116,9 +116,12 @@ export function RecordPicker(props: RecordPickerProps) {
     chosen !== null && chosen.id === props.value && !options.some(({ id }) => id === chosen.id);
   const items = keepChosen ? [chosen, ...options] : options;
   const { chips, Control, ...searchKeys } = multipleSearch(props);
+  // The record the field holds, also when its value came from outside (a link), not a choice.
+  const held = props.selectionMode === "multiple" ? null : items.find((o) => o.id === props.value);
   const search = (text: string) => {
-    // Choosing a record writes its text into the field; that is not a new search.
-    if (chosen === null || text !== optionText(chosen)) pause.later(text);
+    // Showing a record's text in the field is not a new search; searching for it again would
+    // swap the text between the record's label and its label with description.
+    if (!held || text !== optionText(held)) pause.later(text);
   };
   return (
     <ComboBox<RecordOption, "single" | "multiple">

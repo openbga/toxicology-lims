@@ -50,7 +50,7 @@ async fn add_email(hl7: &Pdfs) -> i64 {
         .get_subject(GetSubjectInput { subject_id })
         .await
         .unwrap();
-    engine
+    let revision = engine
         .set_subject_email(SetSubjectEmail {
             subject_id,
             expected_revision: subject.revision,
@@ -58,7 +58,17 @@ async fn add_email(hl7: &Pdfs) -> i64 {
         })
         .await
         .unwrap()
-        .revision
+        .revision;
+    // The subject says who recorded the email, by the account's display name.
+    let email = engine
+        .get_subject(GetSubjectInput { subject_id })
+        .await
+        .unwrap()
+        .email
+        .unwrap();
+    assert!(email.recorded_by.is_some(), "a user recorded the email");
+    assert!(email.recorded_by_display.is_some(), "the recorder is named");
+    revision
 }
 
 #[tokio::test]

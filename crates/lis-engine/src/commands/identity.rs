@@ -206,7 +206,8 @@ impl Engine {
     }
 
     /// `get_subject` (audited): every assertion, identifier, open hold and the incomplete
-    /// intake resolved with the subject, with who recorded and resolved each intake named.
+    /// intake resolved with the subject, with who recorded and resolved each intake named and
+    /// who recorded the portal email.
     pub async fn get_subject(&self, input: GetSubjectInput) -> Result<SubjectView, CommandError> {
         self.run(&GET_SUBJECT, |call| async move {
             let subject_id = input.subject_id;
@@ -215,6 +216,7 @@ impl Engine {
                 move |conn| {
                     let mut subject = lis_identity::get_subject(conn, subject_id)?;
                     intake::name_intake_people(conn, &mut subject.resolved_intakes)?;
+                    email::name_email_recorder(conn, &mut subject)?;
                     Ok::<_, IdentityError>(subject)
                 },
                 move |_| access(GET_SUBJECT.action).record("subject", subject_id),

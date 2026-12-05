@@ -2,7 +2,7 @@
   "id": "patients",
   "title": "Patients and registration",
   "summary": "Find a patient, review identifying details and check possible matches before registration.",
-  "reviewedOn": "2026-11-24",
+  "reviewedOn": "2026-12-04",
   "routes": ["/patients", "/patients/register", "/patients/:subjectId"],
   "sections": [
     {
@@ -45,6 +45,7 @@
     "ui/src/features/accessioning/patients/IdentityHolds.tsx",
     "ui/src/features/accessioning/patients/PatientEmailSection.tsx",
     "ui/src/features/accessioning/patients/portalEmail.ts",
+    "ui/src/features/accessioning/patients/RemovePortalEmailDialog.tsx",
     "ui/src/components/InfoTip/InfoTip.tsx",
     "crates/lis-identity/src/email.rs",
     "ui/src/features/accessioning/patients/IdentityHistory.tsx",
@@ -336,7 +337,7 @@
         {
           "name": "Patient portal: Email / Recorded",
           "meaning": "The patient's email for the LIMSiq Patient Portal, which is the patient's consent to portal delivery, and when it was recorded.",
-          "values": "Read-only. Email shows the current address, or None. Nothing is sent to the patient portal. Recorded shows when the current address was saved, in the laboratory time zone; it is hidden when there is no email.",
+          "values": "Read-only. Email shows the current address, or None. Nothing is sent to the patient portal. Recorded shows when the current address was saved, in the laboratory time zone, and who recorded it (for example 2 Dec 15:05 by robertdanila); it is hidden when there is no email.",
           "rules": "Every change, including removal, is kept in the patient's history and the audit trail with who made it and when; the earlier address is not shown here."
         },
         {
@@ -715,9 +716,21 @@
         },
         {
           "name": "Add email / Change email / Save email",
-          "does": "Opens a dialog with the Email field; its info icon shows the consent text. Save email records the new address; clearing the field and saving removes the email, so nothing more is sent to the portal.",
-          "availableWhen": "Order entry authority (enter_orders). The dialog uses the patient record as shown; if someone changed the patient meanwhile, saving is refused and the record must be refreshed. Saving the same address again, or removing when there is none, is refused as nothing changed. A malformed address is refused.",
-          "result": "Email saved or Email removed. The section shows the new value at once; the earlier value stays in the history. Cancel closes the dialog without saving."
+          "does": "Opens a dialog with the Email field; its info icon shows the consent text. Save email records the new address. An empty field is refused (\"Enter an email, or use Remove email.\"): removing the email is a separate action.",
+          "availableWhen": "Order entry authority (enter_orders). The dialog uses the patient record as shown; if someone changed the patient meanwhile, saving is refused and the record must be refreshed. Saving the same address again is refused as nothing changed. A malformed address is refused.",
+          "result": "Email saved. The section shows the new value at once; the earlier value stays in the history. Cancel closes the dialog without saving."
+        },
+        {
+          "name": "Remove email",
+          "does": "Asks \"Remove the portal email of the patient? New results will not be sent to the patient portal. Results already sent stay in the portal.\" and, on Remove email, removes the email, which is the patient's consent to portal delivery.",
+          "availableWhen": "Order entry authority (enter_orders) and a patient who has an email. If someone changed the patient meanwhile, removing is refused and the record must be refreshed.",
+          "result": "Email removed; the section says nothing is sent to the portal. Cancel closes the confirmation and keeps the email."
+        },
+        {
+          "name": "View in audit trail (Patient portal)",
+          "does": "Opens the Audit trail filtered on this patient's email changes.",
+          "availableWhen": "Audit trail authority (view_audit).",
+          "result": "Nothing changes; the read is recorded as every audit read is."
         },
         {
           "name": "Correct demographics / Check corrected identity / Save corrected demographics",

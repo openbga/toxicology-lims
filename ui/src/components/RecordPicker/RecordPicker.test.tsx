@@ -177,6 +177,36 @@ describe("RecordPicker with engine search", () => {
     expect(field()).toHaveProperty("value", "Example, Blake (NPI 0000000037)");
   });
 
+  it("does not search again for the text of a record held from outside, such as a link's", async () => {
+    const onSearch = vi.fn();
+    const bare: RecordOption = { id: "p3", label: "Example, Blake" };
+    const listed: RecordOption = { ...bare, description: "NPI 0000000037" };
+    function Held() {
+      const [found, setFound] = useState(false);
+      return (
+        <>
+          <RecordPicker
+            label="Practitioner"
+            name="practitionerId"
+            options={[found ? listed : bare]}
+            onInputChange={onSearch}
+            value="p3"
+            onChange={() => undefined}
+          />
+          <button type="button" onClick={() => setFound(true)}>
+            Found
+          </button>
+        </>
+      );
+    }
+    const { user } = renderWithProviders(<Held />);
+    expect(field()).toHaveProperty("value", "Example, Blake");
+    await user.click(screen.getByRole("button", { name: "Found" }));
+    await waitFor(() => expect(field()).toHaveProperty("value", "Example, Blake (NPI 0000000037)"));
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
   it("shows that the answer is loading", async () => {
     const { user } = renderWithProviders(<Searching onSearch={() => undefined} />);
     await user.type(field(), "loading");
