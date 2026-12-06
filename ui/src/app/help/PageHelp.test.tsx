@@ -1,20 +1,20 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
-import { renderApp } from "../frameTestData";
+import { openPageHelp, renderApp } from "../frameTestData";
 import { articleForPath, pageForPath } from "./articles";
 
 describe("Page help in the application frame", () => {
   // NFR-09: disclosure semantics, keyboard access, focus restoration, nonmodal reading.
   it("opens from the keyboard, allows access to the page and restores focus on Escape", async () => {
     const { user, container } = renderApp("/about", []);
-    const trigger = await screen.findByRole("button", { name: "Page help" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    const trigger = await screen.findByRole("button", { name: "Help" });
     expect(screen.queryByRole("complementary", { name: "Page help" })).toBeNull();
     trigger.focus();
+    // The menu opens on Enter with Page help focused; Enter again chooses it.
+    await user.keyboard("{Enter}");
     await user.keyboard("{Enter}");
     const help = await screen.findByRole("complementary", { name: "Page help" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(within(help).getByRole("heading", { name: "Page help" }));
     expect(screen.getByRole("main")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -26,7 +26,7 @@ describe("Page help in the application frame", () => {
 
   it("searches topics without navigating, preserves selection on reopen and resets on navigation", async () => {
     const { user, router } = renderApp("/about", []);
-    await user.click(await screen.findByRole("button", { name: "Page help" }));
+    await openPageHelp(user);
     let help = await screen.findByRole("complementary", { name: "Page help" });
     await user.click(within(help).getByRole("button", { name: "Browse all topics" }));
     const search = within(help).getByRole("searchbox", { name: "Find help topics" });
@@ -39,7 +39,7 @@ describe("Page help in the application frame", () => {
     expect(within(help).getByRole("heading", { name: guide?.title })).toBeTruthy();
     expect(router.state.location.pathname).toBe("/about");
     await user.click(within(help).getByRole("button", { name: "Close page help" }));
-    await user.click(screen.getByRole("button", { name: "Page help" }));
+    await openPageHelp(user);
     help = screen.getByRole("complementary", { name: "Page help" });
     expect(within(help).getByRole("heading", { name: guide?.title })).toBeTruthy();
     await user.click(screen.getByRole("link", { name: "Work queues" }));
@@ -55,7 +55,7 @@ describe("Page help in the application frame", () => {
     const input = await screen.findByRole("textbox", { name: "Family name" });
     await user.type(input, "SYNTHETIC-UNSUBMITTED");
     const location = router.state.location;
-    await user.click(screen.getByRole("button", { name: "Page help" }));
+    await openPageHelp(user);
     const divider = await screen.findByRole("separator", { name: "Page help width" });
     divider.focus();
     await user.keyboard("{ArrowLeft}");
@@ -70,7 +70,7 @@ describe("Page help in the application frame", () => {
 
   it("opens the exact page reference, exposes field details and resets a related-page selection", async () => {
     const { user, router } = renderApp("/patients/register", ["enter_orders"]);
-    await user.click(await screen.findByRole("button", { name: "Page help" }));
+    await openPageHelp(user);
     const help = await screen.findByRole("complementary", { name: "Page help" });
     const article = articleForPath("/patients/register");
     if (!article) throw new Error("Patient manual missing");

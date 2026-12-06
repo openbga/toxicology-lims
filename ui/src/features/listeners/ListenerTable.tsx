@@ -1,7 +1,6 @@
-import { useContext } from "react";
+import { RecentTime } from "@/components/RecentTime";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { ListenerStatusView } from "@/generated/ListenerStatusView";
-import { formatRecentTime, LabTimeZoneContext, useFormatTime } from "@/lib/format";
 import { LISTENER_STATES, listenerDetailText } from "@/lib/listenerDetail";
 import styles from "./listeners.module.css";
 
@@ -45,16 +44,5 @@ function ListenerTableRow({ listener }: { listener: ListenerStatusView }) {
         {listener.lastActivityAt ? <RecentTime value={listener.lastActivityAt} /> : "None yet"}
       </td>
     </tr>
-  );
-}
-
-/** A recent time without the zone; the full time, with the zone, shows on hover. */
-function RecentTime({ value }: { value: string }) {
-  const timeZone = useContext(LabTimeZoneContext);
-  const formatTime = useFormatTime();
-  return (
-    <time dateTime={value} title={formatTime(value)}>
-      {formatRecentTime(value, timeZone, new Date())}
-    </time>
   );
 }

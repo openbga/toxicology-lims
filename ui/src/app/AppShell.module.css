@@ -32,9 +32,13 @@
 
 /* Keep both guidance and the working screen usable without overlaying either one. */
 @media (max-width: 85rem) {
-  .topBar,
-  .topBarEnd {
+  .topBar {
+    display: flex;
     flex-wrap: wrap;
+  }
+
+  .topBarCenter {
+    flex: 1 1 16rem;
   }
 
   .shell[data-help-open="true"] {
@@ -71,9 +75,11 @@
   transform: none;
 }
 
+/* Name at the left, the scan field centred and wide, the compact items at the right. */
 .topBar {
   grid-area: top;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(16rem, 40rem) 1fr;
   align-items: center;
   gap: var(--space-4);
   min-height: var(--space-12);
@@ -82,9 +88,12 @@
   background: var(--color-surface);
 }
 
+.topBarCenter {
+  min-width: 0;
+}
+
 .scan {
-  flex: 0 1 18rem;
-  min-width: 10rem;
+  width: 100%;
 }
 
 .scanField {
@@ -124,8 +133,8 @@
 .topBarEnd {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  margin-left: auto;
 }
 
 .notices {

@@ -1,7 +1,5 @@
-import { BookOpen, Ellipsis } from "lucide-react";
-import type { Ref } from "react";
+import { Ellipsis } from "lucide-react";
 import { Button, MenuTrigger } from "react-aria-components";
-import { Button as AppButton } from "@/components/Button";
 import { ActionMenu } from "@/components/RowActions/ActionMenu";
 import styles from "./PageHelp.module.css";
 import type { useHelpLayout } from "./useHelpLayout";
@@ -62,29 +60,4 @@ export function helpGridStyle(layout: HelpLayout, open: boolean) {
     gridTemplateRows:
       open && layout.stacked ? `auto auto minmax(0, 1fr) ${layout.size}px` : undefined,
   };
-}
-
-export function PageHelpButton({
-  open,
-  controls,
-  buttonRef,
-  onPress,
-}: {
-  open: boolean;
-  controls: string;
-  buttonRef: Ref<HTMLButtonElement>;
-  onPress: () => void;
-}) {
-  return (
-    <AppButton
-      ref={buttonRef}
-      variant="quiet"
-      aria-expanded={open}
-      aria-controls={controls}
-      onPress={onPress}
-    >
-      <BookOpen aria-hidden="true" />
-      Page help
-    </AppButton>
-  );
 }

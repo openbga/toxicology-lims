@@ -160,14 +160,52 @@ describe("ListenerSummary (REQ-OPS-013)", () => {
     });
     const { user, container } = renderWithProviders(<ListenerSummary />);
     const summary = await screen.findByRole("button", {
-      name: "3 analyzers: 1 error, 1 connected, 1 listening",
+      name: "3 analyzers",
     });
     await expectNoA11yViolations(container);
     await user.click(summary);
     const dialog = await screen.findByRole("dialog", { name: "Analyzer listeners" });
     expect(within(dialog).getByText("Synthetic Analyzer 3")).toBeTruthy();
     expect(within(dialog).getByText("Connection failed")).toBeTruthy();
-    expect(within(dialog).getAllByText("2026-10-12 14:03 UTC")).toHaveLength(2);
+    expect(dialog.querySelectorAll('time[title="2026-10-12 14:03 UTC"]')).toHaveLength(2);
+  });
+
+  it("shows a short chip with the count and a dot; the full count names it (#5051)", async () => {
+    mockCommands({
+      list_listener_status: () => [
+        { ...ANALYZER, state: "listening" },
+        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a2", state: "connected" },
+        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a3", state: "disabled" },
+      ],
+    });
+    const { user } = renderWithProviders(<ListenerSummary />);
+    const chip = await screen.findByRole("button", {
+      name: "3 analyzers",
+    });
+    expect(chip.textContent).toBe("3 analyzers");
+    await user.tab();
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "3 analyzers: 1 connected, 1 listening, 1 disabled",
+    );
+  });
+
+  it("says since when an analyzer in error has failed (#5051)", async () => {
+    mockCommands({
+      list_listener_status: () => [
+        {
+          ...ANALYZER,
+          state: "error",
+          detail: "open_failed",
+          lastErrorAt: "2026-10-12T12:10:00Z",
+        },
+      ],
+    });
+    const { user } = renderWithProviders(<ListenerSummary />);
+    await user.click(await screen.findByRole("button", { name: /^1 analyzer/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Analyzer listeners" });
+    expect(within(dialog).getByRole("listitem").textContent).toContain(
+      "Could not open the connectionsince 2026-10-12 12:10",
+    );
   });
 
   it("colors each state: Connected green, Listening blue, Disabled grey, Error red (#4792)", async () => {
@@ -190,30 +228,37 @@ describe("ListenerSummary (REQ-OPS-013)", () => {
     expect(await tone("Manual loading only")).toBe("neutral");
   });
 
-  it("gives the summary the tone of the state it counts first (#4792)", async () => {
+  it("colors the dot green unless an analyzer is in error, which makes it red (#5051)", async () => {
+    let states = ["listening", "disabled", "manual_only"];
     mockCommands({
-      list_listener_status: () => [
-        { ...ANALYZER, state: "listening" },
-        { ...ANALYZER, instrumentId: "00000000-0000-7000-8000-0000000000a2", state: "connected" },
-      ],
+      list_listener_status: () =>
+        states.map((state, index) => ({
+          ...ANALYZER,
+          instrumentId: `00000000-0000-7000-8000-0000000000a${index + 1}`,
+          state,
+        })),
     });
+    const first = renderWithProviders(<ListenerSummary />);
+    const chip = await first.findByRole("button", { name: /^3 analyzers/ });
+    expect(chip.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("success");
+    first.unmount();
+    states = ["listening", "error"];
     renderWithProviders(<ListenerSummary />);
-    const summary = await screen.findByRole("button", {
-      name: "2 analyzers: 1 connected, 1 listening",
-    });
-    expect(summary.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("success");
+    const failed = await screen.findByRole("button", { name: /^2 analyzers/ });
+    expect(failed.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe("danger");
   });
 
   it("names one analyzer in the singular", async () => {
     mockCommands({ list_listener_status: () => [ANALYZER] });
     renderWithProviders(<ListenerSummary />);
-    expect(await screen.findByRole("button", { name: "1 analyzer: 1 receiving" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "1 analyzer" })).toBeTruthy();
   });
 
   it("says when no instruments are configured", async () => {
     mockCommands({ list_listener_status: () => [] });
     renderWithProviders(<ListenerSummary />);
-    expect(await screen.findByRole("button", { name: "No instruments configured" })).toBeTruthy();
+    const chip = await screen.findByRole("button", { name: "No analyzers" });
+    expect(chip.querySelector("[data-tone]")).toBeNull();
   });
 
   // A failed read never shows the last known states as current.
@@ -222,8 +267,6 @@ describe("ListenerSummary (REQ-OPS-013)", () => {
       list_listener_status: () => Promise.reject(engineError("internal", "Not available.")),
     });
     renderWithProviders(<ListenerSummary />);
-    expect(
-      await screen.findByRole("button", { name: "Analyzers: status unavailable" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Analyzers" })).toBeTruthy();
   });
 });
