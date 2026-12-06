@@ -471,7 +471,7 @@
         {
           "name": "Interfaces: Status",
           "meaning": "Where the message stands, as Interfaces records it.",
-          "values": "Accepted (AA) (green) or Rejected (AE) / Rejected (AR) (red), the MLLP partner's acknowledgement; Awaiting application ACK (warning); Written, Uploaded or Sent (green), what a folder, SFTP server or MLLP connection can prove; Failed (red); Waiting (grey), not sent yet; Replaced by a newer revision (grey), never sent; for an unrouted message, Waiting in Unrouted messages (warning) or the decision: Delivery recorded another way, Sent once to a connection, Routed again by the rules or Dismissed (grey).",
+          "values": "Accepted (AA) (green) or Rejected (AE) / Rejected (AR) (red), the MLLP partner's acknowledgement; Awaiting application ACK (warning); Written, Uploaded or Sent (green), what a folder, SFTP server or MLLP connection can prove; Failed (red); Waiting (hold), not sent yet; Replaced by a newer revision (grey), never sent; for an unrouted message, Waiting in Unrouted messages (warning) or the decision: Delivery recorded another way, Sent once to a connection, Routed again by the rules or Dismissed (grey).",
           "rules": "Read-only. Written means the file is in the folder; a folder never says whether the partner used it. Delivery recorded another way is a person's record that the report went outside the LIS. Open the row in Logs for the reason of a failure, a wait or a rejection, and to send it again."
         },
         {

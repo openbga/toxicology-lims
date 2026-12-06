@@ -58,7 +58,7 @@ The approved dependency graph uses these security patch baselines
 Their dependency, feature, license and minimum-Rust requirements are unchanged
 from the preceding locked patch versions. The normal advisory gate still applies.
 
-| Package | Locked version | Advisory and scope |
+| Package | Minimum version | Advisory and scope |
 | --- | --- | --- |
 | `ctutils` (transitive) | 0.4.4 | Minimum patch for RUSTSEC-2026-0385: constant-time mask generation and 32-bit `u128` comparisons (ENG-303/304). |
 | `tokio` | 1.53.3 | Minimum forward patch from 1.53.2 for RUSTSEC-2026-0386. It deprecates the affected `AsyncFd` constructors in favor of explicit unsafe registration; it does not repair misuse in callers. Project-owned source does not use `AsyncFd`; transitive callers retain their own safety obligations (ENG-306/307). |

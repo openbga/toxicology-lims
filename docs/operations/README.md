@@ -5,8 +5,10 @@ development software; see the
 [development disclaimer](../governance/development-disclaimer.md). A laboratory must approve its
 intended use, procedures, configuration and each release before clinical use.
 
-The application, its data and every function in these guides run on the laboratory's own
-computer without internet or a hosted service ([project scope](../project-scope.md#product-boundaries)).
+The application runs on the laboratory's own computer, which holds the system of record; local
+work in these guides needs no internet or hosted service. Checking for and downloading updates,
+and partner connections over SFTP or to the LIMSiq Patient Portal, use the internet
+([project scope](../project-scope.md#product-boundaries)).
 Analyzer listeners run only while the application is open, including at its sign-in screen.
 Whether off-host tamper-evidence anchoring works in every installation remains
 [Q-30](../planning/open-questions.md#decision-and-discovery-queue). The application does not make
@@ -96,7 +98,7 @@ and [receive-specimens.json](../help/receive-specimens.json).
 | [Updates](updates.md) | Recording approval, making a pre-update backup and accepting the running version |
 | [Exit export](exit-export.md) | Producing and independently checking a complete portable copy |
 | [Billing evidence and handoff](billing-evidence-and-handoff.md) | Draft manual procedure for billing evidence, corrections, rejected handoffs and payer record requests (REQ-BIL-006) |
-| [Interfaces](interfaces.md) | Connections that write billing handoff files to a partner's folder, the destination check, the message log and unrouted messages |
+| [Interfaces](interfaces.md) | Partner connections for HL7 orders in and HL7 results, report PDFs and billing handoff files out (folder, SFTP, MLLP, LIMSiq Patient Portal), the destination check, the message log and unrouted messages |
 
 The defaults and unresolved laboratory choices used throughout these guides come from the
 [laboratory policy inputs](../quality/laboratory-policy-inputs.md#operations) and the canonical

@@ -192,7 +192,7 @@
           "result": "Loaded history and exact selected records remain read-only. Errors explain the failed read and offer Retry; Refresh re-reads current engine state."
         },
         {
-          "name": "Refresh history",
+          "name": "Refresh",
           "availableWhen": "On the Runs or Restore tests tab, including an exact linked record.",
           "does": "Reloads the loaded pages and the selected exact record. A linked older record opens directly without loading every intervening page. Missing or denied records show an error and recovery controls; another record is never substituted. Unfinished background jobs poll every five seconds until all loaded jobs finish. A failed background read stops automatic polling and labels the retained record as potentially out of date. Use Try again or Refresh after resolving the error.",
           "result": "Loaded history and exact selected records remain read-only. Errors explain the failed read and offer Retry; Refresh re-reads current engine state."

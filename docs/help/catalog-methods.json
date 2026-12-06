@@ -124,7 +124,7 @@
         {
           "name": "Specimen type",
           "meaning": "Matrix for which this method version is configured.",
-          "values": "Choose a registered specimen type by code and name.",
+          "values": "Choose an active specimen type by code and name; retired types are not offered.",
           "rules": "Required; no default in a new empty draft."
         },
         {

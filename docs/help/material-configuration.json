@@ -128,15 +128,15 @@
         },
         {
           "name": "Last print",
-          "meaning": "When the printer's most recent label was handed off to it or its queue.",
-          "values": "A short date and time, or No print yet.",
+          "meaning": "When the outcome of the printer's most recent label job was recorded: handed off to it or its queue, or failed.",
+          "values": "A short date and time, a red Failed badge with the time when that job failed, or No print yet.",
           "rules": "Counts label jobs only; a test label is not a label job. Handed off means the bytes reached the printer or spooler, not that a label came out."
         },
         {
           "name": "Failed today",
           "meaning": "Label jobs that failed since midnight in the laboratory time zone.",
           "values": "0, or a yellow number.",
-          "rules": "Counts failed hand-offs of label jobs; a failed test label is not counted. See the Delivery work queue for the failed jobs to reprint."
+          "rules": "Counts failed hand-offs of label jobs; a failed test label is not counted. See the Label print failures work queue for the failed jobs to reprint."
         },
         {
           "name": "Containers here",

@@ -6,7 +6,7 @@ The laboratory's host computer is the system of record. Integrations terminate e
 
 ## Proposed topology
 
-This diagram specifies future partner and hosted-service boundaries. The current application implements local ASTM/AU and result-file intake, and partner HL7 orders and results over a folder, SFTP or MLLP; it has no portal, cloud connector or hosted delivery service.
+This diagram specifies future partner and hosted-service boundaries. The current application implements local ASTM/AU and result-file intake, partner HL7 orders and results over a folder, SFTP or MLLP, and HL7 results posted to the LIMSiq Patient Portal over HTTPS as a partner interface; it has no portal of its own, cloud connector or hosted delivery service.
 
 ```mermaid
 flowchart LR

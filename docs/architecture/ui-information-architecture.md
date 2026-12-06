@@ -43,14 +43,14 @@ A **panel** opens beside its directory or workspace; a **page** has its own reco
 | Test or panel, method | Respective Test catalog directory → versioned page | Version list and selected version's components/content; draft and lifecycle actions |
 | Specimen type | Test catalog › Specimen types → page | Versioned validity policy |
 | Analyte | Test catalog › Analytes → panel | Code, name, LOINC and supplied drug class |
-| Client | Laboratory setup › Clients → page | Factual corrections, active state, locations and delivery destinations |
+| Client | Laboratory setup › Clients → panel; Open client page → page | Factual corrections, active state, locations and delivery destinations |
 | Client location | Client page | Add or correct location with attributable history |
-| Practitioner | Laboratory setup › Practitioners → panel | Name, NPI, factual correction and active state; local Find field |
+| Practitioner | Laboratory setup › Practitioners → panel | Name, NPI, phone, factual correction and active state; local Find field |
 | Delivery destination | Laboratory setup › Delivery destinations or client page → panel | Verification, replacement and retirement; available verification evidence |
 | Instrument | Laboratory setup › Instruments → panel | Connection, listener configuration and outcome of the last change; service status and approved source read from Bench setup, linked to the same instrument there |
 | User | Laboratory setup › Users → panel | Roles, active state and permitted sign-in recovery actions |
 | Laboratory profile | Laboratory setup › Laboratory profile → page | Versioned reporting and performing-laboratory facts |
-| Printers and storage | Laboratory setup › Printers and storage → page | Label profiles and storage configuration |
+| Printers and storage | Laboratory setup › Printers and storage → Label printers or Storage locations tab → panel | Label printers and storage locations |
 | Catalog Preview | Laboratory setup › Catalog review → panel; PDF in report window | Generate, view, save and approve an exact reviewed catalog snapshot ([contract](../planning/starter-data-brief.md#catalog-preview-and-approval)) |
 | Billing class mapping | Billing › Billing class mappings → versioned page | Mapping versions and entries |
 
@@ -85,7 +85,7 @@ Versioned record pages show the version in effect and any open draft in the head
 | --- | --- | --- |
 | Backup target, run and restore test | System › Backups → Targets, Runs or Restore tests tab → panel | State, retained backup sets and restore-test requests |
 | Health check and application run | System › Host health or Health history → panel | Explicit attestation/acknowledgement and exact work-item links |
-| Software version and update approval | System › Versions and updates → tab and panel | Review and approval records; signed distribution and updater remain release gates |
+| Software version and update approval | System › Versions and updates → tab and panel | Available updates, installed versions and approval records ([ADR 0020](decisions/0020-in-app-updates.md)); OS code signing and authenticated, expiring update metadata remain release gates |
 | Recovery kit, operations settings, media disposal and exit export | Corresponding System page | Follow the [operator procedures](../operations/README.md) for permissions, evidence and recovery |
 
 ## Shared components

@@ -23,7 +23,7 @@ These budgets are enforced by tools where possible and by review otherwise. A bu
 | Cognitive complexity per function | 15 or less | clippy `cognitive_complexity`; Biome `noExcessiveCognitiveComplexity` |
 | Nesting depth | 4 levels or fewer; use early returns | clippy `excessive_nesting`; review |
 | Parameters | 6 or fewer; otherwise pass an input struct | clippy `too_many_arguments`; review |
-| File length (excluding tests) | About 400 lines; split by responsibility before that. The engine registry and the shell's command handler list, one command per line, are exempt | `quality-gate` script; review |
+| File length (excluding tests) | About 400 lines; split by responsibility before that. The engine registry and the shell's command handler list, one command per line, are exempt | `npm run lines`; review |
 | Duplication | No clone of 8 or more lines or 60 tokens in non-test code; total under 2% | `jscpd` |
 | Unused code and dependencies | None | rustc `dead_code`, `unreachable_pub`, `cargo machete`, `knip` |
 
@@ -86,7 +86,7 @@ Suppress a lint only locally, with a reason. In Rust use `#[expect(clippy::lint_
 
 - Typst templates are versioned files in the repository. `typst` and `typst-pdf` are pinned and wrapped behind one renderer module; each issued report records template, renderer and font versions. Release verification checks PDF/A-2 and PDF/UA-1 output ([ENG-146](../research/sources-engineering.md#desktop-application-stack-sources-2026-10-12)).
 - Raw ZPL label templates are versioned the same way. The engine implements TCP 9100 and CUPS transport; native Windows RAW spooler support remains an implementation and qualification gap. Each enabled route needs printer/stock verification.
-- The ASTM driver sends ACK only after durable receipt and ships with a conformance corpus. Qualify each analyzer profile against malformed input and replay cases. The HL7 v2 partner routes of the Interfaces menu (results out by file, SFTP or outbound MLLP; orders in by file, SFTP or an MLLP listener) use the LIS's own narrow encoder, reader and MLLP framing under [ADR 0007](../architecture/decisions/0007-integration-edge-and-interface-engines.md) and are tested on synthetic messages; FHIR routes remain proposals. A conformance corpus and fuzzing evidence belong to the per-partner contract work.
+- The ASTM driver sends ACK only after durable receipt and ships with a conformance corpus. Qualify each analyzer profile against malformed input and replay cases. The HL7 v2 partner routes of the Interfaces menu (results out by file, SFTP, outbound MLLP or HTTPS to the LIMSiq Patient Portal; orders in by file, SFTP or an MLLP listener) use the LIS's own narrow encoder, reader and MLLP framing under [ADR 0007](../architecture/decisions/0007-integration-edge-and-interface-engines.md) and are tested on synthetic messages; FHIR routes remain proposals. A conformance corpus and fuzzing evidence belong to the per-partner contract work.
 
 ## Tests
 

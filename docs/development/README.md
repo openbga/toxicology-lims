@@ -14,7 +14,7 @@ desktop application.
 | Rust | `rustup` with the pinned Rust 1.97.1 toolchain from `rust-toolchain.toml`, including `rustfmt` and `clippy` |
 | Node.js | Node 24 is used in CI; the repository does not currently enforce it with a local version file |
 | npm | Use the lockfile with `npm ci` |
-| Python | Python 3.11 or newer for check selection, repository metadata and their standard-library tests; CI selects 3.11 |
+| Python | Python 3.11 or newer for the What's new list that `npm run dev`, `build`, `typecheck`, `test` and `knip` generate first, check selection, repository metadata and their standard-library tests; CI selects 3.11 |
 | Tauri system dependencies | Install the current desktop prerequisites for your OS from the [official Tauri 2 guide](https://v2.tauri.app/start/prerequisites/) (checked 2026-10-13). CI installs WebKitGTK 4.1, Ayatana AppIndicator, librsvg and patchelf on Ubuntu. |
 | Native authentication build tools | The pinned OpenSSL dependency enables `vendored`: a C compiler, Perl with core modules and make are required. Windows MSVC builds need native Windows Perl, such as Strawberry Perl, and Visual Studio's nmake; macOS uses the Xcode tools and system Perl; Linux CI installs `build-essential` and `perl`. |
 | Policy tools | Install `cargo-deny` and `cargo-machete` for the full gate |
@@ -193,18 +193,11 @@ and [engineering](../governance/engineering-standards.md) standards.
 
 ## Repository and crate map
 
-The complete dependency-ordered map is in the
-[implementation plan](../planning/implementation-plan.md#crate-map). The main areas are:
+The dependency-ordered crate map is in the
+[implementation plan](../planning/implementation-plan.md#crate-map). Outside the crates:
 
 | Path | Responsibility |
 | --- | --- |
-| `crates/lis-core`, `lis-audit`, `lis-store` | Shared types, audit chain, SQLite writer/readers, migrations, outbox, artifacts and snapshots |
-| `crates/lis-astm`, `lis-report`, `lis-labels` | Protocol codec, report rendering and label rendering/transports |
-| `crates/lis-auth` | Accounts, roles, TOTP, sessions and security policy |
-| `crates/lis-identity`, `lis-catalog`, `lis-interfaces` | Identity, versioned configuration and durable analyzer intake |
-| `crates/lis-orders`, `lis-specimens`, `lis-analytical`, `lis-results` | Order-to-result domain workflow |
-| `crates/lis-reporting`, `lis-billing`, `lis-ops` | Report/delivery, billing handoff, and backup/restore/health/update operations |
-| `crates/lis-engine` | Composition root, command/query pipeline, workers, listeners and startup reconciliation |
 | `src-tauri/` | Thin Tauri adapters, handler registration, capabilities, startup and desktop shell |
 | `ui/src/components`, `features`, `lib`, `generated` | Design system, screens, IPC/query helpers and generated Rust DTO bindings |
 | `fixtures/`, `scripts/`, `docs/`, `.ai/` | Shared synthetic fixtures, repository checks/tools, project knowledge and reusable work procedures |

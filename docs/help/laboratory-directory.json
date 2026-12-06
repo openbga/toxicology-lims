@@ -299,9 +299,9 @@
         },
         {
           "name": "Delivery destinations",
-          "meaning": "Active recipient addresses attached to this client.",
+          "meaning": "Recipient addresses attached to this client.",
           "values": "Client/location, label, channel, address and verification state.",
-          "rules": "Read-only preview excludes retired destinations; open a row for its full actions."
+          "rules": "Read-only. Retired destinations show only with Show retired; open a row for its full actions."
         },
         {
           "name": "Client",
@@ -409,9 +409,9 @@
         },
         {
           "name": "Open destination",
-          "does": "Opens the destination in the Delivery destinations directory.",
+          "does": "Opens the destination in the Delivery destinations directory, in a new tab.",
           "availableWhen": "A destination is listed.",
-          "result": "Navigates to Delivery destinations for Verify, Replace or Retire as permitted."
+          "result": "The destination opens in a new tab for Verify, Replace or Retire as permitted; the client page stays open."
         },
         {
           "name": "··· (page menu)",
@@ -437,7 +437,7 @@
         },
         {
           "problem": "No delivery destination is shown",
-          "recovery": "This preview hides retired addresses. Check Delivery destinations with Show retired before registering a replacement."
+          "recovery": "Retired addresses are hidden until Show retired is on in the Delivery destinations section. Turn it on before registering a replacement."
         },
         {
           "problem": "Nothing was changed",

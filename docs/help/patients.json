@@ -168,7 +168,7 @@
       "troubleshooting": [
         {
           "problem": "No matching patients.",
-          "recovery": "Check the identifier authority/type or spelling. Clear filters to broaden the search before registering."
+          "recovery": "Check the identifier authority/type or spelling. Use Clear search to broaden the search before registering."
         },
         {
           "problem": "No more patients on this page.",
