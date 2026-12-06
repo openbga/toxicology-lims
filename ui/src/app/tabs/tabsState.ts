@@ -68,3 +68,17 @@ export function withoutTabs({ tabs, activeId }: TabsState, ids: ReadonlySet<stri
   const before = tabs.slice(0, shown).filter((tab) => !ids.has(tab.id)).length;
   return { tabs: kept, activeId: (kept[before] ?? (kept.at(-1) as Tab)).id };
 }
+
+/**
+ * `id` moved to the gap `slot`, counted in tabs before the gap (0 is before the first tab, the
+ * tab count is after the last). The shown tab stays shown; an unknown `id` changes nothing.
+ */
+export function withMoved(state: TabsState, id: string, slot: number): TabsState {
+  const from = state.tabs.findIndex((tab) => tab.id === id);
+  const moving = state.tabs[from];
+  if (!moving) return state;
+  const rest = state.tabs.filter((tab) => tab.id !== id);
+  const to = Math.min(Math.max(slot > from ? slot - 1 : slot, 0), rest.length);
+  if (to === from) return state;
+  return { ...state, tabs: [...rest.slice(0, to), moving, ...rest.slice(to)] };
+}

@@ -17,7 +17,7 @@
 
 .tab {
   display: flex;
-  flex: 0 1 14rem;
+  flex: 0 1 auto;
   align-items: center;
   gap: var(--space-2);
   min-width: 5rem;
@@ -28,6 +28,20 @@
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   color: var(--color-text-muted);
   cursor: pointer;
+  user-select: none;
+}
+
+/* Dragging: the tab being moved fades, and a line shows the gap it would drop in. */
+.tab[data-dragging] {
+  opacity: 0.5;
+}
+
+.tab[data-drop="before"] {
+  box-shadow: inset calc(2 * var(--focus-ring-width)) 0 0 var(--color-accent);
+}
+
+.tab[data-drop="after"] {
+  box-shadow: inset calc(-2 * var(--focus-ring-width)) 0 0 var(--color-accent);
 }
 
 .tab:hover {
@@ -47,6 +61,11 @@
 .tab:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+/* The look of the navigation tooltips. */
+.tooltip {
+  composes: tooltip from "../Sidebar.module.css";
 }
 
 .title {

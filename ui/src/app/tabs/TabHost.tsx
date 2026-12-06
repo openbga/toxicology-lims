@@ -6,7 +6,7 @@ import appShell from "../AppShell.module.css";
 import { PointMenu } from "./PointMenu";
 import { TabBar } from "./TabBar";
 import styles from "./TabBar.module.css";
-import { TabPanel } from "./TabPanel";
+import { type TabLabel, TabPanel } from "./TabPanel";
 import { useLinkOpening, useTabShortcuts } from "./useTabInteractions";
 import type { TabsApi } from "./useTabs";
 
@@ -23,10 +23,15 @@ export function TabHost({
   tabs: TabsApi;
   mainRef: RefObject<HTMLElement | null>;
 }) {
-  const [titles, setTitles] = useState<Record<string, string>>({});
+  const [titles, setTitles] = useState<Record<string, TabLabel>>({});
   const onTitle = useCallback(
-    (id: string, title: string) =>
-      setTitles((known) => (known[id] === title ? known : { ...known, [id]: title })),
+    (id: string, label: TabLabel) =>
+      setTitles((known) => {
+        const old = known[id];
+        return old?.title === label.title && old.tip === label.tip
+          ? known
+          : { ...known, [id]: label };
+      }),
     [],
   );
   useTabShortcuts(tabs);
@@ -75,7 +80,7 @@ export function TabHost({
       >
         <p>
           {dirty.length === 1
-            ? `What you typed in “${titles[dirty[0] as string] || "this tab"}” is not saved. If you close the tab, it is lost.`
+            ? `What you typed in “${titles[dirty[0] as string]?.title || "this tab"}” is not saved. If you close the tab, it is lost.`
             : `What you typed in ${dirty.length} tabs is not saved. If you close them, it is lost.`}
         </p>
       </ConfirmDialog>

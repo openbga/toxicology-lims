@@ -2,6 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import type { MenuPoint } from "./PointMenu";
 import type { TabsApi } from "./useTabs";
 
+/** Ctrl+Shift+Page Up or Page Down: the shown tab moves left or right; false for any other key. */
+function runMoveShortcut(event: KeyboardEvent, tabs: TabsApi): boolean {
+  const key = event.key.toLowerCase();
+  if (!event.ctrlKey || !event.shiftKey || (key !== "pageup" && key !== "pagedown")) return false;
+  tabs.shift(tabs.activeId, key === "pageup" ? -1 : 1);
+  return true;
+}
+
 /** Runs the tab shortcut the key press is, and says whether it was one. */
 function runShortcut(event: KeyboardEvent, tabs: TabsApi): boolean {
   const key = event.key.toLowerCase();
@@ -9,13 +17,14 @@ function runShortcut(event: KeyboardEvent, tabs: TabsApi): boolean {
   if (command && key === "t") tabs.openStartPage();
   else if (command && key === "w") tabs.close(tabs.activeId);
   else if (event.ctrlKey && key === "tab") tabs.move(event.shiftKey ? -1 : 1);
-  else return false;
+  else return runMoveShortcut(event, tabs);
   return true;
 }
 
 /**
  * Ctrl+T opens a tab on the start page, Ctrl+W closes the shown tab, Ctrl+Tab and
- * Ctrl+Shift+Tab move to the next and previous tab (ticket #4958). Command (Cmd) works for
+ * Ctrl+Shift+Tab move to the next and previous tab, and Ctrl+Shift+Page Up and Page Down move
+ * the shown tab left and right (tickets #4958, #5085). Command (Cmd) works for
  * T and W on a Mac.
  */
 export function useTabShortcuts(tabs: TabsApi) {
