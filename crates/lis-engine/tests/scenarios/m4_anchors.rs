@@ -900,6 +900,7 @@ async fn an_exit_export_passes_the_independent_verifier() {
                     &request_dir,
                     &request_folder,
                     "Synthetic exit rehearsal",
+                    None,
                 )
             });
             let report = exit_export::run_exit_export(&ExitExportJob {

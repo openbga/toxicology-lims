@@ -344,6 +344,8 @@ const APP_COMMANDS: &[&str] = &[
     "raise_number_floors",
     "request_exit_export",
     "list_exit_exports",
+    "get_exit_export_overview",
+    "open_exit_export_folder",
     // backup: end
     // runtime: begin
     "get_host_health",

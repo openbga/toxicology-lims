@@ -53,6 +53,8 @@ export const RAISE_NUMBER_FLOORS = "raise_number_floors";
 // Exit export.
 export const REQUEST_EXIT_EXPORT = "request_exit_export"; // folder dialog
 export const LIST_EXIT_EXPORTS = "list_exit_exports";
+export const GET_EXIT_EXPORT_OVERVIEW = "get_exit_export_overview";
+export const OPEN_EXIT_EXPORT_FOLDER = "open_exit_export_folder"; // opens the file manager
 
 // Health and runs (any session unless noted).
 export const GET_HOST_HEALTH = "get_host_health";
@@ -103,7 +105,10 @@ export const RESTORE_TEST_QUERIES: readonly CommandName[] = [
   ...HEALTH_AND_QUEUES,
 ];
 export const KIT_QUERIES: readonly CommandName[] = [GET_RECOVERY_KIT_STATUS, ...HEALTH_AND_QUEUES];
-export const EXIT_EXPORT_QUERIES: readonly CommandName[] = [LIST_EXIT_EXPORTS];
+export const EXIT_EXPORT_QUERIES: readonly CommandName[] = [
+  LIST_EXIT_EXPORTS,
+  GET_EXIT_EXPORT_OVERVIEW,
+];
 export const DISPOSAL_QUERIES: readonly CommandName[] = [LIST_MEDIA_DISPOSALS];
 export const RECONCILIATION_QUERIES: readonly CommandName[] = [
   GET_RECOVERY_RECONCILIATION,

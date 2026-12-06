@@ -113,8 +113,8 @@ pub use installation::{
     installation_kind, open_installation,
 };
 
-/// Migrations of the `ops` schema module: the installation row, the backup area, then the
-/// installation kind.
+/// Migrations of the `ops` schema module: the installation row, the backup area, the
+/// installation kind, then the exit export's folder path and reason.
 pub const MIGRATIONS: &[Migration] = &[
     Migration {
         version: 1,
@@ -142,6 +142,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 5,
         name: "installation_kind",
         sql: include_str!("../migrations/0005_installation_kind.sql"),
+    },
+    Migration {
+        version: 6,
+        name: "exit_export_details",
+        sql: include_str!("../migrations/0006_exit_export_details.sql"),
     },
 ];
 

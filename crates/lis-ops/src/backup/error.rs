@@ -98,6 +98,21 @@ pub enum BackupError {
         "The chosen folder cannot hold the exit export. Choose an existing folder outside the application's data folder."
     )]
     ExportFolderUnusable,
+    /// The drive of the folder chosen for an exit export has less free space than the
+    /// package needs. Both sizes are rendered, for the message.
+    #[error("The drive has {available} free; the package needs about {needed}.")]
+    ExportSpaceShort {
+        /// Free space, rounded down.
+        available: String,
+        /// Space needed, rounded up.
+        needed: String,
+    },
+    /// The folder an exit export was written to cannot be opened now: the drive is not
+    /// connected or the folder was moved or removed.
+    #[error(
+        "The export folder is not available now. Connect its drive, or check that the folder still exists."
+    )]
+    ExportFolderMissing,
     /// An encrypted file could not be written or read.
     #[error(transparent)]
     Format(#[from] FormatError),
@@ -148,7 +163,9 @@ impl BackupError {
             | Self::RestoreNotVerified
             | Self::RecoveryNotOpen
             | Self::ExitExportRunning
-            | Self::ExportFolderUnusable => ErrorCode::Conflict,
+            | Self::ExportFolderUnusable
+            | Self::ExportSpaceShort { .. }
+            | Self::ExportFolderMissing => ErrorCode::Conflict,
             Self::NoInstallation | Self::Format(_) | Self::Io(_) => ErrorCode::Internal,
             Self::Store(error) => error.code(),
         }

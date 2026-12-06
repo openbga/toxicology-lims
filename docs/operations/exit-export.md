@@ -9,9 +9,40 @@ reason and fresh confirmation with your password or security key, and it is reco
 ## Create the package
 
 1. Attach or prepare encrypted media with enough free space.
-2. Open **Exit export** and choose **Export all data**.
-3. Read the plaintext warning, enter the reason and confirm with your password or security key, and choose the destination folder.
-4. Wait for the export list to show a successful terminal state. Do not use an incomplete folder.
+2. Open **Exit export** and choose **Export all data**. The dialog says what the package holds: the
+   database size, the number of stored files, the audit anchors, data dictionary and independent
+   verifier, and the space the destination drive needs.
+3. Read the plaintext warning, enter the reason (for example "Independent copy before the annual
+   audit") and confirm with your password or security key, then choose **Choose folder and export**
+   and pick the destination folder. Nothing is written before the folder is chosen.
+4. If the drive has less free space than the package needs, the export is refused before anything is
+   written, for example "The drive has 12 MiB free; the package needs about 30 MiB." Free space or
+   choose another drive.
+5. If the drive is not encrypted, or the app cannot check whether it is, the dialog asks once more.
+   Tick the box only if the laboratory permits keeping the package on that drive; clear it to choose
+   another folder. The request records whether the drive was known to be encrypted.
+6. Wait for the export list to show a successful terminal state. Do not use an incomplete folder.
+
+The space estimate is the database file with its write-ahead log plus the stored files, a tenth more
+for file system overhead and 4 MiB for the small files around them. A drive whose free space cannot be
+read is not refused; the write then fails as `write_failed` and the incomplete folder is removed.
+
+## Find and check a package later
+
+The page opens with a summary: when the last export was made and how it ended, what has been
+recorded since the last verified export (audit events, not counting the exports' own, and released
+report revisions), and the reminder that the package is not encrypted. The list shows when each
+export was requested (the time zone is named in the header), by whom, its state, the folder with its
+full path, the size, how long it took and, for a failed export, the cause in words: the drive is
+full or was removed while writing, the folder could not be used, or a file read back differs from the
+manifest.
+
+Click a row to open it in a side panel with **Open folder**, **Copy SHA-256**, the full package
+name and manifest SHA-256, what the package holds, when it was requested and finished with seconds,
+the reason and a link to the audit trail. **Open folder** opens the stored folder in the system's file
+manager; if its drive is not connected, a notice says so. The folder's path and the reason are stored
+with the request (never in audit events or logs); exports requested before this was kept show only
+the folder name.
 
 The application creates a new folder whose name begins `toxicology-lims-exit-`. A complete package has a
 `manifest.json`; a matching folder without that file is interrupted and must not be used.

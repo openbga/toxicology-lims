@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
@@ -10,6 +11,8 @@ interface ConfirmDialogProps {
   children: ReactNode;
   /** The action's name, such as "Release report"; never just "OK". */
   confirmLabel: string;
+  /** An icon before the label, for an action that opens something, such as a folder dialog. */
+  confirmIcon?: LucideIcon;
   onConfirm: () => void;
   isPending?: boolean;
   /** `danger` for destructive or irreversible actions. */
@@ -28,6 +31,7 @@ export function ConfirmDialog({
   onOpenChange,
   children,
   confirmLabel,
+  confirmIcon: ConfirmIcon,
   onConfirm,
   isPending = false,
   variant = "danger",
@@ -49,6 +53,7 @@ export function ConfirmDialog({
             Cancel
           </Button>
           <Button type="submit" variant={variant} isPending={isPending}>
+            {ConfirmIcon && <ConfirmIcon aria-hidden="true" />}
             {confirmLabel}
           </Button>
         </>

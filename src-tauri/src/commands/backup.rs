@@ -2,18 +2,18 @@
 //! Native dialogs resolve every path in Rust; the UI never receives or supplies a path. A
 //! dialog opens only after the engine's preflight of its command (M8).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use lis_core::CommandError;
+use lis_core::{CommandError, CorrelationId, ErrorCode};
 use lis_engine::{
     AddBackupTargetInput, AnchorSummary, BackupRunView, BackupSetView, BackupStatus,
     BeginRestoreInput, CloseRecoveryInput, ConfirmRecoveryKitStorageInput, ConfirmRestoreInput,
-    ConfirmRestoreView, DialogCommand, Engine, ExitExportView, ExportRecoveryKitInput, ExportedKit,
-    LimitInput, ListBackupRunsInput, NumberFloors, RaiseNumberFloorsInput, RecoveryKitStatus,
-    RecoveryReconciliation, RequestBackupInput, RequestExitExportInput, RequestRestoreTestInput,
-    RestoreAvailability, RestoreSessionInput, RestoreSessionView, RestoreSourceView,
-    RestoreTestView, RetireBackupTargetInput, StageRestoreInput, StagedRestoreView, TargetInput,
-    TargetView,
+    ConfirmRestoreView, DialogCommand, Engine, ExitExportOverview, ExitExportRefInput,
+    ExitExportView, ExportRecoveryKitInput, ExportedKit, LimitInput, ListBackupRunsInput,
+    NumberFloors, RaiseNumberFloorsInput, RecoveryKitStatus, RecoveryReconciliation,
+    RequestBackupInput, RequestExitExportInput, RequestRestoreTestInput, RestoreAvailability,
+    RestoreSessionInput, RestoreSessionView, RestoreSourceView, RestoreTestView,
+    RetireBackupTargetInput, StageRestoreInput, StagedRestoreView, TargetInput, TargetView,
 };
 use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_dialog::DialogExt;
@@ -228,9 +228,64 @@ pub(crate) async fn request_exit_export<R: Runtime>(
     engine
         .preflight_dialog(DialogCommand::RequestExitExport)
         .await?;
-    engine
-        .request_exit_export(input, pick_folder(app).await)
-        .await
+    let folder = exit_export_folder(app, &engine, input.confirm_unencrypted).await;
+    engine.request_exit_export(input, folder).await
+}
+
+/// The folder for an exit export: the one the engine held back for the confirming retry
+/// (see `confirm_unencrypted`), else the one the person chooses in the folder dialog.
+pub(super) async fn exit_export_folder<R: Runtime>(
+    app: AppHandle<R>,
+    engine: &Engine,
+    confirmed: bool,
+) -> Option<PathBuf> {
+    if confirmed && let Some(folder) = engine.take_pending_exit_folder() {
+        return Some(folder);
+    }
+    pick_folder(app).await
+}
+
+#[tauri::command]
+pub(crate) async fn get_exit_export_overview(
+    engine: State<'_, Engine>,
+) -> Result<ExitExportOverview, CommandError> {
+    engine.get_exit_export_overview().await
+}
+
+/// Opens the folder an exit export was written to in the system's file manager. The path is
+/// the one the engine stored with the request; the renderer names the export, never a path.
+#[tauri::command]
+pub(crate) async fn open_exit_export_folder(
+    engine: State<'_, Engine>,
+    input: ExitExportRefInput,
+) -> Result<(), CommandError> {
+    let folder = engine.exit_export_folder(input).await?;
+    open_in_file_manager(&folder)
+}
+
+fn open_in_file_manager(folder: &Path) -> Result<(), CommandError> {
+    let program = if cfg!(target_os = "windows") {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    match std::process::Command::new(program).arg(folder).spawn() {
+        Ok(mut child) => {
+            // Waits for it off this thread, so it does not stay a zombie.
+            std::thread::spawn(move || drop(child.wait()));
+            Ok(())
+        }
+        Err(error) => {
+            tracing::warn!(error_kind = ?error.kind(), "file manager did not start");
+            Err(CommandError::new(
+                ErrorCode::Unavailable,
+                "The file manager could not be opened. Open the folder yourself.",
+                CorrelationId::generate(),
+            ))
+        }
+    }
 }
 
 #[tauri::command]

@@ -4,6 +4,7 @@
 
 mod backups;
 mod exit_export;
+mod exit_overview;
 mod kit;
 mod reconciliation;
 mod restore;
@@ -15,7 +16,8 @@ pub use backups::{
     AddBackupTargetInput, ListBackupRunsInput, ListRestoreTestsInput, RequestBackupInput,
     RequestRestoreTestInput, RestoreTestView, RetireBackupTargetInput, TargetInput,
 };
-pub use exit_export::{ExitExportView, RequestExitExportInput};
+pub use exit_export::{ExitExportRefInput, ExitExportView, RequestExitExportInput};
+pub use exit_overview::{ExitExportChanges, ExitExportOverview};
 pub use kit::{
     ConfirmRecoveryKitStorageInput, ExportRecoveryKitInput, ExportedKit, RecoveryKitStatus,
 };
@@ -121,6 +123,16 @@ pub(crate) const REQUEST_EXIT_EXPORT: CommandSpec = spec(
 );
 pub(crate) const LIST_EXIT_EXPORTS: CommandSpec =
     spec("list_exit_exports", "ops.list_exit_exports", EXPORT);
+pub(crate) const GET_EXIT_EXPORT_OVERVIEW: CommandSpec = spec(
+    "get_exit_export_overview",
+    "ops.exit_export_overview",
+    EXPORT,
+);
+pub(crate) const OPEN_EXIT_EXPORT_FOLDER: CommandSpec = spec(
+    "open_exit_export_folder",
+    "ops.open_exit_export_folder",
+    EXPORT,
+);
 
 domain_error!(BackupError, |error: &BackupError| match error {
     BackupError::Invalid(field) => vec![field.clone()],

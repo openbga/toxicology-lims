@@ -35,7 +35,7 @@ fn request(f: &Fixture, folder: &Path, reason: &str) -> Result<ExitExportId, Bac
     f.test
         .db
         .write_blocking(admin(), CorrelationId::generate(), move |ctx| {
-            request_exit_export(ctx, &data_dir, &folder, &reason)
+            request_exit_export(ctx, &data_dir, &folder, &reason, None)
         })
 }
 
@@ -333,7 +333,7 @@ fn a_request_needs_export_a_reason_an_outside_folder_and_no_running_export() {
         f.test.db.write_blocking(
             principal(capabilities),
             CorrelationId::generate(),
-            move |ctx| request_exit_export(ctx, &data_dir, &folder, &reason),
+            move |ctx| request_exit_export(ctx, &data_dir, &folder, &reason, None),
         )
     };
     let forbidden = as_user(&[Capability::BackupRestore], folder.clone(), "Leaving");
@@ -364,4 +364,70 @@ fn a_request_needs_export_a_reason_an_outside_folder_and_no_running_export() {
     assert_eq!(records[0].state, ExportState::Interrupted);
     assert_eq!(records[0].folder_label, "encrypted-usb");
     request(&f, &folder, "Leaving, after the restart").unwrap();
+}
+
+#[test]
+fn a_request_keeps_the_folder_path_and_reason_and_they_never_change() {
+    let f = with_data();
+    let folder = chosen_folder(&f);
+    request(&f, &folder, "Independent copy before the annual audit").unwrap();
+
+    let record = f
+        .test
+        .db
+        .read_blocking(|conn| list_exit_exports(conn, 5))
+        .unwrap()
+        .remove(0);
+    let path = record.folder_path.expect("the path is kept");
+    assert!(Path::new(&path).ends_with("encrypted-usb"), "{path}");
+    assert!(!path.starts_with(r"\\?\"), "no verbatim prefix");
+    assert_eq!(
+        record.reason.as_deref(),
+        Some("Independent copy before the annual audit")
+    );
+
+    for column in ["folder_path", "reason"] {
+        let sql = format!(
+            "UPDATE ops_exit_exports SET state = 'running', revision = revision + 1, \
+             {column} = 'changed' WHERE id = ?1"
+        );
+        let id = record.export_id;
+        let result = f.test.db.write_blocking(
+            system("test"),
+            CorrelationId::generate(),
+            move |ctx| -> Result<usize, StoreError> { Ok(ctx.tx().execute(&sql, [id])?) },
+        );
+        assert!(result.is_err(), "{column} is fixed once requested");
+    }
+}
+
+#[test]
+fn the_request_event_records_what_was_known_of_the_drive_but_not_the_path() {
+    let f = with_data();
+    let folder = chosen_folder(&f);
+    let data_dir = f.test.data_dir().to_path_buf();
+    let chosen = folder.clone();
+    f.write(admin(), move |ctx| {
+        request_exit_export(
+            ctx,
+            &data_dir,
+            &chosen,
+            "Leaving",
+            Some(lis_ops::host::DiskEncryption::Off),
+        )
+    });
+    let details = f
+        .test
+        .db
+        .read_blocking(|conn| -> Result<String, StoreError> {
+            Ok(conn.query_row(
+                "SELECT details FROM audit_events WHERE action = ?1",
+                [lis_ops::exit_export::REQUEST_EXIT_EXPORT],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert!(details.contains("folder_encryption"), "{details}");
+    assert!(details.contains("not_encrypted"), "{details}");
+    assert!(!details.contains("encrypted-usb"), "{details}");
 }

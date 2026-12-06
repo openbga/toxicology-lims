@@ -350,6 +350,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     crate::commands::backup::RAISE_NUMBER_FLOORS,
     crate::commands::backup::REQUEST_EXIT_EXPORT,
     crate::commands::backup::LIST_EXIT_EXPORTS,
+    crate::commands::backup::GET_EXIT_EXPORT_OVERVIEW,
+    crate::commands::backup::OPEN_EXIT_EXPORT_FOLDER,
     // backup: end
     // runtime: begin
     crate::commands::operations::GET_HOST_HEALTH,

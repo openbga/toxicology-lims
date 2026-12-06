@@ -349,6 +349,8 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         backup::raise_number_floors,
         backup::request_exit_export,
         backup::list_exit_exports,
+        backup::get_exit_export_overview,
+        backup::open_exit_export_folder,
         // backup: end
         // runtime: begin
         operations::get_host_health,

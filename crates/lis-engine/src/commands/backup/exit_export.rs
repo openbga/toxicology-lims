@@ -1,19 +1,25 @@
-//! Exit-export request and history commands (REQ-OPS-010, NFR-12).
-//! The selected folder is kept only by the in-memory job runner; no path is audited or
-//! stored. Fresh authentication commits before the request transaction.
+//! Exit-export request and history commands (REQ-OPS-010, NFR-12). The selected folder's
+//! path is stored with the request, for the Exit export page, but never audited or logged.
+//! Fresh authentication commits before the request transaction. Before anything is
+//! written the folder is checked: room for the package (refused) and encryption (asked
+//! once more, #5087).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use lis_auth::Reauthentication;
 use lis_auth::{ReauthPurpose, reauthenticate};
-use lis_core::{CommandError, UtcTimestamp};
+use lis_core::{CommandError, FieldError, UtcTimestamp};
+use lis_ops::backup::BackupError;
 use lis_ops::exit_export::{ExitExportId, ExitExportRecord};
+use lis_ops::host::DiskEncryption;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{LIST_EXIT_EXPORTS, LimitInput, REQUEST_EXIT_EXPORT, checked_limit};
+use super::{
+    LIST_EXIT_EXPORTS, LimitInput, OPEN_EXIT_EXPORT_FOLDER, REQUEST_EXIT_EXPORT, checked_limit,
+};
 use crate::engine::Engine;
-use crate::pipeline::accepted;
+use crate::pipeline::{Failure, accepted};
 
 #[derive(Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -22,6 +28,17 @@ pub struct RequestExitExportInput {
     pub reason: String,
     /// Fresh confirmation by the requester.
     pub password: Reauthentication,
+    /// The person confirmed writing to a drive not known to be encrypted. The engine asks
+    /// for it (a field error on `confirmUnencrypted`) once the folder is chosen; the retry
+    /// then writes to that folder without opening the folder dialog again.
+    pub confirm_unencrypted: bool,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export)]
+pub struct ExitExportRefInput {
+    pub export_id: ExitExportId,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
@@ -37,6 +54,10 @@ pub struct ExitExportView {
     pub requested_at: UtcTimestamp,
     pub finished_at: Option<UtcTimestamp>,
     pub folder_label: String,
+    /// The chosen folder's full path; none for an export requested before it was kept.
+    pub folder_path: Option<String>,
+    /// The reason given; none for an export requested before it was kept.
+    pub reason: Option<String>,
     pub package_name: Option<String>,
     #[ts(type = "number | null")]
     pub database_bytes: Option<u64>,
@@ -65,11 +86,14 @@ impl Engine {
                 })
                 .await?;
             accepted(attempt)?;
+            let encryption = self
+                .check_exit_folder(&folder, input.confirm_unencrypted)
+                .await?;
             let data_dir = self.ops.data_dir.clone();
             let export_id = self
                 .write(&call, {
                     let folder = folder.clone();
-                    move |ctx| request(ctx, &data_dir, &folder, &input.reason)
+                    move |ctx| request(ctx, &data_dir, &folder, &input.reason, encryption)
                 })
                 .await?;
             let view = self
@@ -79,6 +103,73 @@ impl Engine {
             Ok(Some(view))
         })
         .await
+    }
+
+    /// The folder an exit export was held for until the person confirms a drive not known to
+    /// be encrypted. The desktop shell takes it for the confirming retry instead of opening
+    /// the folder dialog again; it is `None` when nothing is held.
+    pub fn take_pending_exit_folder(&self) -> Option<PathBuf> {
+        self.ops.take_exit_folder()
+    }
+
+    /// The folder of an export, for the shell to open in the system's file manager.
+    pub async fn exit_export_folder(
+        &self,
+        input: ExitExportRefInput,
+    ) -> Result<PathBuf, CommandError> {
+        self.run(&OPEN_EXIT_EXPORT_FOLDER, |call| async move {
+            let export_id = input.export_id;
+            let path = self
+                .read(&call, move |conn| {
+                    requested_view(conn, export_id)?
+                        .folder_path
+                        .map(PathBuf::from)
+                        .ok_or(BackupError::NotFound("export folder"))
+                })
+                .await?;
+            // A drive that is not connected can make the check slow: off the async runtime.
+            let found = tokio::task::spawn_blocking({
+                let path = path.clone();
+                move || path.is_dir()
+            })
+            .await
+            .map_err(|_| Failure::Internal("export folder check stopped".to_owned()))?;
+            if found {
+                Ok(path)
+            } else {
+                Err(BackupError::ExportFolderMissing.into())
+            }
+        })
+        .await
+    }
+
+    /// Refuses a folder whose drive lacks room for the package and, unless `confirmed`,
+    /// holds it back for a drive not known to be encrypted. Nothing is written here.
+    async fn check_exit_folder(
+        &self,
+        folder: &Path,
+        confirmed: bool,
+    ) -> Result<Option<DiskEncryption>, Failure> {
+        let (data_dir, chosen) = (self.ops.data_dir.clone(), folder.to_path_buf());
+        let encryption = tokio::task::spawn_blocking(move || {
+            lis_ops::exit_export::check_folder(&data_dir, &chosen)
+        })
+        .await
+        .map_err(|_| Failure::Internal("exit export folder check stopped".to_owned()))??;
+        if encryption == Some(DiskEncryption::On) || confirmed {
+            return Ok(encryption);
+        }
+        self.ops.hold_exit_folder(folder.to_path_buf());
+        tracing::info!("exit export folder is not known to be encrypted; confirmation asked");
+        Err(BackupError::Invalid(FieldError {
+            field: "confirmUnencrypted".to_owned(),
+            code: "unencrypted_unconfirmed".to_owned(),
+            message: "This folder is on a drive that is not encrypted, or whose encryption \
+                      could not be checked. The package holds patient information in plain \
+                      files. Confirm that you will keep it as you keep patient records."
+                .to_owned(),
+        })
+        .into())
     }
 
     pub async fn list_exit_exports(
@@ -110,8 +201,9 @@ fn request(
     data_dir: &std::path::Path,
     folder: &std::path::Path,
     reason: &str,
+    encryption: Option<DiskEncryption>,
 ) -> Result<ExitExportId, lis_ops::backup::BackupError> {
-    lis_ops::exit_export::request_exit_export(ctx, data_dir, folder, reason)
+    lis_ops::exit_export::request_exit_export(ctx, data_dir, folder, reason, encryption)
 }
 
 fn requested_view(
@@ -138,6 +230,8 @@ fn exit_export_view(
         requested_at: record.requested_at,
         finished_at: record.finished_at,
         folder_label: record.folder_label,
+        folder_path: record.folder_path,
+        reason: record.reason,
         package_name: record.package_name,
         database_bytes: record.database_bytes,
         artifact_count: record.artifact_count,

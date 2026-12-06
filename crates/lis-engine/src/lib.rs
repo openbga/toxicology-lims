@@ -219,11 +219,12 @@ pub use commands::work_queues::{
 pub use commands::backup::{
     AddBackupTargetInput, BackupRunView, BackupSetView, BackupStatus, BeginRestoreInput,
     CloseRecoveryInput, ConfirmRecoveryKitStorageInput, ConfirmRestoreInput, ConfirmRestoreView,
-    ExitExportView, ExportRecoveryKitInput, ExportedKit, LimitInput, ListBackupRunsInput,
-    ListRestoreTestsInput, RecoveryKitStatus, RecoveryReconciliation, RequestBackupInput,
-    RequestExitExportInput, RequestRestoreTestInput, RestoreAvailability, RestoreSessionInput,
-    RestoreSessionView, RestoreSourceView, RestoreTestView, RetireBackupTargetInput,
-    StageRestoreInput, StagedRestoreView, TargetInput, TargetView,
+    ExitExportChanges, ExitExportOverview, ExitExportRefInput, ExitExportView,
+    ExportRecoveryKitInput, ExportedKit, LimitInput, ListBackupRunsInput, ListRestoreTestsInput,
+    RecoveryKitStatus, RecoveryReconciliation, RequestBackupInput, RequestExitExportInput,
+    RequestRestoreTestInput, RestoreAvailability, RestoreSessionInput, RestoreSessionView,
+    RestoreSourceView, RestoreTestView, RetireBackupTargetInput, StageRestoreInput,
+    StagedRestoreView, TargetInput, TargetView,
 };
 pub use lis_ops::anchors::AnchorSummary;
 pub use lis_ops::backup::RunKind as BackupRunKind;

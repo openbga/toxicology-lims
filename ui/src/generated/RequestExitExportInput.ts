@@ -5,4 +5,10 @@ export type RequestExitExportInput = { reason: string,
 /**
  * Fresh confirmation by the requester.
  */
-password: Reauthentication, };
+password: Reauthentication, 
+/**
+ * The person confirmed writing to a drive not known to be encrypted. The engine asks
+ * for it (a field error on `confirmUnencrypted`) once the folder is chosen; the retry
+ * then writes to that folder without opening the folder dialog again.
+ */
+confirmUnencrypted: boolean, };

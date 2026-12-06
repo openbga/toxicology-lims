@@ -115,11 +115,11 @@ pub(crate) async fn security_key_action<R: Runtime>(
             let file_name = engine.recovery_kit_file_name().await;
             super::backup::save_file(app, file_name).await
         }
-        SecurityKeyAction::RequestExitExport(_) => {
+        SecurityKeyAction::RequestExitExport(input) => {
             engine
                 .preflight_dialog(DialogCommand::RequestExitExport)
                 .await?;
-            super::backup::pick_folder(app).await
+            super::backup::exit_export_folder(app, &engine, input.confirm_unencrypted).await
         }
         SecurityKeyAction::RecordUpdateApproval(_) => {
             engine

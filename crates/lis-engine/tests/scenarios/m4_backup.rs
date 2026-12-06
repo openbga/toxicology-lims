@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use lis_core::{CommandError, ErrorCode, UserId};
 use lis_engine::{
     AddBackupTargetInput, BackupRunKind, BeginRestoreInput, ChecklistItem, CloseRecoveryInput,
-    ConfirmRecoveryKitStorageInput, ConfirmRestoreInput, Engine, ExportRecoveryKitInput,
-    LimitInput, ListAppRunsInput, ListBackupRunsInput, RaiseNumberFloorsInput, RequestBackupInput,
-    RequestExitExportInput, RequestRestoreTestInput, RestoreId, RestoreSessionId,
-    RestoreSessionInput, RetireBackupTargetInput, StageRestoreInput, TargetId, TargetInput,
-    TargetKind, TargetPurpose,
+    ConfirmRecoveryKitStorageInput, ConfirmRestoreInput, Engine, ExitExportRefInput,
+    ExportRecoveryKitInput, LimitInput, ListAppRunsInput, ListBackupRunsInput,
+    RaiseNumberFloorsInput, RequestBackupInput, RequestExitExportInput, RequestRestoreTestInput,
+    RestoreId, RestoreSessionId, RestoreSessionInput, RetireBackupTargetInput, StageRestoreInput,
+    TargetId, TargetInput, TargetKind, TargetPurpose,
 };
 
 use lis_ops::backup::RunId;
@@ -106,6 +106,7 @@ async fn kit_and_restore_call(engine: &Engine, name: &str) -> Option<Result<(), 
                 ExportRecoveryKitInput {
                     disk_encryption_reference: "Synthetic disk encryption".to_owned(),
                     password: secrecy::SecretString::from(PASSWORD).into(),
+                    confirm_unencrypted: false,
                 },
                 None,
             )
@@ -190,6 +191,13 @@ async fn recovery_and_exit_call(engine: &Engine, name: &str) -> Option<Result<()
             .map(drop),
         "list_exit_exports" => engine
             .list_exit_exports(LimitInput { limit: 10 })
+            .await
+            .map(drop),
+        "get_exit_export_overview" => engine.get_exit_export_overview().await.map(drop),
+        "open_exit_export_folder" => engine
+            .exit_export_folder(ExitExportRefInput {
+                export_id: lis_ops::exit_export::ExitExportId::generate(),
+            })
             .await
             .map(drop),
         _ => return None,
