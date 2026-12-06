@@ -91,7 +91,7 @@
         {
           "name": "Occurred / Recorded",
           "meaning": "When activity occurred and when its event was recorded.",
-          "values": "Recorded timestamps shown to seconds. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover. Times keep seconds (for example today 12:21:04).",
+          "values": "Recorded timestamps shown to the minute; the event panel shows seconds. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover. Times keep seconds (for example today 12:21:04).",
           "rules": "Read-only; the two times have distinct meanings."
         },
         {

@@ -81,7 +81,7 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
   {
     id: "occurredAt",
     header: "Occurred",
-    cell: (event) => <Timestamp short value={event.occurredAt} seconds />,
+    cell: (event) => <Timestamp short value={event.occurredAt} />,
     zoned: true,
     sortValue: (event) => event.occurredAt,
     width: 200,

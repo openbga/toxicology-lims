@@ -89,7 +89,7 @@ export function messageColumns(
     {
       id: "at",
       header: "Time",
-      cell: (row) => <Timestamp short seconds value={row.at} />,
+      cell: (row) => <Timestamp short value={row.at} />,
       zoned: true,
       sortValue: (row) => row.at,
       defaultSort: "desc",
