@@ -96,6 +96,10 @@
   overflow: auto;
 }
 
+.popover[data-list-height="short"] {
+  max-height: 20rem;
+}
+
 .listBox {
   padding: var(--space-1) 0;
   outline: none;

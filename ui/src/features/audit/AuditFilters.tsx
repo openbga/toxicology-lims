@@ -98,6 +98,7 @@ export function AuditFilters({
         label="Action"
         any="Any action"
         codes={actions}
+        isLong
         value={filter.action}
         onChange={(action) => onApply({ ...filter, action })}
       />
@@ -191,11 +192,14 @@ interface CodeSelectProps {
   codes: CodeLabels;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
+  /** Lists the codes A to Z by their labels, in a list of about ten rows that scrolls. */
+  isLong?: boolean;
 }
 
 /** A filter over engine codes, shown by their labels; a chosen code stays offered. */
-function CodeSelect({ label, any, codes, value, onChange }: CodeSelectProps) {
-  const options = [{ id: ANY, label: any }, ...codes.map(([id, text]) => ({ id, label: text }))];
+function CodeSelect({ label, any, codes, value, onChange, isLong }: CodeSelectProps) {
+  const listed = isLong ? [...codes].sort((a, b) => a[1].localeCompare(b[1])) : codes;
+  const options = [{ id: ANY, label: any }, ...listed.map(([id, text]) => ({ id, label: text }))];
   if (value !== undefined && !codes.some(([id]) => id === value)) {
     options.push({ id: value, label: value });
   }
@@ -204,6 +208,7 @@ function CodeSelect({ label, any, codes, value, onChange }: CodeSelectProps) {
       label={label}
       name={label}
       options={options}
+      listHeight={isLong ? "short" : undefined}
       value={value ?? ANY}
       onChange={(next) => onChange(next === null || next === ANY ? undefined : next)}
     />

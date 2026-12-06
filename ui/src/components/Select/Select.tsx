@@ -44,6 +44,8 @@ interface SelectProps {
   errorMessage?: string | undefined;
   /** The trigger button, so a form can focus the field when it is invalid. */
   inputRef?: Ref<HTMLButtonElement>;
+  /** `short` caps the open list at about ten rows, which then scroll, for a long list of codes. */
+  listHeight?: "short";
 }
 
 export function Select({
@@ -58,6 +60,7 @@ export function Select({
   isClearable = false,
   placeholder = "Select…",
   inputRef,
+  listHeight,
   ...rest
 }: SelectProps) {
   const [trigger, triggerRef] = useTriggerRef(inputRef);
@@ -105,7 +108,7 @@ export function Select({
         button
       )}
       <FieldHelp description={description} errorMessage={errorMessage} />
-      <Popover className={styles.popover}>
+      <Popover className={styles.popover} data-list-height={listHeight}>
         <ListBox items={options} className={styles.listBox}>
           {(option) => (
             <ListBoxItem id={option.id} className={styles.option}>
