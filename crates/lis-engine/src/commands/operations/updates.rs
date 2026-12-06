@@ -115,7 +115,7 @@ impl Engine {
     ) -> Result<UpdateApprovalId, CommandError> {
         self.run(&INSTALL_UPDATE, |call| async move {
             self.authorize(&call).await?;
-            let (_, package_sha256) = package_digest(package).await?;
+            let (_, package_sha256, _) = package_digest(package).await?;
             self.write(&call, move |ctx| {
                 lis_ops::updates::begin_update_install(ctx, &version, &package_sha256)
             })
@@ -195,7 +195,8 @@ impl Engine {
         input: RecordUpdateApprovalInput,
         package: PathBuf,
     ) -> Result<UpdateApprovalView, Failure> {
-        let (package_file_name, package_sha256) = package_digest(package).await?;
+        let (package_file_name, package_sha256, package_size_bytes) =
+            package_digest(package).await?;
         let approval = NewUpdateApproval {
             version: input.version,
             risk_class_text: input.risk_class_text,
@@ -204,6 +205,7 @@ impl Engine {
             notes: input.notes,
             package_file_name,
             package_sha256,
+            package_size_bytes,
         };
         let password = input.password;
         let attempt = self
@@ -292,14 +294,16 @@ impl Engine {
     }
 }
 
-/// The package's file name and SHA-256 (lowercase hex), streamed on a blocking thread.
-async fn package_digest(package: PathBuf) -> Result<(String, String), Failure> {
-    let read = tokio::task::spawn_blocking(move || -> io::Result<(String, String)> {
+/// The package's file name, SHA-256 (lowercase hex) and size in bytes, streamed on a blocking
+/// thread; the size is the number of bytes hashed, so it always describes the digest.
+async fn package_digest(package: PathBuf) -> Result<(String, String, u64), Failure> {
+    let read = tokio::task::spawn_blocking(move || -> io::Result<(String, String, u64)> {
         let name = package
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .ok_or_else(|| io::Error::from(io::ErrorKind::InvalidInput))?;
-        Ok((name, sha256_of(&package)?))
+        let (digest, size) = digest_and_size(&package)?;
+        Ok((name, digest, size))
     })
     .await
     .map_err(|_| Failure::Internal("package digest task stopped".to_owned()))?;
@@ -313,16 +317,19 @@ async fn package_digest(package: PathBuf) -> Result<(String, String), Failure> {
     })
 }
 
-fn sha256_of(path: &Path) -> io::Result<String> {
+/// The SHA-256 of the file and how many bytes were read to compute it.
+fn digest_and_size(path: &Path) -> io::Result<(String, u64)> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0; READ_CHUNK];
+    let mut size = 0_u64;
     loop {
         let read = file.read(&mut buffer)?;
         if read == 0 {
-            return Ok(hex::encode(hasher.finalize()));
+            return Ok((hex::encode(hasher.finalize()), size));
         }
         hasher.update(&buffer[..read]);
+        size += read as u64;
     }
 }
 

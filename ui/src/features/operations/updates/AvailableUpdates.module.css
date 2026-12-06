@@ -77,3 +77,10 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+/* A ticket number in a change line, set apart from the text. */
+.ticket {
+  margin-left: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

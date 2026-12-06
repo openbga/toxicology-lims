@@ -2,7 +2,7 @@
   "id": "versions",
   "title": "Versions and updates",
   "summary": "Install a newer published update from the app, accept the detected running version, or record approval and backup evidence before installing an update.",
-  "reviewedOn": "2026-11-20",
+  "reviewedOn": "2026-12-05",
   "routes": ["/operations/versions/:tab?"],
   "sections": [
     {
@@ -39,14 +39,14 @@
         {
           "name": "Installed versions / Available updates / Update approvals tabs",
           "meaning": "Switch between versions that have run, updates published for this app, and recorded approval decisions.",
-          "values": "Available updates (default); Installed versions; Update approvals.",
+          "values": "Available updates (default); Installed versions (N); Update approvals (N). N is how many records the tab holds.",
           "rules": "Update approvals is shown with Manage configuration. Opening Available updates checks the published updates; tab selection changes no record."
         },
         {
           "name": "Version (installed records and detail panels)",
           "meaning": "Identify the version already running, whether it is accepted, and versions recorded by earlier starts.",
-          "values": "Read-only version strings from application startup records. Running marks the current version; its status and, for an accepted version, who accepted it and when are in its row and details.",
-          "rules": "No version is typed for acceptance. Inspect the running record and its status before using Accept this version for clinical use. Earlier versions remain in the list."
+          "values": "Read-only version strings from application startup records. A green Running badge beside the version marks the one that runs now; its status and, for an accepted version, who accepted it and when are in its row and details.",
+          "rules": "No version is typed for acceptance. Inspect the running record and its status before using Accept this version for clinical use. Earlier versions remain in the list; there is no separate Running column."
         },
         {
           "name": "Version to install (Approve a package from outside the app)",
@@ -56,32 +56,32 @@
         },
         {
           "name": "Update status (Available updates)",
-          "meaning": "Whether a newer build is published for this app, and which version is installed.",
-          "values": "This app is up to date; An update is available (a newer build in either channel); Updates could not be checked (a channel could not be read and no newer build was found). Installed version: N.",
-          "rules": "Read-only; read when the tab opens or on Refresh. The icon and words carry the status, not color alone. Up to date means no newer published build, not acceptance for clinical use; that is on Installed versions."
+          "meaning": "Whether a newer build is published for this app, which version is installed and when it was accepted for clinical use.",
+          "values": "This app is up to date; An update is available (a newer build in either channel); Updates could not be checked (a channel could not be read and no newer build was found). Installed version: N · accepted for clinical use (short date) by (person), or not yet accepted for clinical use. Last checked for updates (today or date and time, with the zone).",
+          "rules": "Read-only; read when the tab opens or on Check now. The time is when the app last asked for updates, not when an update was installed. The icon and words carry the status, not color alone. Up to date means no newer published build, not acceptance for clinical use; the acceptance line and Installed versions show that."
         },
         {
           "name": "Nightly / Release switch (Available updates)",
           "meaning": "Choose which channel Available versions shows.",
-          "values": "Nightly; Release. Nightly is selected first while a nightly build runs.",
+          "values": "Nightly (N); Release (N). N is how many versions that channel publishes. Nightly is selected first while a nightly build runs.",
           "rules": "Shown only while a nightly build runs; a release installation sees official releases only, without the switch. Choosing a side reads nothing new."
         },
         {
           "name": "Available versions (Available updates)",
           "meaning": "The newest published version of the chosen channel. It includes every earlier one, so only it is offered.",
-          "values": "Version with Newer, Running or Older. A nightly build adds its built time, commit and the first three What’s new lines, with Show all N changes / Show fewer changes when there are more; its What’s new lists the changes since the previous nightly build only. An official release shows its version, status and release date.",
-          "rules": "Read-only; read when the tab opens or on Refresh. Only a newer version offers Update to version N, at its bottom right; when the installed version is the newest it is marked Running, with no Update."
+          "values": "Version with Newer, Running (green) or Older. A nightly build adds its built time, commit, when it was installed here with a link to its Installed version record, and What’s new (N changes): every change when there are eight or fewer, otherwise the first eight with Show all N changes / Show fewer changes. A ticket number at the end of a change line is set apart in gray. An official release shows its version, status and release date.",
+          "rules": "Read-only; read when the tab opens or on Check now. Only a newer version offers Update to version N, at its bottom right; when the installed version is the newest it is marked Running, with no Update."
         },
         {
           "name": "Status (Available updates)",
           "meaning": "Whether a nightly build could replace the running version.",
-          "values": "Newer; Older; Running.",
+          "values": "Newer (blue); Older (gray); Running (green).",
           "rules": "Read-only. Only Newer builds can be downloaded and installed; installing an older build is refused because a newer version may already have changed the database."
         },
         {
           "name": "Built / Commit / Changes (update details)",
           "meaning": "When the build was published, the source commit of a nightly build, and its published change summary.",
-          "values": "Time in the laboratory time zone or Not given; the first 12 characters of the commit; up to 50 published change lines of at most 200 characters, or No change summary was published.",
+          "values": "Time in the laboratory time zone (short form; the status card names the zone) or Not given; the first 12 characters of the commit; up to 50 published change lines of at most 200 characters, or No change summary was published.",
           "rules": "Read-only, as published by the project. The change lines are commit subjects since the previous build of that channel, not validation evidence."
         },
         {
@@ -97,22 +97,46 @@
           "rules": "Edit the prefilled text when the publisher gave a risk class or other checks were made. The version and package come from this update; the pre-update backup is taken by the app, so neither is chosen here."
         },
         {
-          "name": "First started / Last started / Running",
-          "meaning": "Show when a version ran on this installation and whether it is the running version.",
-          "values": "Saved times and Yes/No.",
-          "rules": "Read-only; versions are recorded on startup."
+          "name": "First started / Last started",
+          "meaning": "Show when a version ran on this installation.",
+          "values": "Saved times in short form (today 11:52, 27 Nov 15:22); the laboratory time zone is named once in each column header, and the full time with the zone is the tooltip and is shown in the details.",
+          "rules": "Read-only; versions are recorded on startup. Which version runs is the Running badge beside its number."
         },
         {
           "name": "Status (Installed versions)",
           "meaning": "Current approval/acceptance situation for a version.",
-          "values": "Accepted; Awaiting acceptance; Started without approval; Previous.",
+          "values": "Accepted (green); Previous (gray); Awaiting acceptance (yellow); Started without approval (red).",
           "rules": "Read-only. Starting first and approving later does not retrospectively approve that start."
         },
         {
           "name": "Approved / Accepted for clinical use",
           "meaning": "Attributable approval and acceptance decisions.",
-          "values": "Person and time, or None.",
-          "rules": "Read-only; these are distinct decisions."
+          "values": "The date and time on the first line (short form) with the person under it, or Not approved / Not accepted. The details show the full time with the zone.",
+          "rules": "Read-only; these are distinct decisions. A version that was never accepted shows Not accepted."
+        },
+        {
+          "name": "Find (Installed versions and Update approvals)",
+          "meaning": "Narrow the list to the rows whose text contains what you type.",
+          "values": "Installed versions: a version or a date as the list shows it (27 Nov). Update approvals: a version or a package file name. Case does not matter; the text stays in the address as ?q=.",
+          "rules": "Searches only the loaded list. The count at the right says how many rows are shown (8 of 17 installed versions). Clear search or Clear filters brings every row back."
+        },
+        {
+          "name": "Show (Installed versions and Update approvals)",
+          "meaning": "Show only the rows of one status, each choice with its count.",
+          "values": "Installed versions: All versions; Accepted; Previous; Awaiting acceptance; Started without approval. Update approvals: All approvals; Installed; Not yet installed; Withdrawn. Default: all rows; the choice stays in the address as ?show=.",
+          "rules": "The counts are over all rows, not only those Find leaves. Installed versions also lists the counts of the four statuses after the field."
+        },
+        {
+          "name": "Risk class (Update approvals)",
+          "meaning": "The vendor’s risk class of the approved package, in short form.",
+          "values": "Development build for the vendor’s “Not published” texts of a development build; any other published risk class as published.",
+          "rules": "Read-only. The details show the full published text."
+        },
+        {
+          "name": "Package (Update approvals)",
+          "meaning": "The approved package as product and platform, such as toxicology-lims · windows-x64.",
+          "values": "Product and platform read from the file name; a name in another form shows as it is. Hovering it, or focusing its cell, shows the full file name with its SHA-256 (first and last four characters) and size.",
+          "rules": "Read-only. The details show the full file name, the complete SHA-256 and the Package size. An approval recorded before the size was kept shows Size not recorded."
         },
         {
           "name": "Risk class, as published",
@@ -139,10 +163,10 @@
           "rules": "Required; retained with the audit evidence."
         },
         {
-          "name": "Package file / Package SHA-256",
+          "name": "Package file / Package SHA-256 / Package size",
           "meaning": "Identify the exact package selected for approval.",
           "values": "Native file selection in Record update approval, or the package downloaded by Update to version N; then saved filename and computed fingerprint.",
-          "rules": "In Record update approval the native chooser opens after confirmation; canceling it records no approval and keeps the form open. The saved filename and computed SHA-256 are read-only evidence of the selected bytes. For a chosen file they do not establish the package version or publisher signature; a downloaded package’s signature was verified by the app."
+          "rules": "In Record update approval the native chooser opens after confirmation; canceling it records no approval and keeps the form open. The saved filename and computed SHA-256 are read-only evidence of the selected bytes. For a chosen file they do not establish the package version or publisher signature; a downloaded package’s signature was verified by the app. The size is the one read from the chosen file when the approval was recorded."
         },
         {
           "name": "Your password",
@@ -159,7 +183,7 @@
         {
           "name": "Status / Withdrawn (Update approvals)",
           "meaning": "Show whether a recorded approval remains usable.",
-          "values": "Not yet installed; Installed; Withdrawn, with withdrawal person/time where present.",
+          "values": "Not yet installed (blue); Installed (green); Withdrawn (gray), with withdrawal person/time in the details where present.",
           "rules": "Read-only. Approval can be withdrawn only before that version starts under the approval."
         },
         {
@@ -195,10 +219,10 @@
           "result": "A backup request is saved independently of approval. Wait for a verified retained copy in Backups → Runs, refresh the backup list if needed, and explicitly select it. Requesting a backup does not select it or approve an update; canceling the approval form does not cancel the saved backup request."
         },
         {
-          "name": "Refresh (Available updates)",
+          "name": "Check now (Available updates)",
           "does": "Read the published official release and nightly builds again.",
           "availableWhen": "Available updates, in a build that can install updates.",
-          "result": "The icon turns while the check runs; the time next to it shows when the builds were last read. Nothing is downloaded or recorded. The app checks only when the tab opens or on Refresh, never on a schedule."
+          "result": "The icon turns while the check runs; the line Last checked for updates shows when the builds were last read. Nothing is downloaded or recorded. The app checks only when the tab opens or on Check now, never on a schedule."
         },
         {
           "name": "Update to version N",
@@ -241,6 +265,18 @@
           "does": "Inspect version, nightly build or approval details.",
           "availableWhen": "A listed row.",
           "result": "Shows recorded package, backup and decision evidence, or a published build’s changes, without changing them."
+        },
+        {
+          "name": "Row menu ⋯ (Installed versions)",
+          "does": "Act on one version from its row.",
+          "availableWhen": "Every version has the menu. Open and View in audit trail (with the audit authority) are offered to everyone who can open it. View update approval and View pre-update backup need Manage configuration and a version that has an approval. Accept this version for clinical use needs Approve configuration and the running version awaiting acceptance.",
+          "result": "Open shows the details; View update approval opens Update approvals on that approval; View pre-update backup opens Backups → Runs on the retained run; View in audit trail opens the audit trail on this version. Nothing changes until a dialog is confirmed."
+        },
+        {
+          "name": "Row menu ⋯ (Update approvals)",
+          "does": "Act on one approval from its row.",
+          "availableWhen": "Every approval has the menu. Open and View in audit trail (with the audit authority) are offered to everyone who can open it. View installed version appears when a run of the version started under the approval. Withdraw approval needs Manage configuration and an approval not yet installed.",
+          "result": "Open shows the details; View installed version opens Installed versions on that version; View in audit trail opens the audit trail on this approval. Withdraw approval opens its reason dialog."
         },
         {
           "name": "Load older backup runs",
@@ -290,7 +326,7 @@
         "The published update list is not itself signed or dated; the package signature binds each package to its version, and only newer versions install."
       ],
       "workflow": [
-        "For the app already installed, inspect the Running row on Installed versions. Complete the laboratory’s checks, choose Accept this version for clinical use in its row menu or details when available, enter a specific note and confirm your identity. Verify the Accepted status.",
+        "For the app already installed, inspect the version with the Running badge on Installed versions. Complete the laboratory’s checks, choose Accept this version for clinical use in its row menu or details when available, enter a specific note and confirm your identity. Verify the Accepted status.",
         "For an update published for this app, open Available updates and review the newer build’s changes. Choose Update to version N; add a backup folder if the dialog asks for one.",
         "Confirm that you reviewed the changes, adjust the risk class or notes if needed, confirm your identity and choose Update now. Let the app back up, approve, install and restart.",
         "For a package obtained outside the app, review its release notes and published risk. Inspect a recent verified manual or pre-update backup, or request one and wait for verification.",
@@ -346,7 +382,7 @@
         },
         {
           "problem": "The update server could not be reached",
-          "recovery": "Check this computer’s internet connection and any proxy, then choose Refresh, or Update to version N again. The running version and laboratory work are unaffected."
+          "recovery": "Check this computer’s internet connection and any proxy, then choose Check now, or Update to version N again. The running version and laboratory work are unaffected."
         },
         {
           "problem": "The update package failed its signature check",
@@ -383,6 +419,10 @@
         {
           "problem": "The backup failed or finished without a verified copy",
           "recovery": "Check the backup folder in System → Backups (available, enough space, writable), then choose Update now again."
+        },
+        {
+          "problem": "No installed versions or update approvals match",
+          "recovery": "Find or Show leaves no row. Choose Clear search or Clear filters, or check the spelling of the version, date or file name. The counts after Show tell how many rows each status holds."
         }
       ]
     }
@@ -435,6 +475,11 @@
     "ui/src/features/operations/backups/AddTargetDialog.tsx",
     "ui/src/features/operations/updates/buildLabels.tsx",
     "ui/src/components/RefreshControl/RefreshControl.tsx",
-    "ui/src/features/operations/updates/UpdateStatus.tsx"
+    "ui/src/features/operations/updates/UpdateStatus.tsx",
+    "ui/src/features/operations/updates/rowView.tsx",
+    "ui/src/features/operations/updates/StampCell.tsx",
+    "ui/src/features/operations/updates/PackageCell.tsx",
+    "ui/src/features/operations/updates/packageLabels.ts",
+    "crates/lis-ops/migrations/runtime/0007_update_package_size.sql"
   ]
 }

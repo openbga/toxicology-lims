@@ -4,7 +4,7 @@ import { type ActionItem, RecordActions } from "@/components/RowActions";
 import { Timestamp } from "@/components/Timestamp";
 import type { InstalledVersionView } from "@/generated/InstalledVersionView";
 import { approvalFacts } from "./ApprovalPanel";
-import { Decision, VersionStatus } from "./versionColumns";
+import { approvalStamp, Decision, VersionStatus } from "./versionColumns";
 
 interface VersionPanelProps {
   version: InstalledVersionView;
@@ -31,20 +31,13 @@ export function VersionPanel({ version, actions, ...navigation }: VersionPanelPr
           { label: "Running", value: version.running ? "Yes" : "No" },
           {
             label: "Approved",
-            value: (
-              <Decision
-                decision={
-                  approval && {
-                    by: approval.approvedBy,
-                    byDisplay: approval.approvedByDisplay,
-                    at: approval.approvedAt,
-                  }
-                }
-              />
-            ),
+            value: <Decision decision={approvalStamp(version)} none="Not approved" />,
           },
           ...(approval ? approvalFacts(approval) : []),
-          { label: "Accepted for clinical use", value: <Decision decision={version.acceptance} /> },
+          {
+            label: "Accepted for clinical use",
+            value: <Decision decision={version.acceptance} none="Not accepted" />,
+          },
         ]}
       />
     </DetailPanel>

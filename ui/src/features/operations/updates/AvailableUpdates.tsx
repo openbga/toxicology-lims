@@ -1,16 +1,24 @@
 import { useState } from "react";
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Link } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { Section } from "@/components/Section";
+import { Timestamp } from "@/components/Timestamp";
 import type { AvailableBuild } from "@/generated/AvailableBuild";
+import type { InstalledVersionView } from "@/generated/InstalledVersionView";
 import type { UpdateChannel } from "@/generated/UpdateChannel";
 import type { UpdateFeedView } from "@/generated/UpdateFeedView";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import layout from "@/styles/layout.module.css";
-import { CHECK_RELEASE_UPDATE, LIST_NIGHTLY_BUILDS, MANAGE_CONFIGURATION } from "../contract";
+import {
+  CHECK_RELEASE_UPDATE,
+  LIST_INSTALLED_VERSIONS,
+  LIST_NIGHTLY_BUILDS,
+  MANAGE_CONFIGURATION,
+} from "../contract";
 import styles from "./AvailableUpdates.module.css";
 import { BuildStatus, PublishedAt, shortCommit } from "./buildLabels";
 import { UpdateActions } from "./UpdateActions";
@@ -19,12 +27,15 @@ import { UpdateStatus } from "./UpdateStatus";
 /**
  * Updates published for this app (ADR 0020): first whether the app is up to date, with Refresh;
  * then a Nightly / Release switch while a nightly build runs, and the newest build of the chosen
- * channel with its changes and one Update action; older builds fold away. The app asks the
- * release repository when this tab opens or on Refresh, never on a schedule (NFR-24).
+ * channel (with how many versions each has) and its changes and one Update action; older
+ * builds fold away. The app asks the
+ * release repository when this tab opens or on Check now, never on a schedule (NFR-24).
  */
 export function AvailableUpdates() {
   const release = useCommandQuery<UpdateFeedView>(CHECK_RELEASE_UPDATE);
   const nightly = useCommandQuery<UpdateFeedView>(LIST_NIGHTLY_BUILDS);
+  const installedVersions = useCommandQuery<InstalledVersionView[]>(LIST_INSTALLED_VERSIONS);
+  const installed = installedVersions.data;
   const [chosen, setChosen] = useState<UpdateChannel | null>(null);
   if (release.isPending || nightly.isPending) {
     return <LoadingState label="Checking for updates…" />;
@@ -52,6 +63,7 @@ export function AvailableUpdates() {
     <div className={layout.stack}>
       <UpdateStatus
         running={feed?.runningVersion}
+        installed={installed?.find(({ version }) => version === feed?.runningVersion)}
         feeds={feeds}
         failed={release.isError || nightly.isError}
         refresh={refresh}
@@ -66,8 +78,8 @@ export function AvailableUpdates() {
             selectedKeys={[channel]}
             onSelectionChange={(keys) => setChosen([...keys][0] as UpdateChannel)}
           >
-            <ToggleButton id="nightly">Nightly</ToggleButton>
-            <ToggleButton id="release">Release</ToggleButton>
+            <ToggleButton id="nightly">{`Nightly (${nightly.data?.builds.length ?? 0})`}</ToggleButton>
+            <ToggleButton id="release">{`Release (${release.data?.builds.length ?? 0})`}</ToggleButton>
           </ToggleButtonGroup>
         )}
         {shown.isError ? (
@@ -77,7 +89,7 @@ export function AvailableUpdates() {
             onRetry={() => void shown.refetch()}
           />
         ) : (
-          shown.data && <ChannelUpdates feed={shown.data} channel={channel} />
+          shown.data && <ChannelUpdates feed={shown.data} channel={channel} installed={installed} />
         )}
       </Section>
     </div>
@@ -85,7 +97,15 @@ export function AvailableUpdates() {
 }
 
 /** The newest version of one channel; it includes every earlier one. */
-function ChannelUpdates({ feed, channel }: { feed: UpdateFeedView; channel: UpdateChannel }) {
+function ChannelUpdates({
+  feed,
+  channel,
+  installed,
+}: {
+  feed: UpdateFeedView;
+  channel: UpdateChannel;
+  installed: InstalledVersionView[] | undefined;
+}) {
   const [newest] = feed.builds;
   if (!newest) {
     return (
@@ -96,14 +116,28 @@ function ChannelUpdates({ feed, channel }: { feed: UpdateFeedView; channel: Upda
       </p>
     );
   }
-  return <Build build={newest} running={feed.runningVersion} />;
+  return (
+    <Build
+      build={newest}
+      running={feed.runningVersion}
+      installed={installed?.find(({ version }) => version === newest.version)}
+    />
+  );
 }
 
 /**
  * One published version with Update at its bottom right. A nightly build also shows when it was
  * built, its commit and what changed; an official release shows its version and release date.
  */
-function Build({ build, running }: { build: AvailableBuild; running: string }) {
+function Build({
+  build,
+  running,
+  installed,
+}: {
+  build: AvailableBuild;
+  running: string;
+  installed: InstalledVersionView | undefined;
+}) {
   const canInstall = useHasCapability(MANAGE_CONFIGURATION);
   const nightly = build.channel === "nightly";
   return (
@@ -122,36 +156,68 @@ function Build({ build, running }: { build: AvailableBuild; running: string }) {
             ) : (
               <PublishedAt build={build} />
             )}
+            {installed && (
+              <>
+                {" · installed "}
+                <Timestamp short value={installed.firstStartedAt} />
+                {" · "}
+                <Link
+                  to={`/operations/versions/installed?open=${encodeURIComponent(build.version)}`}
+                >
+                  Installed version record
+                </Link>
+              </>
+            )}
           </p>
         </div>
-        {nightly && (
-          <>
-            <h3 className={layout.subheading}>What’s new</h3>
-            <Changes changes={build.changes} />
-          </>
-        )}
+        {nightly && <Changes changes={build.changes} />}
       </div>
       {build.newer && canInstall && <UpdateActions build={build} />}
     </article>
   );
 }
 
-const CHANGES_SHOWN = 3;
+const CHANGES_SHOWN = 8;
 
-/** A version's published change lines: the first three, the rest on request. */
+/** A change line, with a trailing ticket number (`#4672`) set apart from the text. */
+function Change({ text }: { text: string }) {
+  const ticket = /^(.*\S)\s+(#\d+)$/.exec(text);
+  if (!ticket) return text;
+  return (
+    <>
+      {ticket[1]}
+      <span className={styles.ticket}>{ticket[2]}</span>
+    </>
+  );
+}
+
+/**
+ * A version's published change lines under "What’s new (4 changes)": all of them up to eight,
+ * else the first eight, the rest on request.
+ */
 function Changes({ changes }: { changes: string[] }) {
   const [all, setAll] = useState(false);
   if (changes.length === 0) {
-    return <p>No change summary was published.</p>;
+    return (
+      <>
+        <h3 className={layout.subheading}>What’s new</h3>
+        <p>No change summary was published.</p>
+      </>
+    );
   }
   const hidden = changes.length - CHANGES_SHOWN;
   return (
     <>
+      <h3 className={layout.subheading}>
+        {`What’s new (${changes.length} ${changes.length === 1 ? "change" : "changes"})`}
+      </h3>
       <ul aria-label="What’s new" className={layout.list}>
         {(all ? changes : changes.slice(0, CHANGES_SHOWN)).map((change, index) => (
           // Published lines may repeat; their position identifies them.
           // biome-ignore lint/suspicious/noArrayIndexKey: a static, ordered list
-          <li key={index}>{change}</li>
+          <li key={index}>
+            <Change text={change} />
+          </li>
         ))}
       </ul>
       {hidden > 0 && (

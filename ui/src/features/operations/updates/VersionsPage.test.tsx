@@ -94,11 +94,15 @@ function renderPage(
   );
 }
 
+/** The "Show" choice of the list, a listbox button named by its current value. */
+const showMenu = () =>
+  document.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]') as HTMLElement;
+
 const panel = (name: string) => screen.getByRole("region", { name });
 
 /** The manual approval of a package from outside the app lives on the Update approvals tab. */
 async function openRecordApproval(user: ReturnType<typeof renderPage>["user"]) {
-  await user.click(await screen.findByRole("tab", { name: "Update approvals" }));
+  await user.click(await screen.findByRole("tab", { name: /^Update approvals/ }));
   await user.click(
     await screen.findByRole("button", { name: "Approve a package from outside the app" }),
   );
@@ -166,8 +170,8 @@ describe("VersionsPage (REQ-OPS-006)", () => {
     expect(await screen.findByRole("heading", { name: "This app is up to date" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Available updates",
-      "Installed versions",
-      "Update approvals",
+      "Installed versions 2",
+      "Update approvals 3",
     ]);
     expect(screen.queryByRole("heading", { name: /is running/ })).toBeNull();
   });
@@ -219,8 +223,12 @@ describe("VersionsPage (REQ-OPS-006)", () => {
     const { user } = renderPage();
     await screen.findByRole("gridcell", { name: "Awaiting acceptance" });
     await waitFor(() =>
-      expect(screen.getAllByRole("button", { name: /^Actions for/ })).toHaveLength(1),
+      expect(screen.getAllByRole("button", { name: /^Actions for/ })).toHaveLength(2),
     );
+    // Every version has a menu; only the running version awaiting acceptance offers Accept.
+    const previous = await openRowActions(user, "version 0.3.0");
+    expect(within(previous).queryByRole("menuitem", { name: /Accept this version/ })).toBeNull();
+    await user.keyboard("{Escape}");
     const menu = await openRowActions(user, "version 0.4.0");
     await user.click(within(menu).getByRole("menuitem", { name: /Accept this version/ }));
     expect(await screen.findByRole("alertdialog", { name: /Accept version 0.4.0/ })).toBeTruthy();
@@ -399,21 +407,22 @@ describe("VersionsPage (REQ-OPS-006)", () => {
   it("lists approvals on their tab and withdraws one whose version is not installed", async () => {
     const withdraw = vi.fn(() => ({ ...PENDING, withdrawn: WITHDRAWN.withdrawn, revision: 4 }));
     const { user, router } = renderPage({ withdraw_update_approval: withdraw });
-    await user.click(await screen.findByRole("tab", { name: "Update approvals" }));
+    await user.click(await screen.findByRole("tab", { name: /^Update approvals/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`${PATH}/approvals`));
     expect(await screen.findByText("Not yet installed")).toBeTruthy();
     expect(screen.getByText("Withdrawn")).toBeTruthy();
     expect(screen.getByText("Installed")).toBeTruthy();
     expect(screen.queryByText(/Select an approval/)).toBeNull();
-    // Only the approval whose version is not installed has an action, in its row and panel.
-    expect(screen.getAllByRole("button", { name: /^Actions for/ })).toHaveLength(1);
-    await openRow(user, "toxicology-lims-0.4.1-synthetic.msi");
+    // Every approval has a menu; only the one whose version is not installed can be withdrawn,
+    // in its row and panel.
+    expect(screen.getAllByRole("button", { name: /^Actions for/ })).toHaveLength(3);
+    await openRow(user, /toxicology-lims-0.4.1-synthetic.msi/);
     expect(
       within(panel("Approval of version 0.4.1")).queryByRole("button", {
         name: "Withdraw approval",
       }),
     ).toBeNull();
-    await openRow(user, "toxicology-lims-0.5.0-synthetic.msi");
+    await openRow(user, /toxicology-lims-0.5.0-synthetic.msi/);
     await user.click(
       within(panel("Approval of version 0.5.0")).getByRole("button", { name: "Withdraw approval" }),
     );
@@ -457,7 +466,7 @@ describe("VersionsPage (REQ-OPS-006)", () => {
 
   it("withdraws from the row's menu, and checks the approvals tab for accessibility", async () => {
     const { user, container } = renderPage({}, ALL, `${PATH}/approvals`);
-    await screen.findByRole("gridcell", { name: "toxicology-lims-0.5.0-synthetic.msi" });
+    await screen.findByRole("gridcell", { name: /toxicology-lims-0.5.0-synthetic.msi/ });
     await expectNoA11yViolations(container, { wholePage: true });
     const menu = await openRowActions(user, "approval of version 0.5.0");
     await user.click(within(menu).getByRole("menuitem", { name: "Withdraw approval" }));
@@ -524,11 +533,17 @@ describe("VersionsPage (REQ-OPS-006)", () => {
     expect(screen.queryByRole("button", { name: /from outside the app/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Accept for clinical use" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Request pre-update backup" })).toBeNull();
-    expect(screen.queryByRole("tab", { name: "Update approvals" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /^Update approvals/ })).toBeNull();
     await openRow(user, "Awaiting acceptance");
     const open = panel("Version 0.4.0");
     expect(within(open).queryByRole("button", { name: /Accept this version/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Actions for/ })).toBeNull();
+    // Without capabilities a version's menu holds only Open.
+    const menu = await openRowActions(user, "version 0.4.0");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open"]);
   });
 
   it("explains an empty history on each tab", async () => {
@@ -538,8 +553,142 @@ describe("VersionsPage (REQ-OPS-006)", () => {
     });
     expect(await screen.findByText("No versions recorded")).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
-    await user.click(screen.getByRole("tab", { name: "Update approvals" }));
+    await user.click(screen.getByRole("tab", { name: /^Update approvals/ }));
     expect(await screen.findByText("No update approvals")).toBeTruthy();
+  });
+
+  it("shows Running beside the version, short dates with the person under, and Not accepted", async () => {
+    renderPage();
+    expect(await screen.findByText("Running")).toBeTruthy();
+    expect(screen.queryByRole("columnheader", { name: /^Running/ })).toBeNull();
+    // The zone is said once, in each date header; a version never accepted says so.
+    for (const header of [
+      "First started",
+      "Last started",
+      "Approved",
+      "Accepted for clinical use",
+    ]) {
+      expect(screen.getByRole("columnheader", { name: new RegExp(`^${header} \\(`) })).toBeTruthy();
+    }
+    expect(screen.getByText("Not accepted")).toBeTruthy();
+    const approved = await screen.findByRole("gridcell", { name: /^12 Oct 09:00/ });
+    expect(approved.textContent).toContain("another user");
+  });
+
+  it("finds installed versions by version or date and shows them by status with counts", async () => {
+    const { user } = renderPage();
+    expect(await screen.findByText("2 installed versions")).toBeTruthy();
+    expect(
+      screen.getByText(/Accepted \(0\) · Previous \(1\) · Awaiting acceptance \(1\)/),
+    ).toBeTruthy();
+    const find = screen.getByRole("searchbox", { name: "Find installed versions" });
+    await user.type(find, "0.3");
+    expect(await screen.findByText("1 of 2 installed versions")).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: "Awaiting acceptance" })).toBeNull();
+    await user.clear(find);
+    expect(await screen.findByText("2 installed versions")).toBeTruthy();
+    await user.click(showMenu());
+    await user.click(await screen.findByRole("option", { name: "Awaiting acceptance (1)" }));
+    expect(await screen.findByText("1 of 2 installed versions")).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: "Previous" })).toBeNull();
+    await user.click(showMenu());
+    await user.click(await screen.findByRole("option", { name: "Accepted (0)" }));
+    expect(await screen.findByText("No installed versions match the filters")).toBeTruthy();
+  });
+
+  it("offers the approval, backup and audit trail of a version in its row menu", async () => {
+    const { user, router } = renderPage({}, [...ALL, "view_audit"]);
+    const menu = await openRowActions(user, "version 0.4.0");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Open",
+      "View update approval",
+      "View pre-update backup",
+      "Accept this version for clinical use",
+      "View in audit trail",
+    ]);
+    await user.click(within(menu).getByRole("menuitem", { name: "View update approval" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${PATH}/approvals`));
+    expect(router.state.location.search).toBe(`?open=${APPROVAL.approvalId}`);
+  });
+
+  it("offers the pre-update backup only with backup authority, and encodes the version in links", async () => {
+    const plus = {
+      ...RUNNING,
+      version: "0.4.0+build5",
+      approval: { ...APPROVAL, version: "0.4.0+build5" },
+    };
+    const { user, router } = renderPage({ list_installed_versions: () => [plus] }, [
+      "manage_configuration",
+      "approve_configuration",
+    ]);
+    const menu = await openRowActions(user, "version 0.4.0+build5");
+    const items = within(menu)
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+    expect(items).toContain("View update approval");
+    expect(items).not.toContain("View pre-update backup");
+    await user.keyboard("{Escape}");
+    await router.navigate(`${PATH}/approvals`);
+    const approvals = await openRowActions(user, "approval of version 0.4.0");
+    expect(
+      within(approvals)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toContain("View installed version");
+  });
+
+  it("shows approvals with a short risk class, product and platform, and the file on hover", async () => {
+    const named = { ...PENDING, packageFileName: "toxicology-lims_0.5.0_windows-x64-setup.exe" };
+    const { user } = renderPage(
+      {
+        list_update_approvals: () => [
+          {
+            ...named,
+            riskClassText: "Not published – development nightly, synthetic testing only",
+            packageSizeBytes: 190_840_000,
+          },
+          APPROVAL,
+        ],
+      },
+      ALL,
+      `${PATH}/approvals`,
+    );
+    expect(await screen.findByText("toxicology-lims · windows-x64")).toBeTruthy();
+    expect(screen.getByText("Development build")).toBeTruthy();
+    expect(screen.getByText("Minor")).toBeTruthy();
+    await user.hover(screen.getByText("toxicology-lims · windows-x64"));
+    expect((await screen.findAllByText(/SHA-256 abab…abab · 182 MB/)).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("toxicology-lims_0.5.0_windows-x64-setup.exe").length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("finds approvals by version or file name, shows them by status, and offers the menu", async () => {
+    const { user, router } = renderPage({}, ALL, `${PATH}/approvals`);
+    expect(await screen.findByText("3 update approvals")).toBeTruthy();
+    const find = screen.getByRole("searchbox", { name: "Find update approvals" });
+    await user.type(find, "0.4.1-synthetic");
+    expect(await screen.findByText("1 of 3 update approvals")).toBeTruthy();
+    await user.clear(find);
+    expect(await screen.findByText("3 update approvals")).toBeTruthy();
+    await user.click(showMenu());
+    await user.click(await screen.findByRole("option", { name: "Withdrawn (1)" }));
+    expect(await screen.findByText("1 of 3 update approvals")).toBeTruthy();
+    await user.click(showMenu());
+    await user.click(await screen.findByRole("option", { name: "Installed (1)" }));
+    const menu = await openRowActions(user, "approval of version 0.4.0");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Open", "View installed version"]);
+    await user.click(within(menu).getByRole("menuitem", { name: "View installed version" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${PATH}/installed`));
+    expect(router.state.location.search).toBe("?open=0.4.0");
   });
 
   it("shows the engine's error when the versions cannot be read", async () => {

@@ -11,22 +11,26 @@ make it safe for clinical use.
 ## Available updates
 
 **Available updates** asks the project's GitHub releases when the tab opens or when you choose
-**Refresh**, which spins while it checks. It never checks on a schedule.
+**Check now**, which spins while it checks. It never checks on a schedule.
 
 - **Versions and updates** opens on **Available updates**, before **Installed versions** and
   **Update approvals**.
 - The status box at the top says **This app is up to date**, **An update is available** or
-  **Updates could not be checked**, with the installed version, when the app last checked and
-  **Refresh**. Up to date means no newer published version; it does not mean accepted for
-  clinical use.
+  **Updates could not be checked**, with the installed version and when it was accepted for
+  clinical use (or that it is not yet), **Last checked for updates** (the time of the last
+  check, not of an update) and **Check now**. Up to date means no newer published version; it
+  does not mean accepted for clinical use.
 - Below it, **Available versions** has a **Nightly / Release** switch while a nightly build
-  runs; nightly is chosen first. An official release installation shows no switch.
+  runs, each side with how many versions the channel publishes, such as **Nightly (1)**;
+  nightly is chosen first. An official release installation shows no switch.
 - It shows only the newest version of the chosen channel, which includes every earlier one, with
   **Update to version N** at its bottom right when it is newer. A nightly build also shows its
-  build date, commit and the first three lines of **What's new** (**Show all N changes** shows
-  the rest); these list the changes since the previous nightly build only. An official release
-  shows its version, status and release date. When the installed version is the
-  newest, it is marked **Running** and the status box says **This app is up to date**.
+  build date, commit, when it was installed here with a link to its **Installed version record**,
+  and **What's new (N changes)**: every change when there are eight or fewer, otherwise the first
+  eight (**Show all N changes** shows the rest). These list the changes since the previous
+  nightly build only. An official release shows its version, status and release date. When the
+  installed version is the newest, it is marked **Running** (green) and the status box says
+  **This app is up to date**.
 - Only a version newer than the running one can be installed. An older build cannot open a
   database that a newer version has already migrated.
 - A build without the project's update key cannot update itself and says so. This applies
@@ -111,9 +115,17 @@ scan of files on disk. **Load older backup runs** continues past the initial 100
 and rechecks it when saving, so a backup that expires while the form is open may be refused.
 
 For a package obtained outside the app, the application then opens a file dialog for the update
-package, computes its SHA-256 digest and records that package with the approval. This step does
-not verify a publisher signature and does not install the package. For a package downloaded on
+package, computes its SHA-256 digest and size and records that package with the approval. This
+step does not verify a publisher signature and does not install the package. For a package downloaded on
 **Available updates**, the downloaded file is recorded instead and the app installs it.
+
+The **Update approvals** list has **Find** (a version or a package file name) and **Show** (all
+approvals, installed, not yet installed, withdrawn, each with its count). The **Package** column
+shows the product and platform; hovering it shows the full file name, the SHA-256 and the size
+(an approval recorded before the size was kept says **Size not recorded**). **Risk class** shows
+**Development build** for the vendor's long "Not published" texts; the details keep the full text.
+The row's **⋯** menu opens the approval, the installed version, the audit trail and, for an
+approval not yet installed, **Withdraw approval**.
 
 ## Install and start
 
@@ -132,9 +144,12 @@ procedure before relying on it.
 
 ## Accept for clinical use
 
-On **Installed versions**, **Running** marks the version that runs now, with its status. A person
-with configuration-approval authority chooses **Accept this version for clinical use** in its row
-menu or its details. Enter a note describing the checks and confirm your identity. This task requires neither a typed version nor an update package
+On **Installed versions**, a green **Running** badge beside the version marks the one that runs now,
+with its status. **Find** (a version or a date) and **Show** (by status, with counts) narrow the
+list; the dates are short, with the person under them, and the time zone is named once in each
+header. A person with configuration-approval authority chooses **Accept this version for clinical
+use** in the row's **⋯** menu or its details. The same menu opens the version, its update approval
+and pre-update backup, and its audit trail. Enter a note describing the checks and confirm your identity. This task requires neither a typed version nor an update package
 or a backup selection. The action appears while the running version awaits acceptance.
 
 Acceptance records a laboratory decision; it is not certification or software validation. The
