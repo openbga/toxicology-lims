@@ -27,6 +27,8 @@
     "allow-close-recovery-reconciliation",
     "allow-raise-number-floors",
     "allow-request-exit-export",
-    "allow-list-exit-exports"
+    "allow-list-exit-exports",
+    "allow-get-exit-export-overview",
+    "allow-open-exit-export-folder"
   ]
 }
