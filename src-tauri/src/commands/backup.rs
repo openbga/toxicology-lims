@@ -1,6 +1,8 @@
 //! Thin backup, restore, recovery-kit and exit-export adapters (REQ-OPS-002/003/007/010).
-//! Native dialogs resolve every path in Rust; the UI never receives or supplies a path. A
-//! dialog opens only after the engine's preflight of its command (M8).
+//! Native dialogs resolve every path in Rust: the UI never supplies a path. It receives the
+//! stored folder path of past exit exports, to show them, and names an export (never a
+//! path) to have its folder opened. A dialog opens only after the engine's preflight of its
+//! command (M8).
 
 use std::path::{Path, PathBuf};
 
@@ -239,10 +241,29 @@ pub(super) async fn exit_export_folder<R: Runtime>(
     engine: &Engine,
     confirmed: bool,
 ) -> Option<PathBuf> {
-    if confirmed && let Some(folder) = engine.take_pending_exit_folder() {
+    held_or_chosen(
+        confirmed,
+        || engine.take_pending_exit_folder(),
+        || pick_folder(app),
+    )
+    .await
+}
+
+/// The held folder for a retry that confirms; otherwise, and when none is held, the folder
+/// the person chooses. A held folder is only asked for when confirmed.
+async fn held_or_chosen<H, C>(
+    confirmed: bool,
+    held: impl FnOnce() -> H,
+    choose: impl FnOnce() -> C,
+) -> Option<PathBuf>
+where
+    H: Future<Output = Option<PathBuf>>,
+    C: Future<Output = Option<PathBuf>>,
+{
+    if confirmed && let Some(folder) = held().await {
         return Some(folder);
     }
-    pick_folder(app).await
+    choose().await
 }
 
 #[tauri::command]
@@ -323,5 +344,45 @@ pub(super) async fn save_file<R: Runtime>(app: AppHandle<R>, file_name: String) 
             tracing::warn!(%error, dialog = "save", "native dialog stopped");
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::path::PathBuf;
+
+    use super::held_or_chosen;
+
+    /// Runs the choice; answers it and whether the held folder was asked for.
+    fn run(confirmed: bool, held: Option<&str>) -> (Option<PathBuf>, bool) {
+        let asked = Cell::new(false);
+        let folder = tauri::async_runtime::block_on(held_or_chosen(
+            confirmed,
+            || {
+                asked.set(true);
+                std::future::ready(held.map(PathBuf::from))
+            },
+            || std::future::ready(Some(PathBuf::from("chosen"))),
+        ));
+        (folder, asked.get())
+    }
+
+    #[test]
+    fn an_unconfirmed_request_asks_for_a_folder_and_never_takes_the_held_one() {
+        assert_eq!(
+            run(false, Some("held")),
+            (Some(PathBuf::from("chosen")), false)
+        );
+    }
+
+    #[test]
+    fn a_confirming_retry_uses_the_held_folder() {
+        assert_eq!(run(true, Some("held")), (Some(PathBuf::from("held")), true));
+    }
+
+    #[test]
+    fn a_confirming_retry_with_nothing_held_asks_for_a_folder() {
+        assert_eq!(run(true, None), (Some(PathBuf::from("chosen")), true));
     }
 }

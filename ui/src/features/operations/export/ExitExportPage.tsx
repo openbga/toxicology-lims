@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { DataGrid, type GridRowActions } from "@/components/DataGrid";
 import { DetailLayout } from "@/components/DetailPanel";
@@ -36,6 +36,15 @@ export function ExitExportPage() {
     rows.some((row) => isUnfinished(row.state)),
   );
   const overview = useCommandQuery<ExitExportOverview>(GET_EXIT_EXPORT_OVERVIEW);
+  // "Since then" counts what happened after the last export: ask again once a running
+  // export finishes (a request refreshes it through the command's invalidation).
+  const unfinished = query.data?.some((row) => isUnfinished(row.state)) ?? false;
+  const wasUnfinished = useRef(false);
+  const refetchOverview = overview.refetch;
+  useEffect(() => {
+    if (wasUnfinished.current && !unfinished) void refetchOverview();
+    wasUnfinished.current = unfinished;
+  }, [unfinished, refetchOverview]);
   const { rows, hasMore } = useMemo(() => withinLimit(query.data ?? [], LIST_LIMIT), [query.data]);
   const canExport = useHasCapability(EXPORT);
   const [exporting, setExporting] = useState(false);

@@ -100,6 +100,17 @@ async fn an_export_keeps_its_folder_path_and_reason_for_the_page() {
         .await
         .unwrap();
     assert!(opened.is_dir());
+    // Opening it is an access event that names the export, not the path.
+    let (events, with_path): (i64, i64) = test
+        .conn()
+        .query_row(
+            "SELECT count(*), count(*) FILTER (WHERE instr(coalesce(details, ''), ?2) > 0) \
+             FROM audit_events WHERE action = 'ops.open_exit_export_folder' AND record_id = ?1",
+            rusqlite::params![row.export_id.to_string(), path],
+            |found| Ok((found.get(0)?, found.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((events, with_path), (1, 0));
 }
 
 #[tokio::test]
@@ -129,6 +140,7 @@ async fn a_drive_not_known_to_be_encrypted_is_asked_about_before_anything_is_wri
     let held = test
         .engine
         .take_pending_exit_folder()
+        .await
         .expect("the folder is held");
     test.engine
         .request_exit_export(request(true), Some(held))
@@ -136,7 +148,7 @@ async fn a_drive_not_known_to_be_encrypted_is_asked_about_before_anything_is_wri
         .unwrap()
         .unwrap();
     assert_eq!(exports(&test).await.len(), 1);
-    assert!(test.engine.take_pending_exit_folder().is_none());
+    assert!(test.engine.take_pending_exit_folder().await.is_none());
 }
 
 #[tokio::test]
@@ -151,4 +163,47 @@ async fn the_folder_of_an_unknown_export_is_not_found() {
         .await
         .unwrap_err();
     assert_eq!(error.code(), ErrorCode::NotFound);
+}
+
+#[tokio::test]
+async fn a_held_folder_is_dropped_by_a_cancelled_dialog_or_a_new_request() {
+    let test = TestEngine::start().await;
+    test.admin_session().await;
+    let folder = tempfile::tempdir().unwrap();
+    let asked = test
+        .engine
+        .request_exit_export(request(false), Some(folder.path().to_owned()))
+        .await;
+    if asked.is_err() {
+        // A cancelled folder dialog ends the question.
+        assert!(
+            test.engine
+                .request_exit_export(request(false), None)
+                .await
+                .unwrap()
+                .is_none()
+        );
+        assert!(test.engine.take_pending_exit_folder().await.is_none());
+
+        // A new request holds its own folder, not the earlier one.
+        let other = tempfile::tempdir().unwrap();
+        let _ = test
+            .engine
+            .request_exit_export(request(false), Some(folder.path().to_owned()))
+            .await;
+        let _ = test
+            .engine
+            .request_exit_export(request(false), Some(other.path().to_owned()))
+            .await;
+        assert_eq!(
+            test.engine.take_pending_exit_folder().await.as_deref(),
+            Some(other.path())
+        );
+    }
+}
+
+#[tokio::test]
+async fn no_folder_is_given_out_when_nobody_is_signed_in() {
+    let test = TestEngine::start().await;
+    assert!(test.engine.take_pending_exit_folder().await.is_none());
 }

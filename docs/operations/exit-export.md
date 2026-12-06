@@ -40,7 +40,8 @@ manifest.
 Click a row to open it in a side panel with **Open folder**, **Copy SHA-256**, the full package
 name and manifest SHA-256, what the package holds, when it was requested and finished with seconds,
 the reason and a link to the audit trail. **Open folder** opens the stored folder in the system's file
-manager; if its drive is not connected, a notice says so. The folder's path and the reason are stored
+manager and records an access event in the audit trail (the export, never the path); if its drive is
+not connected, a notice says so. The folder's path and the reason are stored
 with the request (never in audit events or logs); exports requested before this was kept show only
 the folder name.
 

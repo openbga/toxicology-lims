@@ -36,16 +36,16 @@ pub fn estimate(data_dir: &Path) -> io::Result<PackageEstimate> {
     let database_bytes = file_length(&data_dir.join(DATABASE_FILE))?
         + file_length(&data_dir.join(format!("{DATABASE_FILE}-wal")))?;
     let (mut artifact_count, mut artifact_bytes) = (0_u64, 0_u64);
-    for entry in fs::read_dir(data_dir.join(ARTIFACTS_DIR))? {
-        let entry = entry?;
-        let is_artifact = entry
-            .file_name()
-            .to_str()
-            .is_some_and(|name| name.parse::<ArtifactDigest>().is_ok());
-        let metadata = entry.metadata()?;
-        if is_artifact && metadata.is_file() {
+    // No stored files yet (no artifacts folder), or one removed while listing, is zero.
+    let entries = match fs::read_dir(data_dir.join(ARTIFACTS_DIR)) {
+        Ok(entries) => Some(entries),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
+    for entry in entries.into_iter().flatten() {
+        if let Some(length) = stored_file_length(&entry?)? {
             artifact_count += 1;
-            artifact_bytes = artifact_bytes.saturating_add(metadata.len());
+            artifact_bytes = artifact_bytes.saturating_add(length);
         }
     }
     let content = database_bytes.saturating_add(artifact_bytes);
@@ -59,6 +59,21 @@ pub fn estimate(data_dir: &Path) -> io::Result<PackageEstimate> {
     })
 }
 
+/// The length of a stored file; `None` for anything else, and for an entry removed since the
+/// folder was listed.
+fn stored_file_length(entry: &fs::DirEntry) -> io::Result<Option<u64>> {
+    let is_artifact = entry
+        .file_name()
+        .to_str()
+        .is_some_and(|name| name.parse::<ArtifactDigest>().is_ok());
+    match entry.metadata() {
+        Ok(metadata) if is_artifact && metadata.is_file() => Ok(Some(metadata.len())),
+        Ok(_) => Ok(None),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 fn file_length(path: &Path) -> io::Result<u64> {
     match fs::metadata(path) {
         Ok(metadata) => Ok(metadata.len()),
@@ -70,11 +85,14 @@ fn file_length(path: &Path) -> io::Result<u64> {
 /// Refuses `folder` when its drive has less free space than the package needs; answers
 /// whether that drive is encrypted (`None`: the probe could not tell). Probes run
 /// subprocesses, so the engine calls this off the database threads. A drive whose free
-/// space cannot be read is not refused: the write then fails as `write_failed`.
+/// space cannot be read, or whose package size cannot be estimated, is not refused: a
+/// failed estimate never stops an export (a full drive then fails as `write_failed`).
 pub fn check_folder(data_dir: &Path, folder: &Path) -> Result<Option<DiskEncryption>, BackupError> {
     let folder = fs::canonicalize(folder).map_err(|_| BackupError::ExportFolderUnusable)?;
-    let needed = estimate(data_dir)?.needed_bytes;
-    if let Some(available) = host::available_bytes(&folder)
+    let needed = estimate(data_dir)
+        .ok()
+        .map(|estimate| estimate.needed_bytes);
+    if let (Some(needed), Some(available)) = (needed, host::available_bytes(&folder))
         && available < needed
     {
         return Err(BackupError::ExportSpaceShort {
@@ -102,7 +120,7 @@ mod tests {
 
     use tempfile::tempdir;
 
-    use super::{MIB, check_folder, estimate, size_text};
+    use super::{MIB, check_folder, estimate, size_text, stored_file_length};
 
     #[test]
     fn sizes_round_toward_the_shortfall() {
@@ -126,6 +144,50 @@ mod tests {
         assert_eq!(estimate.database_bytes, 1500);
         assert_eq!((estimate.artifact_count, estimate.artifact_bytes), (1, 200));
         assert_eq!(estimate.needed_bytes, 1700 + 170 + 4 * MIB);
+    }
+
+    #[test]
+    fn a_missing_artifacts_folder_counts_as_no_stored_files() {
+        let dir = tempdir().unwrap();
+        fs::write(dir.path().join("lis.sqlite3"), vec![0; 1000]).unwrap();
+
+        let estimate = estimate(dir.path()).unwrap();
+
+        assert_eq!(estimate.database_bytes, 1000);
+        assert_eq!((estimate.artifact_count, estimate.artifact_bytes), (0, 0));
+    }
+
+    #[test]
+    fn a_stored_file_removed_after_listing_counts_as_nothing() {
+        let dir = tempdir().unwrap();
+        let (kept, gone) = ("a".repeat(64), "b".repeat(64));
+        fs::write(dir.path().join(&kept), vec![0; 7]).unwrap();
+        fs::write(dir.path().join(&gone), vec![0; 9]).unwrap();
+        let entries = fs::read_dir(dir.path())
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        fs::remove_file(dir.path().join(&gone)).unwrap();
+
+        let lengths: Vec<_> = entries
+            .iter()
+            .map(|entry| stored_file_length(entry).unwrap())
+            .collect();
+
+        assert_eq!(lengths.iter().flatten().sum::<u64>(), 7);
+        assert_eq!(lengths.len(), 2);
+    }
+
+    #[test]
+    fn an_estimate_that_fails_does_not_stop_the_folder_check() {
+        let dir = tempdir().unwrap();
+        // The artifacts "folder" is a file: listing it fails with something other than
+        // not-found, so the estimate fails.
+        fs::write(dir.path().join("artifacts"), b"x").unwrap();
+        assert!(estimate(dir.path()).is_err());
+        let target = tempdir().unwrap();
+
+        assert!(check_folder(dir.path(), target.path()).is_ok());
     }
 
     #[test]

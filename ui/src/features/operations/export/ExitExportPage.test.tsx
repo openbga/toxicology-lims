@@ -4,7 +4,7 @@ import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { engineError } from "@/lib/test/ipc";
 import { mockGridLayout } from "@/lib/test/layout";
 import { JOB_POLL_MS } from "../useJobQuery";
-import { DONE, openExport, REQUESTED, renderPage } from "./exitExportTestData";
+import { DONE, OVERVIEW, openExport, REQUESTED, renderPage } from "./exitExportTestData";
 
 describe("ExitExportPage (REQ-OPS-010)", () => {
   beforeEach(mockGridLayout);
@@ -89,6 +89,24 @@ describe("ExitExportPage (REQ-OPS-010)", () => {
       const asked = list.mock.calls.length;
       await vi.advanceTimersByTimeAsync(JOB_POLL_MS * 3);
       expect(list).toHaveBeenCalledTimes(asked);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("asks for the summary's changes again once a running export has finished", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const finished = { ...DONE, exportId: REQUESTED.exportId };
+      const answers = [[REQUESTED], [finished]];
+      const list = vi.fn(() => (answers.length > 1 ? answers.shift() : answers[0]));
+      const overview = vi.fn(() => OVERVIEW);
+      renderPage({ list_exit_exports: list, get_exit_export_overview: overview });
+      expect(await screen.findByRole("gridcell", { name: "Requested" })).toBeTruthy();
+      expect(overview).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(JOB_POLL_MS);
+      expect(await screen.findByRole("gridcell", { name: "Verified" })).toBeTruthy();
+      await vi.waitFor(() => expect(overview).toHaveBeenCalledTimes(2));
     } finally {
       vi.useRealTimers();
     }

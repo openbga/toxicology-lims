@@ -20,6 +20,7 @@
 mod health;
 mod jobs;
 mod light;
+mod pending_folder;
 mod quit;
 pub(crate) mod startup;
 
@@ -73,9 +74,9 @@ pub(crate) struct Operations {
     pub(crate) wake: Notify,
     /// Exit exports requested with the folder their dialog returned, oldest first.
     pub(crate) exit_exports: Mutex<VecDeque<(ExitExportId, PathBuf)>>,
-    /// The folder an exit export was refused for until the person confirms a drive not known
+    /// The folder an exit export was held for until the person confirms a drive not known
     /// to be encrypted; kept in memory only, so the renderer never names a path.
-    pub(crate) exit_folder_pending: Mutex<Option<PathBuf>>,
+    pub(crate) exit_folder_pending: pending_folder::PendingExitFolder,
     pub(crate) keep_awake: Mutex<Option<KeepAwake>>,
     pub(crate) health: Mutex<HealthCache>,
     pub(crate) light: Mutex<light::LightState>,
@@ -162,7 +163,7 @@ impl Operations {
             running: Mutex::new(None),
             wake: Notify::new(),
             exit_exports: Mutex::new(VecDeque::new()),
-            exit_folder_pending: Mutex::new(None),
+            exit_folder_pending: pending_folder::PendingExitFolder::default(),
             keep_awake: Mutex::new(None),
             health: Mutex::new(HealthCache::default()),
             light: Mutex::new(light::LightState::default()),
@@ -226,16 +227,6 @@ impl Operations {
             },
             KeepAwake::status,
         )
-    }
-
-    /// Holds `folder` for the retry that confirms it, replacing an earlier one.
-    pub(crate) fn hold_exit_folder(&self, folder: PathBuf) {
-        *locked(&self.exit_folder_pending) = Some(folder);
-    }
-
-    /// Takes the held folder, `None` when nothing is held.
-    pub(crate) fn take_exit_folder(&self) -> Option<PathBuf> {
-        locked(&self.exit_folder_pending).take()
     }
 
     /// Queues an exit export into `folder` and wakes the job runner.

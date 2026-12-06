@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use lis_auth::Reauthentication;
 use lis_auth::{ReauthPurpose, reauthenticate};
-use lis_core::{CommandError, FieldError, UtcTimestamp};
+use lis_core::{CommandError, CorrelationId, FieldError, UtcTimestamp};
 use lis_ops::backup::BackupError;
 use lis_ops::exit_export::{ExitExportId, ExitExportRecord};
 use lis_ops::host::DiskEncryption;
@@ -19,7 +19,8 @@ use super::{
     LIST_EXIT_EXPORTS, LimitInput, OPEN_EXIT_EXPORT_FOLDER, REQUEST_EXIT_EXPORT, checked_limit,
 };
 use crate::engine::Engine;
-use crate::pipeline::{Failure, accepted};
+use crate::pipeline::{Failure, accepted, access};
+use crate::registry::Access;
 
 #[derive(Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -76,9 +77,15 @@ impl Engine {
         self.run(&REQUEST_EXIT_EXPORT, |call| async move {
             // The capability is checked before a cancelled dialog is answered (NFR-31).
             self.authorize(&call).await?;
+            let actor = call.principal.actor().id_text();
             let Some(folder) = folder else {
+                // A cancelled folder dialog ends the question a held folder was waiting on.
+                self.ops.exit_folder_pending.clear(&actor);
                 return Ok(None);
             };
+            if !input.confirm_unencrypted {
+                self.ops.exit_folder_pending.clear(&actor);
+            }
             let password = input.password;
             let attempt = self
                 .write(&call, move |ctx| {
@@ -87,7 +94,7 @@ impl Engine {
                 .await?;
             accepted(attempt)?;
             let encryption = self
-                .check_exit_folder(&folder, input.confirm_unencrypted)
+                .check_exit_folder(&actor, &folder, input.confirm_unencrypted)
                 .await?;
             let data_dir = self.ops.data_dir.clone();
             let export_id = self
@@ -105,11 +112,18 @@ impl Engine {
         .await
     }
 
-    /// The folder an exit export was held for until the person confirms a drive not known to
-    /// be encrypted. The desktop shell takes it for the confirming retry instead of opening
-    /// the folder dialog again; it is `None` when nothing is held.
-    pub fn take_pending_exit_folder(&self) -> Option<PathBuf> {
-        self.ops.take_exit_folder()
+    /// The folder an exit export was held for until the signed-in person confirms a drive
+    /// not known to be encrypted. The desktop shell takes it for the confirming retry
+    /// instead of opening the folder dialog again; it is `None` when nothing is held for
+    /// this person (or it was held too long ago), and it is given out once.
+    pub async fn take_pending_exit_folder(&self) -> Option<PathBuf> {
+        let principal = self
+            .session_principal(Access::Session, CorrelationId::generate())
+            .await
+            .ok()?;
+        self.ops
+            .exit_folder_pending
+            .take(&principal.actor().id_text())
     }
 
     /// The folder of an export, for the shell to open in the system's file manager.
@@ -119,13 +133,21 @@ impl Engine {
     ) -> Result<PathBuf, CommandError> {
         self.run(&OPEN_EXIT_EXPORT_FOLDER, |call| async move {
             let export_id = input.export_id;
+            // Opening the folder of a package that holds patient information is an access:
+            // the event names the export, never the path (security-audit-logging).
             let path = self
-                .read(&call, move |conn| {
-                    requested_view(conn, export_id)?
-                        .folder_path
-                        .map(PathBuf::from)
-                        .ok_or(BackupError::NotFound("export folder"))
-                })
+                .audited_read(
+                    &call,
+                    move |conn| {
+                        requested_view(conn, export_id)?
+                            .folder_path
+                            .map(PathBuf::from)
+                            .ok_or(BackupError::NotFound("export folder"))
+                    },
+                    move |_| {
+                        access(OPEN_EXIT_EXPORT_FOLDER.action).record("exit_export", export_id)
+                    },
+                )
                 .await?;
             // A drive that is not connected can make the check slow: off the async runtime.
             let found = tokio::task::spawn_blocking({
@@ -147,6 +169,7 @@ impl Engine {
     /// holds it back for a drive not known to be encrypted. Nothing is written here.
     async fn check_exit_folder(
         &self,
+        actor: &str,
         folder: &Path,
         confirmed: bool,
     ) -> Result<Option<DiskEncryption>, Failure> {
@@ -159,7 +182,9 @@ impl Engine {
         if encryption == Some(DiskEncryption::On) || confirmed {
             return Ok(encryption);
         }
-        self.ops.hold_exit_folder(folder.to_path_buf());
+        self.ops
+            .exit_folder_pending
+            .hold(actor, folder.to_path_buf());
         tracing::info!("exit export folder is not known to be encrypted; confirmation asked");
         Err(BackupError::Invalid(FieldError {
             field: "confirmUnencrypted".to_owned(),

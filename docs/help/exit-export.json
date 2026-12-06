@@ -141,7 +141,7 @@
           "name": "Open folder",
           "does": "Open the export’s folder in the system’s file manager.",
           "availableWhen": "The export has a stored path and the drive is connected.",
-          "result": "If the drive is not connected or the folder was moved, a notice says so."
+          "result": "The opening is recorded in the audit trail (the export, never the path). If the drive is not connected or the folder was moved, a notice says so."
         },
         {
           "name": "Copy SHA-256",
