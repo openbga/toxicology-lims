@@ -106,7 +106,6 @@ async fn kit_and_restore_call(engine: &Engine, name: &str) -> Option<Result<(), 
                 ExportRecoveryKitInput {
                     disk_encryption_reference: "Synthetic disk encryption".to_owned(),
                     password: secrecy::SecretString::from(PASSWORD).into(),
-                    confirm_unencrypted: false,
                 },
                 None,
             )
@@ -184,6 +183,7 @@ async fn recovery_and_exit_call(engine: &Engine, name: &str) -> Option<Result<()
                 RequestExitExportInput {
                     reason: "Synthetic exit test".to_owned(),
                     password: secrecy::SecretString::from(PASSWORD).into(),
+                    confirm_unencrypted: false,
                 },
                 None,
             )
