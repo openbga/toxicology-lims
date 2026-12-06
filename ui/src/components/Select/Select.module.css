@@ -96,8 +96,9 @@
   overflow: auto;
 }
 
-.popover[data-list-height="short"] {
-  max-height: 20rem;
+/* React Aria sets the popover's height from the space left, inline; a short list caps it. */
+.shortList {
+  max-height: 20rem !important;
 }
 
 .listBox {

@@ -108,7 +108,7 @@ export function Select({
         button
       )}
       <FieldHelp description={description} errorMessage={errorMessage} />
-      <Popover className={styles.popover} data-list-height={listHeight}>
+      <Popover className={`${styles.popover} ${listHeight === "short" ? styles.shortList : ""}`}>
         <ListBox items={options} className={styles.listBox}>
           {(option) => (
             <ListBoxItem id={option.id} className={styles.option}>
