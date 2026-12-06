@@ -28,7 +28,13 @@ export function TabBar({ tabs, titles }: { tabs: TabsApi; titles: Record<string,
   const { moved } = tabs;
   return (
     <div className={styles.bar}>
-      <div ref={list} role="tablist" aria-label="Open pages" className={styles.tabs}>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label="Open pages"
+        className={styles.tabs}
+        data-dragging={drag.draggedId !== null || undefined}
+      >
         {tabs.tabs.map((tab, index) => (
           <TabItem
             key={tab.id}
@@ -37,7 +43,7 @@ export function TabBar({ tabs, titles }: { tabs: TabsApi; titles: Record<string,
             tip={titles[tab.id]?.tip || LOADING_TITLE}
             tabs={tabs}
             drag={drag}
-            drop={drag.marker?.index === index ? drag.marker.side : undefined}
+            offset={drag.offsetOf(index)}
             onMenu={(at) => setMenu({ id: tab.id, ...at })}
           />
         ))}
@@ -77,7 +83,7 @@ function TabItem({
   tip,
   tabs,
   drag,
-  drop,
+  offset,
   onMenu,
 }: {
   tab: Tab;
@@ -86,7 +92,8 @@ function TabItem({
   tip: string;
   tabs: TabsApi;
   drag: ReturnType<typeof useTabDrag>;
-  drop: "before" | "after" | undefined;
+  /** How far the tab is shifted sideways while a tab is dragged, in pixels. */
+  offset: number;
   onMenu: (at: MenuPoint) => void;
 }) {
   const isActive = tab.id === tabs.activeId;
@@ -109,7 +116,7 @@ function TabItem({
         aria-controls={`${tab.id}-panel`}
         data-active={isActive || undefined}
         data-dragging={drag.draggedId === tab.id || undefined}
-        data-drop={drop}
+        style={offset === 0 ? undefined : { transform: `translateX(${offset}px)` }}
         className={styles.tab}
         {...drag.handlers(tab.id)}
         onPointerEnter={() => setOpen(true)}

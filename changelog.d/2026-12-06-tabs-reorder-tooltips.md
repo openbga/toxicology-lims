@@ -6,7 +6,7 @@ title: Tabs show their full title, a tooltip, and can be reordered
 area: System
 link: /about
 ---
-A tab shows its whole title while the tab bar has room; tabs shrink, and cut their titles, only when the bar is full. Hovering or focusing a tab shows its full title, and for a record page also the list and record. Tabs can be dragged along the bar, with a line showing where the tab will drop; **Move tab left** and **Move tab right** in the tab's right-click menu and **Ctrl+Shift+Page Up** / **Page Down** move a tab without the mouse, and screen readers are told each move. The order is kept through a lock and Unlock.
+A tab shows its whole title while the tab bar has room; tabs shrink, and cut their titles, only when the bar is full. Hovering or focusing a tab shows its full title, and for a record page also the list and record. Tabs can be dragged along the bar as in a browser: the tab follows the pointer and the others slide aside to open its place; **Move tab left** and **Move tab right** in the tab's right-click menu and **Ctrl+Shift+Page Up** / **Page Down** move a tab without the mouse, and screen readers are told each move. The order is kept through a lock and Unlock.
 
 ## Technical notes
 

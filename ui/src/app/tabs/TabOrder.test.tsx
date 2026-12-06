@@ -64,6 +64,14 @@ describe("Moving tabs (#5085)", () => {
     expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
   });
 
+  it("selects a tab on a plain click and never selects text while dragging", async () => {
+    const { user } = await startWithTwoTabs();
+    await user.click(tabs()[0] as HTMLElement);
+    await shown("About this app");
+    const selecting = fireEvent.mouseDown(tabs()[1] as HTMLElement);
+    expect(selecting).toBe(false);
+  });
+
   it("moves the shown tab with Ctrl+Shift+Page Up and Page Down", async () => {
     const { user } = await startWithTwoTabs();
     await user.keyboard("{Control>}{Shift>}{PageUp}{/Shift}{/Control}");
@@ -76,11 +84,12 @@ describe("Moving tabs (#5085)", () => {
   });
 
   it(
-    "drags a tab along the bar, shows where it drops, and cancels with Escape",
+    "drags a tab with the pointer, slides the others aside, and cancels with Escape",
     async () => {
       await startWithTwoTabs();
       tabs().forEach((tab, index) => {
-        tab.getBoundingClientRect = () => ({ left: index * 100, width: 100 }) as DOMRect;
+        tab.getBoundingClientRect = () =>
+          ({ left: index * 100, right: index * 100 + 100, width: 100 }) as DOMRect;
         tab.setPointerCapture = vi.fn();
       });
       const [first, second] = tabs() as [HTMLElement, HTMLElement];
@@ -89,9 +98,13 @@ describe("Moving tabs (#5085)", () => {
       expect(first.hasAttribute("data-dragging")).toBe(false);
       pointer(first, "pointermove", 190);
       expect(first.hasAttribute("data-dragging")).toBe(true);
-      expect(second.getAttribute("data-drop")).toBe("after");
+      // The tab follows the pointer, kept inside the bar; the other slides into its place.
+      expect(first.style.transform).toBe("translateX(100px)");
+      expect(second.style.transform).toBe("translateX(-100px)");
+      pointer(first, "pointermove", 500);
+      expect(first.style.transform).toBe("translateX(100px)");
       fireEvent.keyDown(document, { key: "Escape" });
-      expect(second.hasAttribute("data-drop")).toBe(false);
+      expect(second.style.transform).toBe("");
       expect(tabNames()).toEqual(["About this app", "Work queues"]);
 
       pointer(first, "pointerdown", 50);
@@ -100,7 +113,7 @@ describe("Moving tabs (#5085)", () => {
       // The drag's click comes straight after the release and does not change the shown tab.
       fireEvent.click(first);
       await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
-      expect(second.hasAttribute("data-drop")).toBe(false);
+      expect(second.style.transform).toBe("");
       expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
     },
     BAR_TIMEOUT_MS,
