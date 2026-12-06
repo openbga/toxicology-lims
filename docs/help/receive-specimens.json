@@ -434,13 +434,13 @@
         {
           "name": "Collection date",
           "meaning": "Local calendar date at the collection site.",
-          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked. The calendar's Today action fills today's date only. Set date and time to now in the Collection heading fills the date and the time together.",
+          "values": "Real date in YYYY-MM-DD format. Type it, or use the calendar button in the field: the picked day is filled in as YYYY-MM-DD, and days after today in the laboratory timezone cannot be picked. The calendar's Today action fills today's date only.",
           "rules": "Required except when Unknown. Date-only entry cannot exceed the current UTC date by more than one day; this accommodates timezone differences and is not permission to invent a date."
         },
         {
           "name": "Collection time",
           "meaning": "Local clock time at collection.",
-          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: a panel titled Collection time, below the time zone line, shows Hour and Minute boxes. Change each with its arrows (hold to repeat), the mouse wheel, the up and down keys or typed digits. Now sets the current time on the collection site's clock; Set HH:MM fills the field; Escape or Cancel closes the panel without changing it. When the date is today, the boxes stop at the current time, so a later time cannot be picked.",
+          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: a panel shows Hour and Minute boxes. Change each with its arrows (hold to repeat), the mouse wheel, the up and down keys or typed digits. Set HH:MM fills the field; Escape or Cancel closes the panel without changing it.",
           "rules": "Required for either date-and-time choice; hidden for date-only or Unknown. The resulting instant cannot be in the future."
         },
         {

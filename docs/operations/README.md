@@ -5,9 +5,10 @@ development software; see the
 [development disclaimer](../governance/development-disclaimer.md). A laboratory must approve its
 intended use, procedures, configuration and each release before clinical use.
 
-The application and its data stay on the laboratory's own computer, and local work in these
-guides needs no internet or hosted service; checking for updates and connections to outside
-partners use the network ([project scope](../project-scope.md#product-boundaries)).
+The application runs on the laboratory's own computer, which holds the system of record; local
+work in these guides needs no internet or hosted service. Checking for and downloading updates,
+and partner connections over SFTP or to the LIMSiq Patient Portal, use the internet
+([project scope](../project-scope.md#product-boundaries)).
 Analyzer listeners run only while the application is open, including at its sign-in screen.
 Whether off-host tamper-evidence anchoring works in every installation remains
 [Q-30](../planning/open-questions.md#decision-and-discovery-queue). The application does not make

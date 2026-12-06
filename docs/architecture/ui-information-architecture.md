@@ -85,7 +85,7 @@ Versioned record pages show the version in effect and any open draft in the head
 | --- | --- | --- |
 | Backup target, run and restore test | System › Backups → Targets, Runs or Restore tests tab → panel | State, retained backup sets and restore-test requests |
 | Health check and application run | System › Host health or Health history → panel | Explicit attestation/acknowledgement and exact work-item links |
-| Software version and update approval | System › Versions and updates → tab and panel | Available updates, installed versions and approval records ([ADR 0020](decisions/0020-in-app-updates.md)); OS code signing remains a release gate |
+| Software version and update approval | System › Versions and updates → tab and panel | Available updates, installed versions and approval records ([ADR 0020](decisions/0020-in-app-updates.md)); OS code signing and authenticated, expiring update metadata remain release gates |
 | Recovery kit, operations settings, media disposal and exit export | Corresponding System page | Follow the [operator procedures](../operations/README.md) for permissions, evidence and recovery |
 
 ## Shared components
