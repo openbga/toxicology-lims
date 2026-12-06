@@ -157,6 +157,9 @@ mod tests {
         assert_eq!((estimate.artifact_count, estimate.artifact_bytes), (0, 0));
     }
 
+    // Windows answers `DirEntry::metadata` from the listing, so a file removed afterwards still
+    // reports its length there; only Unix looks the file up again.
+    #[cfg(unix)]
     #[test]
     fn a_stored_file_removed_after_listing_counts_as_nothing() {
         let dir = tempdir().unwrap();
