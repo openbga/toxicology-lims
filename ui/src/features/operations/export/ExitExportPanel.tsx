@@ -86,7 +86,7 @@ export function ExitExportPanel({ row, actions, ...navigation }: ExitExportPanel
               label: "Requested",
               value: (
                 <>
-                  <Timestamp seconds value={row.requestedAt} /> by{" "}
+                  <Timestamp short value={row.requestedAt} /> by{" "}
                   <Person id={row.requestedBy} display={row.requestedByDisplay} />
                 </>
               ),
@@ -95,7 +95,7 @@ export function ExitExportPanel({ row, actions, ...navigation }: ExitExportPanel
               label: "Finished",
               value: row.finishedAt ? (
                 <>
-                  <Timestamp seconds value={row.finishedAt} /> · {finishedNote(row.state)}
+                  <Timestamp short value={row.finishedAt} /> · {finishedNote(row.state)}
                 </>
               ) : (
                 finishedNote(row.state)

@@ -113,7 +113,7 @@
         },
         {
           "name": "Side panel",
-          "meaning": "Opens when you click a row. Folder (path), Package (full package name), Contents (database, stored files, audit anchors, data dictionary, independent verifier), Manifest SHA-256 (in full), Requested and Finished (with seconds and the outcome), the Reason given and a link to the audit trail.",
+          "meaning": "Opens when you click a row. Folder (path), Package (full package name), Contents (database, stored files, audit anchors, data dictionary, independent verifier), Manifest SHA-256 (in full), Requested and Finished (short times such as today 14:43, with the full time and zone on hover, and the outcome), the Reason given and a link to the audit trail.",
           "values": "Values of that export; Not written or None where nothing was produced; Not kept here; see the audit trail for an export requested before reasons were kept.",
           "rules": "Read-only. Previous and Next move through the list; Escape or Close returns to it."
         }

@@ -8,7 +8,7 @@ link: /operations/exit-export
 ---
 **Exit export** now opens with a summary: when the last export was made and how it ended, what has changed since the last verified one (for example "212 audit events, 3 reports"), and the reminder that the package is not encrypted. The list shows **Requested** with the time zone in the header, **By**, **State**, **Folder** with its full path, **Size** (database and stored files), **Took** and, only when an export failed, **Failure** in words ("The drive is full or was removed while writing", "The folder could not be used", "A file read back differs from the manifest").
 
-Click a row to open it in a side panel: **Open folder**, **Copy SHA-256**, the full package name and manifest SHA-256, the contents, **Requested** and **Finished** with seconds, the reason, a link to the audit trail and one line on checking the package with the independent verifier. Each row also has a **⋯** menu with Open, Open folder, Copy SHA-256 and View in audit trail.
+Click a row to open it in a side panel: **Open folder**, **Copy SHA-256**, the full package name and manifest SHA-256, the contents, **Requested** and **Finished** as short times, the reason, a link to the audit trail and one line on checking the package with the independent verifier. Each row also has a **⋯** menu with Open, Open folder, Copy SHA-256 and View in audit trail.
 
 ## Technical notes
 
