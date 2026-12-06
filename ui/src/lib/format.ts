@@ -97,20 +97,18 @@ export function formatRecentTime(timestamp: string, timeZone: string | null, now
 /**
  * An order's receipt for a list row: `today 12:02`, `yesterday 14:31`, `19 Nov 21:49`, with the
  * year (`19 Nov 2025 21:49`) when it is not this year's; the zone is named once, in the list's
- * header (see `zoneName`). With `seconds` the time keeps them, for events that must be told apart within a minute.
- * A value that does not parse is shown as received.
+ * header (see `zoneName`). A value that does not parse is shown as received.
  */
 export function formatShortReceived(
   timestamp: string,
   timeZone: string | null,
   now: Date,
   withTime = true,
-  seconds = false,
 ): string {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
   const shortIn = (zone: string) => {
-    const { day, time } = zonedParts(date, zone, seconds);
+    const { day, time } = zonedParts(date, zone, false);
     const today = zonedParts(now, zone, false).day;
     const at = withTime ? ` ${time}` : "";
     if (day === today) return `today${at}`;

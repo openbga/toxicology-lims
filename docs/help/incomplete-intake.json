@@ -18,7 +18,8 @@
     "crates/lis-identity/src/intake.rs",
     "crates/lis-identity/migrations/0005_intake_deferrals.sql",
     "crates/lis-identity/tests/intake.rs",
-    "crates/lis-engine/src/commands/identity/intake.rs"
+    "crates/lis-engine/src/commands/identity/intake.rs",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "sections": [
     {
@@ -68,7 +69,7 @@
         {
           "name": "Received (column)",
           "meaning": "When the intake was recorded.",
-          "values": "Date and time in the laboratory time zone. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
+          "values": "A short date and time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and never with seconds. The zone is named once in the column header, as Received (GMT+2) for example; the full date, time and zone show on hover. Sorting uses the full time.",
           "rules": "Read-only."
         },
         {
@@ -80,7 +81,7 @@
         {
           "name": "Disposition (column)",
           "meaning": "Where each intake stands.",
-          "values": "A badge: Awaiting verified identity (warning: a person must act), Resolved or Declined (neutral: final).",
+          "values": "A badge as wide as its text: Awaiting verified identity (yellow: a person must act), Resolved or Declined (gray: final).",
           "rules": "A disposition is final and cannot be changed or reopened."
         },
         {

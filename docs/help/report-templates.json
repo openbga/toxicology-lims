@@ -65,13 +65,13 @@
         {
           "name": "Active layout: Approved by / Approved",
           "meaning": "Who approved the active version and when.",
-          "values": "The approver's display name and the time in the laboratory's time zone.",
+          "values": "The approver's display name and the approval time with the long date, time and zone (2026-12-04 14:31 GMT+2).",
           "rules": "Shown only for an approved version."
         },
         {
           "name": "Waiting for approval: Layout / Version / Drafted by / Drafted",
           "meaning": "The draft that a quality manager must decide.",
-          "values": "Layout name, version number, the administrator's display name and the draft time.",
+          "values": "Layout name, version number, the administrator's display name and the draft time with the long date, time and zone.",
           "rules": "The section is shown only while a draft exists. A draft affects no report."
         },
         {
@@ -83,7 +83,7 @@
         {
           "name": "History",
           "meaning": "Every drafted layout version, newest first.",
-          "values": "Version, Layout, Status (Waiting for approval, Active, Superseded, Rejected), Drafted (who and when), Approved or rejected (who and when, or Not yet) and Rejection reason.",
+          "values": "Version, Layout, Status (Waiting for approval, Active, Superseded, Rejected), Drafted (who and when), Approved or rejected (who and when, or Not yet) and Rejection reason. Status is a badge: Waiting for approval yellow, Active green, Superseded gray, Rejected red. The times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31; the year only when it is not this year's) and the headers name the zone once, Drafted (GMT+2) and Approved or rejected (GMT+2); hover shows the full date, time and zone.",
           "rules": "Read-only: rows do not open, and Version is plain text. Versions are never deleted. An approval supersedes the previous active version."
         },
         {

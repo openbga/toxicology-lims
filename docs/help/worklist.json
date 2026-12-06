@@ -40,6 +40,7 @@
     "crates/lis-analytical/src/commands/mod.rs",
     "ui/src/features/analytics/runs/PrepBatchDirectory.tsx",
     "ui/src/features/analytics/runs/PrepBatchDetail.tsx",
+    "ui/src/components/Timestamp/Timestamp.tsx",
     "crates/lis-analytical/src/queries/preparation.rs",
     "ui/src/features/analytics/runs/WorklistCards.tsx",
     "ui/src/app/SideNav.tsx",
@@ -56,7 +57,7 @@
         {
           "name": "Method cards (overview)",
           "meaning": "One card per method that has an approved version, most waiting containers first.",
-          "values": "Method name; Version N in effect; the number of containers waiting; Oldest received (today, yesterday or the date and time, in the laboratory's time zone); Waiting under N approved versions when the containers wait under more than one version; Nothing to run when none wait; Last used on the method of the newest run.",
+          "values": "Method name; Version N in effect; the number of containers waiting; Oldest received (today 12:22, yesterday 09:05 or 20 Nov 14:31, in the laboratory's time zone); Waiting under N approved versions when the containers wait under more than one version; Nothing to run when none wait; Last used on the method of the newest run.",
           "rules": "Read-only. The count covers every approved version of the method and counts a container once; Open worklist lists the version in effect, so when the card says Waiting under N approved versions, choose the other version in the method's Version choice to see its containers. A method with nothing waiting is dimmed and has no buttons. Counts come from the stored receipts, orders and runs; the page asks again every minute."
         },
         {
@@ -98,7 +99,7 @@
         {
           "name": "Received",
           "meaning": "Shows when material was received.",
-          "values": "Recorded date and time.",
+          "values": "Recorded time in the short list format without seconds (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the zone is named once in the column header, Received (GMT+2), and the full date, time and zone show on hover. The list can be sorted by it.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -134,7 +135,7 @@
         {
           "name": "Preparation batch: Started / Completed",
           "meaning": "Attributes preparation to the people and times recorded.",
-          "values": "Date/time and the person's current account display name; Not yet until completion.",
+          "values": "Time in the long format with the zone, such as 2026-12-04 14:31 GMT+2, and the person's current account display name; Not yet until completion.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -164,13 +165,13 @@
         {
           "name": "Preparation steps: Performed",
           "meaning": "Attributes each recorded step.",
-          "values": "Date/time and the person's current account display name.",
+          "values": "Time in the short list format without seconds (today 12:22, 20 Nov 14:31) followed by by and the person's current account display name; the zone is named in the column header, Performed (GMT+2), and the full date, time and zone show on hover.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Preparation batches directory: Started / Batch / State / Steps",
           "meaning": "Finds retained preparation batches for the selected method version.",
-          "values": "Start time, generated identifier, Open or Completed, number of recorded steps.",
+          "values": "Start time in the short list format without seconds (today 12:22, 20 Nov 14:31), with the zone named in the column header, Started (GMT+2) and the full date, time and zone on hover; generated identifier, Open or Completed, number of recorded steps.",
           "rules": "Loads pages of 50. Select a row to inspect or resume it; saved batch selection is retained in the page address."
         }
       ],

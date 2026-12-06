@@ -30,14 +30,4 @@ describe("Timestamp", () => {
     const time = screen.getByText("12 Oct 2020 09:03");
     expect(time.getAttribute("title")).toBe("2020-10-12 09:03 CDT");
   });
-
-  it("keeps the seconds in the short format when asked", () => {
-    render(
-      <LabTimeZoneContext.Provider value="America/Chicago">
-        <Timestamp value="2020-10-12T14:03:05Z" short seconds />
-      </LabTimeZoneContext.Provider>,
-    );
-    const time = screen.getByText("12 Oct 2020 09:03:05");
-    expect(time.getAttribute("title")).toBe("2020-10-12 09:03:05 CDT");
-  });
 });

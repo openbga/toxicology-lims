@@ -336,7 +336,7 @@
         {
           "name": "Completed reflex decisions: Reflex test / Decision / Evidence used / Reason / Decided / Subsequent work",
           "meaning": "Preserves previous decisions after their pending trigger disappears.",
-          "values": "Authorized test, met/not-met outcome, evidence source and revision reference, entered reason, decision time and the person's current account display name (an account that cannot be found shows as user followed by its identifier), created test state or No test activated.",
+          "values": "Authorized test, met/not-met outcome, evidence source and revision reference, entered reason, decision time (short list format such as today 12:22 or 20 Nov 14:31, followed by “by” and the person; the zone is named in the column header, Decided (GMT+2), and the full date, time and zone show on hover) and the person's current account display name (an account that cannot be found shows as user followed by its identifier), created test state or No test activated.",
           "rules": "Read-only. A later cancelled test does not erase the original decision. The evidence reference remains available even when the result has a newer revision."
         }
       ],

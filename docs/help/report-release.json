@@ -106,8 +106,8 @@
         {
           "name": "Waiting since",
           "meaning": "Shows when this work entered the waiting state.",
-          "values": "Recorded date/time. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
-          "rules": "Read-only; supplied by the current record."
+          "values": "A short time such as today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year only when it is not this year's and no seconds. The column header names the time zone once, Waiting since (GMT+2), and hovering shows the full date, time and zone.",
+          "rules": "Read-only; supplied by the current record. Sorting uses the full time."
         },
         {
           "name": "Next action",

@@ -170,8 +170,8 @@
         {
           "name": "Released",
           "meaning": "Dates the latest release.",
-          "values": "Short time (today, yesterday or the date); hover for the full time and zone.",
-          "rules": "Read-only; the time zone is named once in the column header. The directory is initially ordered latest release first."
+          "values": "Short time such as today 12:22, yesterday 09:05 or 20 Nov 14:31 (the year is added only for another year); no seconds. Hover for the full date, time and zone.",
+          "rules": "Read-only; the column header names the time zone once, for example Released (GMT+2). Sorting uses the full time. The directory is initially ordered latest release first."
         },
         {
           "name": "Report count",
@@ -357,7 +357,7 @@
         {
           "name": "Revisions: Availability / Completeness / Released / Reason for correction",
           "meaning": "Preserves status, signatory and change rationale.",
-          "values": "Current (green), Superseded (gray) or Withdrawn (red tint); Final or Partial; releaser/date/time; recorded amendment reason or none.",
+          "values": "Current (green), Superseded (gray) or Withdrawn (red tint); Final or Partial; Released as a short time followed by “by” and the releasing person (the zone is named in the column header, Released (GMT+2); hover for the full time); recorded amendment reason or none.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -411,7 +411,7 @@
         {
           "name": "PDF exports: Exported / Revision / Purpose / By / File",
           "meaning": "Lists every recorded export of this report’s revisions and withdrawal notice, without claiming delivery.",
-          "values": "Export date/time; Revision N with its availability now (current, superseded or withdrawn) or Withdrawal notice; For delivery to this destination, For the laboratory’s records or Internal use; the exporting person; the saved file name, the report number and revision such as A26000004-UR-r1.pdf (A26000004-UR-withdrawal.pdf for a notice), with -1, -2 added when Downloads already holds that name.",
+          "values": "Export time in the short list format (the zone is named in the column header, Exported (GMT+2); hover for the full time); Revision N with its availability now (current, superseded or withdrawn) or Withdrawal notice; For delivery to this destination, For the laboratory’s records or Internal use; the exporting person; the saved file name, the report number and revision such as A26000004-UR-r1.pdf (A26000004-UR-withdrawal.pdf for a notice), with -1, -2 added when Downloads already holds that name.",
           "rules": "Read-only; most recent first, and Exported can be sorted either way. Not exported. when there is none. Exporting an issued file does not create a handoff attestation."
         },
         {
@@ -447,7 +447,7 @@
         {
           "name": "Delivery: When / By",
           "meaning": "Dates the last recorded attempt and names who attested it.",
-          "values": "Date/time and the person's name, or — when no attempt has been recorded.",
+          "values": "The attempt time in the short list format (the zone is named in the column header, When (GMT+2); hover for the full date and zone) and the person's name, or — when no attempt has been recorded.",
           "rules": "Read-only. For Handed off, these are when and by whom the hand-off was attested; for Failed or Outcome unknown, the failed or uncertain attempt."
         },
         {
@@ -477,7 +477,7 @@
         {
           "name": "Interfaces: When",
           "meaning": "When the message was written or sent, last tried, or made.",
-          "values": "Date and time in the laboratory's time zone.",
+          "values": "The time in the short list format (the zone is named in the column header, When (GMT+2); hover for the full date and zone).",
           "rules": "Read-only; newest first."
         },
         {

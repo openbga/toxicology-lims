@@ -91,7 +91,7 @@
         {
           "name": "Occurred / Recorded",
           "meaning": "When activity occurred and when its event was recorded.",
-          "values": "Recorded timestamps shown to the minute; the event panel shows seconds. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover. Times keep seconds (for example today 12:21:04).",
+          "values": "The list has an Occurred column in the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's), without seconds; the time zone is named once in the column header, for example Occurred (GMT+2), and the full date, time and zone show on hover. Sorting uses the full time. The event panel shows both Occurred and Recorded with seconds, in the long format.",
           "rules": "Read-only; the two times have distinct meanings."
         },
         {
@@ -229,7 +229,7 @@
         {
           "name": "Anchor lag / Off-host targets / Last export",
           "meaning": "Current delay in off-computer evidence, destination count and latest export.",
-          "values": "Minutes or Not reported; target count; timestamp/target or None yet.",
+          "values": "Minutes or Not reported; target count; the date and time of the latest export and its target (long format with zone, for example 2026-12-04 14:31 GMT+2) or None yet.",
           "rules": "Read-only. No off-host target means evidence is held only on this computer’s disks."
         },
         {
@@ -241,7 +241,7 @@
         {
           "name": "Oldest event not anchored off this computer",
           "meaning": "Beginning of the unanchored interval.",
-          "values": "Timestamp or None. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
+          "values": "A date and time or None. The time uses the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only; investigate prolonged lag."
         },
         {
@@ -277,7 +277,7 @@
         {
           "name": "Target / File name / Exported / Seals (Anchor files)",
           "meaning": "Retained export destination, filename, time and seal ranges per stream.",
-          "values": "Recorded export facts; newest 100 files with an indication if older history exists.",
+          "values": "Recorded export facts; the Exported time uses the short list format with the zone in the column header and the full time on hover; newest 100 files with an indication if older history exists.",
           "rules": "Read-only; files are not modified after export."
         }
       ],

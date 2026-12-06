@@ -225,8 +225,8 @@ Each screen design and each feature test names which of these states apply, and 
 - an optional last column for `RowActions`;
 - text that does not fit ending in "…" with the full text on hover, or wrapping for status and summary columns;
 - in a row that wrapped text made taller, every other cell centred vertically;
-- a `StatusBadge` as wide as its text in every cell, whatever the column width;
-- a date-and-time column in the short list format (`<Timestamp short>`) with `zoned: true`, so the grid names the zone once in the header (`Occurred (GMT+2)`) and the full time and zone are the hover text; seconds (`seconds`) only where events must be told apart within a minute (Audit trail, Logs);
+- a `StatusBadge` as wide as its text in every cell, whatever the column width, aligned to the cell's start like other text (it no longer fills and centres the cell; counts aligned to the end keep their own width);
+- a date-and-time column in the short list format (`<Timestamp short>`) with `zoned: true`, so the grid names the zone once in the header (`Occurred (GMT+2)`) and the full time and zone are the hover text; no seconds in a list column (the long format's `seconds` stays for a detail panel, such as the Audit trail event panel);
 - numbers aligned right with tabular digits;
 - virtualization above 100 rows.
 

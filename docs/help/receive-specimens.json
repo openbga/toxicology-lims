@@ -38,7 +38,7 @@
         "Open Material history and actions beside a container, or scan its barcode in Container lookup. The identity banner, accession, barcode, material state, volume, location and open holds identify the material. Its one Refresh reads the container and its history again before actions. The History card has one tab per evidence stream — Location moves, Holds and releases, Terminal events and Label jobs — each with its total count; Previous history and Next history appear in a tab with more than 50 events and do not require earlier work to be resolved.",
         "Move container selects an active named location and records a reason. An unresolved legacy location requires checking the physical material and recording a new attributable move; the application does not fabricate past movement order. Manage quality can place retention, legal or quality holds and release individual open holds with a reason. Excursion holds are recorded through a storage incident assessment. Open holds block testing, aliquots and disposal.",
         "Mark depleted and Dispose container require confirmation and an attributable reason. Depletion prevents further use; disposal is permanent and requires all holds released. Engine permissions and optimistic revision checks remain authoritative. On conflict, cancel, refresh, review the updated material and reopen the action.",
-        "The Label jobs tab lists every requested print and reprint as a table, newest first: Requested (date and time), Kind, Printer (code and name), Requested by (current account display name), Reason (for a reprint), Outcome (queued, handed off or failed, with the printer\u2019s failure in words), and View in audit trail (with Quality and audit access), which opens the Audit trail on that job. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
+        "The Label jobs tab lists every requested print and reprint as a table, newest first: Requested (a short time such as today 12:22 or 20 Nov 14:31, with the zone in the column header and the full date, time and zone on hover), Kind, Printer (code and name), Requested by (current account display name), Reason (for a reprint), Outcome (queued, handed off or failed, with the printer\u2019s failure in words), and View in audit trail (with Quality and audit access), which opens the Audit trail on that job. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
       ]
     }
   ],
@@ -118,7 +118,8 @@
     "ui/src/features/accessioning/specimens/collectionClock.tsx",
     "ui/src/components/FieldPicker/TimePanel.tsx",
     "ui/src/features/accessioning/specimens/UnitInput.tsx",
-    "ui/src/components/Banner/Banner.module.css"
+    "ui/src/components/Banner/Banner.module.css",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -297,7 +298,7 @@
           "name": "Specimen / Acceptance",
           "meaning": "The configured specimen type and receipt decision state.",
           "values": "Waiting for a receipt decision (the card badge); Accepted; Accepted conditionally; Held; Rejected.",
-          "rules": "Read-only current state; completion of a receipt decision is not proof that all testing gates are clear."
+          "rules": "Read-only current state; badge colors follow the one rule: Accepted green, Waiting for a receipt decision and Accepted conditionally yellow, Held raspberry, Rejected red; completion of a receipt decision is not proof that all testing gates are clear."
         },
         {
           "name": "Kind",
@@ -332,7 +333,7 @@
         {
           "name": "Label printing",
           "meaning": "Latest requested print/reprint outcome.",
-          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed. A failure shows its reason under the badge, for example Printer refused the connection, and the whole text, such as Reprint: Failed (Printer refused the connection), as the tooltip.",
+          "values": "No label requested; Print or Reprint: Queued (blue), Handed off to printer (green) or Failed (red). A failure shows its reason under the badge, for example Printer refused the connection, and the whole text, such as Reprint: Failed (Printer refused the connection), as the tooltip.",
           "rules": "Handed off is a transport outcome, not proof that a usable label physically printed. The badge is always shown whole, with its icon first; Material history lists the whole text."
         },
         {

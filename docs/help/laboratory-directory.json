@@ -276,7 +276,7 @@
         {
           "name": "Locations (N) / Show retired",
           "meaning": "The client's locations as Code, Name, Availability and Destinations (how many destinations that are not retired use the location).",
-          "values": "N counts the rows shown; retired locations show only with Show retired.",
+          "values": "N counts the rows shown; Availability is a badge, Active (green) or Retired (gray), in the list and in the location panel; retired locations show only with Show retired.",
           "rules": "Read-only; the row menu offers Correct location and View in audit trail."
         },
         {
@@ -366,7 +366,7 @@
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
           "meaning": "Shows original registration and each factual correction or retirement, newest revision first.",
-          "values": "Saved code/name or NPI/names and availability; timestamp, the acting person’s account name (an account that cannot be found shows as user followed by its identifier), explanation.",
+          "values": "Saved code/name or NPI/names and availability; the time in the short list format without seconds (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone named once in the column header, Recorded (GMT+2), and the full date, time and zone on hover; the acting person’s account name (an account that cannot be found shows as user followed by its identifier), explanation.",
           "rules": "Read-only and immutable. Migrated baseline shows Unknown — legacy baseline: its retained creation time does not establish earlier edit chronology or an author. No historical attribution is invented."
         }
       ],
@@ -482,7 +482,7 @@
         {
           "name": "Phone",
           "meaning": "The ordering practitioner's phone. The LIMSiq Patient Portal shows it to patients with each result, so they can call the practitioner; the info icon beside the label says so.",
-          "values": "A US number of 10 digits, (555) 555-0100. Type only the digits: the field adds the brackets, space and hyphen as you type, ignores letters and anything after the tenth digit, and drops a pasted +1 country code. Deleting a bracket, space or hyphen deletes the digit before it. The list's Phone column shows a yellow Not recorded badge, and the panel shows Not recorded, for a practitioner registered before the phone was required. The panel of such a practitioner also shows the warning Phone not recorded, with an Add phone button that opens Correct practitioner for people who can manage configuration.",
+          "values": "A US number of 10 digits, (555) 555-0100. Type only the digits: the field adds the brackets, space and hyphen as you type, ignores letters and anything after the tenth digit, and drops a pasted +1 country code. Deleting a bracket, space or hyphen deletes the digit before it. The list's Phone column shows a yellow Not recorded badge, only as wide as its text, and the panel shows Not recorded, for a practitioner registered before the phone was required. The panel of such a practitioner also shows the warning Phone not recorded, with an Add phone button that opens Correct practitioner for people who can manage configuration.",
           "rules": "Required in Register practitioner and in Correct practitioner. A number with fewer than 10 digits is refused as Wrong phone format. A practitioner without a phone keeps working for orders; Correct practitioner says Not recorded yet. Required with this correction."
         },
         {
@@ -500,7 +500,7 @@
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
           "meaning": "Shows original registration and each factual correction or retirement, newest revision first.",
-          "values": "Saved NPI, names, the practitioner's phone (No phone in revisions from before it was required) and availability; timestamp, the acting person’s account name (an account that cannot be found shows as user followed by its identifier), explanation.",
+          "values": "Saved NPI, names, the practitioner's phone (No phone in revisions from before it was required) and availability; the time in the short list format without seconds (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone named once in the column header, Recorded (GMT+2), and the full date, time and zone on hover; the acting person’s account name (an account that cannot be found shows as user followed by its identifier), explanation.",
           "rules": "Read-only and immutable. Migrated baseline shows Unknown — legacy baseline: its retained creation time does not establish earlier edit chronology or an author. No historical attribution is invented."
         }
       ],
@@ -581,6 +581,7 @@
     "crates/lis-identity/src/model.rs",
     "ui/src/features/configuration/clients/CorrectClientDialog.tsx",
     "ui/src/features/configuration/clients/DirectoryHistory.tsx",
+    "ui/src/lib/CorrectionHistory.tsx",
     "ui/src/features/configuration/practitioners/CorrectPractitionerDialog.tsx",
     "ui/src/features/configuration/practitioners/phone.ts",
     "crates/lis-identity/migrations/0007_practitioner_phone.sql",

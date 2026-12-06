@@ -4,7 +4,7 @@ import { formatShortReceived, LabTimeZoneContext, useFormatTime } from "@/lib/fo
 interface TimestampProps {
   /** An engine timestamp (RFC 3339). */
   value: string;
-  /** Adds seconds (also in the short format), where events within one minute must be told apart. */
+  /** Adds seconds to the long format, where events within one minute must be told apart. */
   seconds?: boolean;
   /**
    * For a list row: `today 12:22`, `yesterday 09:05` or `20 Nov 14:31`, without the zone, which
@@ -19,8 +19,8 @@ export function Timestamp({ value, seconds, short }: TimestampProps) {
   const formatTime = useFormatTime();
   if (short) {
     return (
-      <time dateTime={value} title={formatTime(value, { seconds })}>
-        {formatShortReceived(value, zone, new Date(), true, seconds)}
+      <time dateTime={value} title={formatTime(value)}>
+        {formatShortReceived(value, zone, new Date())}
       </time>
     );
   }

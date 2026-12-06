@@ -60,7 +60,7 @@
         {
           "name": "Recorded by / Recorded",
           "meaning": "Who entered the record and when.",
-          "values": "The recording person’s account name and laboratory-local timestamp. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
+          "values": "The recording person’s account name and the time it was recorded. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only. The name is the account’s current display name, looked up each time the list is shown; the record keeps only the account. Another user appears when no account name is known. The recording time is not a separately entered disposal date."
         },
         {

@@ -78,7 +78,8 @@
     "crates/lis-orders/src/standing_authority.rs",
     "crates/lis-specimens/src/standing_authority.rs",
     "ui/src/features/accessioning/patients/PatientsPage.tsx",
-    "ui/src/features/accessioning/patients/QualityPatientAccess.test.tsx"
+    "ui/src/features/accessioning/patients/QualityPatientAccess.test.tsx",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -349,7 +350,7 @@
         {
           "name": "Demographic history: Recorded / Name / Birth date / Administrative sex / Source / Reason for change",
           "meaning": "Every demographic assertion in recorded order.",
-          "values": "Read-only source assertions, oldest first; the original reason displays First record.",
+          "values": "Read-only source assertions, oldest first; the original reason displays First record. Recorded shows the short list time (today 12:22, 20 Nov 14:31, with the year when it is not this year’s); the time zone is named in the column header, as Recorded (GMT+2) for example, and the full date, time and zone show on hover.",
           "rules": "Earlier entries remain unchanged. Correct demographics records a new source-backed assertion after candidate review and requires quality-management authority."
         },
         {
@@ -595,7 +596,7 @@
         {
           "name": "Identifier history",
           "meaning": "Original values, authority, type, addition time, active state, deactivation reason/time.",
-          "values": "All active and inactive identifiers, read-only.",
+          "values": "All active and inactive identifiers, read-only, in the columns Identifier, Assigning authority / type, Added, State (Active, or Deactivated with its reason) and Deactivated (a dash while active). Added and Deactivated use the short list time with the zone in the column header, and the full date, time and zone on hover.",
           "rules": "Historical ownership remains reserved; deactivation does not transfer the identifier to another patient."
         },
         {
