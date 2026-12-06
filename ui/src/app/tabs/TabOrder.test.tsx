@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../frameTestData";
-import { type Tab, withMoved } from "./tabsState";
+import { TabPanel } from "./TabPanel";
+import { type Tab, type TabRouter, withMoved } from "./tabsState";
 
 const CAPABILITIES = ["perform_analysis"];
 const BAR_TIMEOUT_MS = 30_000;
@@ -46,7 +47,44 @@ describe("withMoved (#5085)", () => {
   });
 });
 
+function measureTabs() {
+  tabs().forEach((tab, index) => {
+    tab.getBoundingClientRect = () =>
+      ({ left: index * 100, right: index * 100 + 100, width: 100 }) as DOMRect;
+    tab.setPointerCapture = vi.fn();
+  });
+  return tabs() as [HTMLElement, HTMLElement];
+}
+
 describe("Moving tabs (#5085)", () => {
+  it("drops the tab where the last move put it, even if the release comes at once", async () => {
+    await startWithTwoTabs();
+    const [first] = measureTabs();
+    pointer(first, "pointerdown", 50);
+    act(() => {
+      pointer(first, "pointermove", 190);
+      pointer(first, "pointerup", 190);
+    });
+    await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
+  });
+
+  it("does not select the tab when Escape cancels a drag and the button is released", async () => {
+    await startWithTwoTabs();
+    const [first] = measureTabs();
+    pointer(first, "pointerdown", 50);
+    pointer(first, "pointermove", 190);
+    fireEvent.keyDown(document, { key: "Escape" });
+    pointer(first, "pointerup", 190);
+    fireEvent.click(first);
+    expect(tabs()[1]?.getAttribute("aria-selected")).toBe("true");
+    expect(tabNames()).toEqual(["About this app", "Work queues"]);
+    // The next plain click selects again.
+    pointer(first, "pointerdown", 50);
+    pointer(first, "pointerup", 50);
+    fireEvent.click(first);
+    expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
+  });
+
   it("offers Move tab left and right in the tab menu and announces the move", async () => {
     const { user } = await startWithTwoTabs();
     await user.pointer({ keys: "[MouseRight]", target: tabs()[0] as HTMLElement });
@@ -118,6 +156,28 @@ describe("Moving tabs (#5085)", () => {
     },
     BAR_TIMEOUT_MS,
   );
+});
+
+describe("Tab labels (#5085)", () => {
+  it("names a new tab at once and reads later changes once per frame", async () => {
+    const onTitle = vi.fn();
+    const router = { dispose: vi.fn() } as unknown as TabRouter;
+    render(
+      <TabPanel id="tab-x" router={router} isActive onTitle={onTitle}>
+        <h1>First</h1>
+      </TabPanel>,
+    );
+    expect(onTitle).toHaveBeenCalledTimes(1);
+    expect(onTitle).toHaveBeenLastCalledWith("tab-x", { title: "First", tip: "First" });
+    const heading = screen.getByRole("heading");
+    for (const text of ["Second", "Third", "Fourth"]) {
+      heading.textContent = text;
+      await Promise.resolve();
+    }
+    expect(onTitle).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onTitle).toHaveBeenCalledTimes(2));
+    expect(onTitle).toHaveBeenLastCalledWith("tab-x", { title: "Fourth", tip: "Fourth" });
+  });
 });
 
 describe("Tab tooltips (#5085)", () => {

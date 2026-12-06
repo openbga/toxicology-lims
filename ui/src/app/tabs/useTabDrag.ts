@@ -24,6 +24,8 @@ interface Press {
     /** The width a tab takes up in the bar: its own and the gap after it. */
     step: number;
   } | null;
+  /** The latest place of the drag, kept here as well as in state: a release can come before React draws the last move. */
+  latest: Dragging | null;
 }
 
 interface Dragging {
@@ -57,6 +59,17 @@ function slotFor(box: NonNullable<Press["box"]>, dx: number): number {
   return box.rects.filter((rect) => middle >= rect.left + rect.width / 2).length;
 }
 
+/** The click that follows a drag's release is not a selection; `until` is when it stops counting. */
+function swallowNextClick(flag: { current: boolean }, until: "release" | "next press") {
+  flag.current = true;
+  // After a release the click comes straight away; after Escape the button may still be held.
+  if (until === "release") {
+    setTimeout(() => {
+      flag.current = false;
+    }, 0);
+  }
+}
+
 /**
  * Dragging a tab along the bar with the pointer (tickets #5085). A press that moves further
  * than a few pixels drags: the tab follows the pointer sideways, kept inside the bar, and the
@@ -81,6 +94,7 @@ export function useTabDrag(tabs: TabsApi, bar: RefObject<HTMLElement | null>) {
       if (event.key !== "Escape") return;
       press.current = null;
       setDragging(null);
+      swallowNextClick(swallowClick, "next press");
     };
     const noSelect = (event: Event) => event.preventDefault();
     document.addEventListener("keydown", onKey);
@@ -95,13 +109,9 @@ export function useTabDrag(tabs: TabsApi, bar: RefObject<HTMLElement | null>) {
 
   function finish(commit: boolean) {
     const current = press.current;
-    if (current?.box && commit && dragging) {
-      swallowClick.current = true;
-      // The click, if one follows, comes straight after the release.
-      setTimeout(() => {
-        swallowClick.current = false;
-      }, 0);
-      tabs.reorder(current.id, dragging.slot);
+    if (current?.box) {
+      swallowNextClick(swallowClick, "release");
+      if (commit && current.latest) tabs.reorder(current.id, current.latest.slot);
     }
     press.current = null;
     setDragging(null);
@@ -136,7 +146,14 @@ export function useTabDrag(tabs: TabsApi, bar: RefObject<HTMLElement | null>) {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         const onClose = (event.target as Element).closest("[data-close]");
         if (event.button !== 0 || !event.isPrimary || onClose) return;
-        press.current = { id, pointerId: event.pointerId, startX: event.clientX, box: null };
+        swallowClick.current = false;
+        press.current = {
+          id,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          box: null,
+          latest: null,
+        };
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
         const current = press.current;
@@ -150,7 +167,8 @@ export function useTabDrag(tabs: TabsApi, bar: RefObject<HTMLElement | null>) {
           current.box = measure(element, index);
         }
         const dx = Math.min(Math.max(moved, current.box.minDx), current.box.maxDx);
-        setDragging({ id: current.id, dx, slot: slotFor(current.box, dx) });
+        current.latest = { id: current.id, dx, slot: slotFor(current.box, dx) };
+        setDragging(current.latest);
       },
       onPointerUp: (event: PointerEvent<HTMLElement>) => {
         if (press.current?.pointerId === event.pointerId) finish(true);

@@ -63,10 +63,24 @@ export function TabPanel({
     const element = panel.current;
     if (!element) return;
     const sync = () => onTitle(id, tabLabel(element));
+    // The first label is read now, so a new tab is named at once; later changes are read at
+    // most once per frame, however many nodes the page changes.
+    let frame = 0;
+    const later = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          sync();
+        });
+      }
+    };
     sync();
-    const observer = new MutationObserver(sync);
+    const observer = new MutationObserver(later);
     observer.observe(element, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [id, onTitle]);
   return (
     <div
