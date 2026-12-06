@@ -1,0 +1,35 @@
+/* The icon carries the unread count at its top right, as the status icons carry their dot. */
+.icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.75rem;
+  min-width: 1.25em;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* "8 new" at the right end of the What's new row. */
+.itemCount {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}

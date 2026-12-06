@@ -1,8 +1,73 @@
-/* The badge is the link's only content; the link keeps the control height (ui-standards). */
-.healthLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height);
+.healthPopover {
+  min-width: 18rem;
+  max-width: 26rem;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  text-decoration: none;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.healthPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  outline: none;
+}
+
+.healthTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.healthCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Each alert by name, with its summary under it, in the alert's color. */
+.healthAlerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tone-danger-text);
+}
+
+/* A circle with a cross at the left, then the name with its summary under it. */
+.healthAlerts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+
+.healthAlertIcon {
+  grid-row: span 2;
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+  margin-top: 0.15em;
+}
+
+.healthAlerts span {
+  grid-column: 2;
+  font-size: var(--font-size-sm);
+}
+
+.healthAlerts strong {
+  grid-column: 2;
+}
+
+.healthChecked {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.healthLink {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }

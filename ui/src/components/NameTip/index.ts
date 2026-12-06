@@ -1,0 +1,1 @@
+export { NameTip } from "./NameTip";

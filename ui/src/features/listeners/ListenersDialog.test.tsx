@@ -103,9 +103,38 @@ function renderWindow(
 }
 
 async function openWindow(user: ReturnType<typeof renderWindow>["user"]) {
-  await user.click(await screen.findByRole("button", { name: /^3 analyzers:/ }));
+  await user.click(await screen.findByRole("button", { name: /^3 analyzers/ }));
   return screen.findByRole("dialog", { name: "Analyzer listeners" });
 }
+
+describe("Analyzer listeners window: who disabled an analyzer (ticket #5051)", () => {
+  const DISABLED = {
+    ...OFF_A,
+    disabled: {
+      by: "00000000-0000-7000-8000-0000000000b1",
+      byDisplay: "Test Administrator",
+      at: "2026-10-12T12:05:00Z",
+    },
+  };
+
+  it("says when and by whom an analyzer was disabled, to people who manage analyzers", async () => {
+    const { user } = renderWindow({ list_instruments: () => [ON, DISABLED, OFF_B] });
+    const dialog = await openWindow(user);
+    await waitFor(() =>
+      expect(within(dialog).getByText(/by Test Administrator/).textContent).toBe(
+        "Disabled 2026-10-12 12:05 by Test Administrator",
+      ),
+    );
+    // Turned off before this was recorded: the state only.
+    expect(within(dialog).getAllByText("Disabled")).toHaveLength(2);
+  });
+
+  it("names nobody to people who only see the states", async () => {
+    const { user } = renderWindow({ list_instruments: () => [ON, DISABLED, OFF_B] }, []);
+    const dialog = await openWindow(user);
+    expect(within(dialog).queryByText(/Test Administrator/)).toBeNull();
+  });
+});
 
 describe("Analyzer listeners window actions (ticket #4746)", () => {
   it("enables one analyzer at once and says it is listening now", async () => {
@@ -144,12 +173,28 @@ describe("Analyzer listeners window actions (ticket #4746)", () => {
       name: "Disable: Synthetic analyzer 1?",
     });
     expect(within(confirm).getByText("Synthetic analyzer 1 has an open run.")).toBeTruthy();
+    // The panel stays open under the confirmation, which would otherwise close it.
+    expect(screen.getByRole("dialog", { name: "Analyzer listeners", hidden: true })).toBe(dialog);
     expect(change).not.toHaveBeenCalled();
     await user.click(within(confirm).getByRole("button", { name: "Disable" }));
     expect(await within(dialog).findByText("1 instrument disabled")).toBeTruthy();
     expect(change).toHaveBeenCalledWith({
       input: { instrumentId: ON.id, expectedRevision: 1, enabled: false },
     });
+  });
+
+  it("does not show the last result again when the panel is opened later", async () => {
+    const { user } = renderWindow();
+    const dialog = await openWindow(user);
+    await user.click(await within(dialog).findByRole("button", { name: "Disable all" }));
+    expect(await within(dialog).findByText("1 instrument disabled")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Analyzer listeners" })).toBeNull(),
+    );
+    const reopened = await openWindow(user);
+    expect(await within(reopened).findByText("Synthetic analyzer 1")).toBeTruthy();
+    expect(within(reopened).queryByText("1 instrument disabled")).toBeNull();
   });
 
   it("disables an idle analyzer without asking", async () => {

@@ -1,12 +1,14 @@
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { Activity, ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/Button";
+import { NameTip } from "@/components/NameTip";
 import { StatusBadge } from "@/components/StatusBadge";
+import { StatusDot } from "@/components/StatusDot";
 import type { Tone } from "@/components/tones";
 import type { ListenerState } from "@/generated/ListenerState";
 import { LISTENER_STATES } from "@/lib/listenerDetail";
 import { type ListenersQuery, RestartSummary, useListeners } from "./ListenerList";
-import { ListenersDialog } from "./ListenersDialog";
+import { ListenersPopover } from "./ListenersDialog";
 import { ListenerTable } from "./ListenerTable";
 import styles from "./listeners.module.css";
 
@@ -65,23 +67,41 @@ export function ListenerStatus({ initiallyOpen = false }: { initiallyOpen?: bool
 }
 
 /**
- * One badge in the top bar counting the listeners by state, for example "2 analyzers:
- * 1 connected, 1 listening" (REQ-OPS-013). Pressing it shows every listener's state and last
- * activity, after an update with the restart summary; people who manage analyzers enable and
- * disable them there (ticket #4746).
+ * The analyzers in the top bar as a short chip with a colored dot, for example "6 analyzers"
+ * (REQ-OPS-013; ticket #5051). The dot is green while every analyzer works or waits (a
+ * listening, manual-only or disabled one is normal) and red when one is in error; none shows
+ * while the state is not known. Pointing at it shows the full count by state, which also
+ * describes it to screen readers (the chip's name is its visible text). Pressing it shows every listener's state, why and since when, and last activity, after
+ * an update with the restart summary; people who manage analyzers enable and disable them
+ * there (ticket #4746).
  */
 export function ListenerSummary() {
   const listeners = useListeners();
-  const [isOpen, setOpen] = useState(false);
-  const { tone, text } = summarize(listeners);
+  const { text } = summarize(listeners);
+  const { label, dot } = chipOf(listeners);
   return (
-    <>
-      <Button variant="quiet" onPress={() => setOpen(true)}>
-        <StatusBadge tone={tone}>{text}</StatusBadge>
-      </Button>
-      {isOpen && <ListenersDialog listeners={listeners} onClose={() => setOpen(false)} />}
-    </>
+    <NameTip text={text}>
+      <ListenersPopover listeners={listeners}>
+        <Button variant="quiet">
+          <Activity aria-hidden="true" />
+          {label}
+          {dot && <StatusDot tone={dot} />}
+        </Button>
+      </ListenersPopover>
+    </NameTip>
   );
+}
+
+/** The chip's short text and the tone of its dot, none while the state is not known. */
+function chipOf(listeners: ListenersQuery): { label: string; dot: Tone | null } {
+  if (!listeners.isSuccess) return { label: "Analyzers", dot: null };
+  const all = listeners.data;
+  if (all.length === 0) return { label: "No analyzers", dot: null };
+  const failed = all.some((listener) => listener.state === "error");
+  return {
+    label: `${all.length} ${all.length === 1 ? "analyzer" : "analyzers"}`,
+    dot: failed ? "danger" : "success",
+  };
 }
 
 function summarize(listeners: ListenersQuery): { tone: Tone; text: string } {

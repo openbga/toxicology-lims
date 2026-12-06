@@ -113,10 +113,21 @@ pub(crate) fn update_enabled(
     instrument_id: InstrumentId,
     enabled: bool,
     next_revision: i64,
+    stamp: &ChangeStamp,
 ) -> Result<(), InterfaceError> {
+    // Who disabled it and when are kept only while it is disabled, and are not rewritten when
+    // an instrument that is already disabled is disabled again.
     conn.execute(
-        "UPDATE ifc_instruments SET enabled = ?, revision = ? WHERE id = ?",
-        params![enabled, next_revision, instrument_id],
+        "UPDATE ifc_instruments
+         SET enabled = ?1, revision = ?2,
+             disabled_by = CASE WHEN ?1 THEN NULL
+                                WHEN enabled = 0 AND disabled_at IS NOT NULL THEN disabled_by
+                                ELSE ?3 END,
+             disabled_at = CASE WHEN ?1 THEN NULL
+                                WHEN enabled = 0 AND disabled_at IS NOT NULL THEN disabled_at
+                                ELSE ?4 END
+         WHERE id = ?5",
+        params![enabled, next_revision, stamp.by, stamp.at, instrument_id],
     )?;
     Ok(())
 }
@@ -129,7 +140,7 @@ pub(crate) fn instrument_by_id(
         "SELECT id, code, name, connection_kind, tcp_bind_address, tcp_port, tcp_allowed_peers,
                 serial_port_path, serial_baud_rate, serial_data_bits, serial_parity,
                 serial_stop_bits, enabled, revision, result_folder, au_settings,
-                created_by, created_at, changed_by, changed_at
+                created_by, created_at, changed_by, changed_at, disabled_by, disabled_at
          FROM ifc_instruments WHERE id = ?",
         [instrument_id],
         map_instrument,
@@ -143,7 +154,7 @@ pub(crate) fn all_instruments(conn: &Connection) -> Result<Vec<Instrument>, Inte
         "SELECT id, code, name, connection_kind, tcp_bind_address, tcp_port, tcp_allowed_peers,
                 serial_port_path, serial_baud_rate, serial_data_bits, serial_parity,
                 serial_stop_bits, enabled, revision, result_folder, au_settings,
-                created_by, created_at, changed_by, changed_at
+                created_by, created_at, changed_by, changed_at, disabled_by, disabled_at
          FROM ifc_instruments ORDER BY code",
     )?;
     let rows = statement.query_map([], map_instrument)?;
@@ -232,6 +243,7 @@ fn map_instrument(row: &Row<'_>) -> rusqlite::Result<Instrument> {
         revision: row.get(13)?,
         created: change_stamp(row, 16)?,
         changed: change_stamp(row, 18)?,
+        disabled: change_stamp(row, 20)?,
     })
 }
 

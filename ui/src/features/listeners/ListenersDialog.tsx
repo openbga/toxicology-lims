@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { Dialog } from "@/components/Dialog";
 import type { InstrumentConfiguration } from "@/generated/InstrumentConfiguration";
 import type { ListenerStatusView } from "@/generated/ListenerStatusView";
 import type { RunSummary } from "@/generated/RunSummary";
@@ -22,6 +22,7 @@ import {
   RestartSummary,
   type RowControls,
 } from "./ListenerList";
+import styles from "./listeners.module.css";
 
 const NONE: readonly InstrumentConfiguration[] = [];
 
@@ -34,39 +35,48 @@ interface PendingChange {
 }
 
 /**
- * Every listener's state and last activity (REQ-OPS-013). People with `manage_configuration`
- * also enable or disable each analyzer, or all at once, and open its settings from its name
- * (ticket #4746); everyone else sees the states only.
+ * Every listener's state and last activity (REQ-OPS-013), in a panel that opens under the
+ * analyzers chip, as the Health panel does (ticket #5051). People with `manage_configuration`
+ * also enable or disable each analyzer, or all at once, and open an analyzer's settings from
+ * its name (ticket #4746); everyone else sees the states only. `children` is the chip's button.
+ * The panel stays open while a change waits for confirmation, whose dialog sits outside it.
  */
-export function ListenersDialog({
+export function ListenersPopover({
   listeners,
-  onClose,
+  children,
 }: {
   listeners: ListenersQuery;
-  onClose: () => void;
+  children: ReactNode;
 }) {
+  const [isOpen, setOpen] = useState(false);
   const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION);
   const canManage = session.data?.capabilities.includes("manage_configuration") ?? false;
-  const controls = useListenerControls(canManage, listeners.data, onClose);
+  const close = () => setOpen(false);
+  const controls = useListenerControls(canManage && isOpen, listeners.data, close);
   return (
-    <Dialog
-      title="Analyzer listeners"
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onClose();
-      }}
-      actions={
-        <>
-          {controls.bulkActions}
-          <Button onPress={onClose}>Close</Button>
-        </>
-      }
-    >
-      <RestartSummary />
-      {controls.notice}
-      <ListenerList listeners={listeners} controls={controls.row} />
+    <>
+      <DialogTrigger
+        isOpen={isOpen}
+        onOpenChange={(next) => {
+          if (next || !controls.isConfirming) setOpen(next);
+        }}
+      >
+        {children}
+        <Popover placement="bottom end" className={styles.popover}>
+          <Dialog aria-label="Analyzer listeners" className={styles.panel}>
+            <h2 className={styles.panelTitle}>Analyzer listeners</h2>
+            <RestartSummary />
+            {controls.notice}
+            <ListenerList listeners={listeners} controls={controls.row} />
+            <div className={styles.panelActions}>
+              {controls.bulkActions}
+              <Button onPress={close}>Close</Button>
+            </div>
+          </Dialog>
+        </Popover>
+      </DialogTrigger>
       {controls.confirmation}
-    </Dialog>
+    </>
   );
 }
 
@@ -77,22 +87,34 @@ export function ListenersDialog({
  * being disabled.
  */
 function useListenerControls(
-  canManage: boolean,
+  active: boolean,
   statuses: readonly ListenerStatusView[] | undefined,
   onNavigate: () => void,
 ) {
   const instruments = useCommandQuery<InstrumentConfiguration[]>("list_instruments", undefined, {
-    enabled: canManage,
+    enabled: active,
   });
   const openRuns = useCommandQuery<RunSummary[]>(
     "list_runs",
     { input: { state: "open" } },
-    { enabled: canManage },
+    { enabled: active },
   );
   const bulk = useBulkEnable();
   const [outcome, setOutcome] = useState<BulkOutcome | null>(null);
   const [pending, setPending] = useState<PendingChange | null>(null);
-  if (!canManage) return { bulkActions: null, notice: null, row: undefined, confirmation: null };
+  // The last result is not shown again when the panel is opened later.
+  useEffect(() => {
+    if (!active) setOutcome(null);
+  }, [active]);
+  if (!active) {
+    return {
+      bulkActions: null,
+      notice: null,
+      row: undefined,
+      confirmation: null,
+      isConfirming: false,
+    };
+  }
 
   const all = instruments.data ?? NONE;
   const apply = async (targets: readonly InstrumentConfiguration[], enabling: boolean) => {
@@ -125,6 +147,7 @@ function useListenerControls(
     ),
     notice: outcome && <BulkOutcomeAlert outcome={outcome} onDismiss={() => setOutcome(null)} />,
     row,
+    isConfirming: pending !== null,
     confirmation: pending && (
       <InterruptConfirm
         change={pending}
@@ -170,6 +193,7 @@ function rowControls(
         </Button>
       );
     },
+    disabledOf: (listener) => all.find((each) => each.id === listener.instrumentId)?.disabled,
   };
 }
 

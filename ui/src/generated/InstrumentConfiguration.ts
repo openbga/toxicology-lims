@@ -45,4 +45,9 @@ created?: ChangeStamp,
  * Who last changed its configuration and when; absent when it has not
  * changed since it was registered, or changed before this was recorded.
  */
-changed?: ChangeStamp, };
+changed?: ChangeStamp, 
+/**
+ * Who disabled it and when, while it is disabled; absent when it is enabled, or was
+ * disabled before this was recorded.
+ */
+disabled?: ChangeStamp, };

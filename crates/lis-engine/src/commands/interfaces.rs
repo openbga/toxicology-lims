@@ -160,7 +160,7 @@ impl Engine {
     }
 }
 
-/// Current account display names of who registered and last changed each analyzer. The
+/// Current account display names of who registered, last changed and disabled each analyzer. The
 /// configuration keeps only the immutable ID; the name is looked up on every read.
 fn name_changes(
     conn: &rusqlite::Connection,
@@ -168,13 +168,25 @@ fn name_changes(
 ) -> Result<(), InterfaceError> {
     let ids = instruments
         .iter()
-        .flat_map(|instrument| [&instrument.created, &instrument.changed])
+        .flat_map(|instrument| {
+            [
+                &instrument.created,
+                &instrument.changed,
+                &instrument.disabled,
+            ]
+        })
         .flatten()
         .map(|stamp| stamp.by.as_str());
     let names = display_names(conn, ids)?;
     for stamp in instruments
         .iter_mut()
-        .flat_map(|instrument| [&mut instrument.created, &mut instrument.changed])
+        .flat_map(|instrument| {
+            [
+                &mut instrument.created,
+                &mut instrument.changed,
+                &mut instrument.disabled,
+            ]
+        })
         .flatten()
     {
         stamp.by_display = name_of(&names, &stamp.by);

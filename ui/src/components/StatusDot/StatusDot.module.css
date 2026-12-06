@@ -1,0 +1,29 @@
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--tone-text);
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* A ring in the bar's color keeps the dot apart from the icon's lines. */
+.corner {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}

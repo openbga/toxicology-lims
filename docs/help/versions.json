@@ -398,7 +398,7 @@
         },
         {
           "problem": "Some analyzers did not start listening after the update",
-          "recovery": "The sign-in screen and the analyzer badge in the top bar name each one with the reason, such as Could not open the connection. Check the port or cable and the analyzer’s connection in Laboratory setup › Instruments; the analyzer keeps its enabled setting."
+          "recovery": "The sign-in screen and the analyzers chip in the top bar name each one with the reason, such as Could not open the connection. Check the port or cable and the analyzer’s connection in Laboratory setup › Instruments; the analyzer keeps its enabled setting."
         },
         {
           "problem": "The downloaded package differs from the approved one",
