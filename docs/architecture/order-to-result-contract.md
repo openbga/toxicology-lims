@@ -54,7 +54,7 @@ A durable receipt precedes acknowledgement and parsing (REQ-INT-009). The engine
 | Patient labels | Match the selected sample-ID field against open runs of the sending instrument. No match is `unknown_sample`; several matches are `ambiguous_sample`. Never match by row order. |
 | QC | Route control, calibrator and blank positions to QC observations. Measurement storage refuses nonpatient positions; result revisions cite patient measurements only. |
 | Units | Compare exact configured unit text. Do not infer conversions. |
-| Outside order scope | ASTM rows enter the Not ordered queue. File sources can retain usable measurements as **measured, not ordered**; only an accepted add-on and an attributable reviewer action can use them, followed by ordinary review and release gates. |
+| Outside order scope | ASTM and AU rows enter the Not ordered queue. File sources can retain usable measurements as **measured, not ordered**; only an accepted add-on and an attributable reviewer action can use them, followed by ordinary review and release gates. |
 | File-specific semantics | Value words, declared units, role/dilution checks, row limits and watched-folder reconciliation follow the [result-file contract](../planning/result-files-design-brief.md). |
 
 ## Re-export outcomes
@@ -78,6 +78,6 @@ These are independent acceptance expectations for duplicate, correction and part
 
 The test journey covers order → accession → label → durable import → QC → review, including duplicate, partial and reprocessed exports. Tests must exercise the real migrations, authorization, audit transaction, decimal parser, dependencies and gate functions. UI IPC and transport can use synthetic harnesses; expected clinical outcomes come from this contract and the [validation plan](../quality/validation-plan.md), not from the code under test.
 
-Unimplemented capabilities retain their requirement and release-gate status: partner-defined automatic reflex/interpretive rules, per-method competency, retention/disposition schedules, record merge, and separately scoped portals or external exchange. The [laboratory policy inputs](../quality/laboratory-policy-inputs.md#order-to-result) retain unresolved laboratory choices rather than treating synthetic defaults as approval.
+Unimplemented capabilities retain their requirement and release-gate status: partner-defined automatic reflex/interpretive rules, per-method competency, retention/disposition schedules, record merge, and separately scoped portals. The [laboratory policy inputs](../quality/laboratory-policy-inputs.md#order-to-result) retain unresolved laboratory choices rather than treating synthetic defaults as approval.
 
 Implementation reference points: `lis-results/src/commands/review.rs`, `lis-results/src/queries/review.rs`, `lis-results/migrations/0007_review_commit_order.sql`, the public domain module contracts, and the current operator guides. API and schema changes require owner review and relevant contract tests.

@@ -130,7 +130,7 @@
         {
           "name": "Summary line: Patient / Order / Client / Ordering practitioner",
           "meaning": "Who and what the material is for, under the steps.",
-          "values": "The patient (name, date of birth, identifiers with the MRN in bold, any identity hold); Order: Received and the time the order was received, as a link to the order, with its status; Client and its location; Ordering practitioner with the NPI. No internal order ID is shown.",
+          "values": "The patient (name, date of birth, identifiers with the MRN in bold, any identity hold); Order with the clinic's order number, or Order of with the time the order was received when the clinic supplied no number, as a link to the order, with its status; Client and its location; Ordering practitioner with the NPI. No internal order ID is shown.",
           "rules": "Read-only. Check them against the requisition and the material before receiving."
         },
         {
@@ -191,7 +191,7 @@
         },
         {
           "name": "Choose the collection date / Choose the collection time",
-          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or hour and minute lists (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years.",
+          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or a time panel with Hour and Minute boxes (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years.",
           "availableWhen": "The date or time is on the requisition.",
           "result": "Fills the field as YYYY-MM-DD or HH:MM; a future collection instant is still refused on saving. Escape closes without a change."
         },
@@ -729,7 +729,7 @@
         },
         {
           "name": "Record receipt decision / Check label / Record decision",
-          "does": "Checks the physical label and records acceptance, conditional acceptance, hold or rejection. Record receipt decision is in the specimen’s Receipt decision still needed card; the same dialog opens from Container lookup.",
+          "does": "Checks the physical label and records acceptance, conditional acceptance, hold or rejection. Record receipt decision is in the next-step box of a specimen card whose badge reads Waiting for a receipt decision; the same dialog opens from Container lookup.",
           "availableWhen": "Accession, and the engine offering a receipt decision for a Received or Held specimen.",
           "result": "Updates the specimen state and appends its decision history. Reject leads to a separate Reject specimen confirmation."
         },
@@ -771,9 +771,9 @@
         },
         {
           "name": "Choose the collection date / Choose the collection time",
-          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or hour and minute lists (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years, to reach a distant date quickly.",
+          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or a time panel with Hour and Minute boxes (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years, to reach a distant date quickly.",
           "availableWhen": "The date or time field is shown for the chosen collection precision.",
-          "result": "Fills the field as YYYY-MM-DD or HH:MM and closes; picking an hour keeps any minutes already entered. The value is checked like a typed one: a future collection instant is still refused on saving. Escape closes without a change."
+          "result": "Fills the field as YYYY-MM-DD or HH:MM and closes; the time is filled by Set HH:MM. The value is checked like a typed one: a future collection instant is still refused on saving. Escape closes without a change."
         },
         {
           "name": "Resolve collection review / Resolve review",

@@ -77,7 +77,7 @@
           "rules": "Optional; filters the checks already loaded and is kept in the address, so reload and Back keep it. Pressing a count applies the same filter; a count of 0 cannot be pressed. A check opened in the panel stays open when the filter hides its row."
         },
         {
-          "name": "Summary / Value / Limit",
+          "name": "Summary / Value and limit",
           "meaning": "Explain the observed condition and threshold used.",
           "values": "Engine-provided explanation, measurement and configured threshold; dash where unavailable.",
           "rules": "Read-only. Configurable thresholds come from Operations settings; checks with fixed engineering limits cannot be changed on this page."

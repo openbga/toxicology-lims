@@ -13,7 +13,7 @@ The [order-to-result contract](../architecture/order-to-result-contract.md) defi
 | M2-R3 | Validity categories and actions per matrix (Q-24) | No clinical validity policy ships. Required validity review needs an approved policy and evidence. |
 | M2-R4 | Rounding for compare-after-rounding methods (Q-03) | Cases needing an unsupported rounding rule are not classifiable. Supply/validate rules before enablement. |
 | M2-R5 | ASTM correction semantics (Q-04/Q-25) | A changed resend without an approved revision indicator remains a conflict for attributable review. Qualify actual analyzer/version/profile behavior. |
-| M2-R6 | Performed-but-unordered findings (Q-08/Q-41) | ASTM uses the Not ordered queue; files retain usable measurements without a result line. Only an accepted add-on and reviewer action can use them. Notification to the orderer remains laboratory policy. |
+| M2-R6 | Performed-but-unordered findings (Q-08/Q-41) | ASTM and AU use the Not ordered queue; files retain usable measurements without a result line. Only an accepted add-on and reviewer action can use them. Notification to the orderer remains laboratory policy. |
 | M2-R7 | QC acceptance and control ranges (Q-08) | Attributable assessment of configured evidence; no unrestricted waiver or administrator QC bypass. |
 | M2-R8 | Analyst, technical reviewer and releaser responsibilities (Q-08) | Roles and attribution remain distinct. ADR 0015 governs configurable self-approval/release; the laboratory must approve its staffing/oversight policy. |
 | M2-R9 | Reflex trigger policy | Supplied authority and attributable manual decisions; no unapproved automatic clinical rule. |

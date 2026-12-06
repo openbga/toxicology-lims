@@ -69,7 +69,7 @@ Select and map applicable ASVS requirements by exact version; use NIST SSDF to s
 
 A future release record identifies source revision, dependency/SBOM inventory, build provenance, change notes, schema/config/contract versions, verification evidence, supported upgrade path and the actions the laboratory must take. Protect release credentials, scope automation identities, review vulnerability advisories, and record a maintainer and response plan for dependency exceptions. Set actual security response targets only after staffing exists.
 
-**Release engineering.** Current unsigned development packages and exact build commands are in [packaging](../development/packaging.md). Signing, publication, update distribution and supported-platform qualification remain outstanding. The following requirements apply before supported distribution:
+**Release engineering.** Current unsigned development packages and exact build commands are in [packaging](../development/packaging.md). OS code signing and supported-platform qualification remain outstanding; development builds and their update packages are published as [branches and releases](../development/releases.md) describes. The following requirements apply before supported distribution:
 
 - **Platform packages.** Qualify the configured NSIS, macOS application/DMG, and Linux Debian/AppImage packages on clean supported hosts. Additional formats need their own scope and verification. Apply the signing and notarization requirements in the [packaging release criteria](../development/packaging.md#other-release-requirements).
 - **Signing route.** The publisher name, Windows signing route and Apple Developer account are decided under Q-19 and Q-34 (RISK-53).

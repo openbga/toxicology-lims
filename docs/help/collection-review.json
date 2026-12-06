@@ -79,7 +79,7 @@
         {
           "name": "Collection time",
           "meaning": "Local clock time at collection.",
-          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: pick the hour, then the minutes; the value is filled in as HH:MM.",
+          "values": "24-hour HH:MM, without seconds. Type it, or use the clock button in the field: a panel shows Hour and Minute boxes; Set HH:MM fills the field, and Escape or Cancel closes the panel without changing it.",
           "rules": "Required for either date-and-time choice; hidden for date-only or Unknown. The resulting instant cannot be in the future."
         },
         {
@@ -134,9 +134,9 @@
         },
         {
           "name": "Choose the collection date / Choose the collection time",
-          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or hour and minute lists (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years, to reach a distant date quickly.",
+          "does": "The calendar and clock buttons inside Collection date and Collection time open a calendar, or a time panel with Hour and Minute boxes (24-hour). The calendar heading opens the months of the year, and the year heading a decade of years, to reach a distant date quickly.",
           "availableWhen": "The date or time field is shown for the chosen collection precision.",
-          "result": "Fills the field as YYYY-MM-DD or HH:MM and closes; picking an hour keeps any minutes already entered. The value is checked like a typed one: a future collection instant is still refused on saving. Escape closes without a change."
+          "result": "Fills the field as YYYY-MM-DD or HH:MM and closes; the time is filled by Set HH:MM. The value is checked like a typed one: a future collection instant is still refused on saving. Escape closes without a change."
         },
         {
           "name": "Resolve collection review / Resolve review",
