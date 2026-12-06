@@ -404,9 +404,8 @@ fn a_request_keeps_the_folder_path_and_reason_and_they_never_change() {
 #[test]
 fn the_request_event_records_what_was_known_of_the_drive_but_not_the_path() {
     let f = with_data();
-    let folder = chosen_folder(&f);
+    let chosen = chosen_folder(&f);
     let data_dir = f.test.data_dir().to_path_buf();
-    let chosen = folder.clone();
     f.write(admin(), move |ctx| {
         request_exit_export(
             ctx,
