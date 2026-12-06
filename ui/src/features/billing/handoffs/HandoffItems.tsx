@@ -21,7 +21,7 @@ function outcomeText({ outcome }: HandoffItemView) {
   return (
     <>
       {detail ? `${detail}, ` : ""}
-      <Timestamp value={outcome.recordedAt} />
+      <Timestamp short value={outcome.recordedAt} />
     </>
   );
 }
@@ -47,7 +47,7 @@ const COLUMNS: readonly DataGridColumn<HandoffItemView>[] = [
     },
     width: 180,
   },
-  { id: "outcome", header: "Outcome details", cell: outcomeText },
+  { id: "outcome", header: "Outcome details", cell: outcomeText, zoned: true },
 ];
 
 const ACTIONS = [

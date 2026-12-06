@@ -26,7 +26,8 @@ const COLUMNS: DataGridColumn<BillingReviewRecord>[] = [
   {
     id: "openedAt",
     header: "Opened",
-    cell: (row) => <Timestamp value={row.openedAt} />,
+    cell: (row) => <Timestamp short value={row.openedAt} />,
+    zoned: true,
     width: 190,
   },
   {

@@ -3,6 +3,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
 import type { Tone } from "@/components/tones";
 import type { AuditEventView } from "@/generated/AuditEventView";
+import { LABEL_OUTCOMES } from "../accessioning/specimens/labels";
 import styles from "./audit.module.css";
 import { streamLabel } from "./streams";
 
@@ -50,22 +51,15 @@ export function recordText(event: AuditEventView): string {
 type Outcome = Pick<AuditEventView, "outcome" | "resultLabel" | "resultFailed">;
 
 /**
- * Every outcome badge has the same width, so a column of them lines up. A label outcome event
- * succeeded in recording what the printer answered, so its badge shows that answer, not
- * "Succeeded" (the action says it in full); the recorded outcome stays in the event panel.
+ * The outcome badge. A label outcome event succeeded in recording what the printer answered,
+ * so its badge shows that answer, not "Succeeded" (the action says it in full); the recorded outcome stays in the event panel.
  */
 export function OutcomeBadge({ event }: { event: Outcome }) {
   // The engine sends `null` for an event with no recorded result, so test for a value.
   const badge = !event.resultLabel
     ? OUTCOMES[event.outcome]
-    : event.resultFailed
-      ? { tone: "danger" as const, label: "Failed" }
-      : { tone: "neutral" as const, label: "Handed off" };
-  return (
-    <span className={styles.outcome}>
-      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
-    </span>
-  );
+    : LABEL_OUTCOMES[event.resultFailed ? "failed" : "handed_off"];
+  return <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>;
 }
 
 export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
@@ -87,7 +81,8 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
   {
     id: "occurredAt",
     header: "Occurred",
-    cell: (event) => <Timestamp value={event.occurredAt} seconds />,
+    cell: (event) => <Timestamp short value={event.occurredAt} seconds />,
+    zoned: true,
     sortValue: (event) => event.occurredAt,
     width: 200,
   },

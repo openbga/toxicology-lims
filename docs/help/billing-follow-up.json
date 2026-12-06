@@ -92,7 +92,7 @@
         {
           "name": "Opened / Status",
           "meaning": "Task opening time and latest state.",
-          "values": "Timestamp; Open or Resolved.",
+          "values": "Timestamp; Open or Resolved. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Oldest tasks first. A page contains at most 50 tasks."
         }
       ],

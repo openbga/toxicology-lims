@@ -31,7 +31,8 @@ const COLUMNS: readonly DataGridColumn<MediaDisposalView>[] = [
   {
     id: "recordedAt",
     header: "Recorded",
-    cell: (row) => <Timestamp value={row.recordedAt} />,
+    cell: (row) => <Timestamp short value={row.recordedAt} />,
+    zoned: true,
     sortValue: (row) => row.recordedAt,
   },
 ];

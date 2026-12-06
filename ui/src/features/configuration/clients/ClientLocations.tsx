@@ -142,7 +142,7 @@ export function ClientLocations({
           <Facts
             items={[
               { label: "Code", value: location.code },
-              { label: "Availability", value: availabilityText(location) },
+              { label: "Availability", value: <AvailabilityBadge active={location.active} /> },
               { label: "Revision", value: location.revision },
             ]}
           />

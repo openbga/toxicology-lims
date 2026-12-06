@@ -44,9 +44,10 @@ function deviationColumns(
       header: "Opened",
       cell: (row) => (
         <>
-          <Timestamp value={row.openedAt} /> by {person(row.openedBy, row.openedByDisplay)}
+          <Timestamp short value={row.openedAt} /> by {person(row.openedBy, row.openedByDisplay)}
         </>
       ),
+      zoned: true,
     },
     { id: "disposition", header: "Disposition", cell: (row) => row.disposition ?? "—" },
   ];

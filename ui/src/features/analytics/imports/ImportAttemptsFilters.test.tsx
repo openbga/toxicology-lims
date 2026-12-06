@@ -58,7 +58,7 @@ describe("Result imports filters (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_
     const list = vi.fn(() => [ATTEMPT]);
     const { user, router, container } = renderList("/review/imports", list);
     await screen.findByRole("gridcell", { name: "Synthetic analyzer 1" });
-    expect(screen.getByRole("columnheader", { name: "Received" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Received (UTC)" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /Outcome/ }));
     await user.click(await screen.findByRole("option", { name: "Quarantined" }));
     await waitFor(() =>

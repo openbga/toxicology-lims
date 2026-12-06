@@ -39,7 +39,8 @@ function columns(reportNumber: string): readonly DataGridColumn<Row>[] {
     {
       id: "at",
       header: "When",
-      cell: (row) => <Timestamp value={row.at} />,
+      cell: (row) => <Timestamp short value={row.at} />,
+      zoned: true,
       sortValue: (row) => row.at,
       defaultSort: "desc",
       width: 170,

@@ -1,22 +1,15 @@
 import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Timestamp } from "@/components/Timestamp";
 import type { BackupRunView } from "@/generated/BackupRunView";
 import { LIST_BACKUP_RUNS } from "../contract";
 import { backupKind, jobState, sizeText } from "../labels";
 import { JobHistory } from "./JobHistory";
 import { copyText, RunPanel } from "./RunPanel";
+import { requestedColumn } from "./requestedColumn";
 import { useBackupRuns } from "./useBackupLists";
 
 const COLUMNS: readonly DataGridColumn<BackupRunView>[] = [
-  {
-    id: "requested",
-    header: "Requested",
-    identifier: true,
-    cell: (row) => <Timestamp value={row.requestedAt} />,
-    sortValue: (row) => row.requestedAt,
-    width: 190,
-  },
+  requestedColumn(),
   { id: "kind", header: "Kind", cell: (row) => backupKind(row.kind), width: 150 },
   {
     id: "state",

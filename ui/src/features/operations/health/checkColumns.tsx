@@ -67,7 +67,8 @@ export const CHECK_COLUMNS: readonly DataGridColumn<HealthCheckView>[] = [
   {
     id: "observed",
     header: "Observed",
-    cell: (row) => <Timestamp value={row.observedAt} />,
+    cell: (row) => <Timestamp short value={row.observedAt} />,
+    zoned: true,
     sortValue: (row) => row.observedAt,
     width: 190,
   },

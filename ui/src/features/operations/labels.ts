@@ -24,7 +24,7 @@ const HEALTH_STATES: Record<HealthState, Status> = {
   alert: { label: "Alert", tone: "danger" },
   // The engine counts unknown as a warning, so it is never shown as fine.
   unknown: { label: "Unknown", tone: "warning" },
-  attested: { label: "Attested", tone: "neutral" },
+  attested: { label: "Attested", tone: "success" },
 };
 
 export function healthState(state: string): Status {

@@ -109,13 +109,13 @@
         {
           "name": "Processed",
           "meaning": "Identifies when an import attempt ran.",
-          "values": "Recorded date/time; newest attempts first.",
+          "values": "Recorded date/time; newest attempts first. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Received",
           "meaning": "Shows when the message or file began to arrive.",
-          "values": "Recorded date/time.",
+          "values": "Recorded date/time. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only. A retry is processed later but keeps its receipt's received time."
         },
         {

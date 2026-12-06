@@ -36,7 +36,8 @@ function historyColumns(labels: ReadonlyMap<string, string>): DataGridColumn<Hea
     {
       id: "observed",
       header: "Observed",
-      cell: (event) => <Timestamp value={event.observedAt} />,
+      cell: (event) => <Timestamp short value={event.observedAt} />,
+      zoned: true,
       sortValue: (event) => event.observedAt,
       width: 190,
     },

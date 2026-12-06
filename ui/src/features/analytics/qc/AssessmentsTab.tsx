@@ -56,7 +56,9 @@ const COLUMNS: readonly DataGridColumn<ScopeRow>[] = [
   {
     id: "assessed",
     header: "Assessed",
-    cell: ({ assessments: { current } }) => current && <Timestamp value={current.assessedAt} />,
+    cell: ({ assessments: { current } }) =>
+      current && <Timestamp short value={current.assessedAt} />,
+    zoned: true,
     width: 180,
   },
   {

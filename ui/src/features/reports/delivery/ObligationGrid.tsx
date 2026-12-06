@@ -5,7 +5,7 @@ import { ORIGIN, sendsText } from "../labels";
 
 function lastAttempt(row: ObligationView) {
   const last = row.attempts.at(-1);
-  return last ? <Timestamp value={last.observedAt} /> : "None";
+  return last ? <Timestamp short value={last.observedAt} /> : "None";
 }
 
 const COLUMNS: readonly DataGridColumn<ObligationView>[] = [
@@ -31,7 +31,7 @@ const COLUMNS: readonly DataGridColumn<ObligationView>[] = [
     width: 150,
     wrap: true,
   },
-  { id: "last", header: "Last attempt", cell: lastAttempt, width: 150, wrap: true },
+  { id: "last", header: "Last attempt", cell: lastAttempt, width: 150, wrap: true, zoned: true },
 ];
 
 const obligationId = (row: ObligationView) => row.obligationId;

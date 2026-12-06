@@ -76,7 +76,7 @@
         {
           "name": "Availability / Revision",
           "meaning": "Whether the analyte is offered for new use, and which correction revision is shown.",
-          "values": "Active or Retired; revision 1 or higher.",
+          "values": "Active (green badge) or Retired (gray badge), in the list and in the panel; revision 1 or higher.",
           "rules": "Read-only in the panel. A retired analyte is not offered for new method versions, source test-code maps or file templates, and the engine refuses it there; existing methods, maps, results and reports keep it."
         },
         {
@@ -186,7 +186,7 @@
         {
           "name": "Availability",
           "meaning": "Whether the specimen type is offered for new use.",
-          "values": "Active or Retired.",
+          "values": "Active (green badge) or Retired (gray badge).",
           "rules": "Retired types are hidden, and out of the Validity policy counts, until Show retired under More filters is selected. A retired type is not offered to new method versions; existing records keep it."
         }
       ],

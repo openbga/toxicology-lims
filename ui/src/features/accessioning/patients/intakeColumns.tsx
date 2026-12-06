@@ -41,7 +41,8 @@ export function intakeColumns(now: number): readonly DataGridColumn<IntakeDeferr
     {
       id: "time",
       header: "Received",
-      cell: (row) => <Timestamp value={row.recordedAt} />,
+      cell: (row) => <Timestamp short value={row.recordedAt} />,
+      zoned: true,
       sortValue: (row) => row.recordedAt,
       width: 190,
     },

@@ -160,7 +160,7 @@ describe("Result imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
     });
     expect(screen.getByText(/^Updated /)).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
-    await openRowWithEnter(user, "2026-10-12 11:00 UTC");
+    await openRowWithEnter(user, /^12 Oct (2026 )?11:00$/);
     expect(await screen.findByRole("heading", { level: 1, name: "Import attempt 1" })).toBeTruthy();
   });
 
@@ -170,7 +170,7 @@ describe("Result imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
       get_import_attempt: (args) =>
         JSON.stringify(args).includes(SECOND.importAttemptId) ? SECOND : DETAIL,
     });
-    await openRow(user, "2026-10-12 11:00 UTC");
+    await openRow(user, /^12 Oct (2026 )?11:00$/);
     expect(await screen.findByRole("heading", { level: 1, name: "Import attempt 1" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Result imports" }).getAttribute("href")).toBe(
       "/review/imports",

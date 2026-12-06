@@ -51,8 +51,9 @@ const COLUMNS: readonly DataGridColumn<ObligationView>[] = [
     header: "When",
     cell: (row) => {
       const last = lastAttempt(row);
-      return last ? <Timestamp value={last.observedAt} /> : "—";
+      return last ? <Timestamp short value={last.observedAt} /> : "—";
     },
+    zoned: true,
     sortValue: (row) => lastAttempt(row)?.observedAt ?? "",
     width: 170,
   },

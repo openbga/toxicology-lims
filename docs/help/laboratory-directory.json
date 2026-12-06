@@ -354,7 +354,7 @@
         {
           "name": "Availability / Revision",
           "meaning": "Shows whether this retained directory identity may be selected for new orders and which correction revision is displayed.",
-          "values": "Active or Retired; positive revision number.",
+          "values": "Active (green badge) or Retired (gray badge), in the list and in the panel; positive revision number.",
           "rules": "Read-only in the directory. Correct client, Correct location or Correct practitioner changes availability with a required explanation. Retired records remain available in configuration and historical lookups."
         },
         {
@@ -488,7 +488,7 @@
         {
           "name": "Availability / Revision",
           "meaning": "Shows whether this retained directory identity may be selected for new orders and which correction revision is displayed.",
-          "values": "Active or Retired; positive revision number.",
+          "values": "Active (green badge) or Retired (gray badge), in the list and in the panel; positive revision number.",
           "rules": "Read-only in the directory. Correct client, Correct location or Correct practitioner changes availability with a required explanation. Retired records remain available in configuration and historical lookups."
         },
         {

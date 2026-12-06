@@ -15,7 +15,8 @@ export const SET_COLUMNS: readonly DataGridColumn<BackupSetView>[] = [
   {
     id: "createdAt",
     header: "Backup made",
-    cell: (set) => <Timestamp value={set.createdAt} />,
+    cell: (set) => <Timestamp short value={set.createdAt} />,
+    zoned: true,
     sortValue: (set) => set.createdAt,
     width: 180,
   },

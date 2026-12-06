@@ -30,7 +30,8 @@ const COLUMNS: readonly DataGridColumn<RecentLookup>[] = [
   {
     id: "lookedUp",
     header: "Looked up",
-    cell: (row) => <Timestamp value={row.lookedUpAt} />,
+    cell: (row) => <Timestamp short value={row.lookedUpAt} />,
+    zoned: true,
     width: 170,
   },
 ];

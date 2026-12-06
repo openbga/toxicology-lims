@@ -97,7 +97,7 @@
         {
           "name": "Last attempt / Created",
           "meaning": "Dates the obligation and its most recent attempt.",
-          "values": "Date/time or None for no attempt.",
+          "values": "Date/time or None for no attempt. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only; supplied by the current record."
         },
         {

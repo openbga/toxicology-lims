@@ -2,10 +2,10 @@ import { DataGrid, type DataGridColumn } from "@/components/DataGrid";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
 import { RefreshControl } from "@/components/RefreshControl";
+import { Timestamp } from "@/components/Timestamp";
 import { Toolbar } from "@/components/Toolbar";
 import type { UnroutedMessage } from "@/generated/UnroutedMessage";
 import { useCommandQuery } from "@/lib/commands";
-import { useFormatTime } from "@/lib/format";
 import { useOpenRecord } from "@/lib/openRecord";
 import { LIST_UNROUTED } from "../contract";
 import { MESSAGE_TYPES, recordText, valuesText } from "../labels";
@@ -32,7 +32,6 @@ const messageId = (row: UnroutedMessage) => row.messageId;
  */
 export function UnroutedPage() {
   const record = useOpenRecord();
-  const formatTime = useFormatTime();
   const messages = useCommandQuery<UnroutedMessage[]>(LIST_UNROUTED);
   const rows = messages.data ?? [];
   const chosen = rows.find((row) => row.messageId === record.openId) ?? rows[0];
@@ -41,10 +40,15 @@ export function UnroutedPage() {
     {
       id: "since",
       header: "Waiting since",
-      cell: (row) => `${formatTime(row.createdAt)} (${waited(row.createdAt, now)})`,
+      cell: (row) => (
+        <>
+          <Timestamp short value={row.createdAt} /> ({waited(row.createdAt, now)})
+        </>
+      ),
       sortValue: (row) => row.createdAt,
-      // Fits "2026-11-11 12:34 GMT+2 (under 1 h)"; wraps rather than cut off (#4727).
-      width: 270,
+      zoned: true,
+      // Fits "yesterday 12:34 (under 1 h)"; wraps rather than cut off (#4727).
+      width: 220,
       wrap: true,
     },
     { id: "message", header: "Message", cell: (row) => MESSAGE_TYPES[row.messageType], width: 130 },

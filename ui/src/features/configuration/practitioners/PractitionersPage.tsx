@@ -9,6 +9,7 @@ import type { PractitionerView } from "@/generated/PractitionerView";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
+import { AvailabilityBadge } from "../../accessioning/material-config/setupParts";
 import { DirectoryHistory } from "../clients/DirectoryHistory";
 import { LIST_PRACTITIONERS } from "../contract";
 import { byId, Directory } from "../Directory";
@@ -34,7 +35,8 @@ const COLUMNS: readonly DataGridColumn<PractitionerView>[] = [
   {
     id: "state",
     header: "Availability",
-    cell: (row) => (row.active === false ? "Retired" : "Active"),
+    cell: (row) => <AvailabilityBadge active={row.active !== false} />,
+    sortValue: (row) => (row.active === false ? "Retired" : "Active"),
     width: 110,
   },
   { id: "npi", header: "NPI", cell: (row) => row.npi, sortValue: (row) => row.npi, width: 110 },
@@ -94,7 +96,10 @@ export function PractitionersPage() {
               { label: "Given names", value: open.givenNames ?? "Not provided" },
               { label: "NPI", value: open.npi },
               { label: "Phone", value: open.phone ?? NO_PHONE },
-              { label: "Availability", value: open.active === false ? "Retired" : "Active" },
+              {
+                label: "Availability",
+                value: <AvailabilityBadge active={open.active !== false} />,
+              },
               { label: "Revision", value: open.revision },
             ]}
           />

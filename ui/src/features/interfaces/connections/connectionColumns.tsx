@@ -82,7 +82,8 @@ export const connectionColumns = (
   {
     id: "last",
     header: "Last attempt",
-    cell: (row) => (row.lastAttempt ? <Timestamp value={row.lastAttempt.at} /> : "None yet"),
+    cell: (row) => (row.lastAttempt ? <Timestamp short value={row.lastAttempt.at} /> : "None yet"),
+    zoned: true,
     sortValue: (row) => row.lastAttempt?.at,
     width: 180,
   },

@@ -34,7 +34,8 @@ function assertionColumns(
     {
       id: "assertedAt",
       header: "Recorded",
-      cell: (each) => <Timestamp value={each.assertedAt} />,
+      cell: (each) => <Timestamp short value={each.assertedAt} />,
+      zoned: true,
       width: 190,
     },
     { id: "name", header: "Name", cell: subjectName },

@@ -26,7 +26,12 @@ function columns<Row extends CorrectionHistoryRow>(
   return [
     { id: "revision", header: "Revision", cell: (row) => row.revision, width: 90 },
     { id: "facts", header: "Saved facts", cell: facts, wrap: true },
-    { id: "at", header: "Recorded", cell: (row) => <Timestamp value={row.recordedAt} /> },
+    {
+      id: "at",
+      header: "Recorded",
+      cell: (row) => <Timestamp short value={row.recordedAt} />,
+      zoned: true,
+    },
     {
       id: "actor",
       header: "Recorded by",

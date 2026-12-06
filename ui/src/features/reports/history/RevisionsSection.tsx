@@ -23,9 +23,10 @@ const COLUMNS: readonly DataGridColumn<RevisionSummary>[] = [
     header: "Released",
     cell: (row) => (
       <>
-        <Timestamp value={row.releasedAt} /> by {row.releasedBy.displayName}
+        <Timestamp short value={row.releasedAt} /> by {row.releasedBy.displayName}
       </>
     ),
+    zoned: true,
   },
   { id: "reason", header: "Reason for correction", cell: (row) => row.amendmentReason ?? "—" },
 ];

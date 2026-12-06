@@ -48,7 +48,8 @@ function exportColumns(revisions: readonly RevisionSummary[]): DataGridColumn<Ex
     {
       id: "exported",
       header: "Exported",
-      cell: (row) => <Timestamp value={row.exportedAt} />,
+      cell: (row) => <Timestamp short value={row.exportedAt} />,
+      zoned: true,
       sortValue: (row) => row.exportedAt,
       defaultSort: "desc",
       width: 190,

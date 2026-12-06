@@ -36,12 +36,6 @@
   line-clamp: 2;
 }
 
-/* An outcome badge as wide as the longest, "Succeeded", whatever its outcome. */
-.outcome > span {
-  min-width: 6.5rem;
-  justify-content: center;
-}
-
 /* The event panel: space between its blocks, and one label column for every list in it,
    so the Changes values line up with the event's own facts. */
 .eventDetails {

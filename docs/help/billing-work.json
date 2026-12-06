@@ -417,7 +417,7 @@
         {
           "name": "Created",
           "meaning": "When the handoff was created from Billing work.",
-          "values": "Date and time shown in this computer\u2019s time zone.",
+          "values": "Date and time shown in this computer\u2019s time zone. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only. Exporting the file again does not change it."
         },
         {

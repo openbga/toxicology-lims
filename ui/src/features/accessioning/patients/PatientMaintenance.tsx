@@ -79,7 +79,12 @@ export function PatientMaintenance({ subject }: { subject: SubjectView }) {
               header: "Assigning authority / type",
               cell: (row) => `${row.assigningAuthority} / ${row.identifierType}`,
             },
-            { id: "added", header: "Added", cell: (row) => <Timestamp value={row.addedAt} /> },
+            {
+              id: "added",
+              header: "Added",
+              cell: (row) => <Timestamp short value={row.addedAt} />,
+              zoned: true,
+            },
             {
               id: "state",
               header: "State",
@@ -88,7 +93,9 @@ export function PatientMaintenance({ subject }: { subject: SubjectView }) {
             {
               id: "ended",
               header: "Deactivated",
-              cell: (row) => (row.deactivatedAt ? <Timestamp value={row.deactivatedAt} /> : "—"),
+              cell: (row) =>
+                row.deactivatedAt ? <Timestamp short value={row.deactivatedAt} /> : "—",
+              zoned: true,
             },
             {
               id: "action",

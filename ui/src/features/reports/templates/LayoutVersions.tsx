@@ -30,9 +30,10 @@ function columns(person: (userId: string, display?: string) => string) {
       cell: (row) => (
         <>
           {person(row.draftedBy.userId, row.draftedBy.displayName)},{" "}
-          <Timestamp value={row.draftedAt} />
+          <Timestamp short value={row.draftedAt} />
         </>
       ),
+      zoned: true,
     },
     {
       id: "decided",
@@ -41,11 +42,12 @@ function columns(person: (userId: string, display?: string) => string) {
         row.decidedBy && row.decidedAt ? (
           <>
             {person(row.decidedBy.userId, row.decidedBy.displayName)},{" "}
-            <Timestamp value={row.decidedAt} />
+            <Timestamp short value={row.decidedAt} />
           </>
         ) : (
           "Not yet"
         ),
+      zoned: true,
     },
     { id: "reason", header: "Rejection reason", cell: (row) => row.rejectionReason ?? "" },
   ];

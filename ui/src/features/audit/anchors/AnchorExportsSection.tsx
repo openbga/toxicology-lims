@@ -30,7 +30,8 @@ const EXPORT_COLUMNS: readonly DataGridColumn<AnchorExportView>[] = [
   {
     id: "exportedAt",
     header: "Exported",
-    cell: (row) => <Timestamp value={row.exportedAt} />,
+    cell: (row) => <Timestamp short value={row.exportedAt} />,
+    zoned: true,
     sortValue: (row) => row.exportedAt,
     width: 190,
   },

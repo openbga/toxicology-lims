@@ -4,22 +4,17 @@ import type { RestoreTestView } from "@/generated/RestoreTestView";
 import { LIST_RESTORE_TESTS } from "../contract";
 import { JobHistory } from "./JobHistory";
 import { elapsedText, RestoreTestPanel, TestState } from "./RestoreTestPanel";
+import { requestedColumn } from "./requestedColumn";
 import { useRestoreTests } from "./useBackupLists";
 
 const COLUMNS: readonly DataGridColumn<RestoreTestView>[] = [
-  {
-    id: "requested",
-    header: "Requested",
-    identifier: true,
-    cell: (row) => <Timestamp value={row.requestedAt} />,
-    sortValue: (row) => row.requestedAt,
-    width: 190,
-  },
+  requestedColumn(),
   { id: "target", header: "Target", cell: (row) => row.targetLabel },
   {
     id: "set",
     header: "Backup made",
-    cell: (row) => (row.setCreatedAt ? <Timestamp value={row.setCreatedAt} /> : "Unknown"),
+    cell: (row) => (row.setCreatedAt ? <Timestamp short value={row.setCreatedAt} /> : "Unknown"),
+    zoned: true,
     width: 190,
   },
   {

@@ -85,13 +85,13 @@
         {
           "name": "Seq. / Stream / Outcome",
           "meaning": "Sequence number within the event's stream, the stream it belongs to, and the result of the recorded action.",
-          "values": "Increasing sequence number within its stream, so two streams can each have an event 5; Security, Clinical or Access; Succeeded (green badge with a check mark), Denied (amber warning badge) or Failed (red badge). A Record label outcome event shows what the printer hand-off came to instead: Handed off (grey badge) or Failed (red badge), and its Action reads, for example, Record label outcome: Failed \u2013 Printer refused the connection.",
+          "values": "Increasing sequence number within its stream, so two streams can each have an event 5; Security, Clinical or Access; Succeeded (green badge with a check mark), Denied (amber warning badge) or Failed (red badge). A Record label outcome event shows what the printer hand-off came to instead: Handed off to printer (green badge, as on the container page) or Failed (red badge), and its Action reads, for example, Record label outcome: Failed \u2013 Printer refused the connection.",
           "rules": "Read-only; denied/failed events are evidence, not completed business changes. For a label outcome event, Succeeded would only mean that the outcome was recorded, so the event panel shows both, as Recorded outcome and Label result. The Outcome filter still uses the recorded outcome. A handed-off label is not proof that it printed."
         },
         {
           "name": "Occurred / Recorded",
           "meaning": "When activity occurred and when its event was recorded.",
-          "values": "Recorded timestamps shown to seconds.",
+          "values": "Recorded timestamps shown to seconds. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover. Times keep seconds (for example today 12:21:04).",
           "rules": "Read-only; the two times have distinct meanings."
         },
         {
@@ -241,7 +241,7 @@
         {
           "name": "Oldest event not anchored off this computer",
           "meaning": "Beginning of the unanchored interval.",
-          "values": "Timestamp or None.",
+          "values": "Timestamp or None. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only; investigate prolonged lag."
         },
         {

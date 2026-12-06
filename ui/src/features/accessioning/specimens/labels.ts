@@ -69,7 +69,7 @@ export function specimenTitle(specimen: { specimenTypeCode: string }, index: num
 }
 
 // REQ-SPC-001: `handed_off` is never shown as "printed"; only the printer knows that.
-const OUTCOMES: Record<LabelOutcome | "queued", { label: string; tone: Tone }> = {
+export const LABEL_OUTCOMES: Record<LabelOutcome | "queued", { label: string; tone: Tone }> = {
   queued: { label: "Queued", tone: "info" },
   handed_off: { label: "Handed off to printer", tone: "success" },
   failed: { label: "Failed", tone: "danger" },
@@ -107,7 +107,7 @@ function failureReason(job: LabelJobView): string | null {
 
 /** What happened to a job, with the printer's own failure in words: "Failed (Printer refused the connection)". */
 export function labelOutcomeStatus(job: LabelJobView): { label: string; tone: Tone } {
-  const outcome = OUTCOMES[job.outcome ?? "queued"];
+  const outcome = LABEL_OUTCOMES[job.outcome ?? "queued"];
   const reason = failureReason(job);
   return {
     tone: outcome.tone,
@@ -128,7 +128,7 @@ export function labelJobStatus(job: LabelJobView): {
 } {
   const kind = job.kind === "reprint" ? "Reprint" : "Print";
   const { label, tone } = labelOutcomeStatus(job);
-  const short = `${kind}: ${OUTCOMES[job.outcome ?? "queued"].label}`;
+  const short = `${kind}: ${LABEL_OUTCOMES[job.outcome ?? "queued"].label}`;
   return { tone, short, reason: failureReason(job), label: `${kind}: ${label}` };
 }
 

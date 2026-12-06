@@ -24,7 +24,12 @@ export function LabelJobs({ container }: { container: ContainerView }) {
   const canViewAudit = useHasCapability("view_audit");
   const jobs = [...container.labelJobs].reverse();
   const columns: DataGridColumn<LabelJobView>[] = [
-    { id: "requested", header: "Requested", cell: (job) => <Timestamp value={job.requestedAt} /> },
+    {
+      id: "requested",
+      header: "Requested",
+      cell: (job) => <Timestamp short value={job.requestedAt} />,
+      zoned: true,
+    },
     { id: "kind", header: "Kind", cell: (job) => (job.kind === "reprint" ? "Reprint" : "Print") },
     {
       id: "printer",

@@ -89,7 +89,8 @@ export function StorageExcursionsPage() {
                   {
                     id: "observed",
                     header: "Observed start",
-                    cell: (r) => <Timestamp value={r.observedFrom} />,
+                    cell: (r) => <Timestamp short value={r.observedFrom} />,
+                    zoned: true,
                   },
                   { id: "description", header: "Condition", cell: (r) => r.description },
                   {

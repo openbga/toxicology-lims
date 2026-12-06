@@ -46,7 +46,8 @@ const COLUMNS: readonly DataGridColumn<BillingHandoffSummary>[] = [
   {
     id: "created",
     header: "Created",
-    cell: (row) => <Timestamp value={row.createdAt} />,
+    cell: (row) => <Timestamp short value={row.createdAt} />,
+    zoned: true,
     sortValue: (row) => row.createdAt,
     width: 190,
   },

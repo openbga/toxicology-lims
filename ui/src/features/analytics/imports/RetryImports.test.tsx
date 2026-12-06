@@ -77,9 +77,9 @@ describe("Retry selected imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_
   it("selects every attempt with something to retry and retries each with one reason", async () => {
     const retry = vi.fn(() => 2);
     const { user, container } = renderList(retry);
-    await screen.findByRole("gridcell", { name: "2026-11-04 12:00 UTC" });
+    await screen.findByRole("gridcell", { name: /^4 Nov (2026 )?12:00$/ });
     // A fully processed attempt has nothing to retry and can't be checked.
-    await selectRow(user, "2026-11-04 12:00 UTC");
+    await selectRow(user, /^4 Nov (2026 )?12:00$/);
     expect(screen.getByText("None selected.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Select all quarantined" }));
     expect(screen.getByText("2 selected.")).toBeTruthy();
@@ -111,10 +111,10 @@ describe("Retry selected imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_
       .mockRejectedValueOnce(engineError("not_found", "The receipt is not complete."))
       .mockReturnValueOnce(2);
     const { user } = renderList(retry, [HELD, HELD_AGAIN, PARTLY]);
-    await screen.findByRole("gridcell", { name: "2026-11-04 13:00 UTC" });
-    await selectRow(user, "2026-11-04 13:00 UTC");
-    await selectRow(user, "2026-11-04 10:00 UTC");
-    await selectRow(user, "2026-11-04 11:00 UTC");
+    await screen.findByRole("gridcell", { name: /^4 Nov (2026 )?13:00$/ });
+    await selectRow(user, /^4 Nov (2026 )?13:00$/);
+    await selectRow(user, /^4 Nov (2026 )?10:00$/);
+    await selectRow(user, /^4 Nov (2026 )?11:00$/);
     await user.click(screen.getByRole("button", { name: "Retry selected" }));
     const dialog = await screen.findByRole("dialog", { name: "Retry 2 imports" });
     expect(dialog.textContent).toContain("3 attempts were selected from 2 received messages");

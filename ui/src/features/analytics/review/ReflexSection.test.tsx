@@ -213,7 +213,7 @@ describe("Reflex decisions (REQ-ORD-003, REQ-RPT-005)", {
     expect(within(grid).getByText(/result revision/)).toBeTruthy();
     expect(within(grid).getByText(/by Synthetic reviewer/)).toBeTruthy();
     expect(within(grid).queryByText(/reviewer-1/)).toBeNull();
-    expect(within(grid).getByText("2026-10-12 10:00 UTC")).toBeTruthy();
+    expect(within(grid).getByText(/^12 Oct (2026 )?10:00$/)).toBeTruthy();
     expect(within(grid).getByText("cancelled")).toBeTruthy();
   });
 });
