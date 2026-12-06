@@ -40,6 +40,7 @@
     }
   ],
   "reviewSources": [
+    "ui/src/app/HelpMenu.tsx",
     "ui/src/app/AppShell.tsx",
     "ui/src/app/Sidebar.tsx",
     "ui/src/app/useSidebarLayout.ts",
@@ -105,10 +106,10 @@
       ],
       "actions": [
         {
-          "name": "Page help / Close page help",
+          "name": "Help menu › Page help",
           "does": "Opens or hides the manual beside or below the current page.",
-          "availableWhen": "Signed in; the top-bar button is always available in the application frame.",
-          "result": "Opening focuses Page help; closing restores focus to its button. Unsaved working-page input is preserved. Reopening on the same page keeps the selected topic."
+          "availableWhen": "Signed in; the ? Help icon in the top bar is always available in the application frame. Its menu also has What's new.",
+          "result": "Opening focuses Page help; closing restores focus to the Help icon. Unsaved working-page input is preserved. Reopening on the same page keeps the selected topic."
         },
         {
           "name": "Browse all topics / Current page",

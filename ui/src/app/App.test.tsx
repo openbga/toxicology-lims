@@ -19,8 +19,8 @@ describe("App frame", () => {
       "page",
     );
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
-    expect(await screen.findByRole("button", { name: "No instruments configured" })).toBeTruthy();
-    expect(await screen.findByRole("link", { name: "Health: OK" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "No analyzers" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Health: OK" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Signed in as Test Analyst" })).toBeTruthy();
     await waitFor(() => expect(document.title).toBe("Work queues · OpenBGA Toxicology LIMS"));
     await expectNoA11yViolations(container, { wholePage: true });
@@ -89,7 +89,7 @@ describe("App frame", () => {
       ],
     });
     const summary = await screen.findByRole("button", {
-      name: "2 analyzers: 1 error, 1 receiving",
+      name: "2 analyzers",
     });
     expect(screen.queryByText("Synthetic Analyzer 1")).toBeNull();
     await user.click(summary);
@@ -109,8 +109,8 @@ describe("App frame", () => {
       get_laboratory_profile: () => ({ ...LAB_PROFILE, timeZone: "America/Chicago" }),
       list_listener_status: () => [LISTENER],
     });
-    await user.click(await screen.findByRole("button", { name: "1 analyzer: 1 receiving" }));
-    expect(await screen.findByText("2026-10-12 09:03 CDT")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "1 analyzer" }));
+    expect(await screen.findByTitle("2026-10-12 09:03 CDT")).toBeTruthy();
     expect(screen.queryByText(/Times show in UTC/)).toBeNull();
   });
 
@@ -124,8 +124,8 @@ describe("App frame", () => {
         "Times show in UTC until the laboratory profile and its time zone are set.",
       ),
     ).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "1 analyzer: 1 receiving" }));
-    expect(await screen.findByText("2026-10-12 14:03 UTC")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "1 analyzer" }));
+    expect(await screen.findByTitle("2026-10-12 14:03 UTC")).toBeTruthy();
   });
 
   // REQ-OPS-013: listener status is visible before anyone signs in.
@@ -147,7 +147,7 @@ describe("App frame", () => {
     localStorage.clear();
     renderApp("/", []);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
-    expect(screen.getByRole("link", { name: "What's new" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Help" }).textContent).toBe("");
     await waitFor(() => expect(readSeen(TEST_SESSION.userId)).not.toBeNull());
     localStorage.clear();
   });
@@ -161,12 +161,15 @@ describe("App frame", () => {
     localStorage.setItem(`vibe-tox.whats-new-seen-v1.${TEST_SESSION.userId}`, mark);
     const { user } = renderApp("/", []);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
-    const unread = screen.getByRole("link", { name: "What's new: 2 new changes" });
+    const unread = screen.getByRole("button", { name: "Help: 2 new changes" });
+    expect(unread.textContent).toBe("2");
     await user.click(unread);
+    const item = await screen.findByRole("menuitem", { name: /^What's new/ });
+    await user.click(item);
     expect(await screen.findByRole("heading", { level: 1, name: "What's new" })).toBeTruthy();
     const newest = changeGroups[0]?.impacts[0]?.entries[0];
-    expect(screen.getByRole("heading", { level: 4, name: newest?.title })).toBeTruthy();
-    expect(await screen.findByRole("link", { name: "What's new" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: newest?.title })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Help" })).toBeTruthy();
     localStorage.clear();
   });
 

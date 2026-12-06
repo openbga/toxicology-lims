@@ -1,3 +1,5 @@
+import { screen } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { TEST_SESSION } from "@/features/auth/testSession";
 import { hostHealth } from "@/features/operations/testData";
@@ -92,4 +94,10 @@ export function renderApp(
     },
   });
   return { ...result, router };
+}
+
+/** Opens page help from the top bar's Help menu. */
+export async function openPageHelp(user: UserEvent) {
+  await user.click(await screen.findByRole("button", { name: /^Help/ }));
+  await user.click(await screen.findByRole("menuitem", { name: "Page help" }));
 }

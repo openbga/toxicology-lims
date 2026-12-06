@@ -29,7 +29,10 @@ export function ScanField() {
         className={styles.scanField}
       >
         <ScanBarcode aria-hidden="true" className={styles.scanIcon} />
-        <Input placeholder="Scan or search" className={styles.scanInput} />
+        <Input
+          placeholder="Scan or search accession, container, patient, order…"
+          className={styles.scanInput}
+        />
       </SearchField>
     </search>
   );

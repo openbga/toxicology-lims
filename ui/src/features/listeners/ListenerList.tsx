@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Alert } from "@/components/Alert";
+import { RecentTime } from "@/components/RecentTime";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Timestamp } from "@/components/Timestamp";
+import type { ChangeStamp } from "@/generated/ChangeStamp";
 import type { ListenerRestartView } from "@/generated/ListenerRestartView";
 import type { ListenerStatusView } from "@/generated/ListenerStatusView";
 import { useCommandQuery } from "@/lib/commands";
 import { LISTENER_STATES, listenerDetailText } from "@/lib/listenerDetail";
+import { usePersonText } from "@/lib/person";
 import styles from "./listeners.module.css";
 
 /** How often the state is asked for again while it is on screen. */
@@ -25,6 +27,8 @@ export interface RowControls {
   nameOf: (listener: ListenerStatusView) => ReactNode;
   /** Its Enable or Disable button. */
   actionOf: (listener: ListenerStatusView) => ReactNode;
+  /** Who disabled it and when, when recorded. */
+  disabledOf: (listener: ListenerStatusView) => ChangeStamp | undefined;
 }
 
 /**
@@ -99,13 +103,46 @@ function ListenerRow({
       <span className={styles.meta}>
         <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
         {detail && <span>{detail}</span>}
-        {listener.lastActivityAt && (
-          <span>
-            Last activity <Timestamp value={listener.lastActivityAt} />
-          </span>
-        )}
+        <WhenText listener={listener} disabled={controls?.disabledOf(listener)} />
       </span>
       {controls && <span className={styles.action}>{controls.actionOf(listener)}</span>}
     </li>
+  );
+}
+
+/**
+ * When, after the state: since when an analyzer in error has been failing, when and by whom a
+ * disabled one was turned off, otherwise its last activity (ticket #5051). Who disabled it is
+ * configuration, shown to people who manage analyzers; a disabled analyzer without that record,
+ * turned off before it was kept or seen by someone else, says nothing more.
+ */
+function WhenText({
+  listener,
+  disabled,
+}: {
+  listener: ListenerStatusView;
+  disabled: ChangeStamp | undefined;
+}) {
+  const personText = usePersonText();
+  if (listener.state === "error" && listener.lastErrorAt) {
+    return (
+      <span>
+        since <RecentTime value={listener.lastErrorAt} />
+      </span>
+    );
+  }
+  if (listener.state === "disabled") {
+    if (!disabled) return null;
+    return (
+      <span>
+        Disabled <RecentTime value={disabled.at} /> by {personText(disabled.by, disabled.byDisplay)}
+      </span>
+    );
+  }
+  if (!listener.lastActivityAt) return null;
+  return (
+    <span>
+      Last activity <RecentTime value={listener.lastActivityAt} />
+    </span>
   );
 }

@@ -43,7 +43,7 @@
         {
           "name": "Health indicator (application header)",
           "meaning": "Summarize the current overall health on every signed-in screen and link to these details.",
-          "values": "Health: checking while loading; Health: OK, Warning or Alert after a successful read; Health: unavailable when the read fails.",
+          "values": "Health: checking while loading; Health: OK, Warning or Alert after a successful read; Health: unavailable when the read fails. In the top bar this is the heart icon: its name, read by screen readers, carries these words, and its dot is green, yellow or red for OK, Warning or Alert (no dot while checking or unavailable).",
           "rules": "Read-only; checked again every minute while the signed-in frame is open. Dismissing an App version notice does not hide this indicator or change the engine’s assessment."
         },
         {
@@ -476,6 +476,7 @@
     }
   ],
   "reviewSources": [
+    "ui/src/app/TopBar.tsx",
     "ui/src/features/operations/health/HealthPage.tsx",
     "ui/src/features/operations/health/HostSection.tsx",
     "ui/src/features/operations/health/ChecksSection.tsx",

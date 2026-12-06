@@ -54,6 +54,11 @@ pub struct Instrument {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub changed: Option<ChangeStamp>,
+    /// Who disabled it and when, while it is disabled; absent when it is enabled, or was
+    /// disabled before this was recorded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub disabled: Option<ChangeStamp>,
 }
 
 /// Who made a configuration change, and when.

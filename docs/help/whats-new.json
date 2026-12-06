@@ -2,21 +2,23 @@
   "id": "whats-new",
   "title": "What's new",
   "summary": "See what was added or changed in this app, by release, with the changes that affect your work most listed first.",
-  "reviewedOn": "2026-11-17",
+  "reviewedOn": "2026-12-06",
   "routes": ["/whats-new"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Choose What's new in the top bar, next to Page help. It lists every recorded change to this app: changes not yet in a release under Unreleased at the top, then each release, newest first. Each group shows the first and last day its changes were made.",
-        "Inside a group, High impact changes come first: new capabilities and workflows, changes to how people work, removals, security fixes and anything you or the person who installs the app must act on. Medium impact changes noticeably improve something that already existed; Low impact changes are small fixes and polish. Within each level, the newest change comes first.",
+        "Choose the ? Help icon at the right of the top bar, then What's new. Each recorded change to this app is a card, newest release first: changes not yet in a release (Unreleased) come first, then each release. Within a release, High impact changes come first: new capabilities and workflows, changes to how people work, removals, security fixes and anything you or the person who installs the app must act on. Medium impact changes noticeably improve something that already existed; Low impact changes are small fixes and polish. Within each level, the newest change comes first.",
+        "The first card on a page is featured: it takes a row of its own, with a larger title and its whole description at the left and, in a column at the right, its type, date, area, release and pull request, the link to the page and the technical notes. The others sit under it, three to a row, and show the first lines of their description; Read more shows the rest and Show less folds it again.",
+        "At the left, a menu lists All, Unreleased and each version, with how many changes each holds; choosing one narrows the list to that release, and All shows every change. Choosing a release goes back to the first page.",
+        "The page shows seven changes at a time: the featured one and two rows of three. Under the cards, Page 1 of 3 sits in the middle, Next page at the right end and, from the second page on, Previous page at the left; the release and page are kept in the address, so Back and reload return to the same place. The controls do not appear when everything fits on one page. Another page opens at the top.",
         "The list ships with the app. Opening it sends nothing over the network, and the list matches the version you are running: after an update it includes that version's changes."
       ]
     },
     {
       "title": "The unread count",
       "paragraphs": [
-        "While the list has changes newer than the newest one you have seen, What's new in the top bar shows how many, and pointing at it or moving to it with the keyboard shows, for example, What's new: 3 new changes. Screen readers read the same words. Above 99 the top bar shows 99+, and the full number is still read out.",
+        "While the list has changes newer than the newest one you have seen, the Help icon in the top bar shows how many, and the What's new item in its menu shows the same number, for example 3 new. Pointing at the icon or moving to it with the keyboard shows its name, Help; screen readers read Help: 3 new changes. Above 99 the icon shows 99+, and the full number is still read out.",
         "Opening the page clears the count. Until you leave the page, the changes that were new when you opened it carry a New badge.",
         "The first time you sign in on a computer, there is no count: the app records the changes listed at that moment as seen, and only changes added after that count as new. The page still lists every change. The app remembers what you have seen for your account on this computer only. Another person, or you on another computer, has a separate count. Installing an earlier version never makes changes you have seen count as new again."
       ]
@@ -27,19 +29,19 @@
       "title": "What's new",
       "routes": ["/whats-new"],
       "purpose": "Find out what changed in this app and where to find it, especially after an update.",
-      "access": "Available to every signed-in user from What's new in the top bar.",
+      "access": "Available to every signed-in user from What's new in the Help menu in the top bar.",
       "fields": [
         {
-          "name": "Group heading",
-          "meaning": "The release the changes belong to, or Unreleased for changes in development builds that are not yet part of a release.",
-          "values": "Unreleased, or Version followed by the release number such as Version 0.1.2, then the date range of its changes as YYYY-MM-DD to YYYY-MM-DD, or a single date.",
-          "rules": "Read-only. Unreleased is shown first, then releases from newest to oldest."
+          "name": "Release (chip and card)",
+          "meaning": "The release a change belongs to, or Unreleased for changes in development builds that are not yet part of a release. The menu at the left chooses which release is listed; each card also names its release.",
+          "values": "All, Unreleased or Version followed by the release number such as Version 0.1.2 in the menu, each with its number of changes; Unreleased or Version 0.1.2 on a card.",
+          "rules": "The menu is the only control that filters. Unreleased is first, then releases from newest to oldest."
         },
         {
-          "name": "Impact heading",
-          "meaning": "How much the changes below it are likely to affect your work.",
-          "values": "High impact, Medium impact or Low impact.",
-          "rules": "Read-only. A level without changes in that group is not shown."
+          "name": "Impact badge",
+          "meaning": "How much the change is likely to affect your work.",
+          "values": "High impact (red), Medium impact (yellow) or Low impact (gray).",
+          "rules": "Read-only."
         },
         {
           "name": "Change title",
@@ -92,10 +94,28 @@
       ],
       "actions": [
         {
-          "name": "What's new (top bar)",
+          "name": "What's new (Help menu)",
           "does": "Opens this page.",
           "availableWhen": "Always, for every signed-in user. It shows the unread count while there are changes added since you last looked; the first time you sign in on a computer it shows none.",
           "result": "The page opens and the count clears for your account on this computer."
+        },
+        {
+          "name": "Release menu",
+          "does": "Lists only the changes of the chosen release, or all of them (All).",
+          "availableWhen": "Always, when the list has changes.",
+          "result": "The cards narrow to that release and the list returns to its first page. The choice is kept in the address."
+        },
+        {
+          "name": "Read more / Show less",
+          "does": "Shows the whole description of a card, or folds it to its first lines again.",
+          "availableWhen": "The description is long and the card is not the featured one, which always shows all of it.",
+          "result": "The card grows or shrinks in place; nothing else changes."
+        },
+        {
+          "name": "Next page / Previous page",
+          "does": "Moves to the next or the previous seven changes.",
+          "availableWhen": "Next page while there is a later page; Previous page from the second page on.",
+          "result": "The page opens at the top with its first change featured."
         },
         {
           "name": "Go to the page",
@@ -116,7 +136,7 @@
         "The page changes nothing in the laboratory's records."
       ],
       "workflow": [
-        "After an update, or when What's new shows a count, choose What's new in the top bar.",
+        "After an update, or when the Help icon shows a count, open the Help menu and choose What's new.",
         "Read the High impact changes in the newest group first; these are the ones most likely to change how you work.",
         "Choose Go to the page to try a change where it applies, and open Technical notes if you install or configure the app."
       ],
@@ -137,8 +157,12 @@
     }
   ],
   "reviewSources": [
+    "ui/src/app/TopBar.tsx",
     "ui/src/features/whats-new/WhatsNewPage.tsx",
-    "ui/src/features/whats-new/WhatsNewLink.tsx",
+    "ui/src/app/HelpMenu.tsx",
+    "ui/src/features/whats-new/paging.ts",
+    "ui/src/features/whats-new/ChangeCard.tsx",
+    "ui/src/features/whats-new/useReleasePage.ts",
     "ui/src/features/whats-new/changelog.ts",
     "ui/src/app/AppShell.tsx"
   ]

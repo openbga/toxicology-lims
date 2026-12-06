@@ -1,13 +1,12 @@
-import { Fragment, type ReactNode, useEffect, useState } from "react";
-import { Link } from "react-aria-components";
+import { useEffect, useRef, useState } from "react";
+import { ToggleButton } from "react-aria-components";
+import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { Page, PageHeader } from "@/components/Page";
-import { Section } from "@/components/Section";
-import { StatusBadge } from "@/components/StatusBadge";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
+import { ChangeCard } from "./ChangeCard";
 import {
-  type ChangeEntry,
   type ChangeGroup,
   changeGroups,
   groupEntries,
@@ -15,21 +14,16 @@ import {
   markAllSeen,
   readSeen,
 } from "./changelog";
+import { clampPage, listChanges, pageCount, pageOf, releaseOf, UNRELEASED } from "./paging";
+import { useReleasePage } from "./useReleasePage";
 import styles from "./WhatsNew.module.css";
 
-const TYPE_LABELS: Record<ChangeEntry["type"], string> = {
-  added: "Added",
-  changed: "Changed",
-  fixed: "Fixed",
-  removed: "Removed",
-  deprecated: "Deprecated",
-  security: "Security",
-};
-
 /**
- * What's new: every change recorded in `changelog.d/`, in the groups and order of
- * CHANGELOG.md. Opening it marks the list as seen for this account on this computer; entries
- * that were new when it opened keep a "New" badge until the person leaves.
+ * What's new: every change recorded in `changelog.d/`, in the order of CHANGELOG.md, as cards:
+ * the first on a page is featured, the rest sit in a grid, five to a page with Previous and
+ * Next page. A chip per release (and All) narrows the list (ticket #5051). Opening it marks the
+ * list as seen for this account on this computer; entries that were new when it opened keep a
+ * "New" badge until the person leaves.
  */
 export function WhatsNewPage({ groups = changeGroups }: { groups?: readonly ChangeGroup[] }) {
   const userId = useCommandQuery<SessionInfo | null>(CURRENT_SESSION).data?.userId;
@@ -42,98 +36,101 @@ export function WhatsNewPage({ groups = changeGroups }: { groups?: readonly Chan
     setSeenAtOpen((current) => (current === undefined ? before : current));
     markAllSeen(userId, groupEntries(groups));
   }, [userId, groups]);
+  const { release: releaseParam, page: pageParam, chooseRelease, goToPage } = useReleasePage();
+  const releases = groups.map(releaseOf);
+  const release = releases.find((each) => each === releaseParam) ?? null;
+  const changes = listChanges(groups, release);
+  const pages = pageCount(changes);
+  const page = clampPage(pageParam, pages);
+  const { items } = pageOf(changes, page);
+  // How many changes each release holds, for the menu.
+  const counts = new Map(groups.map((group) => [releaseOf(group), groupEntries([group]).length]));
+  // Another page starts at the top, not where the pager was (it is under the cards).
+  const top = useRef<HTMLDivElement>(null);
+  const shownPage = useRef(page);
+  useEffect(() => {
+    if (shownPage.current === page) return;
+    shownPage.current = page;
+    top.current?.scrollIntoView?.({ block: "start" });
+  }, [page]);
+  const pager = pages > 1 && (
+    <nav aria-label="Pages" className={styles.pager}>
+      <span className={styles.pagerStart}>
+        {page > 1 && <Button onPress={() => goToPage(page - 1)}>Previous page</Button>}
+      </span>
+      <span>{`Page ${page} of ${pages}`}</span>
+      <span className={styles.pagerEnd}>
+        <Button isDisabled={page === pages} onPress={() => goToPage(page + 1)}>
+          Next page
+        </Button>
+      </span>
+    </nav>
+  );
   return (
     <Page>
-      <PageHeader
-        title="What's new"
-        description="Changes to this app, newest release first. Within a release, the changes with the most effect on your work come first."
-      />
+      <div ref={top}>
+        <PageHeader
+          title="What's new"
+          description="Changes to this app, newest release first. Within a release, the changes with the most effect on your work come first."
+        />
+      </div>
       {groups.length === 0 ? (
         <EmptyState title="No changes are recorded yet" />
       ) : (
-        groups.map((group) => (
-          <Section key={group.release ?? "unreleased"} title={<GroupTitle group={group} />}>
-            {group.impacts.map(({ impact, entries }) => (
-              <Fragment key={impact}>
-                <h3 className={styles.impact}>{IMPACT_HEADINGS[impact]}</h3>
-                <ul className={styles.entries}>
-                  {entries.map((entry) => (
-                    <Entry
-                      key={entry.id}
-                      entry={entry}
-                      isNew={isUnread(entry, seenAtOpen ?? null)}
-                    />
-                  ))}
-                </ul>
-              </Fragment>
+        <div className={styles.layout}>
+          <nav aria-label="Release" className={styles.rail}>
+            <RailItem
+              label="All"
+              count={groupEntries(groups).length}
+              isSelected={release === null}
+              onPress={() => chooseRelease(null)}
+            />
+            {releases.map((each) => (
+              <RailItem
+                key={each}
+                label={each === UNRELEASED ? "Unreleased" : `Version ${each}`}
+                count={counts.get(each) ?? 0}
+                isSelected={release === each}
+                onPress={() => chooseRelease(each)}
+              />
             ))}
-          </Section>
-        ))
+          </nav>
+          <div className={styles.main}>
+            <ul className={styles.cards}>
+              {items.map(({ entry, release: own }, index) => (
+                <ChangeCard
+                  key={entry.id}
+                  entry={entry}
+                  release={own}
+                  isNew={isUnread(entry, seenAtOpen ?? null)}
+                  isFeatured={index === 0}
+                />
+              ))}
+            </ul>
+            {pager}
+          </div>
+        </div>
       )}
     </Page>
   );
 }
 
-const IMPACT_HEADINGS = { high: "High impact", medium: "Medium impact", low: "Low impact" };
-
-function GroupTitle({ group }: { group: ChangeGroup }) {
-  const range = group.from === group.to ? group.from : `${group.from} to ${group.to}`;
+/** One release in the left menu, with how many changes it holds. */
+function RailItem({
+  label,
+  count,
+  isSelected,
+  onPress,
+}: {
+  label: string;
+  count: number;
+  isSelected: boolean;
+  onPress: () => void;
+}) {
   return (
-    <>
-      {group.release ? `Version ${group.release}` : "Unreleased"}
-      <span className={styles.range}>{range}</span>
-    </>
+    <ToggleButton isSelected={isSelected} onChange={onPress} className={styles.railItem}>
+      <span>{label}</span>
+      <span className={styles.railCount}>{count}</span>
+    </ToggleButton>
   );
-}
-
-function Entry({ entry, isNew }: { entry: ChangeEntry; isNew: boolean }) {
-  return (
-    <li className={styles.entry}>
-      <h4 className={styles.title}>{entry.title}</h4>
-      <div className={styles.meta}>
-        <span className={styles.type}>{TYPE_LABELS[entry.type]}</span>
-        <span>{entry.date}</span>
-        {entry.area && <span>{entry.area}</span>}
-        {entry.pr !== undefined && <span>Pull request #{entry.pr}</span>}
-        {isNew && <StatusBadge tone="info">New</StatusBadge>}
-      </div>
-      {paragraphs(entry.summary).map((text) => (
-        <p key={text} className={styles.text}>
-          {inline(text)}
-        </p>
-      ))}
-      {entry.link && (
-        <Link href={entry.link} aria-label={`Go to the page: ${entry.title}`}>
-          Go to the page
-        </Link>
-      )}
-      {entry.notes && (
-        <details className={styles.notes}>
-          <summary>Technical notes</summary>
-          {paragraphs(entry.notes).map((text) => (
-            <p key={text}>{inline(text)}</p>
-          ))}
-        </details>
-      )}
-    </li>
-  );
-}
-
-function paragraphs(text: string): string[] {
-  return text.split(/\n\s*\n/).map((part) => part.trim());
-}
-
-/** Entries are plain text with `**bold**` and `` `code` `` marks; nothing renders as HTML. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, index) => {
-    // The split keeps each mark at an odd index, so the index identifies the part.
-    const key = `${index}`;
-    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-      return <strong key={key}>{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
-      return <code key={key}>{part.slice(1, -1)}</code>;
-    }
-    return part;
-  });
 }

@@ -4,7 +4,8 @@ This is the maintenance contract for on-screen documentation in the signed-in lo
 Help explains software use; laboratory policies remain supplied or approved by the responsible
 laboratory.
 
-The application provides one **Page help** button in the top bar. It opens documentation for
+The application provides **Page help** in the top bar's Help menu (the ? icon, which also holds
+What's new). It opens documentation for
 the current page, with a searchable library of bundled topics. Content lives in
 [`docs/help/`](../help/README.md) and ships with the application, so the installed software
 and its instructions travel together and work offline.
@@ -13,7 +14,7 @@ and its instructions travel together and work offline.
 
 | Situation | Behavior |
 | --- | --- |
-| Initial signed-in view | Help is collapsed. The Page help control stays in the same top-bar position across pages. |
+| Initial signed-in view | Help is collapsed. The Help icon stays in the same top-bar position across pages; Page help is its first menu item. |
 | Open help | Load the help feature from bundled assets on first use and show a labelled, nonmodal aside. The current page and its input remain available. Opening help does not navigate away or submit a form. |
 | Wide window, above 85rem | Place help beside the page; default width 400px, normally 320–800px, capped to leave 480px for the working page. |
 | Narrow window or increased zoom | Place help below the page; default height 320px, minimum normally 160px, maximum 60% of actual working height after notices. Re-clamp bounds as geometry changes. |
@@ -103,7 +104,7 @@ documents stale-cache risks when a transform depends on directory contents
 ## Research behind the choice
 
 Primary sources checked 2026-10-14 are registered in the
-[engineering source ledger](../research/sources-engineering.md). The consistent top-bar button,
+[engineering source ledger](../research/sources-engineering.md). The consistent top-bar Help menu,
 resizable inline layout and its dimensions, JSON shape and route tests are project implementation
 choices.
 

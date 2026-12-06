@@ -180,6 +180,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "portal_connections",
         sql: include_str!("../migrations/0019_portal_connections.sql"),
     },
+    Migration {
+        version: 20,
+        name: "instrument_disabled",
+        sql: include_str!("../migrations/0020_instrument_disabled.sql"),
+    },
 ];
 
 /// Schema descriptor for tables owned by this crate.

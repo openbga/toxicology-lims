@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createQueryClient } from "@/lib/commands";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
@@ -59,7 +59,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
       get_host_health: () => hostHealth({ overall: "warning", checks: [NOT_ACCEPTED] }),
       get_recovery_reconciliation: () => RECONCILIATION,
     });
-    expect(await screen.findByText("Health: Warning")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Health: Warning" })).toBeTruthy();
     expect(await screen.findByText(/release, delivery and billing handoff wait/)).toBeTruthy();
     expect(screen.getByText(/not yet accepted for clinical use/)).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
@@ -83,7 +83,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
         }),
       get_recovery_reconciliation: () => null,
     });
-    expect(await screen.findByText("Health: Alert")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Health: Alert" })).toBeTruthy();
     expect(await screen.findByText(/started without an update approval/)).toBeTruthy();
     expect(screen.queryByText(/release, delivery and billing handoff wait/)).toBeNull();
     await user.click(screen.getByRole("link", { name: "Versions and updates" }));
@@ -100,7 +100,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     dismiss.focus();
     await user.keyboard("{Enter}");
     expect(screen.queryByText(NOT_ACCEPTED.summary)).toBeNull();
-    expect(screen.getByText("Health: Warning")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Health: Warning" })).toBeTruthy();
     expect(screen.getByText(/release, delivery and billing handoff wait/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Dismiss notification" })).toBeNull();
     await act(async () => {
@@ -142,7 +142,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     await act(async () => {
       cache.setQueryData([GET_HOST_HEALTH], hostHealth());
     });
-    await waitFor(() => expect(screen.getByText("Health: OK")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Health: OK" })).toBeTruthy());
     await act(async () => {
       cache.setQueryData([GET_HOST_HEALTH], health);
     });
@@ -157,7 +157,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
         closed: { by: "Test Quality Manager", at: "2026-10-13T12:00:00Z" },
       }),
     });
-    expect(await screen.findByText("Health: OK")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Health: OK" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -166,7 +166,103 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
       get_host_health: () => Promise.reject(engineError("internal", "No health.")),
       get_recovery_reconciliation: () => null,
     });
-    expect(await screen.findByText("Health: unavailable")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Health: unavailable" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows a dot in the state's color and a panel with the counts and each alert (#5051)", async () => {
+    const { user, container } = renderFrame({
+      get_host_health: () =>
+        hostHealth({
+          overall: "alert",
+          checks: [
+            healthCheck({
+              check: "restore_test_age",
+              label: "Restore test",
+              state: "alert",
+              summary: "No restore test has passed yet.",
+            }),
+            healthCheck({ check: "ups", label: "UPS", state: "warning" }),
+            healthCheck({ check: "disk_free", label: "Disk", state: "unknown" }),
+            healthCheck({ check: "backup_age", label: "Backup age", state: "ok" }),
+            healthCheck({ check: "clock", label: "Clock", state: "attested" }),
+          ],
+        }),
+      get_recovery_reconciliation: () => null,
+    });
+    const icon = await screen.findByRole("button", { name: "Health: Alert" });
+    expect(icon.querySelector('[data-tone="danger"]')).toBeTruthy();
+    await user.click(icon);
+    const panel = await screen.findByRole("dialog", { name: "Health" });
+    expect(within(panel).getByRole("heading", { name: "Health: Alert" })).toBeTruthy();
+    expect(within(panel).getByText("1 Alert")).toBeTruthy();
+    expect(within(panel).getByText("2 Warnings")).toBeTruthy();
+    expect(within(panel).getByText("2 OK")).toBeTruthy();
+    const alerts = within(panel).getAllByRole("listitem");
+    expect(alerts.map((item) => item.textContent)).toEqual([
+      "Restore testNo restore test has passed yet.",
+    ]);
+    expect(within(panel).queryByText(/Last checked/)).toBeNull();
+    await expectNoA11yViolations(container, { wholePage: true });
+    await user.click(within(panel).getByRole("link", { name: "Open Host health" }));
+    expect(await screen.findByText("Navigated to /operations/health")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Health" })).toBeNull();
+  });
+
+  it("shows no counts or alerts from an earlier read when a later read fails (#5051)", async () => {
+    let fail = false;
+    const { user, cache } = renderFrame({
+      get_host_health: () =>
+        fail
+          ? Promise.reject(engineError("internal", "No health."))
+          : hostHealth({
+              overall: "alert",
+              checks: [
+                healthCheck({ label: "Restore test", state: "alert", summary: "Old alert." }),
+              ],
+            }),
+      get_recovery_reconciliation: () => null,
+    });
+    await screen.findByRole("button", { name: "Health: Alert" });
+    fail = true;
+    await act(async () => {
+      await cache.invalidateQueries({ queryKey: [GET_HOST_HEALTH] });
+    });
+    const icon = await screen.findByRole("button", { name: "Health: unavailable" });
+    expect(icon.querySelector("[data-tone]")).toBeNull();
+    await user.click(icon);
+    const panel = await screen.findByRole("dialog", { name: "Health" });
+    expect(within(panel).getByRole("heading", { name: "Health: unavailable" })).toBeTruthy();
+    expect(within(panel).queryByText("Old alert.")).toBeNull();
+    expect(within(panel).queryByText("1 Alert")).toBeNull();
+  });
+
+  it("shows warnings only in yellow, and an all-OK state in green with the time of the last check (#5051)", async () => {
+    let overall: "warning" | "ok" = "warning";
+    const { user, cache } = renderFrame({
+      get_host_health: () =>
+        hostHealth({
+          overall,
+          checks: [healthCheck({ state: overall === "ok" ? "ok" : "warning" })],
+        }),
+      get_recovery_reconciliation: () => null,
+    });
+    await user.click(await screen.findByRole("button", { name: "Health: Warning" }));
+    let panel = await screen.findByRole("dialog", { name: "Health" });
+    expect(
+      within(panel).getByText("0 Alerts").closest("[data-tone]")?.getAttribute("data-tone"),
+    ).toBe("neutral");
+    expect(within(panel).queryByRole("listitem")).toBeNull();
+    expect(within(panel).queryByText(/Last checked/)).toBeNull();
+    await user.keyboard("{Escape}");
+    overall = "ok";
+    await act(async () => {
+      cache.setQueryData([GET_HOST_HEALTH], hostHealth());
+    });
+    const ok = await screen.findByRole("button", { name: "Health: OK" });
+    expect(ok.querySelector('[data-tone="success"]')).toBeTruthy();
+    await user.click(ok);
+    panel = await screen.findByRole("dialog", { name: "Health" });
+    expect(within(panel).getByText(/Last checked/).textContent).toMatch(/Last checked .*14:05/);
   });
 });

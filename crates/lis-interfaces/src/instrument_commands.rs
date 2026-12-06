@@ -37,6 +37,7 @@ pub fn register_instrument(
         revision: 1,
         created: Some(stamp(ctx)),
         changed: None,
+        disabled: None,
     };
     repo::insert_instrument(ctx.tx(), &instrument)?;
     ctx.audit(
@@ -110,8 +111,14 @@ pub fn set_instrument_enabled(
     let current = required_instrument(ctx, input.instrument_id)?;
     ensure_revision(&current, input.expected_revision)?;
     let next_revision = current.revision + 1;
-    repo::update_enabled(ctx.tx(), input.instrument_id, input.enabled, next_revision)?;
     let changed = stamp(ctx);
+    repo::update_enabled(
+        ctx.tx(),
+        input.instrument_id,
+        input.enabled,
+        next_revision,
+        &changed,
+    )?;
     repo::record_change(ctx.tx(), input.instrument_id, &changed)?;
     ctx.audit(
         AuditEvent::new(
@@ -127,6 +134,9 @@ pub fn set_instrument_enabled(
     Ok(Instrument {
         enabled: input.enabled,
         revision: next_revision,
+        // Disabling an instrument that is already disabled keeps the first record.
+        disabled: (!input.enabled)
+            .then(|| current.disabled.clone().unwrap_or_else(|| changed.clone())),
         changed: Some(changed),
         ..current
     })

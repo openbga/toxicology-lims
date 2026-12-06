@@ -129,6 +129,60 @@ async fn configuration_changes_restart_the_listeners() {
     t.engine.shutdown().await;
 }
 
+/// Who disabled an analyzer and when is kept, with the account's name, until it is enabled
+/// again (ticket #5051).
+#[tokio::test]
+async fn a_disabled_instrument_keeps_who_disabled_it_until_it_is_enabled() {
+    let t = TestEngine::start().await;
+    t.admin_session().await;
+    let registered = t
+        .engine
+        .register_instrument(registration(local_port()))
+        .await
+        .unwrap();
+    assert!(registered.instrument.disabled.is_none());
+    let set = |expected_revision, enabled| SetInstrumentEnabled {
+        instrument_id: registered.instrument.id,
+        expected_revision,
+        enabled,
+    };
+    let disabled = t
+        .engine
+        .set_instrument_enabled(set(registered.instrument.revision, false))
+        .await
+        .unwrap();
+    let kept = t.engine.list_instruments().await.unwrap();
+    let stamp = kept[0].disabled.as_ref().expect("disabled stamp");
+    assert!(!stamp.by.is_empty());
+    assert!(stamp.by_display.is_some());
+    // The command's answer has the account's ID and time; the name is looked up on reads.
+    let answered = disabled
+        .instrument
+        .disabled
+        .as_ref()
+        .expect("answered stamp");
+    assert_eq!((&answered.by, answered.at), (&stamp.by, stamp.at));
+    // Disabling it again keeps the record of the first time.
+    let again = t
+        .engine
+        .set_instrument_enabled(set(disabled.instrument.revision, false))
+        .await
+        .unwrap();
+    assert_eq!(again.instrument.disabled, disabled.instrument.disabled);
+    let enabled = t
+        .engine
+        .set_instrument_enabled(set(again.instrument.revision, true))
+        .await
+        .unwrap();
+    assert!(enabled.instrument.disabled.is_none());
+    assert!(
+        t.engine.list_instruments().await.unwrap()[0]
+            .disabled
+            .is_none()
+    );
+    t.engine.shutdown().await;
+}
+
 #[tokio::test]
 async fn a_tcp_instrument_needs_a_lab_network_allow_list() {
     let t = TestEngine::start().await;
