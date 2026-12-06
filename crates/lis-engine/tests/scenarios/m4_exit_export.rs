@@ -52,15 +52,20 @@ async fn the_overview_measures_the_package_and_counts_changes_after_a_verified_e
             .query_row(sql, [changes.since], |row| row.get(0))
             .unwrap()
     };
-    let all = count("SELECT count(*) FROM audit_events WHERE recorded_at > ?1");
+    // The completion event is recorded at the baseline itself (the test clock is fixed) or after
+    // it; either way the export's own events are not counted as changes.
     let own = count(
-        "SELECT count(*) FROM audit_events WHERE recorded_at > ?1 \
+        "SELECT count(*) FROM audit_events WHERE recorded_at >= ?1 \
          AND action IN ('ops.request_exit_export', 'ops.exit_export')",
     );
-    assert!(own >= 1, "the completion event is after the request");
+    assert!(own >= 1, "the completion event is not before the baseline");
+    let others = count(
+        "SELECT count(*) FROM audit_events WHERE recorded_at > ?1 \
+         AND action NOT IN ('ops.request_exit_export', 'ops.exit_export')",
+    );
     assert_eq!(
         i64::try_from(changes.audit_events).unwrap(),
-        all - own,
+        others,
         "the export's own events are not changes"
     );
 }
