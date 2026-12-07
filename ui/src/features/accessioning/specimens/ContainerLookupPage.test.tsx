@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ContainerLookup } from "@/generated/ContainerLookup";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
@@ -95,6 +95,10 @@ describe("ContainerLookupPage (REQ-SPC-001)", () => {
     );
     await user.keyboard("C99999999{Enter}");
     expect(await screen.findByText("No container has the barcode C99999999")).toBeTruthy();
+    // Ticket #5117: the barcode stays to correct and is not the last scan.
+    const field = screen.getByRole("textbox", { name: /Container barcode/ }) as HTMLInputElement;
+    await waitFor(() => expect(field.value).toBe("C99999999"));
+    expect(screen.queryByText(/^Last:/)).toBeNull();
   });
 
   it("shows other engine errors with the support reference", async () => {

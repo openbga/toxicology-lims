@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useLocation, useSearchParams } from "react-router";
 import { Button } from "@/components/Button";
@@ -25,7 +25,9 @@ function scanOf(state: unknown, key: string): string {
  * types the barcode and presses Enter, here or in the top bar's scan field; the barcode goes
  * in the address (`?labelCode=`) and the field clears and keeps focus for the next scan. Each
  * scan is its own lookup, even of the same barcode: its new history entry remounts the
- * result. The History tab is in the address too (`&history=`); changing it keeps the scan.
+ * result. A barcode that no container has stays in the field (ticket #5117) and is not shown
+ * as the last scan. The History tab is in the address too (`&history=`); changing it keeps
+ * the scan.
  */
 export function ContainerLookupPage() {
   const [params, setParams] = useSearchParams();
@@ -37,6 +39,14 @@ export function ContainerLookupPage() {
   const tabHref = (id: HistoryTab) =>
     `/containers?${new URLSearchParams({ labelCode, history: id })}`;
   const form = useForm({ defaultValues: { labelCode: "" } });
+  const notFound = useContainerLookup(labelCode).error?.code === "not_found";
+  // A barcode no container has stays in the field to correct, and is not kept as the last scan.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `scan` re-puts the text back after a repeated scan of the same barcode
+  useEffect(() => {
+    if (!notFound) return;
+    form.setValue("labelCode", labelCode);
+    form.setFocus("labelCode");
+  }, [notFound, labelCode, scan, form]);
   const onSubmit = form.handleSubmit((values) => {
     setParams({ labelCode: values.labelCode.trim() });
     form.reset();
@@ -60,7 +70,7 @@ export function ContainerLookupPage() {
                     Find container
                   </Button>
                 </FieldAction>
-                {labelCode !== "" && <LastScan key={scan} labelCode={labelCode} />}
+                {labelCode !== "" && !notFound && <LastScan key={scan} labelCode={labelCode} />}
               </>
             }
           >

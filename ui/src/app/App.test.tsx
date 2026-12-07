@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { matchRoutes } from "react-router";
 import { describe, expect, it } from "vitest";
+import { ACCESSION_ID, container, SUMMARY } from "@/features/accessioning/testData";
 import { TEST_SESSION } from "@/features/auth/testSession";
 import { changeGroups, entryKey, groupEntries, readSeen } from "@/features/whats-new/changelog";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
@@ -10,6 +11,14 @@ import { detailScreens } from "./detailScreens";
 import { LAB_PROFILE, LISTENER, renderApp } from "./frameTestData";
 import { navigation } from "./navigation";
 import { SessionRoot } from "./SessionRoot";
+
+const LOOKUP = {
+  specimenTypeCode: "urine",
+  acceptance: "received",
+  accessionId: ACCESSION_ID,
+  accessionNumber: "A26000001",
+  subject: SUMMARY,
+};
 
 describe("App frame", () => {
   it("lands on the work queues after sign-in, with the top bar and the navigation", async () => {
@@ -51,7 +60,9 @@ describe("App frame", () => {
 
   // REQ-SPC-001, ui-standards §Forms: a scanner types the barcode and presses Enter.
   it("sends a scanned barcode from the top bar to the container lookup", async () => {
-    const { user, router } = renderApp("/", ["accession"]);
+    const { user, router } = renderApp("/", ["accession"], {
+      find_container: () => ({ ...LOOKUP, container: container({ labelCode: "C00001234" }) }),
+    });
     const field = await screen.findByRole("searchbox", { name: "Scan or search" });
     await user.type(field, "  C00001234 {Enter}");
     await waitFor(() =>
