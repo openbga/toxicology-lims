@@ -11,7 +11,7 @@
         "Administrators with Manage configuration add and configure records in the Label printers and Storage locations tabs; each tab has its own Find, More filters (Show retired), count and Refresh. Anyone who can open the page can open a row in the side panel; only Manage configuration shows Configure printer / Configure location. Retired records stay out of the list and its count until Show retired is chosen, and remain available for historical reference. Cancelling a dialog discards unsaved edits.",
         "Printer Code is unique, 1–64 lowercase letters, digits, dots, dashes or underscores. Name is operator-facing, up to 200 characters. Transport defaults to TCP: supply a numeric private or link-local IP address and TCP port 1–65535 (default 9100). CUPS instead requires an existing raw queue name using letters, digits, dots, dashes or underscores, without a leading dash. Only fields for the selected transport are sent. Active defaults to yes; inactive printers cannot receive new label requests.",
         "Saving records the destination and acting administrator; it does not certify physical output. Return to an accession and print a synthetic label to qualify the printer, barcode scanner, media and physical layout. Failed/unavailable destinations retain typed errors and label jobs. Check queued or handed-off jobs and physical output before a reasoned reprint; never assume a delivery acknowledgement proves printing.",
-        "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves defaults to Active. Deactivation prevents selection for new moves; changing a location record does not move containers or assess an excursion. No temperature threshold is invented."
+        "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves is Active or Retired and defaults to Active. Retired locations remain in material history and are not offered for moves or excursions; changing a location record does not move containers or assess an excursion. No temperature threshold is invented."
       ]
     },
     {
@@ -83,7 +83,7 @@
           "name": "Code / Name",
           "meaning": "Stable configuration code and operator-facing label.",
           "values": "Code 1–64 lowercase letters/digits/dot/dash/underscore; Name up to 200 characters.",
-          "rules": "Both required; code unique."
+          "rules": "Both required; code unique. In a storage location, the Code error names what is wrong with the value (an uppercase letter, a space, a character that is not allowed, or more than 64 characters) and appears when you leave the field, before Save location; the engine checks the code again on save."
         },
         {
           "name": "Transport",
@@ -106,8 +106,8 @@
         {
           "name": "Available for printing / Available for moves",
           "meaning": "Whether new actions may choose the record.",
-          "values": "Active default; Inactive in the dialog, shown as Retired in lists and panels.",
-          "rules": "Inactive records retained in history."
+          "values": "Active default. Storage locations: Active or Retired in the dialog, lists and panels. Printers: Inactive in the dialog, shown as Retired in lists and panels.",
+          "rules": "Retired records are retained in history. A retired storage location is not offered for moves or excursions."
         },
         {
           "name": "Storage condition",

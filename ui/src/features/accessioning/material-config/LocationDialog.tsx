@@ -3,6 +3,7 @@ import type { ConfigureStorageLocationInput } from "@/generated/ConfigureStorage
 import type { StorageLocationView } from "@/generated/StorageLocationView";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { omittedIfBlank } from "@/lib/choices";
+import { validateCode } from "@/lib/form";
 
 interface Values {
   code: string;
@@ -39,6 +40,7 @@ export function LocationDialog({
         storageCondition: omittedIfBlank(v.storageCondition),
         active: v.active === "yes",
       })}
+      isFieldErrorUserFixable
       successTitle="Storage location saved"
       onClose={onClose}
     >
@@ -46,6 +48,8 @@ export function LocationDialog({
         name="code"
         label="Code"
         isRequired
+        validate={validateCode}
+        checkOnBlur
         description="Unique; 1–64 lowercase letters, digits, dots, dashes or underscores."
       />
       <TextInput
@@ -64,13 +68,13 @@ export function LocationDialog({
         label="Available for moves"
         options={[
           { id: "yes", label: "Active" },
-          { id: "no", label: "Inactive" },
+          { id: "no", label: "Retired" },
         ]}
         isRequired
       />
       <p>
-        Inactive locations remain in material history. Changing this record does not move containers
-        or assess an excursion.
+        Retired locations remain in material history and are not offered for moves or excursions.
+        Changing this record does not move containers or assess an excursion.
       </p>
     </CommandDialog>
   );

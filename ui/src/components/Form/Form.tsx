@@ -29,6 +29,11 @@ interface FormProps {
   fieldPaths?: FieldPaths;
   /** Keep long task-form actions available while scrolling within the form. */
   stickyActions?: boolean;
+  /**
+   * Leaves the support reference out when every field error shows on its own field: the user
+   * fixes those, and a reference is for failures they cannot.
+   */
+  isFieldErrorUserFixable?: boolean;
   "aria-label"?: string;
 }
 
@@ -40,8 +45,16 @@ const NO_NAMES: ReadonlySet<string> = new Set();
  * or replaces it when no field is highlighted, since "Check the highlighted fields" would
  * then point at nothing.
  */
-function withUnshownErrors(error: CommandError, unshown: readonly string[]): CommandError {
-  if (unshown.length === 0) return error;
+function withUnshownErrors(
+  error: CommandError,
+  unshown: readonly string[],
+  hideReference: boolean,
+): CommandError {
+  if (unshown.length === 0) {
+    return hideReference && error.code === "validation" && error.fieldErrors.length > 0
+      ? { ...error, correlationId: "" }
+      : error;
+  }
   const highlighted = error.fieldErrors.some((fieldError) => !unshown.includes(fieldError.message));
   const lead = highlighted ? [toUserMessage(error)] : [];
   return { ...error, message: [...lead, ...unshown].join(" ") };
@@ -59,6 +72,7 @@ export function Form({
   errorTitle,
   fieldPaths,
   stickyActions = false,
+  isFieldErrorUserFixable = false,
   ...rest
 }: FormProps) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -105,7 +119,7 @@ export function Form({
       {error && (
         <ErrorState
           title={errorTitle ?? "The action failed"}
-          error={withUnshownErrors(error, unshownMessages)}
+          error={withUnshownErrors(error, unshownMessages, isFieldErrorUserFixable)}
         />
       )}
       {/* React Aria's Form drops `onInput`; this wrapper takes it without changing the layout. */}

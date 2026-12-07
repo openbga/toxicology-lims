@@ -23,6 +23,8 @@ interface FormDialogProps<Values extends FieldValues> {
   extraActions?: ReactNode;
   /** Where engine field errors land when the input's shape differs from the form's. */
   fieldPaths?: FieldPaths;
+  /** See `Form`: no support reference for field errors the user fixes on their fields. */
+  isFieldErrorUserFixable?: boolean;
   /**
    * `wide` for long forms grouped in `FieldSection`s; Save and Cancel stay in view.
    * `extra-wide` likewise, for a section whose choices must fit on one line.
@@ -55,6 +57,7 @@ export function FormDialog<Values extends FieldValues>({
   onClose,
   extraActions,
   fieldPaths,
+  isFieldErrorUserFixable,
   size,
   footnote,
   isSubmitDisabled = false,
@@ -93,6 +96,7 @@ export function FormDialog<Values extends FieldValues>({
           error={command.error}
           errorTitle={errorTitle}
           fieldPaths={fieldPaths}
+          isFieldErrorUserFixable={isFieldErrorUserFixable}
           stickyActions={size === "wide" || size === "extra-wide"}
           actions={
             footnote ? (
