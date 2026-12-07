@@ -80,6 +80,30 @@ describe("Scan or search (#5117)", () => {
     await waitFor(() => expect(router.state.location.search).toBe("?labelCode=LOT-0001"));
   });
 
+  it("opens a scanned container even when a patient matches part of its barcode", async () => {
+    const { router } = await search("LOT-0001", {
+      list_orders: () => [],
+      search_subjects: () => [SUMMARY],
+      find_container: () => ({ ...FOUND, container: container({ labelCode: "LOT-0001" }) }),
+    });
+    await waitFor(() => expect(router.state.location.search).toBe("?labelCode=LOT-0001"));
+    expect(where(router)).toBe("/containers");
+  });
+
+  it("does not ask for a container barcode when the text has a space", async () => {
+    let asked = false;
+    const { field } = await search("Test Patient", {
+      list_orders: () => [],
+      find_container: () => {
+        asked = true;
+        return notFound();
+      },
+    });
+    await screen.findByRole("dialog", { name: "Search results" });
+    expect(asked).toBe(false);
+    expect(field.value).toBe("Test Patient");
+  });
+
   it("shows the matching patients under the field and keeps the text", async () => {
     const { user, router, field } = await search("Test", {
       list_orders: () => [],
