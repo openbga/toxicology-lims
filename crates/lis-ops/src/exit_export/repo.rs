@@ -12,19 +12,47 @@ pub(super) fn any_unfinished(conn: &Connection) -> rusqlite::Result<bool> {
         .exists([])
 }
 
+/// What a request records besides who and when.
+pub(super) struct Requested<'a> {
+    /// The chosen folder's last name.
+    pub(super) folder_label: &'a str,
+    /// The chosen folder's full path.
+    pub(super) folder_path: &'a str,
+    /// The reason given.
+    pub(super) reason: &'a str,
+}
+
 pub(super) fn insert_request(
     conn: &Connection,
     id: ExitExportId,
     requested_by: &str,
-    folder_label: &str,
+    requested: &Requested<'_>,
     now: UtcTimestamp,
 ) -> rusqlite::Result<()> {
     conn.prepare_cached(
         "INSERT INTO ops_exit_exports (id, state, requested_by, requested_at, folder_label, \
-         revision) VALUES (?1, 'requested', ?2, ?3, ?4, 1)",
+         folder_path, reason, revision) VALUES (?1, 'requested', ?2, ?3, ?4, ?5, ?6, 1)",
     )?
-    .execute(params![id, requested_by, now, folder_label])?;
+    .execute(params![
+        id,
+        requested_by,
+        now,
+        requested.folder_label,
+        requested.folder_path,
+        requested.reason
+    ])?;
     Ok(())
+}
+
+/// When the newest export that ended `succeeded` was requested; the audit streams were
+/// sealed just after, so what happened later is not in that package.
+pub fn last_succeeded_at(conn: &Connection) -> rusqlite::Result<Option<UtcTimestamp>> {
+    conn.prepare_cached(
+        "SELECT requested_at FROM ops_exit_exports WHERE state = 'succeeded' \
+         ORDER BY requested_at DESC, id DESC LIMIT 1",
+    )?
+    .query_row([], |row| row.get(0))
+    .optional()
 }
 
 /// Moves a requested export to `running`; returns its new revision, `None` when it is not
@@ -106,6 +134,11 @@ pub struct ExitExportRecord {
     pub finished_at: Option<UtcTimestamp>,
     /// The chosen folder's last name.
     pub folder_label: String,
+    /// The chosen folder's full path; `None` for an export requested before it was kept.
+    pub folder_path: Option<String>,
+    /// The reason given; `None` for an export requested before it was kept (the request's
+    /// audit event holds it).
+    pub reason: Option<String>,
     /// The package folder's name, once written.
     pub package_name: Option<String>,
     /// Length of the database copy.
@@ -130,7 +163,7 @@ pub fn list_exit_exports(
         .prepare_cached(
             "SELECT id, state, requested_by, requested_at, finished_at, folder_label, \
              package_name, database_bytes, artifact_count, artifact_problems, manifest_sha256, \
-             failure_code FROM ops_exit_exports ORDER BY requested_at DESC, id DESC LIMIT ?1",
+             failure_code, folder_path, reason FROM ops_exit_exports ORDER BY requested_at DESC, id DESC LIMIT ?1",
         )?
         .query_map([query_limit], record_from_row)?
         .collect::<rusqlite::Result<Vec<_>>>()?)
@@ -155,5 +188,7 @@ fn record_from_row(row: &Row<'_>) -> rusqlite::Result<ExitExportRecord> {
         artifact_problems: unsigned(9)?,
         manifest_sha256: row.get(10)?,
         failure: row.get(11)?,
+        folder_path: row.get(12)?,
+        reason: row.get(13)?,
     })
 }

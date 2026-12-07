@@ -4,4 +4,12 @@ export type ExitExportView = { exportId: string, state: string, requestedBy: str
 /**
  * Current display name resolved by the engine from the account owner.
  */
-requestedByDisplay?: string, requestedAt: string, finishedAt: string | null, folderLabel: string, packageName: string | null, databaseBytes: number | null, artifactCount: number | null, manifestSha256: string | null, failureCode: string | null, };
+requestedByDisplay?: string, requestedAt: string, finishedAt: string | null, folderLabel: string, 
+/**
+ * The chosen folder's full path; none for an export requested before it was kept.
+ */
+folderPath: string | null, 
+/**
+ * The reason given; none for an export requested before it was kept.
+ */
+reason: string | null, packageName: string | null, databaseBytes: number | null, artifactCount: number | null, manifestSha256: string | null, failureCode: string | null, };

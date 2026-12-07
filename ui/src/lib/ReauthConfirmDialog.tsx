@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
   type DefaultValues,
@@ -12,6 +13,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { ReasonField } from "@/components/ReasonField";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
+import type { CommandError } from "@/generated/CommandError";
 import type { CommandName } from "@/generated/CommandName";
 import { useCommandMutation } from "@/lib/commands";
 import { AuthenticationField } from "@/lib/securityKeyAuthenticationField";
@@ -26,12 +28,16 @@ export interface ReauthValues {
 interface ReauthConfirmDialogProps<Extra extends FieldValues, Input, Result> {
   title: string;
   confirmLabel: string;
+  /** An icon before the confirm button's label. */
+  confirmIcon?: LucideIcon;
   variant: "primary" | "danger";
   command: { name: CommandName; invalidates: readonly CommandName[] | "all" };
   /** Starting values of the further fields rendered as `children`. */
   extraDefaults: Extra;
   /** Adds the required reason field, recorded in the audit trail. */
   withReason?: boolean;
+  /** An example reason, shown in the empty field as a model. */
+  reasonExample?: string;
   /**
    * The command's input. `selfApproval` is whether the person confirmed doing both steps of a
    * duty alone (ADR 0015): `false` until the engine asks for that confirmation and it is given.
@@ -48,6 +54,13 @@ interface ReauthConfirmDialogProps<Extra extends FieldValues, Input, Result> {
    * the dialog says then. The dialog stays open, so the person can try again.
    */
   cancelledText?: string;
+  /**
+   * What follows the password, inside the form: a note on what the button does, or a question
+   * the engine asks by a field error on one of `extraDefaults`' fields. Such a question is not
+   * a refusal: `isQuestion` tells the dialog to leave its error box out for it.
+   */
+  footer?: ReactNode;
+  isQuestion?: (error: CommandError) => boolean;
   /** What will happen, in laboratory terms, and any further fields. */
   children: ReactNode;
 }
@@ -63,16 +76,20 @@ interface ReauthConfirmDialogProps<Extra extends FieldValues, Input, Result> {
 export function ReauthConfirmDialog<Extra extends FieldValues, Input, Result>({
   title,
   confirmLabel,
+  confirmIcon,
   variant,
   command,
   extraDefaults,
   withReason = false,
+  reasonExample,
   toInput,
   successTitle,
   onDone,
   onClose,
   errorTitle,
   cancelledText,
+  footer,
+  isQuestion,
   children,
 }: ReauthConfirmDialogProps<Extra, Input, Result>) {
   const toast = useToast();
@@ -122,6 +139,7 @@ export function ReauthConfirmDialog<Extra extends FieldValues, Input, Result>({
         if (!isOpen) onClose();
       }}
       confirmLabel={confirmLabel}
+      {...(confirmIcon ? { confirmIcon } : {})}
       onConfirm={() => void confirm()}
       isPending={run.isPending}
       variant={variant}
@@ -129,8 +147,9 @@ export function ReauthConfirmDialog<Extra extends FieldValues, Input, Result>({
       <div className={styles.stack}>
         <FormProvider {...form}>
           {children}
-          {withReason && <ReasonField />}
+          {withReason && <ReasonField {...(reasonExample ? { example: reasonExample } : {})} />}
           <AuthenticationField />
+          {footer}
         </FormProvider>
         <SelfApprovalConfirm
           error={run.error}
@@ -138,7 +157,7 @@ export function ReauthConfirmDialog<Extra extends FieldValues, Input, Result>({
           onChange={setSelfApproval}
         />
         {cancelled && cancelledText && <Alert tone="info">{cancelledText}</Alert>}
-        {run.error && !asksSelfApproval(run.error) && (
+        {run.error && !asksSelfApproval(run.error) && !isQuestion?.(run.error) && (
           <ErrorState title={errorTitle} error={run.error} />
         )}
       </div>

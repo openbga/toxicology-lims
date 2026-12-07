@@ -124,7 +124,7 @@ fn the_package_lists_a_byte_identical_copy_of_the_verifier() {
     let export_id = test
         .db
         .write_blocking(who, CorrelationId::generate(), move |ctx| {
-            request_exit_export(ctx, &data_dir, &chosen, "Synthetic exit")
+            request_exit_export(ctx, &data_dir, &chosen, "Synthetic exit", None)
         })
         .unwrap();
     let report = run_exit_export(&ExitExportJob {

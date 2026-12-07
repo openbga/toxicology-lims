@@ -182,8 +182,11 @@ fn probe_os() -> Option<OsIdentity> {
     }
 }
 
-fn probe_disk_encryption(data_folder: &Path) -> Option<DiskEncryption> {
-    let folder = existing_volume_path(data_folder)?;
+/// Whether the disk holding `folder` is encrypted (the exit export asks before writing to
+/// one that is not); `None` when the probe cannot tell. Blocks like [`probe`].
+#[must_use]
+pub fn probe_disk_encryption(folder: &Path) -> Option<DiskEncryption> {
+    let folder = existing_volume_path(folder)?;
     if cfg!(windows) {
         return windows::probe_encryption(folder.to_str()?);
     }

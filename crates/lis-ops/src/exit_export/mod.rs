@@ -4,9 +4,11 @@
 //! `docs/architecture/backup-and-export-formats.md` (exit export), whose section is also
 //! the package's `README.txt`.
 //!
-//! The engine calls [`request_exit_export`] in the command (`export` capability, fresh
-//! authentication, a reason), then [`run_exit_export`] inside `spawn_blocking` with the
-//! folder the dialog returned; the path is never stored.
+//! The engine calls [`check_folder`] for the folder the dialog returned (room for the
+//! package, encryption), then [`request_exit_export`] in the command (`export`
+//! capability, fresh authentication, a reason), then [`run_exit_export`] inside
+//! `spawn_blocking`. The folder's path is stored with the request, for the Exit export
+//! page, but never put in an audit event, a log line or an error.
 //!
 //! Invariants: the audit streams are sealed first; the database copy is an
 //! integrity-checked snapshot; every artifact is digest-verified while it is copied, and
@@ -20,6 +22,7 @@ mod contents;
 mod dictionary;
 mod package;
 mod repo;
+mod space;
 #[cfg(test)]
 mod tests;
 
@@ -32,9 +35,11 @@ use lis_core::{Capability, CorrelationId, Id, ModuleSchema, Principal, required_
 use lis_store::{CommandContext, Database};
 
 pub use package::{EXIT_FORMAT, ExitManifest, ManifestFile};
-pub use repo::{ExitExportRecord, list_exit_exports};
+pub use repo::{ExitExportRecord, last_succeeded_at, list_exit_exports};
+pub use space::{PackageEstimate, check_folder, estimate};
 
 use crate::backup::{BackupError, JOBS_COMPONENT};
+use crate::host::DiskEncryption;
 use package::{Package, Produced};
 
 /// Audit action of an exit-export request.
@@ -84,12 +89,16 @@ lis_core::text_enum! {
 
 /// Records an exit export into `folder` (`ops.request_exit_export`, with the reason).
 /// Refused for a folder that does not exist or is inside `data_dir`, and while another
-/// export waits or runs. Only the folder's last name is stored, for display.
+/// export waits or runs. The folder's last name and full path are stored, for display.
+/// `encryption` is what [`check_folder`] found for the folder's drive; the request event
+/// records it, as the engine proceeds past a drive not known to be encrypted only after
+/// the person confirmed it.
 pub fn request_exit_export(
     ctx: &mut CommandContext<'_>,
     data_dir: &Path,
     folder: &Path,
     reason: &str,
+    encryption: Option<DiskEncryption>,
 ) -> Result<ExitExportId, BackupError> {
     ctx.require(Capability::Export)?;
     let reason = required_text("reason", reason, REASON_MAX_CHARS).map_err(BackupError::Invalid)?;
@@ -100,20 +109,45 @@ pub fn request_exit_export(
     if repo::any_unfinished(ctx.tx())? {
         return Err(BackupError::ExitExportRunning);
     }
+    let path = display_path(&folder);
     let label = folder
         .file_name()
-        .map_or_else(|| folder.to_string_lossy(), |name| name.to_string_lossy())
-        .into_owned();
+        .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
     let export_id = ExitExportId::generate();
     let requested_by = ctx.principal().actor().id_text();
-    repo::insert_request(ctx.tx(), export_id, &requested_by, &label, ctx.now())?;
+    let requested = repo::Requested {
+        folder_label: &label,
+        folder_path: &path,
+        reason: &reason,
+    };
+    repo::insert_request(ctx.tx(), export_id, &requested_by, &requested, ctx.now())?;
     ctx.audit(
         AuditEvent::new(Stream::Security, REQUEST_EXIT_EXPORT, Outcome::Succeeded)
             .record("exit_export", export_id)
             .new_revision(1)
+            .detail(
+                "folder_encryption",
+                AuditDetail::code(match encryption {
+                    Some(DiskEncryption::On) => "encrypted",
+                    Some(DiskEncryption::Off) => "not_encrypted",
+                    None => "unknown",
+                }),
+            )
             .reason(reason),
     )?;
     Ok(export_id)
+}
+
+/// The path as a person knows it: Windows' canonical form starts `\\?\`, which is dropped.
+fn display_path(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        rest.to_owned()
+    } else {
+        text.into_owned()
+    }
 }
 
 /// What the engine hands an exit export.

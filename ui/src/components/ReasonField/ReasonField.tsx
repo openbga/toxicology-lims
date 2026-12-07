@@ -4,9 +4,10 @@ import { textFieldProps } from "@/lib/form";
 
 /**
  * Why a change is made, as `reason`, inside a react-hook-form `FormProvider`. The engine
- * records it in the audit trail (REQ-OPS-001).
+ * records it in the audit trail (REQ-OPS-001). `example` is shown in the empty field as a
+ * model of a good reason, such as "Independent copy before the annual audit".
  */
-export function ReasonField() {
+export function ReasonField({ example }: { example?: string }) {
   const { control } = useFormContext<{ reason: string }>();
   return (
     <Controller
@@ -18,6 +19,7 @@ export function ReasonField() {
           {...textFieldProps(controller)}
           label="Reason"
           description="Recorded in the audit trail."
+          {...(example ? { placeholder: `e.g. ${example}` } : {})}
           isRequired
         />
       )}

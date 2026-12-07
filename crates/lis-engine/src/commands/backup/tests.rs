@@ -24,6 +24,7 @@ fn backup_area_passwords_are_secrets() {
     let (exit, exit_debug) = parsed::<RequestExitExportInput>(&serde_json::json!({
         "reason": "Synthetic exit",
         "password": PASSWORD,
+        "confirmUnencrypted": false,
     }));
     let (close, close_debug) = parsed::<CloseRecoveryInput>(&serde_json::json!({
         "restoreId": "01900000-0000-7000-8000-0000000000aa",

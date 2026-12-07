@@ -57,6 +57,7 @@ mod work_queues;
 // work_queues: end
 // backup: begin
 mod m4_backup;
+mod m4_exit_export;
 mod m4_journey;
 // backup: end
 // runtime: begin
