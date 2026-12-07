@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { GateReason } from "@/generated/GateReason";
+import { containerLookupPath } from "@/lib/containerPath";
 import { gateLabel } from "@/lib/errors";
 import styles from "./ErrorState.module.css";
 
@@ -8,13 +9,16 @@ import styles from "./ErrorState.module.css";
  */
 function GateMessage({ gate }: { gate: GateReason }) {
   const barcode = gate.container?.barcode;
-  const at = barcode ? gate.message.indexOf(barcode) : -1;
+  // The engine words it "Container <barcode> has …"; link that barcode, not an earlier match.
+  const lead = barcode ? `Container ${barcode}` : "";
+  const at = barcode ? gate.message.indexOf(lead) : -1;
   if (!barcode || at < 0) return <>{gate.message}</>;
+  const start = at + lead.length - barcode.length;
   return (
     <>
-      {gate.message.slice(0, at)}
-      <Link to={`/containers?${new URLSearchParams({ labelCode: barcode })}`}>{barcode}</Link>
-      {gate.message.slice(at + barcode.length)}
+      {gate.message.slice(0, start)}
+      <Link to={containerLookupPath(barcode)}>{barcode}</Link>
+      {gate.message.slice(start + barcode.length)}
     </>
   );
 }

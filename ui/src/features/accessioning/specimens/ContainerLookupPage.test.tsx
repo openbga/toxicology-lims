@@ -31,7 +31,7 @@ function renderPage(
       disposal: null,
       depletion: null,
       hasMore: false,
-      snapshot: { maxMoveRowId: "0", maxHoldRowId: "0" },
+      snapshot: { maxMoveRowId: "0", maxHoldRowId: "0", maxReleasedAt: "" },
       totals: { moves: 0, holds: 0 },
     }),
     current_session: () => sessionWith(["accession", "enter_orders"]),
@@ -227,7 +227,7 @@ describe("ContainerLookupPage (REQ-SPC-001)", () => {
       disposal: null,
       depletion: null,
       hasMore: false,
-      snapshot: { maxMoveRowId: "0", maxHoldRowId: "0" },
+      snapshot: { maxMoveRowId: "0", maxHoldRowId: "0", maxReleasedAt: "" },
       totals: { moves: 0, holds: 0 },
     }));
     const { user } = renderPage(find, "/containers?labelCode=C00000001", {

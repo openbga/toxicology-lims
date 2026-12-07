@@ -3,4 +3,9 @@
 /**
  * Append-only row ceilings freeze page membership, not historical causal ordering.
  */
-export type MaterialHistorySnapshot = { maxMoveRowId: string, maxHoldRowId: string, };
+export type MaterialHistorySnapshot = { maxMoveRowId: string, maxHoldRowId: string, 
+/**
+ * The latest release time in the hold stream when the snapshot was taken: a release
+ * after it is not part of the snapshot, though its hold's row is.
+ */
+maxReleasedAt: string, };

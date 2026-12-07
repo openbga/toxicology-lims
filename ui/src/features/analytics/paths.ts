@@ -21,6 +21,3 @@ export const fileSourcePath = (instrumentId: string, registrationId: string) =>
 
 /** Bench › Worklist, where accepted containers wait to be put on a run. */
 export const WORKLIST_PATH = "/bench/worklist";
-/** Container lookup with `labelCode` looked up at once. */
-export const containerLookupPath = (labelCode: string) =>
-  `/containers?${new URLSearchParams({ labelCode })}`;

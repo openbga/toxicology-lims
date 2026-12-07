@@ -16,7 +16,7 @@ const EVENT: AuditEventView = {
   recordType: "excursion",
   recordTypeLabel: "Excursion",
   recordId: "01a2505f-7223-733f-83e0-000000000001",
-  recordLabel: "Fridge 1 (2–8 °C) · 2026-12-07 08:00 UTC · Temperature 11 °C for 40 min",
+  recordLabel: "Fridge 1 (2–8 °C) · 2020-03-05T08:00:00.000000000Z · Temperature 11 °C for 40 min",
   reason: null,
   authority: null,
   correlationId: "corr-1",
@@ -26,10 +26,15 @@ const EVENT: AuditEventView = {
 describe("the audit trail's Record column (#5115)", () => {
   it("names an excursion by its place, start and observation, and links to it", () => {
     expect(recordText(EVENT)).toBe(
-      "Excursion · Fridge 1 (2–8 °C) · 2026-12-07 08:00 UTC · Temperature 11 °C for 40 min",
+      "Excursion · Fridge 1 (2–8 °C) · 2020-03-05T08:00:00.000000000Z · Temperature 11 °C for 40 min",
     );
     const cell = AUDIT_COLUMNS.find((column) => column.id === "record")?.cell(EVENT);
     renderRoutes([{ path: "/", element: <div>{cell}</div> }], "/");
+    // The start is a short time in the laboratory's zone, not the raw UTC instant.
+    expect(screen.getByRole("link").textContent).toMatch(
+      /^Excursion · Fridge 1 \(2–8 °C\) · 5 Mar 2020 08:00 · Temperature 11 °C for 40 min$/,
+    );
+    expect(screen.getByRole("link").textContent).not.toContain("000000000Z");
     expect(screen.getByRole("link").getAttribute("href")).toBe(
       "/specimens/storage?excursionId=01a2505f-7223-733f-83e0-000000000001",
     );

@@ -15,7 +15,7 @@ const HISTORY = {
   disposal: null,
   depletion: null,
   hasMore: false,
-  snapshot: { maxMoveRowId: "0", maxHoldRowId: "0" },
+  snapshot: { maxMoveRowId: "0", maxHoldRowId: "0", maxReleasedAt: "" },
   totals: { moves: 0, holds: 0 },
 };
 

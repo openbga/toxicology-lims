@@ -40,10 +40,11 @@ pub fn audit_record_label(
             "SELECT code || ' — ' || name || coalesce(' (' || storage_condition || ')', '') \
              FROM spc_locations WHERE id = ?1"
         }
-        // Where, when it started and what was observed; the viewer words the type.
+        // Where, when it started (the stored UTC instant, which the viewer shows in the laboratory's
+        // zone) and what was observed; the viewer words the type.
         "excursion" => {
             "SELECT l.name || coalesce(' (' || l.storage_condition || ')', '') || ' · ' \
-             || substr(replace(x.observed_from, 'T', ' '), 1, 16) || ' UTC · ' \
+             || x.observed_from || ' · ' \
              || CASE WHEN length(x.description) > 80 \
                      THEN substr(x.description, 1, 79) || '…' ELSE x.description END \
              FROM spc_excursions x JOIN spc_locations l ON l.id = x.location_id \

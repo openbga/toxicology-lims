@@ -40,7 +40,7 @@ const RELEASE = {
 };
 
 const PAGE: MaterialHistoryPage = {
-  snapshot: { maxMoveRowId: "0", maxHoldRowId: "1" },
+  snapshot: { maxMoveRowId: "0", maxHoldRowId: "1", maxReleasedAt: "" },
   totals: { moves: 0, holds: 2 },
   moves: [],
   holds: [HOLD, RELEASE],

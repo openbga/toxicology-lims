@@ -151,12 +151,14 @@ pub fn content_gates(snapshot: &ReportSnapshot, manifest: &Manifest) -> Vec<Gate
     gates
 }
 
+/// One gate for each code, and for each container of a container hold's gates.
 fn dedupe(gates: &mut Vec<GateReason>) {
     let mut seen = Vec::new();
     gates.retain(|g| {
-        let new = !seen.contains(&g.code);
+        let key = (g.code.clone(), g.container.clone());
+        let new = !seen.contains(&key);
         if new {
-            seen.push(g.code.clone());
+            seen.push(key);
         }
         new
     });

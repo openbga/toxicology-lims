@@ -71,6 +71,36 @@ fn holds_need_a_reason_and_release_once() {
     );
 }
 
+/// The audit trail names each record by where, when and what, not by its ID.
+fn assert_audit_labels(
+    f: &crate::Fixture,
+    location_id: lis_specimens::LocationId,
+    excursion_id: lis_specimens::ExcursionId,
+    hold_id: lis_specimens::HoldId,
+) {
+    let label = |record_type: &'static str, id: String| {
+        read(&f.t, move |conn| {
+            lis_specimens::audit_record_label(conn, record_type, &id)
+        })
+    };
+    assert_eq!(
+        label("location", location_id.to_string()).as_deref(),
+        Some("fridge-1 \u{2014} Synthetic fridge")
+    );
+    assert_eq!(
+        label("excursion", excursion_id.to_string()).as_deref(),
+        Some(
+            "Synthetic fridge \u{b7} 2026-01-01T22:00:00.000000000Z \u{b7} Door left open overnight"
+        )
+    );
+    let held = hold_id.to_string();
+    let hold_label = label("hold", held).unwrap();
+    assert!(
+        hold_label.ends_with(" \u{b7} Excursion hold"),
+        "{hold_label}"
+    );
+}
+
 #[test]
 fn an_excursion_assessment_places_excursion_holds() {
     let f = fixture();
@@ -133,6 +163,12 @@ fn an_excursion_assessment_places_excursion_holds() {
                 && hold.excursion_id == Some(excursion.excursion_id))
     );
     assert_eq!(last_event(&f.t).0, "specimen.assess_excursion");
+    assert_audit_labels(
+        &f,
+        location_id,
+        excursion.excursion_id,
+        assessed.holds[0].hold_id,
+    );
     let twice = assess(ExcursionOutcome::NoImpact, Vec::new());
     assert_eq!(
         code_of(run(&f.t, QUALITY, move |ctx| {
@@ -186,4 +222,49 @@ fn testing_gate_names_every_blocking_condition() {
     })
     .unwrap();
     assert_eq!(gate(URINE).unwrap_err(), ["container_on_hold"]);
+}
+
+#[test]
+fn a_release_after_the_snapshot_is_not_part_of_its_pages() {
+    let f = fixture();
+    let container_id = f.accession(1).specimens[0].containers[0].container_id;
+    let legal = PlaceContainerHoldInput {
+        container_id,
+        kind: ContainerHoldKind::Legal,
+        reason: "Synthetic legal hold".to_owned(),
+    };
+    let placed = run(&f.t, QUALITY, move |ctx| {
+        lis_specimens::place_hold(ctx, legal)
+    })
+    .unwrap();
+    let first = read(&f.t, move |conn| {
+        lis_specimens::get_container_history(conn, container_id, 0, None)
+    });
+    assert_eq!((first.totals.holds, first.holds.len()), (1, 1));
+    let release = ReleaseContainerHoldInput {
+        hold_id: placed.hold_id,
+        expected_revision: 1,
+        reason: "Synthetic release".to_owned(),
+    };
+    run(&f.t, QUALITY, move |ctx| {
+        lis_specimens::release_hold(ctx, release)
+    })
+    .unwrap();
+    // The same snapshot still shows one event; a new read shows the placement and the
+    // release, oldest first.
+    let snapshot = first.snapshot;
+    let same = read(&f.t, move |conn| {
+        lis_specimens::get_container_history(conn, container_id, 0, Some(snapshot))
+    });
+    assert_eq!((same.totals.holds, same.holds.len()), (1, 1));
+    let fresh = read(&f.t, move |conn| {
+        lis_specimens::get_container_history(conn, container_id, 0, None)
+    });
+    assert_eq!((fresh.totals.holds, fresh.holds.len()), (2, 2));
+    let kinds: Vec<_> = fresh
+        .holds
+        .iter()
+        .map(|event| event.kind.as_str())
+        .collect();
+    assert_eq!(kinds, ["hold_placed", "hold_released"]);
 }

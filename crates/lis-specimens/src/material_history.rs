@@ -39,6 +39,10 @@ pub struct MaterialHistoryEntry {
 pub struct MaterialHistorySnapshot {
     pub max_move_row_id: String,
     pub max_hold_row_id: String,
+    /// The latest release time in the hold stream when the snapshot was taken: a release
+    /// after it is not part of the snapshot, though its hold's row is.
+    #[serde(default)]
+    pub max_released_at: String,
 }
 fn ceiling(value: &str) -> Result<i64, SpecimenError> {
     value
@@ -102,6 +106,11 @@ pub fn get_container_history(
                     |r| r.get::<_, i64>(0),
                 )?
                 .to_string(),
+            max_released_at: conn.query_row(
+                "SELECT coalesce(max(released_at),'') FROM spc_holds WHERE container_id=?1",
+                [container_id],
+                |r| r.get::<_, String>(0),
+            )?,
         },
     };
     let move_ceiling = ceiling(&snapshot.max_move_row_id)?;
@@ -113,12 +122,20 @@ pub fn get_container_history(
         offset,
         move_ceiling,
     )?;
-    let mut holds = hold_events(conn, container_id, offset, hold_ceiling)?;
-    let totals = stream_totals(conn, container_id, move_ceiling, hold_ceiling)?;
+    let released_by = snapshot.max_released_at.as_str();
+    let mut holds = hold_events(conn, container_id, offset, (hold_ceiling, released_by))?;
+    let totals = stream_totals(
+        conn,
+        container_id,
+        move_ceiling,
+        (hold_ceiling, released_by),
+    )?;
     let disposal = conn.query_row("SELECT container_id, 'disposal', disposed_by, disposed_at, 'Disposed', reason, NULL FROM spc_disposals WHERE container_id=?1", [container_id], history_row).optional()?;
     let has_more = moves.len() > PAGE_SIZE || holds.len() > PAGE_SIZE;
     moves.truncate(PAGE_SIZE);
     holds.truncate(PAGE_SIZE);
+    // A page holds the newest events, as the moves tab does, and lists them oldest first.
+    holds.reverse();
     Ok(MaterialHistoryPage {
         snapshot,
         totals,
@@ -166,7 +183,7 @@ fn stream_totals(
     conn: &Connection,
     id: ContainerId,
     move_ceiling: i64,
-    hold_ceiling: i64,
+    (hold_ceiling, released_by): (i64, &str),
 ) -> rusqlite::Result<MaterialHistoryTotals> {
     let count = |sql: &str, ceiling: i64| -> rusqlite::Result<u32> {
         conn.prepare_cached(sql)?
@@ -177,10 +194,12 @@ fn stream_totals(
             "SELECT count(*) FROM spc_location_events WHERE container_id=?1 AND rowid<=?2",
             move_ceiling,
         )?,
-        holds: count(
-            "SELECT count(*) + count(released_at) FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
-            hold_ceiling,
-        )?,
+        holds: conn
+            .prepare_cached(
+                "SELECT count(*) + count(CASE WHEN released_at <= ?3 THEN 1 END) \
+                 FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
+            )?
+            .query_row(params![id, hold_ceiling, released_by], |row| row.get(0))?,
     })
 }
 
@@ -211,16 +230,16 @@ fn history_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<MaterialHistoryEntry
     })
 }
 
-/// The hold stream, one event for each placement and each release, oldest first; a
-/// release is its own event, with who released it, when and why.
+/// The hold stream, one event for each placement and each release, newest first (the caller
+/// lists a page oldest first); a release is its own event, with who released it, when and why.
 fn hold_events(
     conn: &Connection,
     id: ContainerId,
     offset: u32,
-    ceiling: i64,
+    (ceiling, released_by): (i64, &str),
 ) -> rusqlite::Result<Vec<MaterialHistoryEntry>> {
     conn.prepare_cached(
-        "SELECT id, kind, actor, at, description, reason, hold_kind, excursion_id FROM ( \
+        "SELECT id, kind, actor, at, description, reason, NULL, hold_kind, excursion_id FROM ( \
            SELECT id || ':placed' AS id, 'hold_placed' AS kind, placed_by AS actor, \
                   placed_at AS at, 'Hold placed' AS description, reason, \
                   kind AS hold_kind, excursion_id \
@@ -228,21 +247,14 @@ fn hold_events(
            UNION ALL \
            SELECT id || ':released', 'hold_released', released_by, released_at, \
                   'Hold released', release_reason, kind, excursion_id \
-           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 AND released_at IS NOT NULL \
-         ) ORDER BY at, id LIMIT 51 OFFSET ?2",
+           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 AND released_at <= ?4 \
+         ) ORDER BY at DESC, id DESC LIMIT 51 OFFSET ?2",
     )?
-    .query_map(params![id, offset, ceiling], |row| {
+    .query_map(params![id, offset, ceiling, released_by], |row| {
         Ok(MaterialHistoryEntry {
-            id: row.get(0)?,
-            kind: row.get(1)?,
-            actor: row.get(2)?,
-            actor_display: None,
-            recorded_at: row.get(3)?,
-            description: row.get(4)?,
-            reason: row.get(5)?,
-            causal_sequence: None,
-            hold_kind: row.get(6)?,
-            excursion_id: row.get(7)?,
+            hold_kind: row.get(7)?,
+            excursion_id: row.get(8)?,
+            ..history_row(row)?
         })
     })?
     .collect()
