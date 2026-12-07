@@ -1,17 +1,11 @@
 import { Link } from "react-router";
 import type { ImportAttemptDetail } from "@/generated/ImportAttemptDetail";
 import type { QuarantineItemView } from "@/generated/QuarantineItemView";
+import { containerLookupPath } from "@/lib/containerPath";
 import { useFormatTime } from "@/lib/format";
 import { benchInstrumentPath } from "@/lib/instrumentPages";
 import styles from "@/styles/layout.module.css";
-import {
-  containerLookupPath,
-  fileSourcePath,
-  RUNS_LIST,
-  runPath,
-  specimenResultsPath,
-  WORKLIST_PATH,
-} from "../paths";
+import { fileSourcePath, RUNS_LIST, runPath, specimenResultsPath, WORKLIST_PATH } from "../paths";
 
 /** A place where a cause is fixed: its words and address. */
 interface FixLink {

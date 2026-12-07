@@ -7,7 +7,7 @@ area: Accessioning
 ---
 The top bar field **Scan or search accession, container, patient, order…** used to treat everything you typed as a container barcode, so an accession number, an order number or a patient name ended in **No container has the barcode…**. It now looks the text up as an accession number, an order number, a container barcode and a patient's name or identifier at once.
 
-- One accession, order or container that matches opens at once, and the field clears for the next scan.
+- One accession, order or container that matches the text exactly opens at once, and the field clears for the next scan; patients that match only part of the text do not stop a scanned barcode from opening its container. A newer search replaces an older one that is still running.
 - Matching patients are listed under the field; choosing one opens the patient.
 - When several kinds match, a short list grouped by **Accessions**, **Orders**, **Containers** and **Patients** opens under the field to choose from.
 - When nothing matches, it says **No accession, container, patient or order matched** the text, and the text stays so you can correct it.

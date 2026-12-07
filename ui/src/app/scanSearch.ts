@@ -1,9 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { containerLookupPath } from "@/features/analytics/paths";
 import type { CommandError } from "@/generated/CommandError";
 import type { ContainerLookup } from "@/generated/ContainerLookup";
 import type { OrderSummary } from "@/generated/OrderSummary";
 import type { SubjectSummary } from "@/generated/SubjectSummary";
+import { containerLookupPath } from "@/lib/containerPath";
 import { call } from "@/lib/ipc";
 
 /** Most orders asked for; only exact accession, order and barcode matches are kept from them. */
@@ -93,8 +93,8 @@ async function tolerated<T>(read: Promise<T>, empty: T): Promise<T> {
 /**
  * Searches accession numbers, order numbers, container barcodes and patients for the typed text
  * with the engine's existing audited reads: the order find (`list_orders`), the patient
- * directory (`search_subjects`) and, only when those find nothing, `find_container` (a lot's
- * container belongs to no order).
+ * directory (`search_subjects`) and, when no accession, order or container matched exactly,
+ * `find_container` (a lot's container belongs to no order).
  * Every search runs fresh, so each one is audited as its own read.
  */
 export async function searchEverything(
@@ -130,10 +130,11 @@ export async function searchEverything(
       : [],
   ]);
   const matches = matchOrders(text, orders);
-  const foundAny =
-    matches.accessions.length + matches.orders.length + matches.containers.length > 0 ||
-    patients.length > 0;
-  if (!foundAny && access.containers) {
+  // A lot's container belongs to no order, so a single word nothing exact matched is also asked
+  // as a barcode; a patient who matches part of it does not stop a scan from opening its container.
+  const foundExact =
+    matches.accessions.length + matches.orders.length + matches.containers.length > 0;
+  if (!foundExact && access.containers && !/\s/.test(text)) {
     const lookup = await tolerated(
       read<ContainerLookup | null>("find_container", { labelCode: text }),
       null,
@@ -152,12 +153,13 @@ export async function searchEverything(
   };
 }
 
-/** The one record to open when exactly one thing matched, other than patients. */
+/**
+ * The one record to open when exactly one accession, order or container matched the text
+ * exactly. Patients that match only part of it do not make a scan ambiguous.
+ */
 export function onlyHit(matches: ScanMatches): string | null {
-  const { accessions, orders, containers, patients } = matches;
-  if (patients.length > 0 || accessions.length + orders.length + containers.length !== 1) {
-    return null;
-  }
+  const { accessions, orders, containers } = matches;
+  if (accessions.length + orders.length + containers.length !== 1) return null;
   if (accessions[0]) return `/accessions/${accessions[0].accessionId}`;
   if (orders[0]) return `/orders/${orders[0].orderId}`;
   return containerLookupPath(containers[0]?.labelCode ?? "");

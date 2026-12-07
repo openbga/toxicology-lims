@@ -29,9 +29,12 @@ export function ScanField() {
   const [value, setValue] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [isSearching, setSearching] = useState(false);
+  // The newest search; an older one that answers later is dropped.
+  const latest = useRef(0);
   const submit = async (text: string) => {
     const typed = text.trim();
     if (typed === "") return;
+    const mine = ++latest.current;
     setOutcome(null);
     setSearching(true);
     try {
@@ -40,6 +43,7 @@ export function ScanField() {
         patients: can("enter_orders") || can("manage_quality"),
         containers: can("accession") || can("manage_quality"),
       });
+      if (mine !== latest.current) return;
       const path = onlyHit(matches);
       if (path) {
         setValue("");
@@ -48,9 +52,9 @@ export function ScanField() {
         setOutcome({ kind: "matches", text: typed, matches });
       }
     } catch (error) {
-      setOutcome({ kind: "error", error: error as CommandError });
+      if (mine === latest.current) setOutcome({ kind: "error", error: error as CommandError });
     } finally {
-      setSearching(false);
+      if (mine === latest.current) setSearching(false);
     }
   };
   const close = () => setOutcome(null);

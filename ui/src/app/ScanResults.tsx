@@ -1,8 +1,8 @@
 import { Children, type ReactNode } from "react";
 import { Link } from "react-router";
 import { patientPath, subjectName } from "@/features/accessioning/subjects";
-import { containerLookupPath } from "@/features/analytics/paths";
 import type { CommandError } from "@/generated/CommandError";
+import { containerLookupPath } from "@/lib/containerPath";
 import styles from "./AppShell.module.css";
 import { hasMatches, PATIENT_SHOWN, type ScanMatches } from "./scanSearch";
 
