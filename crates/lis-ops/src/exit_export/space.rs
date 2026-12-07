@@ -120,7 +120,7 @@ mod tests {
 
     use tempfile::tempdir;
 
-    use super::{MIB, check_folder, estimate, size_text, stored_file_length};
+    use super::{MIB, check_folder, estimate, size_text};
 
     #[test]
     fn sizes_round_toward_the_shortfall() {
@@ -162,6 +162,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_stored_file_removed_after_listing_counts_as_nothing() {
+        use super::stored_file_length;
+
         let dir = tempdir().unwrap();
         let (kept, gone) = ("a".repeat(64), "b".repeat(64));
         fs::write(dir.path().join(&kept), vec![0; 7]).unwrap();
