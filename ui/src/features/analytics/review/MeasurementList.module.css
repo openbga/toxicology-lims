@@ -1,0 +1,9 @@
+/* A fact's value: no indent, so it lines up with the other values. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

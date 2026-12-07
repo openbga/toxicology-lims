@@ -7,12 +7,15 @@ import { measurementSource, measurementText } from "../resultLabels";
 export function MeasurementList({
   label,
   measurements,
+  className = styles.list,
 }: {
   label: string;
   measurements: readonly MeasurementView[];
+  /** The list's style; the default is indented, for a list under a heading. */
+  className?: string;
 }) {
   return (
-    <ul aria-label={label} className={styles.list}>
+    <ul aria-label={label} className={className}>
       {measurements.map((measurement) => (
         <li key={measurement.measurementId}>
           {measurementText(measurement)}. {measurementSource(measurement)}
