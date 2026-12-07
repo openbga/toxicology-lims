@@ -81,6 +81,8 @@ describe("Tabs in the application window (#4958)", () => {
     ).toEqual([
       "New tabCtrl+T",
       "Duplicate tab",
+      "Move tab leftCtrl+Shift+Page Up",
+      "Move tab rightCtrl+Shift+Page Down",
       "Close tabCtrl+W",
       "Close other tabs",
       "Close tabs to the right",

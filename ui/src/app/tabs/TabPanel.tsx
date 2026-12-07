@@ -2,10 +2,28 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import styles from "./TabBar.module.css";
 import type { TabRouter } from "./tabsState";
 
+/** What a tab's page reports about itself, for the tab's title and tooltip. */
+export interface TabLabel {
+  /** The page's heading. */
+  title: string;
+  /** What the tab's tooltip says: the title, and for a record page its list and record. */
+  tip: string;
+}
+
+/** The label of the page in `element`: a record page has a breadcrumb of its list and record. */
+function tabLabel(element: HTMLElement): TabLabel {
+  const title = element.querySelector("h1")?.textContent?.trim() ?? "";
+  const crumbs = [...element.querySelectorAll('nav[aria-label="Breadcrumb"] li')].map(
+    (crumb) => crumb.textContent?.trim() ?? "",
+  );
+  const [list, record] = [crumbs[0], crumbs.at(-1)];
+  return { title, tip: crumbs.length > 1 && list && record ? `${list} – ${record}` : title };
+}
+
 /**
  * One tab's page. A tab that is not shown stays mounted but hidden, so its filters and typed
  * input stay; its scroll position is put back when it is shown again. The panel reports the
- * page's heading, which names the tab.
+ * page's label, which names the tab.
  */
 export function TabPanel({
   id,
@@ -18,7 +36,7 @@ export function TabPanel({
   /** The tab's router, ended when the panel goes, whether the tab closed or the frame left. */
   router: TabRouter;
   isActive: boolean;
-  onTitle: (id: string, title: string) => void;
+  onTitle: (id: string, label: TabLabel) => void;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -44,11 +62,25 @@ export function TabPanel({
   useLayoutEffect(() => {
     const element = panel.current;
     if (!element) return;
-    const sync = () => onTitle(id, element.querySelector("h1")?.textContent?.trim() ?? "");
+    const sync = () => onTitle(id, tabLabel(element));
+    // The first label is read now, so a new tab is named at once; later changes are read at
+    // most once per frame, however many nodes the page changes.
+    let frame = 0;
+    const later = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          sync();
+        });
+      }
+    };
     sync();
-    const observer = new MutationObserver(sync);
+    const observer = new MutationObserver(later);
     observer.observe(element, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [id, onTitle]);
   return (
     <div
