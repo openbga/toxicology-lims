@@ -41,6 +41,10 @@ const NO_NAMES: ReadonlySet<string> = new Set();
  * then point at nothing.
  */
 function withUnshownErrors(error: CommandError, unshown: readonly string[]): CommandError {
+  // A field validation error is the user's to fix: no support reference for it.
+  if (error.code === "validation" && error.fieldErrors.length > 0) {
+    error = { ...error, correlationId: "" };
+  }
   if (unshown.length === 0) return error;
   const highlighted = error.fieldErrors.some((fieldError) => !unshown.includes(fieldError.message));
   const lead = highlighted ? [toUserMessage(error)] : [];

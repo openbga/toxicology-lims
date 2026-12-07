@@ -43,6 +43,8 @@ interface TextInputProps {
   placeholder?: string;
   /** Additional lexical or range validation; blank handling is owned by isRequired. */
   validate?: (value: string) => true | string;
+  /** Also run the checks when the field is left, and again on each edit while it shows an error. */
+  checkOnBlur?: boolean;
   /**
    * A picker button inside the field, given the current value and a setter that validates.
    * Date fields get a calendar without one.
@@ -67,11 +69,12 @@ export function TextInput({
   autoFocus,
   placeholder,
   validate,
+  checkOnBlur,
   picker,
   isPastOnly,
   mask,
 }: TextInputProps) {
-  const { control, setValue } = useFormContext();
+  const { control, setValue, trigger } = useFormContext();
   const labTimeZone = useContext(LabTimeZoneContext);
   const fieldPicker =
     picker ??
@@ -101,9 +104,14 @@ export function TextInput({
       render={(controller) => (
         <TextField
           {...textFieldProps(controller)}
-          onChange={(value: string) =>
-            controller.field.onChange(mask ? mask(value, controller.field.value) : value)
-          }
+          onChange={(value: string) => {
+            controller.field.onChange(mask ? mask(value, controller.field.value) : value);
+            if (checkOnBlur && controller.fieldState.error) void trigger(name);
+          }}
+          onBlur={() => {
+            controller.field.onBlur();
+            if (checkOnBlur) void trigger(name);
+          }}
           label={label}
           description={description ?? format?.description}
           info={info}

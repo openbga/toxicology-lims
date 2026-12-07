@@ -152,6 +152,43 @@ describe("Printers and storage", () => {
     expect(await screen.findByText("No locations match 'zzz'")).toBeTruthy();
   });
 
+  it("says what is wrong with a storage location Code when it is left, and names Retired (#5111, #5112)", async () => {
+    const save = vi.fn(() => ({}));
+    const { user } = renderPage(
+      ["manage_configuration"],
+      { list_locations: () => [], configure_location: save },
+      "/setup/material?tab=locations",
+    );
+    const [add] = await screen.findAllByRole("button", { name: "Add storage location" });
+    if (!add) throw new Error("no Add storage location button");
+    await user.click(add);
+    const code = screen.getByRole("textbox", { name: "Code" });
+    for (const [value, message] of [
+      ["Fridge-1", "Use lowercase letters only: F is uppercase."],
+      ["fridge 1", "Spaces are not allowed; use a dash or underscore."],
+      ["fridge@1", "Character @ is not allowed."],
+      ["a".repeat(70), "Use at most 64 characters (now 70)."],
+    ] as const) {
+      await user.clear(code);
+      await user.type(code, value);
+      await user.tab();
+      expect(await screen.findByText(message)).toBeTruthy();
+    }
+    await user.clear(code);
+    await user.type(code, "fridge-1");
+    await user.tab();
+    expect(screen.queryByText(/lowercase letters only|not allowed|at most 64/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: /^Active/ }));
+    expect(await screen.findByRole("option", { name: "Retired" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Inactive" })).toBeNull();
+    expect(
+      screen.getByText(
+        /Retired locations remain in material history and are not offered for moves or excursions\./,
+      ),
+    ).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("shows a printer's last print, today's failures and recent jobs, and sends a test label (#5020)", async () => {
     const sendTest = vi.fn(() => ({ outcome: "handed_off", errorCode: null }));
     const { user } = renderPage(["manage_configuration", "accession"], {

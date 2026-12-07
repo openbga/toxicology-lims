@@ -50,6 +50,8 @@ describe("Form", () => {
     // Focus moves to the first invalid field.
     expect(document.activeElement).toBe(field);
     expect(screen.getByText("This accession is already received.")).toBeTruthy();
+    // A field validation error carries no support reference.
+    expect(screen.getByRole("alert").textContent).not.toContain("Support reference");
     await expectNoA11yViolations(container);
   });
 
