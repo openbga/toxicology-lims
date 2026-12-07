@@ -1,5 +1,5 @@
 //! Bounded material evidence reads for explicit operator history/incident opens.
-use crate::{ContainerId, ExcursionView, SpecimenError};
+use crate::{ContainerHoldKind, ContainerId, ExcursionId, ExcursionView, SpecimenError};
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,14 @@ pub struct MaterialHistoryEntry {
     pub reason: Option<String>,
     #[ts(type = "number | null")]
     pub causal_sequence: Option<i64>,
+    /// Why the container was held, for a hold or release event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub hold_kind: Option<ContainerHoldKind>,
+    /// The excursion that caused the hold, for an excursion hold's events.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub excursion_id: Option<ExcursionId>,
 }
 
 /// Append-only row ceilings freeze page membership, not historical causal ordering.
@@ -105,13 +113,7 @@ pub fn get_container_history(
         offset,
         move_ceiling,
     )?;
-    let mut holds = history_rows(
-        conn,
-        "SELECT id, kind || ' hold: ' || state, placed_by, placed_at, 'Placed' || CASE WHEN released_at IS NOT NULL THEN '; Released ' || released_at || ' by ' || released_by || ': ' || release_reason ELSE '' END, reason, NULL FROM spc_holds WHERE container_id=?1 AND rowid<=?3 ORDER BY id DESC LIMIT 51 OFFSET ?2",
-        container_id,
-        offset,
-        hold_ceiling,
-    )?;
+    let mut holds = hold_events(conn, container_id, offset, hold_ceiling)?;
     let totals = stream_totals(conn, container_id, move_ceiling, hold_ceiling)?;
     let disposal = conn.query_row("SELECT container_id, 'disposal', disposed_by, disposed_at, 'Disposed', reason, NULL FROM spc_disposals WHERE container_id=?1", [container_id], history_row).optional()?;
     let has_more = moves.len() > PAGE_SIZE || holds.len() > PAGE_SIZE;
@@ -154,6 +156,8 @@ fn depletion(
         description: "Marked depleted".to_owned(),
         reason: event.reason,
         causal_sequence: Some(event.seq),
+        hold_kind: None,
+        excursion_id: None,
     }))
 }
 
@@ -174,7 +178,7 @@ fn stream_totals(
             move_ceiling,
         )?,
         holds: count(
-            "SELECT count(*) FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
+            "SELECT count(*) + count(released_at) FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
             hold_ceiling,
         )?,
     })
@@ -202,7 +206,46 @@ fn history_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<MaterialHistoryEntry
         description: row.get(4)?,
         reason: row.get(5)?,
         causal_sequence: row.get(6)?,
+        hold_kind: None,
+        excursion_id: None,
     })
+}
+
+/// The hold stream, one event for each placement and each release, oldest first; a
+/// release is its own event, with who released it, when and why.
+fn hold_events(
+    conn: &Connection,
+    id: ContainerId,
+    offset: u32,
+    ceiling: i64,
+) -> rusqlite::Result<Vec<MaterialHistoryEntry>> {
+    conn.prepare_cached(
+        "SELECT id, kind, actor, at, description, reason, hold_kind, excursion_id FROM ( \
+           SELECT id || ':placed' AS id, 'hold_placed' AS kind, placed_by AS actor, \
+                  placed_at AS at, 'Hold placed' AS description, reason, \
+                  kind AS hold_kind, excursion_id \
+           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 \
+           UNION ALL \
+           SELECT id || ':released', 'hold_released', released_by, released_at, \
+                  'Hold released', release_reason, kind, excursion_id \
+           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 AND released_at IS NOT NULL \
+         ) ORDER BY at, id LIMIT 51 OFFSET ?2",
+    )?
+    .query_map(params![id, offset, ceiling], |row| {
+        Ok(MaterialHistoryEntry {
+            id: row.get(0)?,
+            kind: row.get(1)?,
+            actor: row.get(2)?,
+            actor_display: None,
+            recorded_at: row.get(3)?,
+            description: row.get(4)?,
+            reason: row.get(5)?,
+            causal_sequence: None,
+            hold_kind: row.get(6)?,
+            excursion_id: row.get(7)?,
+        })
+    })?
+    .collect()
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

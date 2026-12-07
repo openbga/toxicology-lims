@@ -211,6 +211,7 @@ fn held_reasons(
         .map(|flag| GateReason {
             message: blocking_message(&flag.code).to_owned(),
             code: flag.code,
+            ..Default::default()
         })
         .collect())
 }

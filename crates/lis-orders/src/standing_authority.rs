@@ -31,6 +31,7 @@ pub fn standing_collection_gate(
             message:
                 "Supply source-backed collection timing before testing under this standing order."
                     .into(),
+            ..Default::default()
         }]);
     };
     super::commands::validation::iso_date("collectionDate", date)?;
@@ -38,6 +39,7 @@ pub fn standing_collection_gate(
         return Ok(vec![GateReason {
             code: "standing_collection_outside_validity".into(),
             message: "Collection falls outside the standing order's inclusive validity dates. Resolve the ordering authority; a quality review cannot extend it.".into(),
+            ..Default::default()
         }]);
     }
     Ok(Vec::new())

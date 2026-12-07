@@ -1,5 +1,6 @@
 import type { Tone } from "@/components/tones";
 import type { CollectionView } from "@/generated/CollectionView";
+import type { ContainerHoldKind } from "@/generated/ContainerHoldKind";
 import type { ContainerView } from "@/generated/ContainerView";
 import type { ExcursionOutcome } from "@/generated/ExcursionOutcome";
 import type { ExcursionState } from "@/generated/ExcursionState";
@@ -182,3 +183,14 @@ export function discrepancyText(
     )
     .join("; ");
 }
+
+/** Why a container is held, in the wording of the hold lines and badges. */
+export const HOLD_KINDS: readonly Choice<ContainerHoldKind>[] = [
+  { id: "retention", label: "Retention" },
+  { id: "legal", label: "Legal" },
+  { id: "quality", label: "Quality" },
+  { id: "excursion", label: "Excursion" },
+];
+
+/** A typed reason without the full stop it may end with, so a sentence ends in just one. */
+export const withoutFullStop = (reason: string) => reason.trimEnd().replace(/\.+$/, "");

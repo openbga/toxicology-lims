@@ -1,6 +1,7 @@
-//! Accessions, specimens, containers and orders as audit records: the accession number or
-//! container label the audit trail shows, and finding them by it (REQ-OPS-001). Labels are
-//! resolved from the owner tables at read time and never copied into audit storage.
+//! Accessions, specimens, containers, orders, storage locations, excursions and holds as audit
+//! records: the accession number, container label or location the audit trail shows, and
+//! finding them by it (REQ-OPS-001). Labels are resolved from the owner tables at read time
+//! and never copied into audit storage.
 
 use std::collections::HashMap;
 
@@ -11,7 +12,8 @@ use crate::error::SpecimenError;
 use crate::model::{LabelJobKind, LabelOutcome};
 
 /// Current accession number of an accession or specimen audit record, label of a
-/// container, or accession numbers of an order.
+/// container, accession numbers of an order, code and name of a storage location, the place,
+/// start and description of an excursion, or the container and kind of a hold.
 pub fn audit_record_label(
     conn: &Connection,
     record_type: &str,
@@ -32,6 +34,26 @@ pub fn audit_record_label(
              || substr(replace(j.requested_at, 'T', ' '), 1, 16) || ' UTC' \
              FROM spc_label_jobs j JOIN spc_containers c ON c.id = j.container_id \
              WHERE j.id = ?1"
+        }
+        // The location's code and name, with its storage condition when it has one.
+        "location" => {
+            "SELECT code || ' — ' || name || coalesce(' (' || storage_condition || ')', '') \
+             FROM spc_locations WHERE id = ?1"
+        }
+        // Where, when it started and what was observed; the viewer words the type.
+        "excursion" => {
+            "SELECT l.name || coalesce(' (' || l.storage_condition || ')', '') || ' · ' \
+             || substr(replace(x.observed_from, 'T', ' '), 1, 16) || ' UTC · ' \
+             || CASE WHEN length(x.description) > 80 \
+                     THEN substr(x.description, 1, 79) || '…' ELSE x.description END \
+             FROM spc_excursions x JOIN spc_locations l ON l.id = x.location_id \
+             WHERE x.id = ?1"
+        }
+        // The held container's barcode and why it is held.
+        "hold" => {
+            "SELECT c.label_code || ' · ' || upper(substr(h.kind, 1, 1)) || substr(h.kind, 2) \
+             || ' hold' FROM spc_holds h JOIN spc_containers c ON c.id = h.container_id \
+             WHERE h.id = ?1"
         }
         // NULL, not a row, when the order has no accession yet.
         "order" => {

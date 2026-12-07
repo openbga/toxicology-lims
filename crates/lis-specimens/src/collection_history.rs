@@ -116,6 +116,7 @@ pub(crate) fn append_review_gate(
         gates.push(lis_core::GateReason {
             code: "collection_time_review".to_owned(),
             message: "The corrected collection time needs a quality review.".to_owned(),
+            ..Default::default()
         });
     }
     Ok(())

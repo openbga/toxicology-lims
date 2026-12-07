@@ -1,7 +1,7 @@
 //! Rules for using a container's material: the remaining volume, the
 //! testing gates and the actions a state allows. Pure: no database.
 
-use lis_core::{Decimal, DecimalText, GateReason};
+use lis_core::{Decimal, DecimalText, GateContainer, GateReason};
 
 use crate::error::SpecimenError;
 use crate::model::{ContainerHoldKind, ContainerState, SpecimenAcceptance};
@@ -79,6 +79,7 @@ fn gate(code: &str, message: &str) -> GateReason {
     GateReason {
         code: code.to_owned(),
         message: message.to_owned(),
+        ..Default::default()
     }
 }
 
@@ -127,28 +128,34 @@ pub(crate) fn testing_gates(
 }
 
 /// The specimen-side gates that block releasing a report (REQ-SPC-005, L9):
-/// acceptance, and open quality or excursion holds on any of its
-/// containers. Retention and legal holds keep material, not results, so
-/// they do not block; a used-up or disposed container does not either.
+/// acceptance, and an open quality or excursion hold on any of its containers, one gate for
+/// each container and kind, naming the container. Retention and legal holds keep material,
+/// not results, so they do not block; a used-up or disposed container does not either.
+/// `open_holds` lists each open hold's container barcode and kind.
 pub(crate) fn release_gates(
     acceptance: SpecimenAcceptance,
-    open_hold_kinds: &[ContainerHoldKind],
+    open_holds: &[(String, ContainerHoldKind)],
 ) -> Vec<GateReason> {
     let mut gates: Vec<GateReason> = acceptance_gate(acceptance).into_iter().collect();
-    let open = |wanted: ContainerHoldKind| open_hold_kinds.contains(&wanted);
-    if open(ContainerHoldKind::Quality) {
-        gates.push(gate(
-            "container_quality_hold",
-            "A container of the specimen has an open quality hold.",
-        ));
-    }
-    if open(ContainerHoldKind::Excursion) {
-        gates.push(gate(
-            "container_excursion_hold",
-            "A container of the specimen has an open excursion hold.",
-        ));
+    for wanted in [ContainerHoldKind::Quality, ContainerHoldKind::Excursion] {
+        for (barcode, _) in open_holds.iter().filter(|(_, kind)| *kind == wanted) {
+            gates.push(hold_gate(barcode, wanted));
+        }
     }
     gates
+}
+
+/// The gate of one container's open quality or excursion hold.
+fn hold_gate(barcode: &str, kind: ContainerHoldKind) -> GateReason {
+    let kind_code = kind.as_str();
+    GateReason {
+        code: format!("container_{kind_code}_hold"),
+        message: format!("Container {barcode} has an open {kind_code} hold."),
+        container: Some(GateContainer {
+            barcode: barcode.to_owned(),
+            hold_kind: kind_code.to_owned(),
+        }),
+    }
 }
 
 #[cfg(test)]
@@ -193,7 +200,8 @@ mod tests {
     #[test]
     fn release_gates_block_on_acceptance_and_quality_or_excursion_holds_only() {
         let codes = |acceptance, kinds: &[ContainerHoldKind]| -> Vec<String> {
-            release_gates(acceptance, kinds)
+            let holds: Vec<_> = kinds.iter().map(|k| ("C00000001".to_owned(), *k)).collect();
+            release_gates(acceptance, &holds)
                 .into_iter()
                 .map(|gate| gate.code)
                 .collect()
@@ -207,6 +215,21 @@ mod tests {
                 &[ContainerHoldKind::Excursion, ContainerHoldKind::Quality]
             ),
             ["container_quality_hold", "container_excursion_hold"]
+        );
+        let gates = release_gates(
+            SpecimenAcceptance::Accepted,
+            &[("C00000007".to_owned(), ContainerHoldKind::Excursion)],
+        );
+        assert_eq!(
+            gates[0].message,
+            "Container C00000007 has an open excursion hold."
+        );
+        assert_eq!(
+            gates[0].container,
+            Some(GateContainer {
+                barcode: "C00000007".to_owned(),
+                hold_kind: "excursion".to_owned()
+            })
         );
         assert_eq!(
             codes(SpecimenAcceptance::Received, &[]),

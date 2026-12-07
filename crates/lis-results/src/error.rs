@@ -129,6 +129,7 @@ pub(crate) fn gate(code: &str, message: &str) -> GateReason {
     GateReason {
         code: code.to_owned(),
         message: message.to_owned(),
+        ..Default::default()
     }
 }
 

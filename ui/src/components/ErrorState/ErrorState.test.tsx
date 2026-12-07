@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { engineError } from "@/lib/test/ipc";
 import { renderWithProviders } from "@/lib/test/render";
+import { renderRoutes } from "@/lib/test/router";
 import { ErrorState } from "./ErrorState";
 
 describe("ErrorState", () => {
@@ -59,6 +60,26 @@ describe("ErrorState", () => {
     renderWithProviders(<ErrorState error={error} />);
     const gates = screen.getByRole("list", { name: "Blocked by" });
     expect(gates.querySelectorAll("li")).toHaveLength(1);
+  });
+
+  it("titles a container hold and links the held container's barcode (#5118)", () => {
+    const error = engineError("gate_blocked", "Blocked.", {
+      gateReasons: [
+        {
+          code: "container_on_hold",
+          message: "Container C00000001 has an open excursion hold.",
+          container: { barcode: "C00000001", holdKind: "excursion" },
+        },
+      ],
+    });
+    renderRoutes([{ path: "/", element: <ErrorState error={error} /> }], "/");
+    const item = screen.getByRole("listitem");
+    expect(item.textContent).toBe(
+      "Container on hold: Container C00000001 has an open excursion hold.",
+    );
+    expect(screen.getByRole("link", { name: "C00000001" }).getAttribute("href")).toBe(
+      "/containers?labelCode=C00000001",
+    );
   });
 
   it("omits an empty support reference", () => {

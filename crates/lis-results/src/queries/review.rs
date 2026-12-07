@@ -277,8 +277,15 @@ pub(super) fn current_validity_id(
 }
 
 fn deduplicate_gates(gates: &mut Vec<GateReason>) {
+    // One gate for each code, and for each container and hold kind of a container hold.
     let mut seen = BTreeSet::new();
-    gates.retain(|gate| seen.insert(gate.code.clone()));
+    gates.retain(|gate| {
+        let held = gate
+            .container
+            .as_ref()
+            .map(|container| (container.barcode.clone(), container.hold_kind.clone()));
+        seen.insert((gate.code.clone(), held))
+    });
 }
 
 /// Current result and order facts used by commands without duplicating SQL.

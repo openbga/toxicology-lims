@@ -93,6 +93,7 @@ impl Engine {
                 gate_reasons: vec![GateReason {
                     code: "refresh_rate_limited".to_owned(),
                     message: "Refresh is allowed once a minute.".to_owned(),
+                    ..Default::default()
                 }],
             });
         }

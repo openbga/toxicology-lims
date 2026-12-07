@@ -7,6 +7,7 @@ import { Toolbar } from "@/components/Toolbar";
 import type { ContainerView } from "@/generated/ContainerView";
 import { useHasCapability } from "@/lib/commands";
 import layout from "@/styles/layout.module.css";
+import { withoutFullStop } from "./labels";
 import { type MaterialAction, MaterialActionDialog } from "./MaterialActionDialog";
 
 /**
@@ -34,7 +35,8 @@ export function ContainerMaterial({ container }: { container: ContainerView }) {
             <li key={hold.holdId}>
               <Toolbar>
                 <span>
-                  {hold.kind} hold: {hold.reason}. Placed <Timestamp value={hold.placedAt} />.
+                  {hold.kind} hold: {withoutFullStop(hold.reason)}. Placed{" "}
+                  <Timestamp value={hold.placedAt} />.
                 </span>
                 {hold.excursionId && (
                   <Link to={`/specimens/storage?excursionId=${hold.excursionId}`}>

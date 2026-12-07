@@ -352,6 +352,7 @@ pub(super) fn authorize_self(
             Err(PartnerError::GateBlocked(vec![GateReason {
                 code: "second_person_required".to_owned(),
                 message: refused.to_string(),
+                ..Default::default()
             }]))
         }
         Err(SelfApprovalRefused::NotConfirmed(duty)) => {

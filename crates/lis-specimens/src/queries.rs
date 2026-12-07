@@ -273,7 +273,7 @@ pub fn release_gate(
 ) -> Result<Result<(), Vec<GateReason>>, SpecimenError> {
     let (acceptance, _) = accessions::specimen_state(conn, specimen_id)?
         .ok_or(SpecimenError::NotFound("specimen"))?;
-    let mut gates = release_gates(acceptance, &holds::open_hold_kinds(conn, specimen_id)?);
+    let mut gates = release_gates(acceptance, &holds::open_holds(conn, specimen_id)?);
     crate::collection_history::append_review_gate(conn, specimen_id, &mut gates)?;
     append_chronology_gate(conn, specimen_id, &mut gates)?;
     crate::standing_authority::append_gate(conn, specimen_id, &mut gates)?;
@@ -305,7 +305,7 @@ fn append_chronology_gate(
     gates: &mut Vec<GateReason>,
 ) -> Result<(), SpecimenError> {
     if receipt_history::chronology_uncertain(conn, specimen_id)? {
-        gates.push(GateReason { code: "receipt_chronology_unresolved".to_owned(), message: "Legacy receipt chronology needs an attributable quality review before testing or release.".to_owned() });
+        gates.push(GateReason { code: "receipt_chronology_unresolved".to_owned(), message: "Legacy receipt chronology needs an attributable quality review before testing or release.".to_owned(), ..Default::default() });
     }
     Ok(())
 }

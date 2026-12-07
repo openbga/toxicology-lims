@@ -14,6 +14,7 @@ import type { MaterialHistorySnapshot } from "@/generated/MaterialHistorySnapsho
 import { useCommandQuery } from "@/lib/commands";
 import { usePersonText } from "@/lib/person";
 import { DetailsTip } from "./DetailsTip";
+import { HoldEvents } from "./HoldEvents";
 import { LabelJobs } from "./LabelJobs";
 
 const PAGE_SIZE = 50;
@@ -128,7 +129,13 @@ function StreamTab({
   const { offset, setCursor } = history;
   return (
     <>
-      {entries.length === 0 ? <p>{EMPTY[tab]}</p> : <HistoryList entries={entries} />}
+      {entries.length === 0 ? (
+        <p>{EMPTY[tab]}</p>
+      ) : tab === "holds" ? (
+        <HoldEvents entries={entries} />
+      ) : (
+        <HistoryList entries={entries} />
+      )}
       {tab !== "terminal" && total > PAGE_SIZE && (
         <Toolbar>
           <Button
