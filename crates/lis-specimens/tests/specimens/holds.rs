@@ -93,6 +93,18 @@ fn an_excursion_assessment_places_excursion_holds() {
     })
     .unwrap()
     .location_id;
+    let still_going = RecordExcursionInput {
+        location_id,
+        observed_from: UtcTimestamp::parse("2026-01-01T22:00:00.000000000Z").unwrap(),
+        observed_to: Some(UtcTimestamp::parse("2099-01-01T00:00:00.000000000Z").unwrap()),
+        description: "End in the future".to_owned(),
+    };
+    assert_eq!(
+        code_of(run(&f.t, STAFF, move |ctx| {
+            lis_specimens::record_excursion(ctx, still_going)
+        })),
+        ErrorCode::Validation
+    );
     let record = RecordExcursionInput {
         location_id,
         observed_from: UtcTimestamp::parse("2026-01-01T22:00:00.000000000Z").unwrap(),

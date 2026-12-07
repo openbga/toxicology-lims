@@ -169,6 +169,13 @@ pub fn record_excursion(
             "The excursion start is later than now.",
         ));
     }
+    if input.observed_to.is_some_and(|to| to > ctx.now()) {
+        return Err(invalid(
+            "observedTo",
+            "in_future",
+            "The excursion end is later than now.",
+        ));
+    }
     if input.observed_to.is_some_and(|to| to < input.observed_from) {
         return Err(invalid(
             "observedTo",
