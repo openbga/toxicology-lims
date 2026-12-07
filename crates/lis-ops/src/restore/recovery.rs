@@ -144,6 +144,7 @@ pub fn outbound_gate(conn: &Connection) -> Result<Option<GateReason>, BackupErro
     Ok(is_open(conn)?.then(|| GateReason {
         code: GATE_CODE.to_owned(),
         message: GATE_MESSAGE.to_owned(),
+        ..Default::default()
     }))
 }
 

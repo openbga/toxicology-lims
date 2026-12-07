@@ -30,6 +30,7 @@ impl StaleReason {
         GateReason {
             code: self.code.to_owned(),
             message: message(self.code).to_owned(),
+            ..Default::default()
         }
     }
 }

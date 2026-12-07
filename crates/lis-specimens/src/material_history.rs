@@ -1,5 +1,5 @@
 //! Bounded material evidence reads for explicit operator history/incident opens.
-use crate::{ContainerId, ExcursionView, SpecimenError};
+use crate::{ContainerHoldKind, ContainerId, ExcursionId, ExcursionView, SpecimenError};
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,14 @@ pub struct MaterialHistoryEntry {
     pub reason: Option<String>,
     #[ts(type = "number | null")]
     pub causal_sequence: Option<i64>,
+    /// Why the container was held, for a hold or release event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub hold_kind: Option<ContainerHoldKind>,
+    /// The excursion that caused the hold, for an excursion hold's events.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub excursion_id: Option<ExcursionId>,
 }
 
 /// Append-only row ceilings freeze page membership, not historical causal ordering.
@@ -31,6 +39,10 @@ pub struct MaterialHistoryEntry {
 pub struct MaterialHistorySnapshot {
     pub max_move_row_id: String,
     pub max_hold_row_id: String,
+    /// The latest release time in the hold stream when the snapshot was taken: a release
+    /// after it is not part of the snapshot, though its hold's row is.
+    #[serde(default)]
+    pub max_released_at: String,
 }
 fn ceiling(value: &str) -> Result<i64, SpecimenError> {
     value
@@ -94,6 +106,11 @@ pub fn get_container_history(
                     |r| r.get::<_, i64>(0),
                 )?
                 .to_string(),
+            max_released_at: conn.query_row(
+                "SELECT coalesce(max(released_at),'') FROM spc_holds WHERE container_id=?1",
+                [container_id],
+                |r| r.get::<_, String>(0),
+            )?,
         },
     };
     let move_ceiling = ceiling(&snapshot.max_move_row_id)?;
@@ -105,18 +122,20 @@ pub fn get_container_history(
         offset,
         move_ceiling,
     )?;
-    let mut holds = history_rows(
+    let released_by = snapshot.max_released_at.as_str();
+    let mut holds = hold_events(conn, container_id, offset, (hold_ceiling, released_by))?;
+    let totals = stream_totals(
         conn,
-        "SELECT id, kind || ' hold: ' || state, placed_by, placed_at, 'Placed' || CASE WHEN released_at IS NOT NULL THEN '; Released ' || released_at || ' by ' || released_by || ': ' || release_reason ELSE '' END, reason, NULL FROM spc_holds WHERE container_id=?1 AND rowid<=?3 ORDER BY id DESC LIMIT 51 OFFSET ?2",
         container_id,
-        offset,
-        hold_ceiling,
+        move_ceiling,
+        (hold_ceiling, released_by),
     )?;
-    let totals = stream_totals(conn, container_id, move_ceiling, hold_ceiling)?;
     let disposal = conn.query_row("SELECT container_id, 'disposal', disposed_by, disposed_at, 'Disposed', reason, NULL FROM spc_disposals WHERE container_id=?1", [container_id], history_row).optional()?;
     let has_more = moves.len() > PAGE_SIZE || holds.len() > PAGE_SIZE;
     moves.truncate(PAGE_SIZE);
     holds.truncate(PAGE_SIZE);
+    // A page holds the newest events, as the moves tab does, and lists them oldest first.
+    holds.reverse();
     Ok(MaterialHistoryPage {
         snapshot,
         totals,
@@ -154,6 +173,8 @@ fn depletion(
         description: "Marked depleted".to_owned(),
         reason: event.reason,
         causal_sequence: Some(event.seq),
+        hold_kind: None,
+        excursion_id: None,
     }))
 }
 
@@ -162,7 +183,7 @@ fn stream_totals(
     conn: &Connection,
     id: ContainerId,
     move_ceiling: i64,
-    hold_ceiling: i64,
+    (hold_ceiling, released_by): (i64, &str),
 ) -> rusqlite::Result<MaterialHistoryTotals> {
     let count = |sql: &str, ceiling: i64| -> rusqlite::Result<u32> {
         conn.prepare_cached(sql)?
@@ -173,10 +194,12 @@ fn stream_totals(
             "SELECT count(*) FROM spc_location_events WHERE container_id=?1 AND rowid<=?2",
             move_ceiling,
         )?,
-        holds: count(
-            "SELECT count(*) FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
-            hold_ceiling,
-        )?,
+        holds: conn
+            .prepare_cached(
+                "SELECT count(*) + count(CASE WHEN released_at <= ?3 THEN 1 END) \
+                 FROM spc_holds WHERE container_id=?1 AND rowid<=?2",
+            )?
+            .query_row(params![id, hold_ceiling, released_by], |row| row.get(0))?,
     })
 }
 
@@ -202,7 +225,39 @@ fn history_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<MaterialHistoryEntry
         description: row.get(4)?,
         reason: row.get(5)?,
         causal_sequence: row.get(6)?,
+        hold_kind: None,
+        excursion_id: None,
     })
+}
+
+/// The hold stream, one event for each placement and each release, newest first (the caller
+/// lists a page oldest first); a release is its own event, with who released it, when and why.
+fn hold_events(
+    conn: &Connection,
+    id: ContainerId,
+    offset: u32,
+    (ceiling, released_by): (i64, &str),
+) -> rusqlite::Result<Vec<MaterialHistoryEntry>> {
+    conn.prepare_cached(
+        "SELECT id, kind, actor, at, description, reason, NULL, hold_kind, excursion_id FROM ( \
+           SELECT id || ':placed' AS id, 'hold_placed' AS kind, placed_by AS actor, \
+                  placed_at AS at, 'Hold placed' AS description, reason, \
+                  kind AS hold_kind, excursion_id \
+           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 \
+           UNION ALL \
+           SELECT id || ':released', 'hold_released', released_by, released_at, \
+                  'Hold released', release_reason, kind, excursion_id \
+           FROM spc_holds WHERE container_id=?1 AND rowid<=?3 AND released_at <= ?4 \
+         ) ORDER BY at DESC, id DESC LIMIT 51 OFFSET ?2",
+    )?
+    .query_map(params![id, offset, ceiling, released_by], |row| {
+        Ok(MaterialHistoryEntry {
+            hold_kind: row.get(7)?,
+            excursion_id: row.get(8)?,
+            ..history_row(row)?
+        })
+    })?
+    .collect()
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

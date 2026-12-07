@@ -69,16 +69,17 @@ pub(crate) fn open_holds(
     .collect()
 }
 
-/// The kinds of the open holds on any container of a specimen.
-pub(crate) fn open_hold_kinds(
+/// The barcode and kind of each open hold on a container of a specimen, by barcode.
+pub(crate) fn specimen_open_holds(
     conn: &Connection,
     specimen_id: SpecimenId,
-) -> rusqlite::Result<Vec<ContainerHoldKind>> {
+) -> rusqlite::Result<Vec<(String, ContainerHoldKind)>> {
     conn.prepare_cached(
-        "SELECT DISTINCT h.kind FROM spc_holds h JOIN spc_containers c ON c.id = h.container_id \
-         WHERE c.specimen_id = ?1 AND h.state = 'open' ORDER BY h.kind",
+        "SELECT DISTINCT c.label_code, h.kind FROM spc_holds h \
+         JOIN spc_containers c ON c.id = h.container_id \
+         WHERE c.specimen_id = ?1 AND h.state = 'open' ORDER BY c.label_code, h.kind",
     )?
-    .query_map([specimen_id], |row| row.get(0))?
+    .query_map([specimen_id], |row| Ok((row.get(0)?, row.get(1)?)))?
     .collect()
 }
 

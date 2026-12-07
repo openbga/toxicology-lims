@@ -18,21 +18,32 @@ import {
 const HOLDER = "00000000-0000-7000-8000-000000000e11";
 
 const HOLD = {
-  id: "1",
-  kind: "hold",
+  id: "1:placed",
+  kind: "hold_placed",
   actor: HOLDER,
   actorDisplay: "Test Quality Holder",
   recordedAt: "2026-11-05T10:00:00.000000000Z",
-  description: "Quality hold placed",
-  reason: "Synthetic leaking container",
-  causalSequence: 1,
+  description: "Hold placed",
+  reason: "Synthetic leaking container.",
+  causalSequence: null,
+  holdKind: "excursion" as const,
+  excursionId: "excursion-1",
+};
+
+const RELEASE = {
+  ...HOLD,
+  id: "1:released",
+  kind: "hold_released",
+  recordedAt: "2026-11-05T10:03:00.000000000Z",
+  description: "Hold released",
+  reason: "Reviewed, sample acceptable.",
 };
 
 const PAGE: MaterialHistoryPage = {
-  snapshot: { maxMoveRowId: "0", maxHoldRowId: "1" },
-  totals: { moves: 0, holds: 1 },
+  snapshot: { maxMoveRowId: "0", maxHoldRowId: "1", maxReleasedAt: "" },
+  totals: { moves: 0, holds: 2 },
   moves: [],
-  holds: [HOLD],
+  holds: [HOLD, RELEASE],
   disposal: null,
   depletion: null,
   hasMore: false,
@@ -91,7 +102,7 @@ describe("MaterialHistory (#4794)", () => {
     const { user, container: page } = renderHistory(() => PAGE, material);
     const tabs = await screen.findByRole("tablist", { name: "History" });
     expect(await within(tabs).findByRole("tab", { name: "Location moves (0)" })).toBeTruthy();
-    expect(within(tabs).getByRole("tab", { name: "Holds and releases (1)" })).toBeTruthy();
+    expect(within(tabs).getByRole("tab", { name: "Holds and releases (2)" })).toBeTruthy();
     expect(within(tabs).getByRole("tab", { name: "Terminal events (0)" })).toBeTruthy();
     expect(within(tabs).getByRole("tab", { name: "Label jobs (2)" })).toBeTruthy();
     // An empty tab says so once, without paging.
@@ -99,9 +110,23 @@ describe("MaterialHistory (#4794)", () => {
     expect(screen.queryByRole("button", { name: /history$/ })).toBeNull();
     await expectNoA11yViolations(page);
 
-    await user.click(within(tabs).getByRole("tab", { name: "Holds and releases (1)" }));
+    await user.click(within(tabs).getByRole("tab", { name: "Holds and releases (2)" }));
     // Names who recorded each event instead of the account ID.
-    expect(await screen.findByText(/Recorded by Test Quality Holder/)).toBeTruthy();
+    // One line for each event, oldest first: the kind as a badge, the time, the person's name
+    // and the reason with a single full stop.
+    const lines = (await screen.findAllByRole("listitem")).filter((li) =>
+      /hold (placed|released)/.test(li.textContent ?? ""),
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.textContent).toMatch(
+      /^Excursion hold placed – .+ – Test Quality Holder – Synthetic leaking container\.(?!\.)/,
+    );
+    expect(lines[1]?.textContent).toMatch(
+      /^Excursion hold released – .+ – Test Quality Holder – Reviewed, sample acceptable\.(?!\.)/,
+    );
+    expect(screen.getAllByRole("link", { name: "View excursion" })[0]?.getAttribute("href")).toBe(
+      "/specimens/storage?excursionId=excursion-1",
+    );
     expect(screen.queryByText(new RegExp(HOLDER))).toBeNull();
 
     await user.click(within(tabs).getByRole("tab", { name: "Label jobs (2)" }));

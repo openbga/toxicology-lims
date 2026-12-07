@@ -82,7 +82,7 @@ pub struct FieldError {
 }
 
 /// One gate that blocks the action.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct GateReason {
@@ -90,6 +90,21 @@ pub struct GateReason {
     pub code: String,
     /// Safe, PHI-free text the user can act on.
     pub message: String,
+    /// The held container, for a gate that a container hold raises.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub container: Option<GateContainer>,
+}
+
+/// The container a hold gate is about: its barcode and why it is held.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GateContainer {
+    /// The container's barcode, as printed on its label.
+    pub barcode: String,
+    /// Why it is held, as the hold kind's code: `quality` or `excursion`.
+    pub hold_kind: String,
 }
 
 /// The only error type that crosses into the UI.
@@ -160,6 +175,7 @@ mod tests {
         .with_gate_reasons(vec![GateReason {
             code: "qc_hold".into(),
             message: "A QC hold is open.".into(),
+            ..Default::default()
         }]);
         let json = serde_json::to_value(&error).unwrap();
         assert_eq!(

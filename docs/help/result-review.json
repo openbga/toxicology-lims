@@ -234,7 +234,7 @@
         {
           "name": "Review / Blocking / Why review is out of date",
           "meaning": "Shows current approval coverage and unresolved dependencies.",
-          "values": "Reviewed, Not reviewed, Review out of date; gate count and explanatory reasons.",
+          "values": "Reviewed, Not reviewed, Review out of date; gate count and explanatory reasons. A container of the specimen with an open excursion or quality hold is listed as Container on hold: Container C00000001 has an open excursion hold., with the barcode linking to Container lookup for that container; there is one line for each held container and kind.",
           "rules": "Read-only; changes to evidence or dependencies may invalidate previous review."
         },
         {

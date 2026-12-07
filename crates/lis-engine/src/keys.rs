@@ -210,6 +210,7 @@ impl InstallationKey {
                 gate_reasons: vec![GateReason {
                     code: format!("installation_key_{}", state.as_str()),
                     message: "Sign-in with an authenticator needs the installation key.".to_owned(),
+                    ..Default::default()
                 }],
             }),
         }

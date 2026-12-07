@@ -5,6 +5,7 @@ import { usePersonText } from "@/lib/person";
 import { causeText, methodText, resultValueText } from "../resultLabels";
 import { Classification } from "./Classification";
 import { MeasurementList } from "./MeasurementList";
+import factStyles from "./MeasurementList.module.css";
 
 /** One immutable result revision: its value, classification, method and evidence. */
 export function RevisionFacts({
@@ -34,6 +35,7 @@ export function RevisionFacts({
               "None"
             ) : (
               <MeasurementList
+                className={factStyles.list}
                 label={`Evidence for ${analyte} revision ${revision.revisionNo}`}
                 measurements={revision.evidence}
               />

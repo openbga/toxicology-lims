@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
@@ -45,7 +46,34 @@ export function recordText(event: AuditEventView): string {
   if (event.recordType === null) return NONE;
   const type = event.recordTypeLabel ?? event.recordType;
   const id = event.recordLabel ?? event.recordId;
-  return id === null ? type : `${type} ${id}`;
+  // An excursion's label starts with where it was: "Excursion · Fridge 1 (2–8 °C) · …".
+  const joiner = event.recordType === "excursion" && event.recordLabel ? " · " : " ";
+  return id === null ? type : `${type}${joiner}${id}`;
+}
+
+/** The UTC instant an excursion's label carries for its start. */
+const LABEL_INSTANT = /\d{4}-\d{2}-\d{2}T[\d:.]+Z/;
+
+/** The Record text with an excursion's start in the laboratory's zone, as a short time. */
+function RecordText({ event }: { event: AuditEventView }) {
+  const text = recordText(event);
+  const instant = event.recordType === "excursion" ? LABEL_INSTANT.exec(text) : null;
+  if (!instant) return text;
+  const [at] = instant;
+  return (
+    <>
+      {text.slice(0, instant.index)}
+      <Timestamp value={at} short />
+      {text.slice(instant.index + at.length)}
+    </>
+  );
+}
+
+/** The Record cell: an excursion's text links to the excursion on Storage excursions. */
+function RecordCell({ event }: { event: AuditEventView }) {
+  const text = <RecordText event={event} />;
+  if (event.recordType !== "excursion" || event.recordId === null) return text;
+  return <Link to={`/specimens/storage?excursionId=${event.recordId}`}>{text}</Link>;
 }
 
 type Outcome = Pick<AuditEventView, "outcome" | "resultLabel" | "resultFailed">;
@@ -101,7 +129,12 @@ export const AUDIT_COLUMNS: readonly DataGridColumn<AuditEventView>[] = [
     sortValue: (event) => event.resultLabel ?? event.outcome,
     width: 130,
   },
-  { id: "record", header: "Record", cell: recordText, sortValue: recordText },
+  {
+    id: "record",
+    header: "Record",
+    cell: (event) => <RecordCell event={event} />,
+    sortValue: recordText,
+  },
   {
     id: "reason",
     header: "Reason",

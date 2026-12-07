@@ -56,6 +56,7 @@
     "ui/src/features/auth/AuthGate.tsx",
     "ui/src/features/accessioning/specimens/LocationChoice.tsx",
     "crates/lis-specimens/src/material_history.rs",
+    "ui/src/features/accessioning/specimens/HoldEvents.tsx",
     "crates/lis-engine/src/commands/specimens/names.rs",
     "ui/src/lib/person.ts",
     "crates/lis-specimens/src/commands/holds.rs",
@@ -144,7 +145,7 @@
           "name": "Holds",
           "meaning": "Unresolved container holds.",
           "values": "None, or a count of open holds.",
-          "rules": "Open holds block aliquoting, disposal and testing as applicable. When there are open holds, each is listed under the facts with its kind, reason, placed time, any View excursion link and, for Manage quality, its Release button."
+          "rules": "Open holds block aliquoting, disposal and testing as applicable. When there are open holds, each is listed under the facts with its kind, reason (without a doubled full stop), placed time, any View excursion link and, for Manage quality, its Release button."
         },
         {
           "name": "Label printing",
@@ -173,8 +174,8 @@
         {
           "name": "History tabs: Location moves / Holds and releases / Terminal events / Label jobs",
           "meaning": "Retained action and print evidence, one tab per stream, each named with its total count.",
-          "values": "Location moves by known causal sequence; holds with any release; depletion and disposal; every print and reprint as a table row with its printer, who requested it, the reprint reason and its outcome with any failure reason. Each event shows who recorded it by the current account display name (an account that cannot be found shows as user followed by its identifier), the time and any reason. Empty tabs read: No location moves recorded for this container; No holds placed on this container; Not marked depleted or disposed; No labels requested.",
-          "rules": "Counts of Location moves and Holds and releases come from the engine for the whole history, not only the page shown; Terminal events and Label jobs are read in full. Separate streams do not invent shared chronology; unknown legacy sequence is explicit; 50 events per stream per page."
+          "values": "Location moves by known causal sequence; holds and releases, one line for each placement and each release, oldest first, as kind badge, hold placed or hold released, time in the laboratory time zone, the person\u2019s name and the reason with a single full stop, and an excursion hold links to its excursion; depletion and disposal; every print and reprint as a table row with its printer, who requested it, the reprint reason and its outcome with any failure reason. Each event shows who recorded it by the current account display name (an account that cannot be found shows as user followed by its identifier), the time and any reason. Empty tabs read: No location moves recorded for this container; No holds placed on this container; Not marked depleted or disposed; No labels requested.",
+          "rules": "Counts of Location moves and Holds and releases (placements plus releases) come from the engine for the whole history, not only the page shown; Terminal events and Label jobs are read in full. Separate streams do not invent shared chronology; unknown legacy sequence is explicit; 50 events per stream per page, the newest first, and the Holds and releases tab lists each page oldest first."
         }
       ],
       "actions": [
