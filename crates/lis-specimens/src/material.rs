@@ -280,4 +280,32 @@ mod tests {
             ["specimen_not_accepted", "container_disposed"]
         );
     }
+
+    #[test]
+    fn a_container_on_hold_blocks_release_by_barcode_and_kind() {
+        let holds = [
+            ("C00000002".to_owned(), ContainerHoldKind::Excursion),
+            ("C00000001".to_owned(), ContainerHoldKind::Quality),
+            ("C00000003".to_owned(), ContainerHoldKind::Legal),
+        ];
+        let gates = release_gates(SpecimenAcceptance::Accepted, &holds);
+        let reasons: Vec<_> = gates
+            .iter()
+            .map(|gate| (gate.code.as_str(), gate.message.as_str()))
+            .collect();
+        assert_eq!(
+            reasons,
+            [
+                (
+                    "container_quality_hold",
+                    "Container C00000001 has an open quality hold."
+                ),
+                (
+                    "container_excursion_hold",
+                    "Container C00000002 has an open excursion hold."
+                ),
+            ]
+        );
+        assert_eq!(gates[1].container.as_ref().unwrap().barcode, "C00000002");
+    }
 }
