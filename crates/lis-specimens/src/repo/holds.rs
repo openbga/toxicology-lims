@@ -70,7 +70,7 @@ pub(crate) fn open_holds(
 }
 
 /// The barcode and kind of each open hold on a container of a specimen, by barcode.
-pub(crate) fn open_holds(
+pub(crate) fn specimen_open_holds(
     conn: &Connection,
     specimen_id: SpecimenId,
 ) -> rusqlite::Result<Vec<(String, ContainerHoldKind)>> {
