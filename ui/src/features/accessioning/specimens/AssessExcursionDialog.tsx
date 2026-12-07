@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Button } from "@/components/Button";
+import { EmptyState } from "@/components/EmptyState";
 import { ChoiceInput, TextInput } from "@/components/FormFields";
 import { QueryContent } from "@/components/QueryContent";
 import { ReasonField } from "@/components/ReasonField";
@@ -76,7 +77,13 @@ function AffectedContainers() {
       <Button onPress={() => setBarcode(getValues("barcode").trim())}>
         Find affected container
       </Button>
-      {barcode && (
+      {barcode && query.error?.code === "not_found" && (
+        <EmptyState
+          title={`No container has the barcode ${barcode}`}
+          description="Check the label and scan again."
+        />
+      )}
+      {barcode && query.error?.code !== "not_found" && (
         <QueryContent query={query} what="affected container">
           {(match) => (
             <p>
