@@ -213,6 +213,7 @@ Each screen design and each feature test names which of these states apply, and 
 - Client-side checks are limited to presence and format, for faster feedback. The engine validates everything again.
 - Submit is disabled while pending. Input is kept after an error.
 - **Barcode scanners** act as keyboards: a text field that submits on Enter. Do not use keystroke-timing heuristics.
+- **The top-bar search searches every kind it names** (ticket #5117). The "Scan or search accession, container, patient, order…" field looks the text up as an accession number, order number, container barcode and patient name or identifier with the existing audited reads, only for the kinds the session may read. One accession, order or container opens at once; patients and several kinds are listed, grouped by kind, in a panel under the field like the Health panel; no match says so and keeps the text.
 - **Before an irreversible action**, the `ConfirmDialog` states what will happen in laboratory terms. Irreversible actions include release, correction, cancellation and disposal.
 
 ## Tables

@@ -2,7 +2,7 @@
   "id": "container-lookup",
   "title": "Container lookup",
   "summary": "Scan a container barcode to find its accession and current state.",
-  "reviewedOn": "2026-11-28",
+  "reviewedOn": "2026-12-07",
   "routes": ["/containers"],
   "sections": [
     {
@@ -73,7 +73,13 @@
           "name": "Container barcode",
           "meaning": "Barcode printed on the physical container.",
           "values": "Scan or type the exact label code. The empty field reads Scan or type a container barcode.",
-          "rules": "Required. Press Enter or Find container; the field clears and keeps focus for the next scan."
+          "rules": "Required. Press Enter or Find container; the field clears and keeps focus for the next scan. A barcode that no container has stays in the field, so you can correct it, and is not kept as Last."
+        },
+        {
+          "name": "Scan or search (top bar)",
+          "meaning": "The field at the centre of the top bar, on every screen, for people with Accession. It looks the typed text up as an accession number, an order number, a container barcode and a patient\u2019s name or identifier at once.",
+          "values": "An accession number, an order number or a container barcode (the whole value, any case), or the start of a patient\u2019s name or identifier. The accession and order lookups need Enter orders, and the patient lookup Enter orders or Manage quality, so a session with Accession only finds containers.",
+          "rules": "Press Enter. When exactly one accession, order or container matches, it opens at once (a container opens here) and the field clears. Patients are always listed, never opened by themselves. When several things match, a short list grouped by Accessions, Orders, Containers and Patients opens under the field to choose from. When nothing matches, it says No accession, container, patient or order matched the text, and the text stays. Each search is an audited read."
         },
         {
           "name": "Your recent lookups",
@@ -85,7 +91,7 @@
           "name": "Last",
           "meaning": "The barcode looked up last on this page, and the time of that lookup.",
           "values": "Last: barcode \u00b7 time, in the laboratory\u2019s time zone.",
-          "rules": "Read-only; shown after the first lookup. A repeated scan of the same barcode updates the time."
+          "rules": "Read-only; shown after the first lookup that found a container. A repeated scan of the same barcode updates the time."
         },
         {
           "name": "Patient identity banner",

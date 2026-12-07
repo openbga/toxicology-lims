@@ -21,7 +21,11 @@ import { useRecentLookups } from "./recentLookups";
 
 /** `find_container`, an audited read: each scan is one lookup, shared by the banner and card. */
 export function useContainerLookup(labelCode: string) {
-  return useCommandQuery<ContainerLookup>(FIND_CONTAINER, { input: { labelCode } });
+  return useCommandQuery<ContainerLookup>(
+    FIND_CONTAINER,
+    { input: { labelCode } },
+    { enabled: labelCode !== "" },
+  );
 }
 
 interface ContainerResultProps {

@@ -330,10 +330,5 @@ export const navigation: readonly NavSection[] = [
 /** The landing page after sign-in, for every role. */
 export const HOME_PATH = "/work-queues";
 
-/** Where the top-bar scan field sends a barcode: the container lookup, by label code. */
-export function containerLookupPath(labelCode: string) {
-  return `/containers?${new URLSearchParams({ labelCode })}`;
-}
-
 /** The component gallery, in development builds only. */
 export const GALLERY_PATH = "/dev/components";
