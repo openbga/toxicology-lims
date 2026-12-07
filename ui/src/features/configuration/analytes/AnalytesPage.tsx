@@ -14,6 +14,7 @@ import { optionalText } from "@/lib/choices";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
+import { AvailabilityBadge } from "../../accessioning/material-config/setupParts";
 import { CodedNameFields, trimCodedName } from "../CodedNameFields";
 import { ANALYTE_COLUMNS, notProvided } from "../catalogColumns";
 import { LIST_ANALYTES } from "../contract";
@@ -27,7 +28,13 @@ const availability = (row: { active: boolean }) => (row.active ? "Active" : "Ret
 
 const COLUMNS: readonly DataGridColumn<AnalyteView>[] = [
   ...ANALYTE_COLUMNS,
-  { id: "state", header: "Availability", cell: availability, width: 120 },
+  {
+    id: "state",
+    header: "Availability",
+    cell: (row) => <AvailabilityBadge active={row.active} />,
+    sortValue: availability,
+    width: 120,
+  },
 ];
 
 const historyFacts = (row: AnalyteHistoryEntry) =>
@@ -80,7 +87,7 @@ export function AnalytesPage() {
               { label: "Name", value: open.name },
               { label: "LOINC", value: notProvided(open.loincCode) },
               { label: "Drug class", value: notProvided(open.drugClassCode) },
-              { label: "Availability", value: availability(open) },
+              { label: "Availability", value: <AvailabilityBadge active={open.active} /> },
               { label: "Revision", value: open.revision },
             ]}
           />

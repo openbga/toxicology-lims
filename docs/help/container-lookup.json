@@ -31,7 +31,7 @@
         "Open Material history and actions beside a container, or scan its barcode in Container lookup. The container card shows the barcode with the specimen\u2019s acceptance, the facts that identify the material and its actions; its one Refresh reads the container and its history again before you act. The History card below has one tab per evidence stream \u2014 Location moves, Holds and releases, Terminal events and Label jobs \u2014 each with its total count, and opens on Location moves. The tab is kept in the page address (history=moves, holds, terminal or labels), so Back and reload keep it; changing tabs does not look the container up again. An empty tab says so in one line. Location moves and Holds and releases show 50 events per page; Previous history and Next history appear only in a tab with more than 50 events. New events do not shift the pages being browsed, and the counts stay those of the history first read: Refresh starts again from the latest history. Snapshot boundaries control membership only; they do not establish unknown historical event order. A short line under each tab summarises this; its ? button opens the full explanation and Escape closes it.",
         "Move container selects an active named location and records a reason. An unresolved legacy location requires checking the physical material and recording a new attributable move; the application does not fabricate past movement order. Manage quality can place retention, legal or quality holds and release individual open holds with a reason. Excursion holds are recorded through a storage incident assessment. Open holds block testing, aliquots and disposal.",
         "Mark depleted and Dispose container require confirmation and an attributable reason. Depletion prevents further use; disposal is permanent and requires all holds released. Engine permissions and optimistic revision checks remain authoritative. On conflict, cancel, refresh, review the updated material and reopen the action.",
-        "The Label jobs tab lists every requested print and reprint as a table, newest first: Requested (date and time), Kind, Printer (code and name), Requested by (current account display name), Reason (for a reprint), Outcome (queued, handed off or failed, with the printer\u2019s failure in words), and View in audit trail (with Quality and audit access), which opens the Audit trail on that job. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
+        "The Label jobs tab lists every requested print and reprint as a table, newest first: Requested (a short time such as today 12:22 or 20 Nov 14:31, with the zone in the column header and the full date, time and zone on hover), Kind, Printer (code and name), Requested by (current account display name), Reason (for a reprint), Outcome (queued, handed off or failed, with the printer\u2019s failure in words), and View in audit trail (with Quality and audit access), which opens the Audit trail on that job. Queued after interruption does not prove printing failed or succeeded. Refresh, inspect the physical printer and material, and use a reasoned reprint only when another label is needed. A reprint preserves the barcode. The configuration link is shown only to administrators and opens local printer setup; no active printer means printing remains unavailable. Receiving staff must ask an administrator to configure a missing destination."
       ]
     }
   ],
@@ -58,7 +58,8 @@
     "crates/lis-specimens/src/material_history.rs",
     "crates/lis-engine/src/commands/specimens/names.rs",
     "ui/src/lib/person.ts",
-    "crates/lis-specimens/src/commands/holds.rs"
+    "crates/lis-specimens/src/commands/holds.rs",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -76,7 +77,7 @@
         {
           "name": "Your recent lookups",
           "meaning": "The containers you looked up since you signed in or last unlocked, newest first, at most 10. Shown before a scan, under the guidance.",
-          "values": "Barcode, Accession, Patient (family name, given names), Specimen (acceptance when last read) and Looked up (time of the last read). A barcode looked up again moves to the top with its current state.",
+          "values": "Barcode, Accession, Patient (family name, given names), Specimen (acceptance when last read) and Looked up (time of the last read, as a short time such as today 12:22 or 20 Nov 14:31; the zone is named in the column header, as Looked up (GMT+2) for example, and the full date, time and zone show on hover). A barcode looked up again moves to the top with its current state.",
           "rules": "Kept in memory for your signed-in session only, never saved on the computer. Locking the session or signing out clears it. It shows what the lookup returned at that time; open a row to read the current state."
         },
         {
@@ -101,7 +102,7 @@
           "name": "Acceptance badge",
           "meaning": "The specimen\u2019s receipt decision state, beside the barcode in the container card\u2019s title.",
           "values": "Received, not yet decided; Accepted; Accepted conditionally; Held; Rejected.",
-          "rules": "Read-only current state; completion of a receipt decision is not proof that all testing gates are clear. Accepted shows green; Received, not yet decided and Accepted conditionally show amber."
+          "rules": "Read-only current state; completion of a receipt decision is not proof that all testing gates are clear. Accepted shows green; Received, not yet decided and Accepted conditionally show yellow; Held shows raspberry and Rejected red. Each badge is as wide as its text."
         },
         {
           "name": "This specimen waits for a receipt decision",
@@ -148,7 +149,7 @@
         {
           "name": "Label printing",
           "meaning": "Latest requested print/reprint outcome.",
-          "values": "No label requested; Print or Reprint: Queued, Handed off to printer, or Failed with reason.",
+          "values": "No label requested; Print or Reprint: Queued (blue), Handed off to printer (green) or Failed with reason (red).",
           "rules": "Handed off is a transport outcome, not proof that a usable label physically printed."
         },
         {

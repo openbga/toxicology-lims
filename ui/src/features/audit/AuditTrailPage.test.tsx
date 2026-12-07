@@ -157,6 +157,17 @@ describe("AuditTrailPage (REQ-OPS-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
     });
   });
 
+  it("lists the actions from A to Z in a short list (#5083 follow-up)", async () => {
+    const { user } = renderPage({ list_audit_events: () => events(3, 3) }, "/audit");
+    await screen.findByRole("grid");
+    await user.click(screen.getByRole("button", { name: /Action/ }));
+    const names = (await screen.findAllByRole("option")).map((option) => option.textContent ?? "");
+    const actions = names.slice(1);
+    expect(names[0]).toBe("Any action");
+    expect(actions).toEqual([...actions].sort((x, y) => x.localeCompare(y)));
+    expect(actions.length).toBeGreaterThan(1);
+  });
+
   it("applies each filter when chosen, offering the engine's lists, and keeps them in the address", async () => {
     const list = vi.fn(() => events(3, 3));
     const { user, router } = renderPage(

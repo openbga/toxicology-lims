@@ -25,7 +25,8 @@ export function ConnectionHistory({ history }: { history: readonly ConnectionCha
     {
       id: "at",
       header: "When",
-      cell: (row) => <Timestamp value={row.changed.at} />,
+      cell: (row) => <Timestamp short value={row.changed.at} />,
+      zoned: true,
       sortValue: (row) => row.changed.at,
       defaultSort: "desc",
       width: 190,

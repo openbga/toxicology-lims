@@ -4,6 +4,7 @@ import type { MethodView } from "@/generated/MethodView";
 import type { OrderableView } from "@/generated/OrderableView";
 import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import { labelOf } from "@/lib/choices";
+import { AvailabilityBadge } from "../accessioning/material-config/setupParts";
 import { ORDERABLE_KINDS } from "./labels";
 import { type VersionNumbers, VersionState, versionStateText } from "./VersionState";
 import { PolicyState, policyStateText } from "./validity/policyState";
@@ -79,7 +80,7 @@ export const SPECIMEN_TYPE_COLUMNS: readonly DataGridColumn<SpecimenTypeView>[] 
   {
     id: "state",
     header: "Availability",
-    cell: (row) => (row.active ? "Active" : "Retired"),
+    cell: (row) => <AvailabilityBadge active={row.active} />,
     sortValue: (row) => (row.active ? "Active" : "Retired"),
   },
 ];

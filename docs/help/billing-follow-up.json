@@ -62,7 +62,8 @@
     "crates/lis-identity/src/model.rs",
     "ui/src/components/FormDialog/FormDialog.tsx",
     "crates/lis-identity/src/billing_model.rs",
-    "crates/lis-identity/src/billing.rs"
+    "crates/lis-identity/src/billing.rs",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -92,7 +93,7 @@
         {
           "name": "Opened / Status",
           "meaning": "Task opening time and latest state.",
-          "values": "Timestamp; Open or Resolved.",
+          "values": "Opened is a short time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and no seconds. The zone is named once in the column header, as Opened (GMT+2) for example, and the full date, time and zone show on hover. Status is plain text, Open or Resolved, not a badge.",
           "rules": "Oldest tasks first. A page contains at most 50 tasks."
         }
       ],
@@ -373,7 +374,7 @@
         {
           "name": "Billing follow-up: Original note, Opened, Owner, Evidence reference, Latest reason",
           "meaning": "Read-only context and latest action for each financial task.",
-          "values": "Open or Resolved; owner or Unassigned; source reference or Not supplied.",
+          "values": "Open or Resolved; Opened as the full date and time with the zone, such as 2026-12-04 14:31 GMT+2; owner or Unassigned; source reference or Not supplied.",
           "rules": "Open tasks expand automatically. Resolving a task preserves the prior actions; it does not establish payer acceptance."
         },
         {

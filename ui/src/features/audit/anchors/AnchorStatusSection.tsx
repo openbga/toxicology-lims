@@ -30,7 +30,9 @@ const STREAM_COLUMNS: readonly DataGridColumn<StreamAnchorView>[] = [
   {
     id: "oldest",
     header: "Oldest event not anchored off this computer",
-    cell: (row) => (row.oldestUnanchoredAt ? <Timestamp value={row.oldestUnanchoredAt} /> : "None"),
+    cell: (row) =>
+      row.oldestUnanchoredAt ? <Timestamp short value={row.oldestUnanchoredAt} /> : "None",
+    zoned: true,
   },
 ];
 

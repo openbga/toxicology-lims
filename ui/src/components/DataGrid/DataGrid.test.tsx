@@ -198,4 +198,16 @@ describe("DataGrid work per render at 10,000 rows (NFR-33)", () => {
     expect(cell.closest("[role=row]")?.getAttribute("aria-current")).toBe("true");
     expect(lookups.mock.calls.length).toBeLessThan(1000);
   });
+
+  it("names the time zone once in the header of a zoned column", () => {
+    const columns: readonly DataGridColumn<Item>[] = [
+      { id: "at", header: "Occurred", cell: () => "today 12:22", zoned: true },
+      { id: "by", header: "By", cell: () => "Someone" },
+    ];
+    renderWithProviders(
+      <DataGrid label="Zoned" columns={columns} rows={items(1)} getRowId={getRowId} />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Occurred (UTC)" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "By" })).toBeTruthy();
+  });
 });

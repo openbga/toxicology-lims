@@ -51,7 +51,8 @@
     "ui/src/features/accessioning/material-config/setupParts.tsx",
     "ui/src/features/configuration/Directory.tsx",
     "ui/src/features/accessioning/material-config/activity.tsx",
-    "crates/lis-engine/src/commands/specimens/activity.rs"
+    "crates/lis-engine/src/commands/specimens/activity.rs",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -117,7 +118,7 @@
         {
           "name": "Directory columns",
           "meaning": "Current configuration evidence.",
-          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge: Active or Retired. Label printers also show Last print and Failed today; storage locations also show Containers here and Open excursions.",
+          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge as wide as its text: Active (green) or Retired (gray). Label printers also show Last print and Failed today; storage locations also show Containers here and Open excursions.",
           "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog. The counts are read again every minute."
         },
         {
@@ -129,7 +130,7 @@
         {
           "name": "Last print",
           "meaning": "When the outcome of the printer's most recent label job was recorded: handed off to it or its queue, or failed.",
-          "values": "A short date and time, a red Failed badge with the time when that job failed, or No print yet.",
+          "values": "A short date and time such as today 12:22 or 20 Nov 14:31 (no seconds; the full date, time and zone show on hover), a red Failed badge with the time inside it, such as Failed · today 12:22, when that job failed (in the side panel the badge gives the reason, Failed – Printer refused the connection for example, with the time under it), or No print yet. The zone is not repeated in this column's header.",
           "rules": "Counts label jobs only; a test label is not a label job. Handed off means the bytes reached the printer or spooler, not that a label came out."
         },
         {
@@ -234,7 +235,7 @@
         {
           "name": "Incident list",
           "meaning": "Retained open and assessed incidents.",
-          "values": "Location, observed start, supplied condition, state; 50 per page.",
+          "values": "Location, Observed start, supplied condition, state; 50 per page. Observed start shows the short list time (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's, and no seconds); the zone is named in the column header, as Observed start (GMT+2) for example, and the full date, time and zone show on hover. The detail panel keeps the long form with the zone.",
           "rules": "Open row records exact incident ID in address; dates are observed, not intake."
         },
         {

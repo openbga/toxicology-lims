@@ -48,13 +48,13 @@
         {
           "name": "Newest verified copy",
           "meaning": "Most recent successfully verified backup and where it resides.",
-          "values": "Timestamp and target, or None yet.",
+          "values": "Date and time (long format with the zone) and target, or None yet.",
           "rules": "Read-only; a queued or failed run does not qualify."
         },
         {
           "name": "Running now / Next backup due",
           "meaning": "Current job and scheduled due time.",
-          "values": "Backup kind/state/time or Nothing; due timestamp or Not scheduled.",
+          "values": "Backup kind/state/time or Nothing; the due date and time or Not scheduled.",
           "rules": "Read-only; scheduled work runs while the app is open."
         },
         {
@@ -90,7 +90,7 @@
         {
           "name": "State / Last verified copy / Last failure",
           "meaning": "Availability and most recent success/failure for the target.",
-          "values": "Available; Not connected; Retired, plus last copy time and failure code/time where present.",
+          "values": "Available; Not connected; Retired (gray badge; Available is green and Not connected amber), plus last copy time and failure code/time where present. In the list the Last verified copy time uses the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone in the column header and the full time on hover; the target panel shows it in the long format.",
           "rules": "Read-only. Available means the marked target is reachable, not that its latest backup succeeded."
         },
         {
@@ -120,7 +120,7 @@
         {
           "name": "Requested / Started / Finished / Kind",
           "meaning": "Timing and purpose of the selected backup job.",
-          "values": "Saved times; Scheduled, Manual or Before an update.",
+          "values": "Saved times in the long format with the zone (for example 2026-12-04 14:31 GMT+2); Scheduled, Manual or Before an update. In the Runs list the Requested column uses the short list format, with the zone in its header.",
           "rules": "Read-only. Not started/Not finished identify pending stages."
         },
         {
@@ -138,7 +138,7 @@
         {
           "name": "Result / Backup made / Restore time / Findings (Restore tests)",
           "meaning": "Outcome, snapshot time, elapsed time and detected problems of a read-back test.",
-          "values": "Requested, Running, Passed, Failed or Interrupted; seconds or Not finished; findings count and descriptions.",
+          "values": "Requested, Running, Passed, Failed or Interrupted; Backup made in the short list format (zone in the column header, full time on hover) or Unknown; seconds or Not finished; findings count and descriptions.",
           "rules": "Read-only. Open the test for complete findings and anchor comparison counts; a request is not a passed test."
         },
         {
@@ -339,6 +339,7 @@
     "ui/src/features/operations/backups/RunsSection.tsx",
     "ui/src/features/operations/backups/RestoreTestsSection.tsx",
     "ui/src/features/operations/backups/targetColumns.tsx",
+    "ui/src/features/operations/backups/requestedColumn.tsx",
     "ui/src/features/operations/kit/RecoveryKitPage.tsx",
     "ui/src/features/operations/kit/ExportKitDialog.tsx",
     "ui/src/features/operations/kit/ConfirmStorageDialog.tsx",

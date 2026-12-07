@@ -4,7 +4,7 @@ import { formatShortReceived, LabTimeZoneContext, useFormatTime } from "@/lib/fo
 interface TimestampProps {
   /** An engine timestamp (RFC 3339). */
   value: string;
-  /** Adds seconds, where events within one minute must be told apart. */
+  /** Adds seconds to the long format, where events within one minute must be told apart. */
   seconds?: boolean;
   /**
    * For a list row: `today 12:22`, `yesterday 09:05` or `20 Nov 14:31`, without the zone, which

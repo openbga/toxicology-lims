@@ -49,7 +49,8 @@ const COLUMNS: readonly DataGridColumn<WorklistEntry>[] = [
   {
     id: "received",
     header: "Received",
-    cell: (row) => <Timestamp value={row.receivedAt} />,
+    cell: (row) => <Timestamp short value={row.receivedAt} />,
+    zoned: true,
     sortValue: (row) => row.receivedAt,
     width: 200,
   },

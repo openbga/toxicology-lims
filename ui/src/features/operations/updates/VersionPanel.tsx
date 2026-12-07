@@ -1,6 +1,7 @@
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
 import { type ActionItem, RecordActions } from "@/components/RowActions";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
 import type { InstalledVersionView } from "@/generated/InstalledVersionView";
 import { approvalFacts } from "./ApprovalPanel";
@@ -28,7 +29,14 @@ export function VersionPanel({ version, actions, ...navigation }: VersionPanelPr
         items={[
           { label: "First started", value: <Timestamp value={version.firstStartedAt} /> },
           { label: "Last started", value: <Timestamp value={version.lastStartedAt} /> },
-          { label: "Running", value: version.running ? "Yes" : "No" },
+          {
+            label: "Running",
+            value: version.running ? (
+              <StatusBadge tone="success">Running</StatusBadge>
+            ) : (
+              "Not running"
+            ),
+          },
           {
             label: "Approved",
             value: <Decision decision={approvalStamp(version)} none="Not approved" />,

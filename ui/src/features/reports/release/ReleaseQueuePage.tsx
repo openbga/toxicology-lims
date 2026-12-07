@@ -37,7 +37,8 @@ const COLUMNS: readonly DataGridColumn<WorkQueueItem>[] = [
   {
     id: "since",
     header: "Waiting since",
-    cell: (row) => <Timestamp value={row.since} />,
+    cell: (row) => <Timestamp short value={row.since} />,
+    zoned: true,
     sortValue: (row) => row.since,
     width: 190,
   },

@@ -46,6 +46,7 @@
     "ui/src/features/analytics/imports/ImportFilters.tsx",
     "ui/src/features/analytics/imports/importFilter.ts",
     "ui/src/features/analytics/imports/attemptColumns.tsx",
+    "ui/src/features/analytics/imports/ImportOutcomeBadge.tsx",
     "ui/src/components/DayFilter/DayFilter.tsx",
     "crates/lis-engine/src/commands/results/import_list.rs",
     "crates/lis-results/src/queries/import_list.rs",
@@ -109,13 +110,13 @@
         {
           "name": "Processed",
           "meaning": "Identifies when an import attempt ran.",
-          "values": "Recorded date/time; newest attempts first.",
+          "values": "The processing time in the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31; the year only when it is not this year's; no seconds), newest attempts first. The column header names the time zone once, Processed (GMT+2); hovering shows the full date, time and zone.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Received",
           "meaning": "Shows when the message or file began to arrive.",
-          "values": "Recorded date/time.",
+          "values": "The time the message or file was received, in the short list format as in Processed; the column header reads Received (GMT+2) and hovering shows the full date, time and zone.",
           "rules": "Read-only. A retry is processed later but keeps its receipt's received time."
         },
         {
@@ -139,7 +140,7 @@
         {
           "name": "Outcome",
           "meaning": "Summarizes processing, not clinical approval.",
-          "values": "Processed (green badge with a check mark); Processed, some rows quarantined (amber warning badge); Quarantined (red badge); Duplicate – not imported (gray badge): identical to an earlier message or file from the same instrument, nothing imported, 0 rows.",
+          "values": "Processed (green badge with a check mark); Processed, some rows quarantined (yellow badge); Quarantined (red badge); Duplicate – not imported (gray badge): identical to an earlier message or file from the same instrument, nothing imported, 0 rows.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -163,7 +164,7 @@
         {
           "name": "File / Size / Received / Import",
           "meaning": "Shows the manual-load receipt and eventual import status.",
-          "values": "Filename, byte count, received time and import outcome.",
+          "values": "Filename, byte count, received time (the long date, time and zone, such as 2026-12-04 14:31 GMT+2) and import outcome.",
           "rules": "Read-only. Received does not mean imported; processing may still be pending."
         },
         {
@@ -343,7 +344,7 @@
         {
           "name": "Rows: What happened",
           "meaning": "Says what the import did with the row.",
-          "values": "New result (green), Measured, not ordered (kept) (blue), Duplicate (gray: the same value was already stored, so no second result), Reprocessed (blue: a correction that made a new result revision), QC row (gray: recorded as a control, calibrator or blank observation), Quarantined (amber: held; see the Quarantined tab for why and the decision).",
+          "values": "New result (green), Measured, not ordered (kept) (blue), Duplicate (gray: the same value was already stored, so no second result), Reprocessed (blue: a correction that made a new result revision), QC row (gray: recorded as a control, calibrator or blank observation), Quarantined (yellow: held; see the Quarantined tab for why and the decision).",
           "rules": "Read-only; recorded when the attempt ran and not changed by later decisions, such as accepting a quarantined row as reprocessing."
         },
         {

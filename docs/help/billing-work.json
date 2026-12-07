@@ -65,7 +65,8 @@
     "ui/src/features/billing/handoffs/HandoffsPage.tsx",
     "crates/lis-billing/src/handoff_list.rs",
     "crates/lis-engine/src/commands/billing/handoffs.rs",
-    "ui/src/app/navigation.ts"
+    "ui/src/app/navigation.ts",
+    "ui/src/components/Timestamp/Timestamp.tsx"
   ],
   "pages": [
     {
@@ -100,8 +101,8 @@
         },
         {
           "name": "State / Since",
-          "meaning": "Current financial-work state and the timestamp associated with that work.",
-          "values": "Needs derivation; Held; Ready for approval; Approved; Handed off; Awaiting outcome; Rejected or Acknowledged as applicable.",
+          "meaning": "Current financial-work state and the time since the work has been in that state.",
+          "values": "State: Needs derivation (yellow); Held (raspberry); Ready for approval (yellow); Approved (green); Handed off (green); Awaiting outcome (blue); Rejected (red); Acknowledged (green) or Superseded (gray) as applicable. When every listed row is in the same state, as under a Show choice, the column shows it as plain text instead of badges. Since is a short time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and no seconds. The zone is named in the column header, as Since (GMT+2) for example, and the full date, time and zone show on hover.",
           "rules": "Read-only, oldest first; use Refresh to retrieve current work."
         },
         {
@@ -417,7 +418,7 @@
         {
           "name": "Created",
           "meaning": "When the handoff was created from Billing work.",
-          "values": "Date and time shown in this computer\u2019s time zone.",
+          "values": "A short date and time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and no seconds. The zone is named once in the column header, as Created (GMT+2) for example, and the full date, time and zone show on hover. Sorting uses the full time.",
           "rules": "Read-only. Exporting the file again does not change it."
         },
         {
@@ -441,7 +442,7 @@
         {
           "name": "Status",
           "meaning": "Where the handoff\u2019s items stand, showing the one that needs attention first.",
-          "values": "Awaiting outcome when any item has no partner response yet; otherwise Rejected when any item\u2019s latest response is a rejection; otherwise Acknowledged when every item is acknowledged.",
+          "values": "A badge as wide as its text: Awaiting outcome (blue) when any item has no partner response yet; otherwise Rejected (red) when any item\u2019s latest response is a rejection; otherwise Acknowledged (green) when every item is acknowledged.",
           "rules": "Read-only. Open the handoff to see each item\u2019s status and history. Acknowledged is not payment or claim completion."
         }
       ],
@@ -502,7 +503,7 @@
         {
           "name": "Handoff number / Created by / Created time",
           "meaning": "Provenance of the stored handoff batch.",
-          "values": "Read-only batch number, staff member and timestamp.",
+          "values": "Read-only batch number, staff member and creation time.",
           "rules": "Exporting again does not create a new batch."
         },
         {
@@ -520,7 +521,7 @@
         {
           "name": "Status / Outcome details / Outcome history",
           "meaning": "Latest partner outcome and retained earlier responses.",
-          "values": "Awaiting outcome; Acknowledged; Rejected. Detail includes reason/reference, recorded time and user; history appears after subsequent responses.",
+          "values": "Status is a badge: Awaiting outcome (blue), Acknowledged (green) or Rejected (red). Outcome details reads None yet, or the reason or partner reference followed by the time it was recorded, as a short time such as today 12:22 or 20 Nov 14:31 with the zone in the column header, as Outcome details (GMT+2) for example, and the full date, time and zone on hover; history appears after subsequent responses.",
           "rules": "Opening a row shows a side panel with the derivation link and permitted outcome actions."
         },
         {

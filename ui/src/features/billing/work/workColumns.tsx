@@ -47,7 +47,8 @@ export function workColumns(sharedState: boolean): DataGridColumn<BillingWorkIte
     {
       id: "since",
       header: "Since",
-      cell: (row) => <Timestamp value={row.since} />,
+      cell: (row) => <Timestamp short value={row.since} />,
+      zoned: true,
       sortValue: (row) => row.since,
       width: 190,
     },

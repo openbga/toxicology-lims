@@ -64,7 +64,8 @@ function observationColumns(
     {
       id: "recorded",
       header: "Received",
-      cell: (row) => <Timestamp value={row.recordedAt} />,
+      cell: (row) => <Timestamp short value={row.recordedAt} />,
+      zoned: true,
       width: 200,
     },
   ];

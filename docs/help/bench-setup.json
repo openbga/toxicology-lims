@@ -40,6 +40,7 @@
     "ui/src/features/analytics/bench/ApproveSource.tsx",
     "ui/src/features/analytics/bench/LotsTab.tsx",
     "ui/src/features/analytics/bench/LotPanel.tsx",
+    "ui/src/components/Timestamp/Timestamp.tsx",
     "ui/src/features/analytics/bench/RegisterLotDialog.tsx",
     "ui/src/features/analytics/bench/WithdrawLotDialog.tsx",
     "ui/src/features/analytics/bench/CorrectLotDialog.tsx",
@@ -71,9 +72,9 @@
           "rules": "Defaults to Instruments."
         },
         {
-          "name": "Instruments: Instrument / Service status / Status since",
+          "name": "Instruments: Instrument / Status / Since",
           "meaning": "Identifies the instrument and latest readiness decision.",
-          "values": "Configured name; In service, Out of service or Status not recorded; decision time when known.",
+          "values": "Configured name; In service, Out of service or Status not recorded; decision time when known, in the short list format without seconds (today 12:22, yesterday 09:05, 20 Nov 14:31); the zone is named once in the column header, Since (GMT+2), and the full date, time and zone show on hover. The instrument panel shows it in the long format with the zone, such as 2026-12-04 14:31 GMT+2.",
           "rules": "Read-only; no recorded status is not ready for a run. In service is green, Out of service gray and Status not recorded amber, the same colors as under Laboratory setup › Instruments."
         },
         {
@@ -211,7 +212,7 @@
         {
           "name": "Lot Status / Registered / Revision",
           "meaning": "Shows eligibility and registration time.",
-          "values": "Active, Expires today / Expires in N days (warning), Expired or Withdrawn; recorded date/time; revision number from 1.",
+          "values": "Active, Expires today / Expires in N days (warning), Expired or Withdrawn; registration time in the long format with the zone, such as 2026-12-04 14:31 GMT+2, in the lot panel; revision number from 1.",
           "rules": "Read-only; withdrawal takes precedence in the display. Expires in N days marks an active lot inside the laboratory's Warning before a lot expires setting (System › Operations settings, 14 days by default); it is still usable through its expiry date, and it is also listed in the Lots expiring soon work queue. Runs retain historical lot associations. The revision starts at 1 and goes up with each correction and with withdrawal."
         },
         {
@@ -223,7 +224,7 @@
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
           "meaning": "Every saved version of the lot's values, newest first: each correction, down to its registration.",
-          "values": "Revision number; product · lot number · level · sample label · expiry at that revision; date/time; the person's current account display name; the correction reason, or Initial registration.",
+          "values": "Revision number; product · lot number · level · sample label · expiry at that revision; the time in the short list format without seconds (today 12:22, 20 Nov 14:31), with the zone named in the column header, Recorded (GMT+2), and the full date, time and zone on hover; the person's current account display name; the correction reason, or Initial registration.",
           "rules": "Read-only and immutable. Shown on request with Show correction history in the lot panel; any signed-in account can read it. Withdrawal is not listed here: its reason is in the Audit trail."
         },
         {

@@ -45,7 +45,7 @@
         {
           "name": "Version (installed records and detail panels)",
           "meaning": "Identify the version already running, whether it is accepted, and versions recorded by earlier starts.",
-          "values": "Read-only version strings from application startup records. A green Running badge beside the version marks the one that runs now; its status and, for an accepted version, who accepted it and when are in its row and details.",
+          "values": "Read-only version strings from application startup records. A green Running badge beside the version marks the one that runs now; its status and, for an accepted version, who accepted it and when are in its row and details. The details panel has a Running line: the same green Running badge, or Not running for an earlier version.",
           "rules": "No version is typed for acceptance. Inspect the running record and its status before using Accept this version for clinical use. Earlier versions remain in the list; there is no separate Running column."
         },
         {

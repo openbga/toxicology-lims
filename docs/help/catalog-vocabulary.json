@@ -76,7 +76,7 @@
         {
           "name": "Availability / Revision",
           "meaning": "Whether the analyte is offered for new use, and which correction revision is shown.",
-          "values": "Active or Retired; revision 1 or higher.",
+          "values": "Active (green badge) or Retired (gray badge), in the list and in the panel; a badge is only as wide as its text; revision 1 or higher.",
           "rules": "Read-only in the panel. A retired analyte is not offered for new method versions, source test-code maps or file templates, and the engine refuses it there; existing methods, maps, results and reports keep it."
         },
         {
@@ -88,7 +88,7 @@
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",
           "meaning": "Shows the analyte's addition and each correction or retirement, newest revision first.",
-          "values": "Saved code, name, LOINC, drug class and availability; time; the acting person's account name; reason.",
+          "values": "Saved code, name, LOINC, drug class and availability; the time in the short list format without seconds (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone named once in the column header, Recorded (GMT+2), and the full date, time and zone on hover; the acting person's account name; reason.",
           "rules": "Read-only and immutable; loaded when you choose Show correction history. Analytes added before history was kept start with Unknown — legacy baseline and their creation time; no author is invented."
         }
       ],
@@ -186,7 +186,7 @@
         {
           "name": "Availability",
           "meaning": "Whether the specimen type is offered for new use.",
-          "values": "Active or Retired.",
+          "values": "Active (green badge) or Retired (gray badge).",
           "rules": "Retired types are hidden, and out of the Validity policy counts, until Show retired under More filters is selected. A retired type is not offered to new method versions; existing records keep it."
         }
       ],
@@ -381,6 +381,7 @@
     }
   ],
   "reviewSources": [
+    "ui/src/features/configuration/catalogColumns.tsx",
     "ui/src/features/configuration/Directory.tsx",
     "ui/src/features/configuration/CodedNameFields.tsx",
     "ui/src/features/configuration/VersionedRecordPage.tsx",

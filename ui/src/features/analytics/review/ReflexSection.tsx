@@ -89,10 +89,11 @@ export function ReflexSection({ results }: { results: SpecimenResults }) {
             header: "Decided",
             cell: (r) => (
               <>
-                <Timestamp value={r.assessment.decidedAt} /> by{" "}
+                <Timestamp short value={r.assessment.decidedAt} /> by{" "}
                 {person(r.assessment.decidedBy, r.assessment.decidedByDisplay)}
               </>
             ),
+            zoned: true,
           },
           {
             id: "work",

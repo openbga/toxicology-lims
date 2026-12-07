@@ -53,13 +53,14 @@ const COLUMNS: readonly DataGridColumn<ConflictRow>[] = [
     cell: (row) =>
       row.resolvedAt ? (
         <>
-          {row.reason ?? ""} (<DecidedBy row={row} />, <Timestamp value={row.resolvedAt} />)
+          {row.reason ?? ""} (<DecidedBy row={row} />, <Timestamp short value={row.resolvedAt} />)
         </>
       ) : (
         <>
-          Received <Timestamp value={row.recordedAt} />
+          Received <Timestamp short value={row.recordedAt} />
         </>
       ),
+    zoned: true,
   },
 ];
 

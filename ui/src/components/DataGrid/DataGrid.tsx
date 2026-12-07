@@ -13,10 +13,12 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
 } from "react";
+import { LabTimeZoneContext, zoneName } from "@/lib/format";
 import styles from "./DataGrid.module.css";
 import { DataGridHeader } from "./DataGridHeader";
 import { DataGridRow } from "./DataGridRow";
@@ -74,6 +76,11 @@ export interface DataGridColumn<Row extends RowData> {
   /** `end` for numbers and counts, so their digits line up. */
   align?: "end";
   /**
+   * A date-and-time column shown in the short list format (`<Timestamp short>`): the grid
+   * names the laboratory time zone once in the header, such as "Occurred (GMT+2)".
+   */
+  zoned?: boolean;
+  /**
    * The identifier people use, such as a code or accession number, styled as a link so it
    * is visible that rows open. Not a link itself: a click on the row or Enter opens it.
    */
@@ -125,6 +132,18 @@ interface DataGridProps<Row extends RowData> {
 
 /** A sortable, keyboard-navigable and virtualized table of records that open on a click. */
 export function DataGrid<Row extends RowData>(props: DataGridProps<Row>) {
+  const timeZone = useContext(LabTimeZoneContext);
+  const columns = useMemo(() => {
+    if (!props.columns.some((column) => column.zoned)) return props.columns;
+    const zone = zoneName(new Date(), timeZone);
+    return props.columns.map((column) =>
+      column.zoned ? { ...column, header: `${column.header} (${zone})` } : column,
+    );
+  }, [props.columns, timeZone]);
+  return <ZonedDataGrid {...props} columns={columns} />;
+}
+
+function ZonedDataGrid<Row extends RowData>(props: DataGridProps<Row>) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const grid = useGridModel(props, scrollRef);
   const { table, sortedRows, selection, select, virtualizer, shape, cells } = grid;

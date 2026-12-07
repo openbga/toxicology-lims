@@ -75,7 +75,8 @@ export const TARGET_COLUMNS: readonly DataGridColumn<TargetView>[] = [
   {
     id: "verified",
     header: "Last verified copy",
-    cell: (row) => (row.lastVerifiedAt ? <Timestamp value={row.lastVerifiedAt} /> : "None"),
+    cell: (row) => (row.lastVerifiedAt ? <Timestamp short value={row.lastVerifiedAt} /> : "None"),
+    zoned: true,
     sortValue: (row) => row.lastVerifiedAt ?? "",
     width: 190,
   },

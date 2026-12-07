@@ -67,7 +67,7 @@
         {
           "name": "Check / State",
           "meaning": "Identify an evaluated check and its result.",
-          "values": "OK: within the check’s limits. Warning: needs attention. Alert: needs action now. Unknown: app could not determine it. Attested: a person confirmed a supported manual check.",
+          "values": "OK: within the check’s limits. Warning: needs attention. Alert: needs action now. Unknown: app could not determine it. Attested (green badge, counted with OK): a person confirmed a supported manual check.",
           "rules": "Read-only; checks appear with the most urgent first."
         },
         {
@@ -85,7 +85,7 @@
         {
           "name": "Observed / Next action",
           "meaning": "When the check was evaluated and its suggested operational follow-up.",
-          "values": "Timestamp and provided action text; a dash when the check needs no action. When the action is done in the app, an Open link follows the text, in the table and in the details panel: Backup target and Audit anchors open Backup targets (an anchor target is added there with a purpose that includes audit anchors); Backup age, Off-host copy and Offline copy open Backups, where Back up now is; Backup failures and Stored files open Backup runs; Restore test opens Restore tests; Recovery kit opens Recovery kit; Audit trail integrity opens Audit anchors; Analyzer listeners opens Instruments; Listening gaps opens Health history; App version opens Versions and updates; Recovery reconciliation opens Recovery reconciliation.",
+          "values": "The time of the evaluation in the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's; the zone is named in the column header, for example Observed (GMT+2), and the full time shows on hover), and provided action text; a dash when the check needs no action. When the action is done in the app, an Open link follows the text, in the table and in the details panel: Backup target and Audit anchors open Backup targets (an anchor target is added there with a purpose that includes audit anchors); Backup age, Off-host copy and Offline copy open Backups, where Back up now is; Backup failures and Stored files open Backup runs; Restore test opens Restore tests; Recovery kit opens Recovery kit; Audit trail integrity opens Audit anchors; Analyzer listeners opens Instruments; Listening gaps opens Health history; App version opens Versions and updates; Recovery reconciliation opens Recovery reconciliation. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only. A recent page load is not necessarily a new probe. The link shows only to people with the capability that page’s action needs (Backup and restore for the backup pages and Recovery kit, View audit for Audit anchors, Manage configuration for Instruments, Perform analysis for Health history, Approve configuration for Versions and updates, Manage quality for Recovery reconciliation). Actions done outside the app or by procedure stay text: Database integrity, Free disk space, Disk encryption, Operating system support, Web engine, Sleep prevention, Unclean shutdowns, Clock, Power protection and Cloud services; Pending work has no screen yet. Attestable checks keep Attest in the row’s menu and the panel."
         },
         {
@@ -362,7 +362,7 @@
         {
           "name": "Started / Stopped / How it stopped",
           "meaning": "Timing and manner of an application run.",
-          "values": "Recorded times; Closed normally, Quit despite warnings, other supplied code or dash when unknown.",
+          "values": "Recorded times; Closed normally, Quit despite warnings, other supplied code or dash when unknown. Times use the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31, with the year when it is not this year's); the time zone is named once in the column header, and the full date, time and zone show on hover.",
           "rules": "Read-only; missing stop time is not automatically a clean stop. Recorded start time orders the display, with stable record identity breaking ties; clock changes can make this differ from the actual sequence of starts."
         },
         {
@@ -404,7 +404,7 @@
         {
           "name": "Check / State / Detail code / Observed (State changes)",
           "meaning": "Identify a recorded check transition and its reason.",
-          "values": "Check label, health state, machine-readable detail code and time.",
+          "values": "Check label, health state, machine-readable detail code and the observation time in the short list format (zone in the column header, full time on hover).",
           "rules": "Read-only table; rows have distinct retained identities even when their check, state and observation time match. Recorded observation time orders the display; equal times and clock rollback do not establish causal sequence. State changes do not open an editable record."
         }
       ],

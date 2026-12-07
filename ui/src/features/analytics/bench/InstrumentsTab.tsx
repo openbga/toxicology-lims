@@ -41,7 +41,8 @@ const COLUMNS: readonly DataGridColumn<InstrumentReadinessView>[] = [
   {
     id: "since",
     header: "Since",
-    cell: (row) => (row.since === null ? "Not recorded" : <Timestamp value={row.since} />),
+    cell: (row) => (row.since === null ? "Not recorded" : <Timestamp short value={row.since} />),
+    zoned: true,
   },
   { id: "source", header: "Approved result source", cell: sourceText },
 ];

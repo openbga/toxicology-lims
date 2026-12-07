@@ -48,6 +48,8 @@
     "crates/lis-analytical/src/commands/deviations.rs",
     "crates/lis-analytical/src/commands/mod.rs",
     "ui/src/features/analytics/qc/DeviationPage.tsx",
+    "ui/src/features/analytics/qc/conflictRows.ts",
+    "ui/src/features/analytics/qc/deviations.ts",
     "ui/src/components/DataGrid/gridSelection.ts"
   ],
   "pages": [
@@ -90,13 +92,13 @@
         {
           "name": "Assessment",
           "meaning": "Shows the latest decision on the scope.",
-          "values": "Not assessed, Accepted or Rejected (the whole run reads Not assessed (optional)).",
+          "values": "Not assessed (gray badge), Accepted (green) or Rejected (red); the whole run reads Not assessed (optional).",
           "rules": "Read-only. Accepted is a QC decision, not a technical review or release."
         },
         {
           "name": "Assessed / Replaced",
           "meaning": "Shows when the current decision was recorded and how many earlier assessments exist.",
-          "values": "Date/time and nonnegative history count.",
+          "values": "Assessed: the time of the current decision in the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31; the year only when it is not this year's; no seconds), with the zone named once in the column header, Assessed (GMT+2), and the full date, time and zone on hover. Replaced: the nonnegative count of earlier assessments.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -150,7 +152,7 @@
         {
           "name": "Observations: Current / Received",
           "meaning": "Distinguishes usable current evidence from replaced evidence and records arrival time.",
-          "values": "Current or Replaced; date/time.",
+          "values": "Current (green badge) or Replaced (gray badge); the received time in the short list format, with the zone named in the column header, Received (GMT+2), and the full date, time and zone on hover.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -162,13 +164,13 @@
         {
           "name": "Changed QC rows: Flags as received / Status as received / Received",
           "meaning": "Provides context for the changed evidence.",
-          "values": "Source text or Not reported; received time.",
+          "values": "Source text or Not reported; received time (short list format; in the grid this appears in the Decision column, whose header names the zone, until the row is decided).",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Changed QC rows: State / Decision",
           "meaning": "Tracks whether the changed row still blocks work.",
-          "values": "Awaits a decision, Accepted as correction or Rejected; decision reason, the person's current account display name, and time when decided.",
+          "values": "Awaits a decision (yellow badge), Accepted as correction (green) or Rejected (red); Decision shows the reason, the person's current account display name and the decision time in the short list format (the column header names the zone, Decision (GMT+2)).",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -210,7 +212,7 @@
         {
           "name": "Deviations: State / Applies to / Analyte / Opened",
           "meaning": "Shows current status, scope, limitation and attribution.",
-          "values": "Open or Closed; selected target; analyte or Not limited to one analyte; date/time and the person's current account display name.",
+          "values": "Open (yellow badge) or Closed (gray); selected target; analyte or Not limited to one analyte; the opening time in the short list format (the column header names the zone, Opened (GMT+2)) followed by “by” and the person's current account display name.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -222,7 +224,7 @@
         {
           "name": "Deviations: Closed / Disposition / Reason for closing",
           "meaning": "Preserves the closure and its explanation.",
-          "values": "Date/time, the person's current account display name, and recorded text; shown once closed.",
+          "values": "Closing time with the long date, time and zone, the person's current account display name, and recorded text; shown once closed.",
           "rules": "Read-only; supplied by the current record."
         }
       ],
@@ -327,7 +329,7 @@
         {
           "name": "Opened / Closed",
           "meaning": "Who opened or closed the deviation and when.",
-          "values": "Timestamp and the person's current account display name; dash when not closed.",
+          "values": "The opening and closing times with the long date, time and zone (2026-12-04 14:31 GMT+2) and the person's current account display name; dash when not closed.",
           "rules": "Original events remain retained; closing does not rewrite opening evidence."
         },
         {

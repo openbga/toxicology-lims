@@ -31,9 +31,11 @@ function stepColumns(
       header: "Performed",
       cell: (row) => (
         <>
-          <Timestamp value={row.performedAt} /> by {person(row.performedBy, row.performedByDisplay)}
+          <Timestamp short value={row.performedAt} /> by{" "}
+          {person(row.performedBy, row.performedByDisplay)}
         </>
       ),
+      zoned: true,
     },
   ];
 }

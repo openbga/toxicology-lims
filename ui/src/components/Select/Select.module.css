@@ -123,3 +123,9 @@
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
+
+/* A short list: about ten rows, then it scrolls. */
+.shortList {
+  max-height: 20rem;
+  overflow-y: auto;
+}
