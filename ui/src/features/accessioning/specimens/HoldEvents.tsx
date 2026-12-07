@@ -22,7 +22,7 @@ export function HoldEvents({ entries }: { entries: MaterialHistoryEntry[] }) {
             </>
           )}
           {entry.kind === "hold_released" ? "hold released" : "hold placed"} –{" "}
-          <Timestamp value={entry.recordedAt} /> – {person(entry.actor, entry.actorDisplay)}
+          <Timestamp value={entry.recordedAt} short /> – {person(entry.actor, entry.actorDisplay)}
           {entry.reason && ` – ${withoutFullStop(entry.reason)}.`}
           {entry.excursionId && (
             <>
