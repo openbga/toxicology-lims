@@ -28,6 +28,8 @@ interface CommandDialogProps<Values extends FieldValues, Input, Result> {
   onClose: () => void;
   /** Where engine field errors land when the input's shape differs from the form's. */
   fieldPaths?: FieldPaths;
+  /** See `Form`: no support reference for field errors the user fixes on their fields. */
+  isFieldErrorUserFixable?: boolean;
   /**
    * `wide` for long forms grouped in `FieldSection`s, or how to choose from the values when
    * only some choices make the form long.
@@ -74,6 +76,7 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       submitLabel={submitLabel}
       errorTitle={props.errorTitle ?? "Not recorded"}
       fieldPaths={props.fieldPaths}
+      isFieldErrorUserFixable={props.isFieldErrorUserFixable}
       size={size}
       isSubmitDisabled={props.canSubmit ? !props.canSubmit(values) : false}
       // A request to confirm a self-approval is a question, shown below the fields.

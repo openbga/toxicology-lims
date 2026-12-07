@@ -40,6 +40,7 @@ export function LocationDialog({
         storageCondition: omittedIfBlank(v.storageCondition),
         active: v.active === "yes",
       })}
+      isFieldErrorUserFixable
       successTitle="Storage location saved"
       onClose={onClose}
     >

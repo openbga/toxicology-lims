@@ -30,12 +30,14 @@ const CODE_MAX = 64;
  * underscores, up to 64), before Save. The engine checks the code again and stays the authority.
  */
 export function validateCode(value: string): true | string {
-  for (const char of value) {
+  // The form saves the trimmed code, so surrounding spaces are not an error.
+  const code = value.trim();
+  for (const char of code) {
     if (/[a-z0-9._-]/.test(char)) continue;
     if (/[A-Z]/.test(char)) return `Use lowercase letters only: ${char} is uppercase.`;
     if (/\s/.test(char)) return "Spaces are not allowed; use a dash or underscore.";
     return `Character ${char} is not allowed.`;
   }
-  const length = [...value].length;
+  const length = [...code].length;
   return length > CODE_MAX ? `Use at most ${CODE_MAX} characters (now ${length}).` : true;
 }
