@@ -107,10 +107,15 @@ async fn an_administrator_and_the_person_change_a_display_name_with_a_reason() {
         .unwrap();
     let own = t
         .engine
-        .change_display_name(input(me.user_id, None, "Test Administrator", "Full name"))
+        .change_display_name(input(
+            me.user_id,
+            None,
+            "Test Chief Administrator",
+            "Full name",
+        ))
         .await
         .unwrap();
-    assert_eq!(own.display_name, "Test Administrator");
+    assert_eq!(own.display_name, "Test Chief Administrator");
     assert_eq!(
         display_name_events(&t),
         vec![

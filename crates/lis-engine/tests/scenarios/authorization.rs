@@ -4,7 +4,7 @@
 //! refuses a caller without a session and writes nothing at all.
 
 use lis_auth::{
-    ChangeInitialPasswordInput, ChangePasswordInput, ChangeUserStatusInput,
+    ChangeDisplayNameInput, ChangeInitialPasswordInput, ChangePasswordInput, ChangeUserStatusInput,
     CreateFirstAdministratorInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
     ResetUserCredentialsInput, SetUserRolesInput, SignInInput, UnlockSessionInput, VerifyMfaInput,
 };
@@ -286,6 +286,15 @@ async fn admin_call(
                 expected_revision: 1,
                 reason: "Test".into(),
                 password: secret(PASSWORD).into(),
+            })
+            .await
+            .map(drop),
+        "change_display_name" => engine
+            .change_display_name(ChangeDisplayNameInput {
+                user_id: target,
+                expected_revision: Some(1),
+                display_name: "Test Renamed".into(),
+                reason: "Test".into(),
             })
             .await
             .map(drop),
