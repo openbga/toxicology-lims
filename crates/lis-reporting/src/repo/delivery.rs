@@ -233,6 +233,19 @@ pub(crate) fn report_obligations(
     .collect()
 }
 
+/// SQL condition, true when destination `d` (joined with its verification `v`) cannot receive a
+/// report: retired, reported wrong by any attempt, or never verified. The one stored-fact rule
+/// behind a "Blocked" status (`queries::delivery::status`), shared by the delivery queue and the
+/// reports list so a hand-off to such a destination never counts as delivered.
+pub(crate) fn destination_unusable(d: &str, v: &str) -> String {
+    format!(
+        "({d}.retired_at IS NOT NULL OR {v}.destination_id IS NULL OR {d}.id IN \
+         (SELECT bw.destination_id FROM rpt_delivery_attempts ba \
+          JOIN rpt_delivery_obligations bw ON bw.id = ba.obligation_id \
+          WHERE ba.failure_code = 'wrong_destination'))"
+    )
+}
+
 /// One page of the delivery queue (REQ-RPT-013, NFR-05): at most `limit`
 /// obligations not closed, in queue order (withdrawal notices first, then
 /// corrections, then oldest first, then by ID), after the obligation `after`.
@@ -249,6 +262,7 @@ pub(crate) fn queue_page(
     after: Option<ObligationId>,
     limit: u32,
 ) -> rusqlite::Result<Vec<ObligationRow>> {
+    let unusable = destination_unusable("d", "v");
     conn.prepare_cached(&format!(
         "SELECT {OBLIGATION_COLUMNS} \
          JOIN rpt_v_revisions r ON r.revision_id = o.revision_id \
@@ -259,10 +273,7 @@ pub(crate) fn queue_page(
           > (SELECT k.kind = 'report', kr.relationship <> 'correction', k.created_at, k.id \
              FROM rpt_delivery_obligations k JOIN rpt_revisions kr ON kr.id = k.revision_id \
              WHERE k.id = ?1)) \
-         AND CASE WHEN d.retired_at IS NOT NULL OR v.destination_id IS NULL OR d.id IN \
-          (SELECT w.destination_id FROM rpt_delivery_attempts a \
-           JOIN rpt_delivery_obligations w ON w.id = a.obligation_id \
-           WHERE a.failure_code = 'wrong_destination') \
+         AND CASE WHEN {unusable} \
          THEN ?2 IN ('blocked', 'all') \
          ELSE CASE ?2 \
           WHEN 'awaiting' THEN o.id NOT IN (SELECT obligation_id FROM rpt_delivery_attempts) \
