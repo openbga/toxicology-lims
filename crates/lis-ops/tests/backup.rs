@@ -138,6 +138,36 @@ impl Fixture {
             .unwrap();
     }
 
+    /// An audited read, which is no change to the data.
+    fn read(&self) {
+        self.test
+            .db
+            .write_blocking(system(), CorrelationId::generate(), |ctx| {
+                ctx.audit(AuditEvent::new(
+                    Stream::Access,
+                    "test.read",
+                    Outcome::Succeeded,
+                ))
+            })
+            .unwrap();
+    }
+
+    /// Whether the status says every change is in a verified copy.
+    fn up_to_date(&self, target: &Target) -> bool {
+        let now = lis_core::Clock::now(self.test.clock.as_ref());
+        let available = [target.id];
+        self.test
+            .db
+            .read_blocking(move |conn| backup::status(
+                    conn,
+                    now,
+                    DEFAULT_SETTINGS.backup_interval_minutes,
+                    &available,
+                ))
+            .unwrap()
+            .up_to_date
+    }
+
     fn request(&self, who: Principal, kind: RunKind) -> Result<RunId, BackupError> {
         self.test
             .db
@@ -359,6 +389,18 @@ fn a_run_with_nothing_changed_copies_nothing_until_data_changes() {
     assert!(!f.is_due());
     assert_eq!(f.run(), None);
     assert_eq!(f.count("SELECT count(*) FROM ops_backup_runs"), 2);
+}
+
+#[test]
+fn the_data_status_ignores_reads_and_turns_stale_on_a_real_change() {
+    let f = Fixture::new();
+    let disk = f.target("disk", TargetKind::LocalDisk);
+    assert!(f.run().is_some());
+    assert!(f.up_to_date(&disk));
+    f.read();
+    assert!(f.up_to_date(&disk), "opening a page is not a data change");
+    f.change();
+    assert!(!f.up_to_date(&disk), "a clinical change is not in the copy");
 }
 
 #[test]

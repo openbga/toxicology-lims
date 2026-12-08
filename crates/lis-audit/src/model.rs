@@ -137,6 +137,14 @@ impl Stream {
     /// Every stream, for verifying all chains.
     pub const ALL: [Self; 3] = [Self::Clinical, Self::Security, Self::Access];
 
+    /// Whether the stream records changes to laboratory data or security state.
+    ///
+    /// `Access` records reads only, so it never means data is missing from a copy.
+    #[must_use]
+    pub const fn records_changes(self) -> bool {
+        !matches!(self, Self::Access)
+    }
+
     /// The stored code.
     #[must_use]
     pub fn as_str(self) -> &'static str {

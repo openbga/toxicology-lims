@@ -2,7 +2,7 @@
   "id": "backups",
   "title": "Backups and the recovery kit",
   "summary": "Track verified backup copies, test readability and maintain the installation’s recovery key.",
-  "reviewedOn": "2026-10-15",
+  "reviewedOn": "2026-12-08",
   "routes": ["/operations/backups/:tab?", "/operations/recovery-kit"],
   "sections": [
     {
@@ -41,9 +41,9 @@
         },
         {
           "name": "Data",
-          "meaning": "Whether all tracked changes are covered by a verified copy.",
+          "meaning": "Whether every change to laboratory data and security state (clinical and security audit streams) is covered by the newest verified copy. Opening pages or lists writes access (read) audit entries; those are not changes and never turn it yellow.",
           "values": "Every change is in a verified copy; Changes not yet in a verified copy.",
-          "rules": "Read-only engine assessment, not a statement that every target is healthy."
+          "rules": "Read-only engine assessment, not a statement that every target is healthy. Right after a verified backup it reads Every change is in a verified copy (green) and stays so while you only view pages; it changes to Changes not yet in a verified copy (yellow) when laboratory data or security settings change."
         },
         {
           "name": "Newest verified copy",
