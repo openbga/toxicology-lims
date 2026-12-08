@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import { ReasonField } from "@/components/ReasonField";
-import { StatusBadge } from "@/components/StatusBadge";
 import { GET_SEPARATION_POLICY } from "@/features/operations/contract";
 import type { DesignateOnePersonLaboratoryInput } from "@/generated/DesignateOnePersonLaboratoryInput";
 import type { RoleInfo } from "@/generated/RoleInfo";
@@ -13,28 +13,46 @@ import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
 import { AuthenticationField } from "@/lib/securityKeyAuthenticationField";
 import { DESIGNATE_ONE_PERSON_LABORATORY, LIST_USERS } from "./contract";
 
+/** What the Users page says about the one-person setup (ADR 0015), for whoever may change it. */
+export type OnePersonStatus = "offer" | "in-place" | null;
+
 /**
- * "Set up for one person" (ADR 0015), offered to an account administrator who is the
- * laboratory's only active account. Presentation only: the engine refuses it while another
- * account is active. Afterwards the session, the users and the policy are read again, so the
- * new roles show at once.
+ * Whether the signed-in account administrator is the laboratory's only active account:
+ * `"offer"` while the account lacks a role or a rule is still strict (Set up for one person
+ * has something to change), `"in-place"` when it has every role and every separation-of-duties
+ * rule is allowed, and `null` otherwise. Presentation only: the engine refuses the action
+ * while another account is active.
  */
-export function OnePersonAction({ users }: { users: readonly UserSummary[] | undefined }) {
+export function useOnePersonStatus(users: readonly UserSummary[] | undefined): OnePersonStatus {
   const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION).data;
   const roles = useCommandQuery<RoleInfo[]>("list_roles").data;
   const policy = useCommandQuery<SeparationPolicyView>(GET_SEPARATION_POLICY).data;
-  const [isOpen, setOpen] = useState(false);
   const active = users?.filter((user) => user.status === "active") ?? [];
   const onlyActive = active.length === 1 && active[0]?.userId === session?.userId;
   if (!onlyActive || !session?.capabilities.includes("manage_users")) return null;
-  const own = active[0];
   const hasAllRoles = Boolean(
-    roles?.length && roles.every((role) => own?.roles.includes(role.code)),
+    roles?.length && roles.every((role) => active[0]?.roles.includes(role.code)),
   );
   const policyAllows = policy && Object.values(policy.values).every(Boolean);
   // Nothing left for the action to change: say so instead of offering it.
-  if (hasAllRoles && policyAllows)
-    return <StatusBadge tone="info">One-person laboratory</StatusBadge>;
+  return hasAllRoles && policyAllows ? "in-place" : "offer";
+}
+
+/** The status line under the page title once the laboratory is set up for one person (#5129). */
+export function OnePersonNotice() {
+  return (
+    <>
+      <strong>One-person laboratory:</strong> you are the only active account, and this laboratory
+      lets one person approve and release their own work. The audit trail marks each case. The
+      separation-of-duties rules can be changed in{" "}
+      <Link to="/operations/settings">Operations settings</Link>.
+    </>
+  );
+}
+
+/** "Set up for one person", a page action while there is something for it to change. */
+export function OnePersonAction() {
+  const [isOpen, setOpen] = useState(false);
   return (
     <>
       <Button onPress={() => setOpen(true)}>Set up for one person</Button>
