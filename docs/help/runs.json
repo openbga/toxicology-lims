@@ -2,7 +2,7 @@
   "id": "runs",
   "title": "Runs and positions",
   "summary": "Track a run’s instrument, method version, materials and sample positions.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-08",
   "routes": ["/bench/runs", "/bench/runs/:runId"],
   "sections": [
     {
@@ -120,7 +120,7 @@
           "name": "Created",
           "meaning": "Says when the run was created and by whom.",
           "values": "Short time (today, yesterday or the date) with the person’s current name under it; hover for the full time and zone.",
-          "rules": "The time zone is named once in the column header. Read-only."
+          "rules": "The time zone is named once in the column header; a time from before a clock change names its own offset, such as 22 Oct 17:32 GMT+3. Read-only."
         },
         {
           "name": "State",

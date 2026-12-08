@@ -2,7 +2,7 @@
   "id": "users",
   "title": "Users and access",
   "summary": "Manage individual accounts and roles, and maintain your own security keys, optional unlock PIN and appearance from the signed-in menu.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-08",
   "routes": ["/users"],
   "sections": [
     {
@@ -158,7 +158,7 @@
         {
           "name": "Last sign-in",
           "meaning": "When the person last signed in, for the periodic review of accounts: unused accounts and leavers’ accounts stand out.",
-          "values": "Short time (today, yesterday or the date, with the zone named once in the column header; hover for the full time), or Never for an account nobody has signed in to yet.",
+          "values": "Short time (today, yesterday or the date, with the zone named once in the column header, and its own offset, such as GMT+3, on a time from before a clock change; hover for the full time), or Never for an account nobody has signed in to yet.",
           "rules": "Read-only; the engine reads the start of the person’s latest session. Shown in the list and in the panel."
         },
         {

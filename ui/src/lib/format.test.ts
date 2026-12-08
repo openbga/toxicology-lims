@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatBirthDate,
   formatRecentTime,
+  formatShortDay,
   formatShortReceived,
   formatTimestamp,
   isCalendarDate,
@@ -157,6 +158,24 @@ describe("formatShortReceived and zoneName (#4960)", () => {
   it("adds the year for another year, and keeps a value that does not parse", () => {
     expect(formatShortReceived("2025-01-05T10:00:00Z", null, now)).toBe("5 Jan 2025 10:00");
     expect(formatShortReceived("not a time", null, now)).toBe("not a time");
+  });
+
+  it("names its own offset when it differs from today's (#5131)", () => {
+    const winter = new Date("2026-12-08T10:00:00Z");
+    // 17:32 GMT+3 (summer time) before the change to winter time on 2026-10-25.
+    expect(formatShortReceived("2026-10-22T14:32:00Z", "Europe/Bucharest", winter)).toBe(
+      "22 Oct 17:32 GMT+3",
+    );
+    expect(formatShortReceived("2026-11-02T14:32:00Z", "Europe/Bucharest", winter)).toBe(
+      "2 Nov 16:32",
+    );
+    // The day alone has no offset to name.
+    expect(formatShortDay("2026-10-22T14:32:00Z", "Europe/Bucharest", winter)).toBe("22 Oct");
+    // Seen from summer, a winter time names its offset instead.
+    const summer = new Date("2027-04-10T10:00:00Z");
+    expect(formatShortReceived("2027-03-20T10:00:00Z", "Europe/Bucharest", summer)).toBe(
+      "20 Mar 12:00 GMT+2",
+    );
   });
 
   it("names the zone once", () => {

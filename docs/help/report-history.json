@@ -2,7 +2,7 @@
   "id": "report-history",
   "title": "Reports and revisions",
   "summary": "Inspect issued reports, preserved revisions, delivery history and post-release work.",
-  "reviewedOn": "2026-12-04",
+  "reviewedOn": "2026-12-08",
   "routes": ["/reports", "/reports/:reportId/:tab?", "/reports/revisions/:revisionId"],
   "sections": [
     {
@@ -171,7 +171,7 @@
           "name": "Released",
           "meaning": "Dates the latest release.",
           "values": "Short time such as today 12:22, yesterday 09:05 or 20 Nov 14:31 (the year is added only for another year); no seconds. Hover for the full date, time and zone.",
-          "rules": "Read-only; the column header names the time zone once, for example Released (GMT+2). Sorting uses the full time. The directory is initially ordered latest release first."
+          "rules": "Read-only; the column header names the time zone once, for example Released (GMT+2), and a time from before a clock change names its own offset, such as 22 Oct 17:32 GMT+3. Sorting uses the full time. The directory is initially ordered latest release first."
         },
         {
           "name": "Report count",

@@ -97,7 +97,9 @@ export function formatRecentTime(timestamp: string, timeZone: string | null, now
 /**
  * An order's receipt for a list row: `today 12:02`, `yesterday 14:31`, `19 Nov 21:49`, with the
  * year (`19 Nov 2025 21:49`) when it is not this year's; the zone is named once, in the list's
- * header (see `zoneName`). A value that does not parse is shown as received.
+ * header (see `zoneName`). A time whose offset differs from today's, from before a clock
+ * change, names its own: `22 Oct 17:32 GMT+3` (ticket #5131). A value that does not parse is
+ * shown as received.
  */
 export function formatShortReceived(
   timestamp: string,
@@ -108,9 +110,11 @@ export function formatShortReceived(
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
   const shortIn = (zone: string) => {
-    const { day, time } = zonedParts(date, zone, false);
-    const today = zonedParts(now, zone, false).day;
-    const at = withTime ? ` ${time}` : "";
+    const { day, time, timeAndZone } = zonedParts(date, zone, false);
+    const current = zonedParts(now, zone, false);
+    const today = current.day;
+    const differs = zoneOf(timeAndZone) !== zoneOf(current.timeAndZone);
+    const at = withTime ? ` ${differs ? timeAndZone : time}` : "";
     if (day === today) return `today${at}`;
     if (day === dayBefore(today)) return `yesterday${at}`;
     const [year = "", month = "1", dayOfMonth = "1"] = day.split("-");
@@ -128,10 +132,12 @@ export function formatShortReceived(
 export const formatShortDay = (timestamp: string, timeZone: string | null, now: Date) =>
   formatShortReceived(timestamp, timeZone, now, false);
 
+/** The zone name in `14:03 CDT`. */
+const zoneOf = (timeAndZone: string) => timeAndZone.split(" ").slice(1).join(" ");
+
 /** The short name of `timeZone` at `now`, such as `GMT+2` or `CDT`; `UTC` for an unknown one. */
 export function zoneName(now: Date, timeZone: string | null): string {
-  const nameIn = (zone: string) =>
-    zonedParts(now, zone, false).timeAndZone.split(" ").slice(1).join(" ");
+  const nameIn = (zone: string) => zoneOf(zonedParts(now, zone, false).timeAndZone);
   try {
     return nameIn(timeZone ?? "UTC");
   } catch {
