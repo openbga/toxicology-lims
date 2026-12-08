@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use lis_auth::{
-    AuthError, ChangeUserStatusInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
+    AuthError, ChangeDisplayNameInput, ChangeUserStatusInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
     ResetUserCredentialsInput, RoleInfo, SetUserRolesInput, UserSummary,
 };
 use lis_core::{Capability, CommandError, UserId};
@@ -15,7 +15,7 @@ use crate::commands::people::{display_names, name_of};
 use crate::engine::Engine;
 use crate::pipeline::{Call, Failure, accepted};
 use crate::registry::{
-    CREATE_USER, DESIGNATE_ONE_PERSON_LABORATORY, DISABLE_USER, ENABLE_USER, LIST_ROLES,
+    CHANGE_DISPLAY_NAME, CREATE_USER, DESIGNATE_ONE_PERSON_LABORATORY, DISABLE_USER, ENABLE_USER, LIST_ROLES,
     LIST_USERS, RESET_USER_CREDENTIALS, SET_USER_ROLES, UNLOCK_USER,
 };
 
@@ -148,6 +148,18 @@ impl Engine {
                 })
                 .await?;
             accepted(attempt)
+        })
+        .await
+    }
+
+    /// `change_display_name`: a person's own, or another account's for `manage_users`.
+    pub async fn change_display_name(
+        &self,
+        input: ChangeDisplayNameInput,
+    ) -> Result<UserSummary, CommandError> {
+        self.run(&CHANGE_DISPLAY_NAME, |call| async move {
+            self.write(&call, move |ctx| lis_auth::change_display_name(ctx, input))
+                .await
         })
         .await
     }

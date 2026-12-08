@@ -28,6 +28,8 @@ pub const FIRST_ADMINISTRATOR_CREATE: &str = "auth.first_administrator_create";
 pub const USER_CREATE: &str = "auth.user_create";
 /// A user's roles changed.
 pub const USER_ROLES_SET: &str = "auth.user_roles_set";
+/// A user's display name changed, by an administrator or by the person.
+pub const DISPLAY_NAME_CHANGE: &str = "auth.display_name_change";
 /// A user account disabled.
 pub const USER_DISABLE: &str = "auth.user_disable";
 /// A user account enabled again.

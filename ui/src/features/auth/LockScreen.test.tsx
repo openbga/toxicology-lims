@@ -51,6 +51,15 @@ describe("Lock screen (REQ-IDN-004)", () => {
     expect(unlock).toHaveBeenCalledWith({ input: { password: "synthetic-password" } });
   });
 
+  it("names the person once when the display name is the username", async () => {
+    mockCommands({
+      current_session: () => ({ ...LOCKED, displayName: "robertdanila", username: "robertdanila" }),
+    });
+    renderGate();
+    const line = await screen.findByText(/^This session of/);
+    expect(line.textContent).toBe("This session of robertdanila is locked.");
+  });
+
   it("clears the password and stays locked after a wrong password", async () => {
     mockCommands({
       current_session: () => LOCKED,

@@ -6,6 +6,7 @@ import {
   Key,
   Lock,
   LogOut,
+  Pencil,
   RectangleEllipsis,
   Usb,
   UserRound,
@@ -34,13 +35,15 @@ import { useCommandMutation, useCommandQuery } from "@/lib/commands";
 import { toUserMessage } from "@/lib/errors";
 import type { AuthenticationStatus } from "@/lib/securityKey";
 import { unsavedFormNames } from "@/lib/unsavedForms";
+import { ChangeDisplayNameDialog } from "./ChangeDisplayNameDialog";
 import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { SecurityKeysDialog } from "./SecurityKeysDialog";
 import { UnlockPinDialog } from "./UnlockPinDialog";
 import styles from "./UserMenu.module.css";
 
 /**
- * The signed-in person's menu, top to bottom: who is signed in (ticket #4869); Account security
+ * The signed-in person's menu, top to bottom: who is signed in (ticket #4869); Account (change
+ * display name, ticket #5128); Account security
  * (change password, security keys, unlock PIN settings); Appearance (light, dark or the system's
  * setting, applied at once); "About this app" and the running version, which copies itself
  * (tickets #4584, #4745); then, after a line, Lock now and Sign out, last (ticket #4868). Lock and
@@ -50,6 +53,7 @@ import styles from "./UserMenu.module.css";
 export function UserMenu({ session }: { session: SessionInfo }) {
   const toast = useToast();
   const navigate = useNavigate();
+  const [changingName, setChangingName] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [managingKeys, setManagingKeys] = useState(false);
   const [managingPin, setManagingPin] = useState(false);
@@ -80,6 +84,18 @@ export function UserMenu({ session }: { session: SessionInfo }) {
         <Popover placement="bottom end" className={styles.popover}>
           <SignedInAs id={signedInId} session={session} />
           <Menu className={styles.menu} aria-describedby={`${signedInId}-name ${signedInId}-roles`}>
+            <MenuSection>
+              <Header className={styles.header}>Account</Header>
+              <MenuItem
+                className={styles.item}
+                textValue="Change display name"
+                onAction={() => setChangingName(true)}
+              >
+                <Pencil aria-hidden="true" className={styles.icon} />
+                Change display name
+              </MenuItem>
+            </MenuSection>
+            <Separator className={styles.separator} />
             <AccountSecuritySection
               onChangePassword={() => setChangingPassword(true)}
               onSecurityKeys={() => setManagingKeys(true)}
@@ -108,6 +124,14 @@ export function UserMenu({ session }: { session: SessionInfo }) {
           </Menu>
         </Popover>
       </MenuTrigger>
+      {changingName && (
+        <ChangeDisplayNameDialog
+          userId={session.userId}
+          displayName={session.displayName}
+          expectedRevision={null}
+          onClose={() => setChangingName(false)}
+        />
+      )}
       <ChangePasswordDialog isOpen={changingPassword} onClose={() => setChangingPassword(false)} />
       {managingKeys && (
         <SecurityKeysDialog session={session} onClose={() => setManagingKeys(false)} />

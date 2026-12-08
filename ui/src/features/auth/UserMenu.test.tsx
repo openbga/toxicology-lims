@@ -113,6 +113,7 @@ describe("UserMenu", () => {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toEqual([
+      "Change display name",
       "Change password",
       "Security keys",
       "Unlock PIN settings",
@@ -126,6 +127,36 @@ describe("UserMenu", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("changes the person's own display name with a reason, and the menu shows it at once", async () => {
+    let session: SessionInfo = TEST_SESSION;
+    const change = vi.fn(() => {
+      session = { ...TEST_SESSION, displayName: "Test Analyst Two" };
+      return session;
+    });
+    mockCommands({ current_session: () => session, change_display_name: change });
+    const { user } = renderMenu();
+    await choose(user, "Change display name");
+    const dialog = await screen.findByRole("dialog", { name: "Change display name" });
+    const name = within(dialog).getByRole("textbox", { name: /Display name/ });
+    expect(name).toHaveProperty("value", "Test Analyst");
+    await user.clear(name);
+    await user.type(name, "Test Analyst Two");
+    await user.type(within(dialog).getByRole("textbox", { name: /Reason/ }), "Preferred spelling");
+    await user.click(within(dialog).getByRole("button", { name: "Change display name" }));
+    expect(await screen.findByText("Display name changed to Test Analyst Two")).toBeTruthy();
+    expect(change).toHaveBeenCalledWith({
+      input: {
+        userId: TEST_SESSION.userId,
+        expectedRevision: null,
+        displayName: "Test Analyst Two",
+        reason: "Preferred spelling",
+      },
+    });
+    expect(
+      await screen.findByRole("button", { name: "Signed in as Test Analyst Two" }),
+    ).toBeTruthy();
   });
 
   it("opens About this app", async () => {

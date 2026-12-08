@@ -18,6 +18,7 @@ pub fn action_label(code: &str) -> String {
         "auth.first_administrator_create" => "First administrator created".to_owned(),
         "auth.user_create" => "User created".to_owned(),
         "auth.user_roles_set" => "Roles changed".to_owned(),
+        "auth.display_name_change" => "Display name changed".to_owned(),
         "auth.user_disable" => "User disabled".to_owned(),
         "auth.user_enable" => "User enabled".to_owned(),
         "auth.credentials_reset" => "Credentials reset".to_owned(),

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
+import { PersonName } from "@/components/PersonName";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import type { UnlockPinStatus } from "@/generated/UnlockPinStatus";
 import { useCommandMutation, useCommandQuery } from "@/lib/commands";
@@ -30,7 +31,8 @@ export function LockScreen({ session }: { session: SessionInfo }) {
     <div className={styles.flow}>
       <h1 className={styles.title}>Session locked</h1>
       <p>
-        This session of <strong>{session.displayName}</strong> ({session.username}) is locked.
+        This session of <PersonName displayName={session.displayName} username={session.username} />{" "}
+        is locked.
       </p>
       {authentication.isPending || pin.isPending ? (
         <LoadingState label="Checking unlock options…" />

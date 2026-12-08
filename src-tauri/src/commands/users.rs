@@ -1,7 +1,7 @@
 //! User administration commands (M1 IPC contract; capability `manage_users`).
 
 use lis_auth::{
-    ChangeUserStatusInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
+    ChangeDisplayNameInput, ChangeUserStatusInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
     ResetUserCredentialsInput, RoleInfo, SetUserRolesInput, UserSummary,
 };
 use lis_core::CommandError;
@@ -34,6 +34,14 @@ pub(crate) async fn set_user_roles(
     input: SetUserRolesInput,
 ) -> Result<UserSummary, CommandError> {
     engine.set_user_roles(input).await
+}
+
+#[tauri::command]
+pub(crate) async fn change_display_name(
+    engine: State<'_, Engine>,
+    input: ChangeDisplayNameInput,
+) -> Result<UserSummary, CommandError> {
+    engine.change_display_name(input).await
 }
 
 #[tauri::command]

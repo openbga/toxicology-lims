@@ -62,6 +62,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     LIST_USERS,
     CREATE_USER,
     SET_USER_ROLES,
+    CHANGE_DISPLAY_NAME,
     DISABLE_USER,
     ENABLE_USER,
     UNLOCK_USER,

@@ -64,6 +64,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         users::list_users,
         users::create_user,
         users::set_user_roles,
+        users::change_display_name,
         users::disable_user,
         users::enable_user,
         users::unlock_user,

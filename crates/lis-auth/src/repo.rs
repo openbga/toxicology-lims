@@ -166,6 +166,25 @@ pub(crate) fn bump_revision(
         .query_row(params![id, now], |row| row.get(0))?)
 }
 
+/// The account's display name.
+pub(crate) fn display_name(conn: &Connection, id: UserId) -> Result<String, AuthError> {
+    conn.prepare_cached("SELECT display_name FROM auth_users WHERE id = ?1")?
+        .query_row([id], |row| row.get(0))
+        .optional()?
+        .ok_or(AuthError::UserNotFound)
+}
+
+/// Replaces the account's display name.
+pub(crate) fn set_display_name(
+    conn: &Connection,
+    id: UserId,
+    display_name: &str,
+) -> Result<(), AuthError> {
+    conn.prepare_cached("UPDATE auth_users SET display_name = ?2 WHERE id = ?1")?
+        .execute(params![id, display_name])?;
+    Ok(())
+}
+
 /// Replaces the password hash; `must_change` marks it temporary.
 pub(crate) fn set_password(
     conn: &Connection,

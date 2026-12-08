@@ -92,6 +92,7 @@ mod audit_records;
 mod challenge;
 mod cipher;
 mod credentials;
+mod display_name;
 mod duties;
 mod error;
 mod key_authentication;
@@ -187,6 +188,7 @@ pub use sign_in::{
     unlock,
 };
 pub use totp::TotpEnrollment;
+pub use display_name::{ChangeDisplayNameInput, change_display_name};
 pub use unlock::unlock_user;
 pub use unlock_pin::{
     DisableUnlockPinInput, SetUnlockPinInput, UnlockPinStatus, UnlockWithPinInput,
