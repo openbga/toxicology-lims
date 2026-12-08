@@ -5,6 +5,7 @@ const CAPABILITY_LABELS: Readonly<Record<string, string>> = {
   perform_analysis: "Perform analysis",
   review_results: "Review results",
   release_reports: "Release reports",
+  deliver_reports: "Deliver reports",
   manage_quality: "Manage quality control and deviations",
   billing: "Billing",
   view_audit: "View the audit trail",
