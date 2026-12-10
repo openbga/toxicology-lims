@@ -28,6 +28,8 @@ pub struct OperationsSettingsView {
     pub values: OperationsSettings,
     /// The defaults, for comparison.
     pub defaults: OperationsSettings,
+    /// Why the version in force was set; `None` for the first version.
+    pub reason: Option<String>,
     /// Who set the version in force (principal ID text).
     pub set_by: Option<String>,
     /// Current display name resolved by the engine from the account owner.
@@ -56,6 +58,7 @@ struct StoredSettings {
     values: OperationsSettings,
     set_by: String,
     set_at: UtcTimestamp,
+    reason: Option<String>,
 }
 
 const COLUMNS: &str = "backup_interval_minutes, keep_recent, keep_daily, keep_weekly, \
@@ -86,12 +89,13 @@ fn stored_settings(row: &Row<'_>) -> rusqlite::Result<StoredSettings> {
         version: row.get(16)?,
         set_by: row.get(17)?,
         set_at: row.get(18)?,
+        reason: row.get(19)?,
     })
 }
 
 fn latest(conn: &Connection) -> Result<Option<StoredSettings>, RuntimeError> {
     let sql = format!(
-        "SELECT {COLUMNS}, version, set_by, set_at FROM ops_settings_versions \
+        "SELECT {COLUMNS}, version, set_by, set_at, reason FROM ops_settings_versions \
          ORDER BY version DESC LIMIT 1"
     );
     Ok(conn
@@ -114,6 +118,7 @@ pub fn get_operations_settings(conn: &Connection) -> Result<OperationsSettingsVi
             .as_ref()
             .map_or(DEFAULT_SETTINGS, |stored| stored.values),
         defaults: DEFAULT_SETTINGS,
+        reason: stored.as_ref().and_then(|stored| stored.reason.clone()),
         set_by: stored.as_ref().map(|stored| stored.set_by.clone()),
         set_by_display: None,
         set_at: stored.map(|stored| stored.set_at),

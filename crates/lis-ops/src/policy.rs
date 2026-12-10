@@ -150,7 +150,10 @@ impl OperationsSettings {
             problems.push(above_warning("backupAlertMinutes"));
         }
         if u64::from(self.anchor_incident_hours) * 60 <= u64::from(self.anchor_warn_minutes) {
-            problems.push(above_warning("anchorIncidentHours"));
+            problems.push(incident_above_warning(
+                self.anchor_incident_hours,
+                self.anchor_warn_minutes,
+            ));
         }
         problems
     }
@@ -276,6 +279,21 @@ fn above_warning(field: &str) -> FieldError {
     )
 }
 
+/// The anchor lag incident is in hours and the warning in minutes: the message compares both
+/// in minutes.
+fn incident_above_warning(incident_hours: u32, warn_minutes: u32) -> FieldError {
+    let unit = if incident_hours == 1 { "hour" } else { "hours" };
+    field_error(
+        "anchorIncidentHours",
+        "not_above_warning",
+        format!(
+            "The incident lag ({incident_hours} {unit} = {} minutes) must be longer than the \
+             warning lag ({warn_minutes} minutes).",
+            u64::from(incident_hours) * 60
+        ),
+    )
+}
+
 fn field_error(field: &str, code: &str, message: String) -> FieldError {
     FieldError {
         field: field.to_owned(),
@@ -369,6 +387,22 @@ mod tests {
             [
                 ("backupAlertMinutes".into(), "not_above_warning".into()),
                 ("anchorIncidentHours".into(), "not_above_warning".into())
+            ]
+        );
+    }
+
+    #[test]
+    fn incident_message_names_the_field_and_compares_in_minutes() {
+        let settings = OperationsSettings {
+            anchor_warn_minutes: 120,
+            anchor_incident_hours: 1,
+            ..DEFAULT_SETTINGS
+        };
+        let messages: Vec<String> = settings.problems().into_iter().map(|p| p.message).collect();
+        assert_eq!(
+            messages,
+            [
+                "The incident lag (1 hour = 60 minutes) must be longer than the warning lag (120 minutes)."
             ]
         );
     }
