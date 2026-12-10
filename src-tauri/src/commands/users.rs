@@ -1,8 +1,9 @@
 //! User administration commands (M1 IPC contract; capability `manage_users`).
 
 use lis_auth::{
-    ChangeDisplayNameInput, ChangeUserStatusInput, CreateUserInput, DesignateOnePersonLaboratoryInput,
-    ResetUserCredentialsInput, RoleInfo, SetUserRolesInput, UserSummary,
+    ChangeDisplayNameInput, ChangeUserStatusInput, CreateUserInput,
+    DesignateOnePersonLaboratoryInput, ResetUserCredentialsInput, RoleInfo, SetUserRolesInput,
+    UserSummary,
 };
 use lis_core::CommandError;
 use lis_engine::Engine;
