@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Free, open-source toxicology LIS/LIMS for small US clinical labs: orders, specimens, analyzer results, QC, review, reports and billing on one lab computer. In development.">
+    <meta name="description" content="A free, open-source laboratory information system for small US clinical toxicology labs. It runs on one lab computer and covers the work from order to report. In development.">
     <meta name="theme-color" content="#0b5cad">
     <meta property="og:site_name" content="OpenBGA Toxicology LIMS">
     <meta property="og:title" content="OpenBGA Toxicology LIMS: a free, open-source toxicology LIS">
-    <meta property="og:description" content="A free laboratory information system (LIS/LIMS) for small US clinical toxicology labs, from order to report on one computer the lab owns. Watch the presentation.">
+    <meta property="og:description" content="A free, open-source laboratory information system for small US clinical toxicology labs. It runs on one lab computer and covers the work from order to report. In development.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://openbga.github.io/toxicology-lims/">
@@ -35,7 +35,7 @@
           {
             "@type": "SoftwareApplication",
             "name": "OpenBGA Toxicology LIMS",
-            "description": "Free, open-source laboratory information system (LIS/LIMS) for small US clinical toxicology laboratories, running on one laboratory computer. In development; not clinically validated.",
+            "description": "A free, open-source laboratory information system for small US clinical toxicology labs. It runs on one lab computer and covers the work from order to report. In development and not clinically validated.",
             "url": "https://openbga.github.io/toxicology-lims/",
             "applicationCategory": "BusinessApplication",
             "applicationSubCategory": "Laboratory information system",
@@ -51,7 +51,7 @@
           },
           {
             "@type": "VideoObject",
-            "name": "Meet OpenBGA Toxicology LIMS",
+            "name": "OpenBGA Toxicology LIMS walkthrough",
             "description": "A two-minute narrated walkthrough of OpenBGA Toxicology LIMS, from order and accession to review, versioned report release, delivery and audit, using demo data.",
             "thumbnailUrl": "https://openbga.github.io/toxicology-lims/media/toxicology-lims-overview-poster.jpg",
             "uploadDate": "2026-11-16",
@@ -71,7 +71,7 @@
         <span class="wordmark-text"><span class="wordmark-product">OpenBGA Toxicology LIMS</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#presentation">Presentation</a>
+        <a href="#presentation">Walkthrough</a>
         <a href="#workflow">Workflow</a>
         <a href="#get-started">Get started</a>
         <a href="https://github.com/openbga/toxicology-lims">GitHub <span aria-hidden="true">↗</span></a>
@@ -81,11 +81,11 @@
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow">Open source · AGPL-3.0-only</p>
-          <h1 id="hero-title">A free toxicology LIS<br>on a computer<br><span>your lab owns.</span></h1>
-          <p class="intro">A free laboratory information system (LIS/LIMS) for small US clinical toxicology labs. It covers the work from the first order to the final report and runs on one computer in the lab.</p>
+          <h1 id="hero-title">A desktop LIS for<br><span>clinical toxicology</span></h1>
+          <p class="intro">OpenBGA Toxicology LIMS is free for small US clinical toxicology labs. It tracks orders, specimens, results and reports on one computer the lab owns.</p>
           <div class="actions">
             <a class="button primary" href="https://github.com/openbga/toxicology-lims/releases/latest">Download development build <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" href="#presentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg>Watch the presentation</a>
+            <a class="button secondary" href="#presentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg>Watch the walkthrough</a>
           </div>
           <ul class="facts">
             <li>Works without internet</li>
@@ -107,7 +107,7 @@
 
       <section class="presentation-section" id="presentation" aria-labelledby="presentation-title">
         <div class="wrap">
-          <div class="section-heading"><h2 id="presentation-title">Meet OpenBGA Toxicology LIMS.</h2><p>A two-minute walkthrough of the application, from order to report, delivery and audit.</p></div>
+          <div class="section-heading"><h2 id="presentation-title">Application walkthrough</h2></div>
           <figure class="presentation">
             <video controls playsinline preload="none" loading="lazy" width="1920" height="1080" poster="media/toxicology-lims-overview-poster.jpg" aria-label="OpenBGA Toxicology LIMS narrated application walkthrough" aria-describedby="video-description">
               <source src="media/toxicology-lims-overview.mp4" type="video/mp4">
@@ -120,37 +120,37 @@
       </section>
 
       <section class="workflow-section wrap" id="workflow" aria-labelledby="workflow-title">
-        <div class="section-heading"><h2 id="workflow-title">From order<br>to audit trail.</h2><p>Each stage hands its work to the next, with identity, quality control and authorization checks along the way.</p></div>
+        <div class="section-heading"><h2 id="workflow-title">The laboratory workflow</h2><p>Follow an order from specimen receipt to report delivery, with identity, quality control and authorization checks along the way.</p></div>
         <ol class="screens">
           <li>
             <a class="screen-shot" href="media/screens/orders-1600.webp"><img src="media/screens/orders-960.webp" srcset="media/screens/orders-960.webp 960w, media/screens/orders-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Orders screen listing clinic orders with client, test count, received time and status."></a>
             <p class="screen-step">Order &amp; accession</p>
-            <h3>Orders, as the clinic sent them</h3>
-            <p>Tests, diagnoses and supporting evidence are recorded exactly as the clinic supplied them; the application never fills any of them in. Receiving a specimen creates the accession and prints its barcode label.</p>
+            <h3>Orders and specimen receipt</h3>
+            <p>Staff record only the tests, diagnoses and supporting evidence the clinic supplies. At receipt, the LIS creates the accession and prints the specimen's barcode label.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/bench-run-1600.webp"><img src="media/screens/bench-run-960.webp" srcset="media/screens/bench-run-960.webp 960w, media/screens/bench-run-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="LC-MS/MS run showing calibrator and control lots and plate positions for blank, calibrator, control and patient samples."></a>
             <p class="screen-step">Bench</p>
-            <h3>Runs with their calibrators and controls</h3>
-            <p>Worklists gather waiting specimens for each method. Results arrive from ASTM and Olympus AU400/AU640 analyzers and from LC-MS/MS result files, and quality control is recorded with the run.</p>
+            <h3>Runs and quality control</h3>
+            <p>Worklists group waiting specimens by method. The LIS imports results from ASTM and Olympus AU400/AU640 analyzers and LC-MS/MS result files. Each run keeps its calibrators, controls and QC record.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/result-review-1600.webp"><img src="media/screens/result-review-960.webp" srcset="media/screens/result-review-960.webp 960w, media/screens/result-review-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Results for an accession with analyte values, cutoff classifications, methods and the evidence for the selected result."></a>
             <p class="screen-step">Review</p>
-            <h3>Every result technically reviewed</h3>
-            <p>Results appear with their method, classification and provenance. A failed QC or an identity question holds the result, and each approval records who reviewed it and when.</p>
+            <h3>Technical review</h3>
+            <p>Review each result with its method, classification and source. A failed QC check or an identity question puts the result on hold. Approvals record the reviewer and time.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/report-revisions-1600.webp"><img src="media/screens/report-revisions-960.webp" srcset="media/screens/report-revisions-960.webp 960w, media/screens/report-revisions-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Released report page with its revision history and pending delivery destination."></a>
             <p class="screen-step">Release</p>
-            <h3>Released reports are versioned</h3>
-            <p>Every hold is checked again at the moment an authorized person releases the PDF report. A correction creates a new revision and keeps the earlier one.</p>
+            <h3>Report release and corrections</h3>
+            <p>The LIS rechecks all holds when an authorized user releases a PDF report. A correction creates a new version and keeps the earlier one.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/delivery-1600.webp"><img src="media/screens/delivery-960.webp" srcset="media/screens/delivery-960.webp 960w, media/screens/delivery-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Delivery list of reports with handoff status, destination and last attempt, including unknown and failed outcomes."></a>
             <p class="screen-step">Deliver &amp; bill</p>
-            <h3>Handoffs with their evidence</h3>
-            <p>Each fax, email, mail, courier or pickup is logged with whatever evidence is available, and an unknown or failed outcome is shown as unknown or failed. Billable services derive from the work performed, whether or not a result is positive.</p>
+            <h3>Delivery records and billing</h3>
+            <p>Log each fax, email, mailing, courier delivery or pickup with the available evidence. The record distinguishes failed and unknown outcomes. Billing follows the work performed, regardless of the result.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/audit-trail-1600.webp"><img src="media/screens/audit-trail-960.webp" srcset="media/screens/audit-trail-960.webp 960w, media/screens/audit-trail-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Clinical audit trail listing sequenced events with time, user, action, outcome and record, and a Verify chain action."></a>
@@ -164,18 +164,18 @@
 
       <section class="ownership-section" aria-labelledby="ownership-title">
         <div class="wrap ownership-layout">
-          <div><h2 id="ownership-title">The lab keeps<br>its own data.</h2><p class="intro">Core laboratory work stays on the laboratory’s own computer. The application runs offline, and the lab can export all of its data.</p></div>
+          <div><h2 id="ownership-title">Local records and backups</h2><p class="intro">The application runs offline on the lab's computer. The lab can export all of its data.</p></div>
           <dl class="principles">
             <div><dt>Local by design</dt><dd>A standalone desktop application with no server to run. Analyzers can send results while the app is open, including while users are signed out.</dd></div>
-            <div><dt>Backup and exit included</dt><dd>Encrypted backups to the lab’s own disk, NAS or USB drive, restore tests, and a complete export. None of it needs a hosted service.</dd></div>
+            <div><dt>Backup and export included</dt><dd>Encrypted backups to the lab’s own disk, NAS or USB drive, restore tests, and a complete export. None of it needs a hosted service.</dd></div>
             <div><dt>Every action is attributed</dt><dd>Personal accounts with two-factor sign-in or a security key, roles, and configurable separation of duties, including a one-person mode.</dd></div>
-            <div><dt>Hosted services are optional</dt><dd>A clinic portal, off-site backup, secure delivery, and EHR interfaces are separate future proposals. They would only relay copies; the LIS remains the system of record.</dd></div>
+            <div><dt>Hosted services are optional</dt><dd>A clinic portal, off-site backup, secure delivery, and EHR interfaces are separate future proposals. They would only relay copies, and the LIS would remain the system of record.</dd></div>
           </dl>
         </div>
       </section>
 
       <section class="faq-section wrap" id="faq" aria-labelledby="faq-title">
-        <div class="section-heading"><h2 id="faq-title">Questions about a free toxicology LIS.</h2><p>What the software costs, who it is for, and how to try it.</p></div>
+        <div class="section-heading"><h2 id="faq-title">Common questions</h2></div>
         <div class="faq">
           <section aria-labelledby="faq-free">
             <h3 id="faq-free">Is OpenBGA Toxicology LIMS really free?</h3>
@@ -197,12 +197,12 @@
       </section>
 
       <section class="start-section wrap" id="get-started" aria-labelledby="start-title">
-        <div class="section-heading"><h2 id="start-title">Download or build from source.</h2><p>Unsigned development installers for Windows, macOS and Linux are on the <a href="https://github.com/openbga/toxicology-lims/releases/latest">latest release page</a>. Developers can also build the application from source.</p></div>
+        <div class="section-heading"><h2 id="start-title">Download or build from source</h2><p>Unsigned development installers for Windows, macOS and Linux are on the <a href="https://github.com/openbga/toxicology-lims/releases/latest">latest release page</a>. Developers can also build the application from source.</p></div>
         <div class="start-layout">
           <div>
             <h3>You will need</h3>
             <ul class="checklist">
-              <li>Rust through <a href="https://rustup.rs/">rustup</a>; the repository pins its toolchain</li>
+              <li><a href="https://rustup.rs/">rustup</a> to install the Rust toolchain pinned in the repository</li>
               <li>Node.js 24 and npm</li>
               <li>The <a href="https://v2.tauri.app/start/prerequisites/">Tauri 2 prerequisites</a> for Windows, macOS or Linux</li>
             </ul>
@@ -220,10 +220,10 @@ npm run tauri dev</code></pre>
 
       <section class="status-section" id="status" aria-labelledby="status-title">
         <div class="wrap">
-          <div class="section-heading"><h2 id="status-title">Project status.</h2><p>The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/requirements/functional-requirements.md">requirements</a>, <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/architecture/decisions/README.md">architecture decisions</a> and <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/governance/engineering-standards.md#human-direction-and-review">review standards</a> are public. The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/quality/README.md">quality guidance</a> separates required checks from completed evidence and lists the remaining gaps.</p></div>
+          <div class="section-heading"><h2 id="status-title">Project status</h2><p>The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/quality/README.md">quality guide</a> lists the required checks, the evidence collected and what still needs checking. See the <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/requirements/functional-requirements.md">requirements</a>, <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/architecture/decisions/README.md">architecture decisions</a> and <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/governance/engineering-standards.md#human-direction-and-review">review standards</a> for details.</p></div>
           <table class="status-table">
             <caption>As of October 2026</caption>
-            <thead><tr><th scope="col">Available in development</th><th scope="col">Still ahead</th></tr></thead>
+            <thead><tr><th scope="col">Built for evaluation</th><th scope="col">Remaining work</th></tr></thead>
             <tbody>
               <tr><td>Order-to-report workflow</td><td>Validation with a partner laboratory</td></tr>
               <tr><td>Local backup, restore, and export tools</td><td>Signed installers and production verification</td></tr>
@@ -231,7 +231,7 @@ npm run tauri dev</code></pre>
               <tr><td>AGPL-3.0-only source and project documentation</td><td>Trademark-use policy and remaining project governance decisions</td></tr>
             </tbody>
           </table>
-          <p class="license-note">OpenBGA Toxicology LIMS is built with substantial AI assistance. People set the scope, research the requirements, challenge proposed designs, review the code, design the tests, test the application by hand and decide what needs more work.</p>
+          <p class="license-note">The project uses substantial AI assistance. People set its scope, research requirements, review designs and code, write tests, check the application by hand and decide what needs more work.</p>
           <div class="notices">
             <section aria-labelledby="license-title">
               <h3 id="license-title">License</h3>
