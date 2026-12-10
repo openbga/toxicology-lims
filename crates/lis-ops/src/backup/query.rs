@@ -193,13 +193,12 @@ pub fn status(
         .into_iter()
         .filter(|head| head.stream.records_changes())
         .collect();
-    let up_to_date = match &newest {
-        Some((run_id, _, _)) => {
-            let heads = run_heads(conn, *run_id)?;
-            !plan::changed_since(conn, &heads, &current_heads)?
-        }
-        None => false,
-    };
+    // A head that cannot be read means "not shown as up to date", never a failed status.
+    let up_to_date = newest.as_ref().is_some_and(|(run_id, _, _)| {
+        run_heads(conn, *run_id)
+            .and_then(|heads| plan::changed_since(conn, &heads, &current_heads))
+            .is_ok_and(|changed| !changed)
+    });
     let next_due_at = newest.as_ref().and_then(|(_, at, _)| {
         at.checked_add(Duration::from_secs(u64::from(interval_minutes) * 60))
     });
