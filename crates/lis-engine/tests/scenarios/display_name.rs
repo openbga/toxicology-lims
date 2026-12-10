@@ -34,6 +34,38 @@ fn display_name_events(t: &TestEngine) -> Vec<(String, Option<String>)> {
         .unwrap()
 }
 
+/// A stale view, an empty reason, a bad name and an unchanged name change nothing.
+async fn assert_refused_changes_change_nothing(
+    t: &TestEngine,
+    user_id: lis_core::UserId,
+    revision: i64,
+) {
+    let refused = [
+        (
+            Some(revision + 1),
+            "Test Colleague",
+            "Marriage",
+            ErrorCode::Conflict,
+        ),
+        (Some(revision), "Test Colleague", " ", ErrorCode::Validation),
+        (Some(revision), "  ", "Typo", ErrorCode::Validation),
+        (
+            Some(revision),
+            "Test colleague",
+            "Typo",
+            ErrorCode::Validation,
+        ),
+    ];
+    for (expected, name, reason, code) in refused {
+        let result = t
+            .engine
+            .change_display_name(input(user_id, expected, name, reason))
+            .await;
+        assert_eq!(code_of(result), code, "{name:?} / {reason:?}");
+    }
+    assert!(display_name_events(t).is_empty());
+}
+
 #[tokio::test]
 async fn an_administrator_and_the_person_change_a_display_name_with_a_reason() {
     let t = TestEngine::start().await;
@@ -49,38 +81,7 @@ async fn an_administrator_and_the_person_change_a_display_name_with_a_reason() {
         })
         .await
         .unwrap();
-    // A stale view, an empty reason and a bad name change nothing.
-    let stale = input(
-        other.user_id,
-        Some(other.revision + 1),
-        "Test Colleague",
-        "Marriage",
-    );
-    assert_eq!(
-        code_of(t.engine.change_display_name(stale).await),
-        ErrorCode::Conflict
-    );
-    let no_reason = input(other.user_id, Some(other.revision), "Test Colleague", " ");
-    assert_eq!(
-        code_of(t.engine.change_display_name(no_reason).await),
-        ErrorCode::Validation
-    );
-    let empty = input(other.user_id, Some(other.revision), "  ", "Typo");
-    assert_eq!(
-        code_of(t.engine.change_display_name(empty).await),
-        ErrorCode::Validation
-    );
-    let same = input(
-        other.user_id,
-        Some(other.revision),
-        "Test colleague",
-        "Typo",
-    );
-    assert_eq!(
-        code_of(t.engine.change_display_name(same).await),
-        ErrorCode::Validation
-    );
-    assert!(display_name_events(&t).is_empty());
+    assert_refused_changes_change_nothing(&t, other.user_id, other.revision).await;
 
     let changed = t
         .engine
