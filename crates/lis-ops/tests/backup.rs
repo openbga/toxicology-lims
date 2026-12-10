@@ -172,12 +172,14 @@ impl Fixture {
         let available = [target.id];
         self.test
             .db
-            .read_blocking(move |conn| backup::status(
+            .read_blocking(move |conn| {
+                backup::status(
                     conn,
                     now,
                     DEFAULT_SETTINGS.backup_interval_minutes,
                     &available,
-                ))
+                )
+            })
             .unwrap()
             .up_to_date
     }
