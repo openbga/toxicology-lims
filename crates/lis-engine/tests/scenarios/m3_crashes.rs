@@ -1,9 +1,6 @@
 //! Crashes and lost files around a release (`docs/planning/m3-design-brief.md`
 //! §3.1, §3.6; NFR-01, NFR-07, REQ-RPT-001). Synthetic data only.
 
-use std::path::Path;
-use std::time::Duration;
-
 use lis_core::ErrorCode;
 use lis_engine::SetInstrumentEnabled;
 use lis_reporting::CandidateState;
@@ -45,25 +42,17 @@ fn stored_state(bench: &Bench, id: &str) -> String {
         .unwrap()
 }
 
-/// Waits until a candidate is `rendering`, then holds the write lock so its
-/// second transaction cannot commit. Runs on a blocking thread.
-fn lock_while_rendering(database: &Path) -> Connection {
-    let conn = Connection::open(database).unwrap();
-    for _ in 0..60_000 {
-        let rendering: i64 = conn
-            .query_row(
-                "SELECT count(*) FROM rpt_candidates WHERE state = 'rendering'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        if rendering > 0 {
-            conn.execute_batch("BEGIN IMMEDIATE").unwrap();
-            return conn;
-        }
-        std::thread::sleep(Duration::from_micros(200));
-    }
-    panic!("no candidate reached rendering");
+/// Makes every change to a `rendering` candidate fail, as a crash after the
+/// first transaction does for the second one and for recording the failure.
+/// A trigger holds from the moment the candidate is stored, where watching
+/// for the state and then taking the write lock could miss a fast render.
+fn crash_after_rendering(conn: &Connection) {
+    conn.execute_batch(
+        "CREATE TRIGGER test_crash_after_rendering BEFORE UPDATE ON rpt_candidates
+         WHEN OLD.state = 'rendering'
+         BEGIN SELECT RAISE(ABORT, 'test crash'); END",
+    )
+    .unwrap();
 }
 
 /// §3.6 crash case 1. T1 commits, the PDF renders and may be stored, but
@@ -75,15 +64,17 @@ async fn a_crash_before_the_candidate_is_ready_leaves_no_revision() {
     let bench = Bench::ready(Variant::Panel).await;
     disable_analyzer(&bench).await;
     bench.sign_in(Staff::Releaser).await;
-    let database = bench.lab().t().conn().path().unwrap().to_owned();
-    let watcher = tokio::task::spawn_blocking(move || lock_while_rendering(Path::new(&database)));
-    let (prepared, lock) = tokio::join!(bench.prepare(None), watcher);
+    let conn = bench.lab().t().conn();
+    crash_after_rendering(&conn);
     // The engine gave up on T2 and on recording the failure; nothing is pending.
+    let prepared = bench.prepare(None).await;
     assert_eq!(prepared.unwrap_err().code(), ErrorCode::Internal);
-    let stuck: String = lock
-        .unwrap()
+    let stuck: String = conn
         .query_row("SELECT id FROM rpt_candidates", [], |row| row.get(0))
         .unwrap();
+    conn.execute_batch("DROP TRIGGER test_crash_after_rendering")
+        .unwrap();
+    drop(conn);
 
     let bench = bench.crash_and_restart().await;
     assert_eq!(stored_state(&bench, &stuck), "rendering");
