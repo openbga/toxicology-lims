@@ -4,7 +4,7 @@ import { type TextFormat, TextInput } from "@/components/FormFields";
 import { ReasonField } from "@/components/ReasonField";
 import type { CommandName } from "@/generated/CommandName";
 import { CommandDialog } from "@/lib/CommandDialog";
-import type { SettingField, SettingsView } from "./settingFields";
+import { type SettingField, type SettingsView, settingNumber } from "./settingFields";
 
 const WHOLE_NUMBER: TextFormat = {
   pattern: /^\d+$/,
@@ -75,7 +75,9 @@ export function SettingsDialog<Values extends Record<keyof Values, number>>({
   const defaultValues = nested ? { values: texts, reason: "" } : { ...texts, reason: "" };
   const toInput = (form: FieldValues) => {
     const typed: Record<string, string> = nested ? form.values : form;
-    const values = Object.fromEntries(fields.map(({ key }) => [key, Number(typed[key]?.trim())]));
+    const values = Object.fromEntries(
+      fields.map(({ key }) => [key, settingNumber(typed[key] ?? "")]),
+    );
     return {
       expectedVersion: view.version,
       ...(nested ? { values } : values),

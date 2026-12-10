@@ -9,7 +9,7 @@ import { CURRENT_SESSION } from "@/lib/commands";
 import { AuthenticationField } from "@/lib/securityKeyAuthenticationField";
 import { GET_SECURITY_POLICY, SET_SECURITY_POLICY } from "../contract";
 import { SettingsFields } from "./SettingsDialog";
-import { type NumericSecurityPolicy, SECURITY_FIELDS } from "./settingFields";
+import { type NumericSecurityPolicy, SECURITY_FIELDS, settingNumber } from "./settingFields";
 
 type PolicyValues = Record<keyof NumericSecurityPolicy, string> & {
   allowSecurityKeyTouchOnly: string[];
@@ -30,9 +30,9 @@ export function SecurityPolicyDialog({
     const allowSecurityKeyTouchOnly = values.allowSecurityKeyTouchOnly.includes(TOUCH_ONLY);
     return {
       expectedVersion: view.version,
-      idleTimeoutMinutes: Number(values.idleTimeoutMinutes.trim()),
-      lockoutFailures: Number(values.lockoutFailures.trim()),
-      lockoutMinutes: Number(values.lockoutMinutes.trim()),
+      idleTimeoutMinutes: settingNumber(values.idleTimeoutMinutes),
+      lockoutFailures: settingNumber(values.lockoutFailures),
+      lockoutMinutes: settingNumber(values.lockoutMinutes),
       allowSecurityKeyTouchOnly,
       reason: view.version !== null || allowSecurityKeyTouchOnly ? values.reason.trim() : null,
       password:

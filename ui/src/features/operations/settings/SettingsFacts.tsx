@@ -1,8 +1,9 @@
 import { Alert } from "@/components/Alert";
 import { Facts } from "@/components/Facts";
+import { FieldSection } from "@/components/Form";
 import { Timestamp } from "@/components/Timestamp";
 import { Person } from "../Person";
-import type { SettingField, SettingsView } from "./settingFields";
+import { type SettingField, type SettingsView, SYSTEM_AUTHOR } from "./settingFields";
 
 interface SettingsFactsProps<Values extends Record<keyof Values, number>> {
   fields: readonly SettingField<keyof Values & string>[];
@@ -11,17 +12,29 @@ interface SettingsFactsProps<Values extends Record<keyof Values, number>> {
 
 /**
  * Every value with its unit, marked "(default)" where it is the default, and who set the current
- * version. These are laboratory decisions: until the laboratory sets them, the defaults apply.
+ * version and why. These are laboratory decisions: until the laboratory sets them, the defaults
+ * apply. Fields with sections are grouped under the dialog's titles, the version apart.
  */
 export function SettingsFacts<Values extends Record<keyof Values, number>>({
   fields,
   view,
 }: SettingsFactsProps<Values>) {
-  const items = fields.map(({ key, label, unit }) => {
-    const value = view.values[key];
-    const marker = value === view.defaults[key] ? " (default)" : "";
-    return { label, value: `${value} ${unit}${marker}` };
-  });
+  const items = (group: readonly SettingField<keyof Values & string>[]) =>
+    group.map(({ key, label, unit }) => {
+      const value = view.values[key];
+      const marker = value === view.defaults[key] ? " (default)" : "";
+      return { label, value: `${value} ${unit}${marker}` };
+    });
+  const sectioned = fields.some((field) => field.section !== undefined);
+  const values = sectioned ? (
+    [...new Set(fields.map((field) => field.section))].map((title) => (
+      <FieldSection key={title} title={title ?? ""}>
+        <Facts items={items(fields.filter((field) => field.section === title))} />
+      </FieldSection>
+    ))
+  ) : (
+    <Facts items={items(fields)} />
+  );
   if (view.version === null) {
     return (
       <>
@@ -29,26 +42,38 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
           The laboratory has not set these values yet. They are laboratory decisions; until they are
           made, the app uses the defaults shown.
         </Alert>
-        <Facts items={items} />
+        {values}
       </>
     );
   }
   const setAt = view.setAt ? <Timestamp value={view.setAt} /> : "Unknown";
-  return (
+  const version = (
     <Facts
       items={[
-        ...items,
         { label: "Version", value: String(view.version) },
+        ...(view.reason === undefined
+          ? []
+          : [{ label: "Reason", value: view.reason ?? "Not recorded" }]),
         {
           label: "Set",
           value: (
             <>
               {setAt} by{" "}
-              {view.setBy ? <Person id={view.setBy} display={view.setByDisplay} /> : "Unknown"}
+              {view.setBy ? (
+                <Person id={view.setBy} display={view.setByDisplay} system={SYSTEM_AUTHOR} />
+              ) : (
+                "Unknown"
+              )}
             </>
           ),
         },
       ]}
     />
+  );
+  return (
+    <>
+      {values}
+      {sectioned ? <FieldSection title="Version in force">{version}</FieldSection> : version}
+    </>
   );
 }

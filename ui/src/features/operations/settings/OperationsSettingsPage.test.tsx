@@ -34,6 +34,7 @@ const UNSET: OperationsSettingsView = {
   version: null,
   values: DEFAULTS,
   defaults: DEFAULTS,
+  reason: null,
   setBy: null,
   setAt: null,
 };
