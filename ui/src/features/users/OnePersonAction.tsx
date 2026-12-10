@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Dialog, DialogTrigger, Popover, Button as RacButton } from "react-aria-components";
 import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import { ReasonField } from "@/components/ReasonField";
+import { StatusBadge } from "@/components/StatusBadge";
 import { GET_SEPARATION_POLICY } from "@/features/operations/contract";
 import type { DesignateOnePersonLaboratoryInput } from "@/generated/DesignateOnePersonLaboratoryInput";
 import type { RoleInfo } from "@/generated/RoleInfo";
@@ -12,6 +14,7 @@ import { CommandDialog } from "@/lib/CommandDialog";
 import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
 import { AuthenticationField } from "@/lib/securityKeyAuthenticationField";
 import { DESIGNATE_ONE_PERSON_LABORATORY, LIST_USERS } from "./contract";
+import styles from "./users.module.css";
 
 /** What the Users page says about the one-person setup (ADR 0015), for whoever may change it. */
 export type OnePersonStatus = "offer" | "in-place" | null;
@@ -38,15 +41,26 @@ export function useOnePersonStatus(users: readonly UserSummary[] | undefined): O
   return hasAllRoles && policyAllows ? "in-place" : "offer";
 }
 
-/** The status line under the page title once the laboratory is set up for one person (#5129). */
-export function OnePersonNotice() {
+/**
+ * The "One-person laboratory" status under the page title once the laboratory is set up for one
+ * person (#5129). Press it to read what it means and to reach the rules in Operations settings.
+ */
+export function OnePersonBadge() {
   return (
-    <>
-      <strong>One-person laboratory:</strong> you are the only active account, and this laboratory
-      lets one person approve and release their own work. The audit trail marks each case. The
-      separation-of-duties rules can be changed in{" "}
-      <Link to="/operations/settings">Operations settings</Link>.
-    </>
+    <DialogTrigger>
+      <RacButton className={styles.badgeButton}>
+        <StatusBadge tone="info">One-person laboratory</StatusBadge>
+      </RacButton>
+      <Popover placement="bottom start" className={styles.notice}>
+        <Dialog aria-label="About the one-person laboratory" className={styles.noticeBody}>
+          <p>
+            You are the only active account, and this laboratory lets one person approve and release
+            their own work. The audit trail marks each case. The separation-of-duties rules can be
+            changed in <Link to="/operations/settings">Operations settings</Link>.
+          </p>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
   );
 }
 

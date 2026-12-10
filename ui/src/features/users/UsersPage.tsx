@@ -7,7 +7,7 @@ import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { CreateUserDialog } from "./CreateUserDialog";
 import { LIST_USERS } from "./contract";
-import { OnePersonAction, OnePersonNotice, useOnePersonStatus } from "./OnePersonAction";
+import { OnePersonAction, OnePersonBadge, useOnePersonStatus } from "./OnePersonAction";
 import { UserAdministration } from "./UserAdministration";
 
 /**
@@ -26,7 +26,7 @@ export function UsersPage() {
     <Page layout="collection">
       <PageHeader
         title="Users"
-        description={onePerson === "in-place" ? <OnePersonNotice /> : undefined}
+        description={onePerson === "in-place" ? <OnePersonBadge /> : undefined}
         actions={
           <>
             {managesAccounts && (

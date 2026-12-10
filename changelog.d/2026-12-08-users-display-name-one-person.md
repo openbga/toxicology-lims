@@ -8,7 +8,7 @@ link: /users
 ---
 In System → Users, an administrator can change a person's display name with Change display name and a reason recorded in the audit trail; everyone can change their own from the user menu (Account → Change display name). The account panel now shows the display name next to the username, and when the two are the same text the name is shown once (the Users list, the lock screen, the security keys dialog).
 
-The "One-person laboratory" badge is replaced by a status line under the page title that says what it means (you are the only active account and the laboratory lets one person approve and release their own work) and links to Operations settings, instead of looking like a button among the page actions.
+The "One-person laboratory" badge now sits under the page title instead of among the page actions. Pressing it opens a short explanation (you are the only active account and the laboratory lets one person approve and release their own work) with a link to Operations settings.
 
 Create user lists the permission Deliver reports in words instead of the code `deliver_reports`; a test now fails if a new permission is added without a readable name.
 

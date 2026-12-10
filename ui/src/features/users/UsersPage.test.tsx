@@ -608,20 +608,21 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
       setBy: null,
       setAt: null,
     };
-    renderPage({
+    const { user } = renderPage({
       list_users: () => [{ ...ADMIN, roles: TEST_ROLES.map((role) => role.code) }],
       get_separation_policy: () => policy,
     });
-    // A status line under the title, not a button among the page actions.
-    const notice = await screen.findByText(/you are the only active account/);
-    expect(notice.textContent).toContain("One-person laboratory:");
+    // A status under the title, not among the page actions; pressing it explains it.
+    const badge = await screen.findByRole("button", { name: "One-person laboratory" });
+    expect(screen.queryByText(/you are the only active account/)).toBeNull();
+    await user.click(badge);
+    const notice = await screen.findByRole("dialog", { name: "About the one-person laboratory" });
     expect(notice.textContent).toContain("The audit trail marks each case.");
     expect(within(notice).getByRole("link", { name: "Operations settings" })).toHaveProperty(
       "pathname",
       "/operations/settings",
     );
     expect(screen.queryByRole("button", { name: "Set up for one person" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /One-person laboratory/ })).toBeNull();
   });
 
   it("shows no one-person notice while the laboratory has other active accounts", async () => {
