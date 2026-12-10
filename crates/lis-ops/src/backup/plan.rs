@@ -70,6 +70,16 @@ fn changed_since_newest_set(
     let Some(set_heads) = repo::newest_verified_heads(conn, target.id)? else {
         return Ok(true);
     };
+    changed_since(conn, &set_heads, current)
+}
+
+/// True when any of the `current` chain heads moved past the `set_heads` of a copy by more
+/// than the backup and anchor jobs' own security events. Shared with the Backups status.
+pub(super) fn changed_since(
+    conn: &Connection,
+    set_heads: &[(String, i64, String)],
+    current: &[ChainLink],
+) -> Result<bool, BackupError> {
     for head in current {
         let in_set = set_heads
             .iter()

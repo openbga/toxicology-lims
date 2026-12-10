@@ -152,6 +152,20 @@ impl Fixture {
             .unwrap();
     }
 
+    /// A security event of the kind the anchor job writes about itself after every copy.
+    fn bookkeeping(&self) {
+        self.test
+            .db
+            .write_blocking(system(), CorrelationId::generate(), |ctx| {
+                ctx.audit(AuditEvent::new(
+                    Stream::Security,
+                    lis_ops::anchors::EXPORT_ANCHORS,
+                    Outcome::Succeeded,
+                ))
+            })
+            .unwrap();
+    }
+
     /// Whether the status says every change is in a verified copy.
     fn up_to_date(&self, target: &Target) -> bool {
         let now = lis_core::Clock::now(self.test.clock.as_ref());
@@ -399,6 +413,20 @@ fn the_data_status_ignores_reads_and_turns_stale_on_a_real_change() {
     assert!(f.up_to_date(&disk));
     f.read();
     assert!(f.up_to_date(&disk), "opening a page is not a data change");
+    f.change();
+    assert!(!f.up_to_date(&disk), "a clinical change is not in the copy");
+}
+
+#[test]
+fn the_data_status_ignores_the_jobs_own_events() {
+    let f = Fixture::new();
+    let disk = f.target("disk", TargetKind::LocalDisk);
+    assert!(f.run().is_some());
+    f.bookkeeping();
+    assert!(
+        f.up_to_date(&disk),
+        "the anchor export after a copy is not a data change"
+    );
     f.change();
     assert!(!f.up_to_date(&disk), "a clinical change is not in the copy");
 }
