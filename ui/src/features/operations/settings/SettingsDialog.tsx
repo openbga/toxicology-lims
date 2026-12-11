@@ -12,6 +12,9 @@ import {
   settingNumber,
 } from "./settingFields";
 
+/** An id for a section title: its words joined by hyphens, since an id cannot hold spaces. */
+const sectionId = (title: string) => `settings-${title.toLowerCase().replace(/\W+/g, "-")}`;
+
 const WHOLE_NUMBER: TextFormat = {
   pattern: /^\d+$/,
   message: "Enter a whole number.",
@@ -52,9 +55,9 @@ export function SettingsFields<Values extends Record<keyof Values, number>>({
   if (!hasSections(fields)) return fields.map(input);
   const titles = [...new Set(fields.map((field) => field.section ?? ""))];
   return titles.map((title) => (
-    <section key={title} className={styles.section} aria-labelledby={`settings-${title}`}>
+    <section key={title} className={styles.section} aria-labelledby={sectionId(title)}>
       <div>
-        <h3 id={`settings-${title}`} className={styles.title}>
+        <h3 id={sectionId(title)} className={styles.title}>
           {title}
         </h3>
         {SECTION_NOTES[title] && <p className={styles.note}>{SECTION_NOTES[title]}</p>}

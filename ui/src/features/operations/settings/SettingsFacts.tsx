@@ -26,21 +26,26 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
       const marker = value === view.defaults[key] ? " (default)" : "";
       return { label, value: `${value} ${unit}${marker}` };
     });
-  const sectioned = fields.some((field) => field.section !== undefined);
-  const groups = [...new Set(fields.map((field) => field.section))].map((title) => ({
-    title,
-    items: items(fields.filter((field) => field.section === title)),
-  }));
+  const sections = [...new Set(fields.map((field) => field.section))];
+  const sectioned = sections.some((title) => title !== undefined);
   const group = (title: string, content: ReactNode) => (
     <section key={title} className={styles.group}>
       <h3 className={styles.title}>{title}</h3>
       {content}
     </section>
   );
-  const values = sectioned ? null : <Facts items={items(fields)} />;
-  const sectionedValues = groups.map(({ title, items: rows }) =>
-    group(title ?? "", <Facts items={rows} />),
+  const values = sectioned ? (
+    sections.map((title) =>
+      group(
+        title ?? "",
+        <Facts items={items(fields.filter((field) => field.section === title))} />,
+      ),
+    )
+  ) : (
+    <Facts items={items(fields)} />
   );
+  const arranged = (rest: ReactNode = null) =>
+    sectioned ? <div className={styles.groups}>{[values, rest]}</div> : [values, rest];
   if (view.version === null) {
     return (
       <>
@@ -48,7 +53,7 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
           The laboratory has not set these values yet. They are laboratory decisions; until they are
           made, the app uses the defaults shown.
         </Alert>
-        {sectioned ? <div className={styles.groups}>{sectionedValues}</div> : values}
+        {arranged()}
       </>
     );
   }
@@ -81,15 +86,5 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
       ]}
     />
   );
-  if (!sectioned) {
-    return (
-      <>
-        {values}
-        {version}
-      </>
-    );
-  }
-  return (
-    <div className={styles.groups}>{[...sectionedValues, group("Version in force", version)]}</div>
-  );
+  return arranged(sectioned ? group("Version in force", version) : version);
 }

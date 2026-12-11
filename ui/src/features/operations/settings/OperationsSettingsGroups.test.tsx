@@ -76,6 +76,14 @@ describe("Operations settings page groups, ranges and authors", {
     expect(version.getByText(/by Robert Test/)).toBeTruthy();
   });
 
+  it("names each section in the dialog and explains what it is for", async () => {
+    const { user } = renderPage(["manage_configuration"], { get_operations_settings: () => SET });
+    await user.click(await screen.findByRole("button", { name: "Change operations settings" }));
+    const section = await screen.findByRole("region", { name: "Backup and recovery warnings" });
+    expect(within(section).getByText(/How old a backup/)).toBeTruthy();
+    expect(within(section).getByLabelText(/Backup age warning/)).toBeTruthy();
+  });
+
   it("names the system as the author of a version the app recorded", async () => {
     renderPage(["approve_configuration"], { get_separation_policy: () => SYSTEM_POLICY });
     expect(await screen.findByText(/by System \(first-run setup\)/)).toBeTruthy();
