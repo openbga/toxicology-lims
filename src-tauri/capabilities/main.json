@@ -36,6 +36,7 @@
     "allow-unlock-with-pin",
     "allow-sign-out",
     "allow-change-password",
+    "allow-change-display-name",
     "allow-list-roles",
     "allow-list-users",
     "allow-create-user",

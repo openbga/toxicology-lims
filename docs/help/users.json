@@ -2,14 +2,14 @@
   "id": "users",
   "title": "Users and access",
   "summary": "Manage individual accounts and roles, and maintain your own security keys, optional unlock PIN and appearance from the signed-in menu.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-08",
   "routes": ["/users"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
         "Open an account to inspect its status and roles. The available actions include creating accounts, changing roles, resetting credentials and changing account status. Sensitive actions require your password or security key and a reason where requested.",
-        "Clinical-role changes require quality authority after the first quality manager exists. Resetting credentials for a clinical account requires the corresponding administrative and quality authority. Set up for one person is offered only under the application’s eligibility rules. Once the laboratory is set up for one person and your account holds every role, the page shows One-person laboratory instead of the button.",
+        "Clinical-role changes require quality authority after the first quality manager exists. Resetting credentials for a clinical account requires the corresponding administrative and quality authority. Set up for one person is offered only under the application’s eligibility rules. Once the laboratory is set up for one person and your account holds every role, the button is replaced by a “One-person laboratory” status under the page title. Press it to read what it means: you are the only active account, and this laboratory lets one person approve and release their own work. The audit trail marks each case. The text links to Operations settings, where the separation-of-duties rules can be changed. Nothing is saved or changed by pressing it.",
         "Status shows Active in green and Disabled in gray; Authenticator shows Set up in green and Not set up in yellow, in the list and in the account panel. Roles shows All roles for an account that holds every role; otherwise it lists them, and hovering shows the full list. While an account is open beside the list, the list keeps only User and Status; the panel shows the rest. Disable user is not offered on the only active administrator or quality manager, because the engine would refuse it."
       ]
     },
@@ -81,7 +81,7 @@
       "title": "Users",
       "routes": ["/users"],
       "purpose": "Create individual accounts, assign authorized roles and manage sign-in access.",
-      "access": "Manage users administers accounts and nonclinical roles; Manage quality assigns clinical roles. Resetting a clinical account requires both. The engine checks each action even when a button is visible. The menu that opens from your name at the top right shows, in order: your name and roles; Account security (Change password for password accounts, Security keys, Unlock PIN settings); Appearance; About this app and the version; then, after a line, Lock now and Sign out. Every signed-in person can manage their own keys from Signed in as … → Security keys; this does not grant access to another person’s credentials or to the Users directory. Every signed-in person can also manage their own optional personal PIN through Signed in as … → Unlock PIN settings; user-administration permission is not required.",
+      "access": "Manage users administers accounts and nonclinical roles; Manage quality assigns clinical roles. Resetting a clinical account requires both. The engine checks each action even when a button is visible. The menu that opens from your name at the top right shows, in order: your name and roles; Account (Change display name); Account security (Change password for password accounts, Security keys, Unlock PIN settings); Appearance; About this app and the version; then, after a line, Lock now and Sign out. Every signed-in person can manage their own keys from Signed in as … → Security keys; this does not grant access to another person’s credentials or to the Users directory. Every signed-in person can also manage their own optional personal PIN through Signed in as … → Unlock PIN settings; user-administration permission is not required.",
       "fields": [
         {
           "name": "Find users",
@@ -97,21 +97,21 @@
         },
         {
           "name": "Username",
-          "meaning": "Account’s sign-in identifier. In the list it is the first line of the User column and the link that opens the account; the person’s name sits under it, and your own account is marked You.",
+          "meaning": "Account’s sign-in identifier. In the list it is the first line of the User column and the link that opens the account; the person’s name sits under it (once only when the name and the username are the same text), and your own account is marked You.",
           "values": "3–64 ASCII letters, digits, periods, hyphens or underscores; first character must be a letter.",
           "rules": "Required at creation; trimmed, stored lowercase and unique without regard to case. This screen offers no username edit."
         },
         {
           "name": "Display name",
-          "meaning": "Name shown in the app and audit trail; in the list it is the second line of the User column.",
+          "meaning": "Name shown in the app and audit trail; in the list it is the second line of the User column, and the account panel shows it next to Username. When it is the same text as the username, the list, the lock screen and the security keys dialog show it once.",
           "values": "Person’s name, 1–100 characters without control characters.",
-          "rules": "Required at creation; use an individual identity, not a shared role name."
+          "rules": "Required at creation; use an individual identity, not a shared role name. Change it later with Change display name (administrators for any account, everyone for their own from the user menu); it must differ from the current name and a reason is recorded. The username does not change."
         },
         {
           "name": "Roles",
           "meaning": "Capabilities granted to this account.",
           "values": "Accessioner, Analyst, Technical reviewer, Authorized releaser, Quality manager, Billing, Auditor and Administrator; only roles assignable by your account are offered.",
-          "rules": "May be empty. The checklist displays what each role allows. Clinical roles need Manage quality. Administrator holds configuration approval, subject to configured separation of duties, without order-entry, technical-review or report-release authority. Quality manager holds quality decisions, not application configuration approval unless also assigned Administrator."
+          "rules": "May be empty. The checklist displays what each role allows, each permission in words (for example Accession specimens, Release reports, Deliver reports). Clinical roles need Manage quality. Administrator holds configuration approval, subject to configured separation of duties, without order-entry, technical-review or report-release authority. Quality manager holds quality decisions, not application configuration approval unless also assigned Administrator."
         },
         {
           "name": "Also holds roles you cannot change",
@@ -183,7 +183,7 @@
           "name": "Reason",
           "meaning": "Explain an account change or one-person setup.",
           "values": "Specific explanation up to 500 characters.",
-          "rules": "Required for role changes, Enable/Disable, Reset sign-in and Set up for one person; not requested for initial account creation."
+          "rules": "Required for role changes, Change display name, Enable/Disable, Reset sign-in and Set up for one person; not requested for initial account creation."
         },
         {
           "name": "Sign-in method",
@@ -300,6 +300,12 @@
           "does": "Replace another user’s password and optionally remove their authenticator.",
           "availableWhen": "The engine allows it on the account: Manage users, not your own account, a password account, and also Manage quality if the target holds a clinical role. Reason and confirmation with your password or security key. Key accounts use their spare key or saved recovery code.",
           "result": "Ends the user’s sessions, invalidates sign-in steps started with the previous credentials, clears sign-in lockout and requires a new personal password; optionally requires new MFA enrollment. Also disables the user’s optional unlock PIN."
+        },
+        {
+          "name": "Change display name",
+          "does": "Replace a person’s display name; the username, roles and sign-in stay as they are. The dialog shows the current name; enter the new one (1–100 characters) and a reason.",
+          "availableWhen": "From an account’s panel or row menu with Manage users (any account, your own included); for your own name, from the user menu (Account → Change display name), which needs no other permission. The submit button stays disabled until the name differs from the current one.",
+          "result": "The new name shows at once in the list, the panel, the user menu and the lock screen, and the change is recorded in the audit trail (Display name changed) with the reason. A stale panel is refused with a conflict: reload the users and retry."
         },
         {
           "name": "Set up for one person",
@@ -560,6 +566,10 @@
     "ui/src/features/users/userFilters.tsx",
     "ui/src/features/users/userActions.ts",
     "ui/src/features/users/UnlockUserDialog.tsx",
+    "ui/src/features/users/capabilityLabels.ts",
+    "ui/src/features/auth/ChangeDisplayNameDialog.tsx",
+    "ui/src/components/PersonName/PersonName.tsx",
+    "crates/lis-auth/src/display_name.rs",
     "crates/lis-auth/src/user_actions.rs",
     "crates/lis-auth/src/unlock.rs",
     "crates/lis-auth/src/queries.rs",

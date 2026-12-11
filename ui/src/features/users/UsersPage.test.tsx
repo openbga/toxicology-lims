@@ -364,7 +364,7 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     // What one may do for oneself, as in the user menu.
     expect(panel.getByRole("button", { name: "Change password" })).toBeTruthy();
     expect(panel.getByRole("button", { name: "Security keys" })).toBeTruthy();
-    expect(panel.getByText("Test Administrator")).toBeTruthy();
+    expect(panel.getAllByText("Test Administrator")).toHaveLength(2); // title and Display name
     expect(panel.queryByRole("button", { name: "Edit roles" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Reset sign-in" })).toBeNull();
     // The only active administrator cannot be disabled: the engine does not allow it.
@@ -608,12 +608,71 @@ describe("UsersPage (REQ-IDN-004)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
       setBy: null,
       setAt: null,
     };
-    renderPage({
+    const { user } = renderPage({
       list_users: () => [{ ...ADMIN, roles: TEST_ROLES.map((role) => role.code) }],
       get_separation_policy: () => policy,
     });
-    expect(await screen.findByText("One-person laboratory")).toBeTruthy();
+    // A status under the title, not among the page actions; pressing it explains it.
+    const badge = await screen.findByRole("button", { name: "One-person laboratory" });
+    expect(screen.queryByText(/you are the only active account/)).toBeNull();
+    await user.click(badge);
+    const notice = await screen.findByRole("dialog", { name: "About the one-person laboratory" });
+    expect(notice.textContent).toContain("The audit trail marks each case.");
+    expect(within(notice).getByRole("link", { name: "Operations settings" })).toHaveProperty(
+      "pathname",
+      "/operations/settings",
+    );
     expect(screen.queryByRole("button", { name: "Set up for one person" })).toBeNull();
+  });
+
+  it("shows no one-person notice while the laboratory has other active accounts", async () => {
+    renderPage();
+    await waitForUser("analyst");
+    expect(screen.queryByText(/One-person laboratory/)).toBeNull();
+  });
+
+  it("shows the display name in the panel and the name once when it equals the username", async () => {
+    const same = { ...ADMIN, username: "robertdanila", displayName: "robertdanila" };
+    const { user } = renderPage({ list_users: () => [same, ANALYST] });
+    const panel = await openUser(user, same);
+    expect(within(panel).getByText("Display name")).toBeTruthy();
+    expect(within(panel).getByText("Username")).toBeTruthy();
+    // One line in the list: no second line repeating the username.
+    expect(within(rowOf("robertdanila")).getAllByText("robertdanila")).toHaveLength(1);
+  });
+
+  it("changes a display name with a reason and the user's revision", async () => {
+    const analyst = { ...ANALYST, allowedActions: ["change_display_name"] };
+    const change = vi.fn(() => ({ ...analyst, displayName: "Test Analyst Two", revision: 2 }));
+    const list = vi.fn(() => [ADMIN, analyst]);
+    const { user } = renderPage({ list_users: list, change_display_name: change });
+    const panel = await openUser(user, analyst);
+    await user.click(within(panel).getByRole("button", { name: "Change display name" }));
+    const dialog = await screen.findByRole("dialog", { name: "Change display name" });
+    const name = within(dialog).getByRole("textbox", { name: /Display name/ });
+    expect(name).toHaveProperty("value", "Test Analyst");
+    expect(within(dialog).getByRole("button", { name: "Change display name" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    await user.clear(name);
+    await user.type(name, "Test Analyst Two");
+    await user.click(within(dialog).getByRole("button", { name: "Change display name" }));
+    expect(await within(dialog).findByText("Enter the reason for this change.")).toBeTruthy();
+    expect(change).not.toHaveBeenCalled();
+    await user.type(within(dialog).getByRole("textbox", { name: /Reason/ }), "Name changed");
+    const reads = list.mock.calls.length;
+    await user.click(within(dialog).getByRole("button", { name: "Change display name" }));
+    expect(await screen.findByText("Display name changed to Test Analyst Two")).toBeTruthy();
+    expect(change).toHaveBeenCalledWith({
+      input: {
+        userId: analyst.userId,
+        expectedRevision: 1,
+        displayName: "Test Analyst Two",
+        reason: "Name changed",
+      },
+    });
+    await waitFor(() => expect(list.mock.calls.length).toBeGreaterThan(reads));
   });
 
   it("shows the engine's refusal while another account is active", async () => {

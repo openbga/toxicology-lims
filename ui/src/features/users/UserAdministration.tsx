@@ -6,6 +6,7 @@ import { DetailLayout } from "@/components/DetailPanel";
 import { FindCount, NoResults } from "@/components/FindField";
 import { QueryContent } from "@/components/QueryContent";
 import { Toolbar } from "@/components/Toolbar";
+import { ChangeDisplayNameDialog } from "@/features/auth/ChangeDisplayNameDialog";
 import type { CommandError } from "@/generated/CommandError";
 import type { RoleInfo } from "@/generated/RoleInfo";
 import type { SessionInfo } from "@/generated/SessionInfo";
@@ -203,6 +204,15 @@ function UserDialogs({ pending, users, roles, onClose, onReload }: UserDialogsPr
   switch (pending.kind) {
     case "roles":
       return <EditRolesDialog user={target} roles={roles} onClose={onClose} onReload={reload} />;
+    case "name":
+      return (
+        <ChangeDisplayNameDialog
+          userId={target.userId}
+          displayName={target.displayName}
+          expectedRevision={target.revision}
+          onClose={onClose}
+        />
+      );
     case "status":
       return <UserStatusDialog user={target} onClose={onClose} onReload={reload} />;
     case "unlock":

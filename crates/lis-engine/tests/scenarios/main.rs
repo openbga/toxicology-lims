@@ -94,6 +94,7 @@ mod orders_progress;
 // demo: begin
 mod demo_lab;
 mod demo_setup;
+mod display_name;
 // demo: end
 // result_files: begin
 mod result_files_intake;

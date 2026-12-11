@@ -55,6 +55,11 @@ pub(crate) const LIST_USERS: CommandSpec = spec("list_users", "auth.list_users",
 pub(crate) const CREATE_USER: CommandSpec = spec("create_user", actions::USER_CREATE, MANAGE_USERS);
 pub(crate) const SET_USER_ROLES: CommandSpec =
     spec("set_user_roles", actions::USER_ROLES_SET, MANAGE_USERS);
+pub(crate) const CHANGE_DISPLAY_NAME: CommandSpec = spec(
+    "change_display_name",
+    actions::DISPLAY_NAME_CHANGE,
+    Access::Session,
+);
 pub(crate) const DISABLE_USER: CommandSpec =
     spec("disable_user", actions::USER_DISABLE, MANAGE_USERS);
 pub(crate) const ENABLE_USER: CommandSpec = spec("enable_user", actions::USER_ENABLE, MANAGE_USERS);

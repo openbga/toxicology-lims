@@ -67,6 +67,7 @@ export function UserPanel({ user, roleNames, actions, own, record }: UserPanelPr
       <Facts
         items={[
           { label: "Username", value: user.username },
+          { label: "Display name", value: user.displayName },
           { label: "Roles", value: roleNames(user) },
           { label: "Sign-in method", value: authenticationLabel(user) },
           { label: "Authenticator", value: <Authenticator user={user} /> },

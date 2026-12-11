@@ -52,3 +52,19 @@
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
 }
+
+/* The "One-person laboratory" status: a badge that opens its explanation (#5129). */
+.badgeButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.notice {
+  composes: tip from "../../components/Form/Form.module.css";
+}
+
+.noticeBody {
+  composes: tipBody from "../../components/Form/Form.module.css";
+}

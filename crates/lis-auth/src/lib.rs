@@ -92,6 +92,7 @@ mod audit_records;
 mod challenge;
 mod cipher;
 mod credentials;
+mod display_name;
 mod duties;
 mod error;
 mod key_authentication;
@@ -139,6 +140,7 @@ pub use credentials::{
     authentication_method, get_authentication_status, list_key_sign_in_choices, list_security_keys,
     revoke_security_key,
 };
+pub use display_name::{ChangeDisplayNameInput, change_display_name};
 pub use error::{Attempt, AuthError, Rejection};
 pub use key_authentication::{
     KeyAuthenticationAccount, KeyAuthenticationPurpose, complete_key_sign_in, complete_key_unlock,

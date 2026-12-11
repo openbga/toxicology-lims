@@ -82,7 +82,7 @@ export function LastSignIn({ user }: { user: UserSummary }) {
   );
 }
 
-/** The username, styled as the row's link, with the person's name under it; "You" marks one's own. */
+/** The username as the row's link, with the name under it unless it is the same text; "You" marks one's own. */
 function UserCell({ user, isOwn }: { user: UserSummary; isOwn: boolean }) {
   return (
     <>
@@ -90,7 +90,9 @@ function UserCell({ user, isOwn }: { user: UserSummary; isOwn: boolean }) {
         <span className={styles.name}>{user.username}</span>
         {isOwn && <StatusBadge tone="info">You</StatusBadge>}
       </span>
-      <span className={styles.detail}>{user.displayName}</span>
+      {user.displayName !== user.username && (
+        <span className={styles.detail}>{user.displayName}</span>
+      )}
     </>
   );
 }

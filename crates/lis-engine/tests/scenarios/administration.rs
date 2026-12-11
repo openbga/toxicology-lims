@@ -360,8 +360,9 @@ async fn the_user_list_names_allowed_actions_and_the_review_facts_and_a_lock_can
         )
         .unwrap();
     let me = user_named(&t, ADMIN).await;
-    // Your own account: no roles or reset, and the only administrator cannot be disabled.
-    assert!(me.allowed_actions.is_empty());
+    // Your own account: no roles or reset, and the only administrator cannot be disabled; the
+    // display name can be changed.
+    assert_eq!(me.allowed_actions, ["change_display_name"]);
     assert!(me.last_sign_in_at.is_some());
     let locked = user_named(&t, "locked").await;
     assert!(locked.locked_out && locked.locked_until.is_some());

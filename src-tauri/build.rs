@@ -58,6 +58,7 @@ const APP_COMMANDS: &[&str] = &[
     "list_users",
     "create_user",
     "set_user_roles",
+    "change_display_name",
     "disable_user",
     "enable_user",
     "unlock_user",

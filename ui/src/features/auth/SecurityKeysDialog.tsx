@@ -3,6 +3,7 @@ import { Button } from "@/components/Button";
 import { Dialog } from "@/components/Dialog";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
+import { PersonName } from "@/components/PersonName";
 import type { SessionInfo } from "@/generated/SessionInfo";
 import { useCommandQuery } from "@/lib/commands";
 import type { AuthenticationStatus, SecurityKeyCredential } from "@/lib/securityKey";
@@ -35,7 +36,8 @@ export function SecurityKeysDialog({
       >
         <div className={layout.stack}>
           <p>
-            Personal keys for <strong>{session.displayName}</strong> ({session.username}).
+            Personal keys for{" "}
+            <PersonName displayName={session.displayName} username={session.username} />.
           </p>
           <SecurityKeysBody
             session={session}

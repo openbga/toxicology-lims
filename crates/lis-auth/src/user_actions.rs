@@ -43,6 +43,9 @@ pub fn set_allowed_actions(users: &mut [UserSummary], caller: &Principal) {
             if !own && (manages || quality) {
                 actions.push("set_user_roles");
             }
+            if manages {
+                actions.push("change_display_name");
+            }
             if manages && user.status == UserStatus::Active && !is_last_holder(user, users) {
                 actions.push("disable_user");
             }

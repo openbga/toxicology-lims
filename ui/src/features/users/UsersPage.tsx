@@ -7,7 +7,7 @@ import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { CreateUserDialog } from "./CreateUserDialog";
 import { LIST_USERS } from "./contract";
-import { OnePersonAction } from "./OnePersonAction";
+import { OnePersonAction, OnePersonBadge, useOnePersonStatus } from "./OnePersonAction";
 import { UserAdministration } from "./UserAdministration";
 
 /**
@@ -21,10 +21,12 @@ export function UsersPage() {
   const managesAccounts = useHasCapability("manage_users");
   const record = useOpenRecord();
   const [creating, setCreating] = useState(false);
+  const onePerson = useOnePersonStatus(users.data);
   return (
     <Page layout="collection">
       <PageHeader
         title="Users"
+        description={onePerson === "in-place" ? <OnePersonBadge /> : undefined}
         actions={
           <>
             {managesAccounts && (
@@ -32,7 +34,7 @@ export function UsersPage() {
                 Create user
               </Button>
             )}
-            <OnePersonAction users={users.data} />
+            {onePerson === "offer" && <OnePersonAction />}
           </>
         }
       />
