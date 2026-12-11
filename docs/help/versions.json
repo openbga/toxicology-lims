@@ -2,7 +2,7 @@
   "id": "versions",
   "title": "Versions and updates",
   "summary": "Install a newer published update from the app, accept the detected running version, or record approval and backup evidence before installing an update.",
-  "reviewedOn": "2026-12-05",
+  "reviewedOn": "2026-12-08",
   "routes": ["/operations/versions/:tab?"],
   "sections": [
     {
@@ -99,7 +99,7 @@
         {
           "name": "First started / Last started",
           "meaning": "Show when a version ran on this installation.",
-          "values": "Saved times in short form (today 11:52, 27 Nov 15:22); the laboratory time zone is named once in each column header, and the full time with the zone is the tooltip and is shown in the details.",
+          "values": "Saved times in short form (today 11:52, 27 Nov 15:22); the laboratory time zone is named once in each column header (a time from before a clock change names its own offset, such as 27 Oct 15:22 GMT+3), and the full time with the zone is the tooltip and is shown in the details.",
           "rules": "Read-only; versions are recorded on startup. Which version runs is the Running badge beside its number."
         },
         {
