@@ -5,7 +5,7 @@ use std::time::Duration;
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
-use super::{BackupError, CopyFailure, RunFailure, RunId, RunKind, RunState};
+use super::{BackupError, CopyFailure, RunFailure, RunId, RunKind, RunState, plan};
 use crate::targets::{Target, TargetId, TargetKind, TargetPurpose};
 
 /// A target with its retained lifecycle and newest copy facts.
@@ -187,12 +187,17 @@ pub fn status(
         .optional()?;
     let running = running_id.map(|id| get_run(conn, id)).transpose()?;
     let newest = newest_verified(conn, available)?;
+    // Reads (the Access stream) and the backup and anchor jobs' own events are not data
+    // changes: the status ignores them, as the scheduler does.
     let current_heads: Vec<_> = lis_audit::heads(conn)?
         .into_iter()
-        .map(|head| (head.stream.as_str().to_owned(), head.seq, head.hash))
+        .filter(|head| head.stream.records_changes())
         .collect();
+    // A head that cannot be read means "not shown as up to date", never a failed status.
     let up_to_date = newest.as_ref().is_some_and(|(run_id, _, _)| {
-        run_heads(conn, *run_id).is_ok_and(|heads| heads == current_heads)
+        run_heads(conn, *run_id)
+            .and_then(|heads| plan::changed_since(conn, &heads, &current_heads))
+            .is_ok_and(|changed| !changed)
     });
     let next_due_at = newest.as_ref().and_then(|(_, at, _)| {
         at.checked_add(Duration::from_secs(u64::from(interval_minutes) * 60))
