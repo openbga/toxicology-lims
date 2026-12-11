@@ -116,7 +116,7 @@
         {
           "name": "Show",
           "meaning": "Limits the report directory and says how many reports each choice holds.",
-          "values": "All reports, Current reports, Not yet delivered, Partial reports, Withdrawn reports, each followed by its count in brackets. Not yet delivered means a current report with a delivery obligation that no hand-off has met yet.",
+          "values": "All reports, Current reports, Not yet delivered, Partial reports, Withdrawn reports, each followed by its count in brackets. Not yet delivered means a current report with a delivery obligation that no valid hand-off has met: none recorded, or only to a destination since retired, unverified or reported wrong. It follows the same rule as Handed off X of Y.",
           "rules": "Defaults to All reports; the counts follow the find text, not the Show choice. Selection and search stay in the address."
         },
         {
@@ -245,7 +245,7 @@
       "restrictions": [
         "This directory contains released reports. An unreleased candidate belongs to the specimen’s report workspace.",
         "The list names the patient, so it is an audited read: the audit trail records that reports were listed and whether the find text was used, never the text itself.",
-        "Not yet delivered counts a current report with at least one obligation that is not closed and has no hand-off attempt. A destination blocked after a hand-off still shows its red reason in Delivery."
+        "Not yet delivered counts a current report with at least one obligation that is not closed and has no hand-off that still counts. A hand-off to a destination later reported wrong, retired or unverified does not count, so such a report is listed even though a hand-off was once recorded; its Delivery tab shows the red reason."
       ],
       "workflow": [
         "Set Show and, if known, enter the patient, client, accession, report number or test in Find.",

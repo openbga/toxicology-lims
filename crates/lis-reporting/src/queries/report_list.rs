@@ -19,6 +19,7 @@ use crate::model::{
     RevisionAvailability,
 };
 use crate::queries::report::{current_impact, obligation_views};
+use crate::queries::report_filters::{FOUND, LATEST, not_delivered};
 use crate::repo::reports::{self, RevisionRow};
 use lis_specimens::SpecimenId;
 
@@ -186,34 +187,6 @@ fn contains_pattern(text: Option<&Phi<String>>) -> Option<String> {
     text.map(|text| format!("%{}", lis_core::like_prefix(text.expose())))
 }
 
-/// The latest revision of each report.
-const LATEST: &str = "FROM rpt_v_revisions v WHERE v.revision_no = \
-     (SELECT max(o.revision_no) FROM rpt_v_revisions o WHERE o.report_id = v.report_id)";
-
-/// The find text (`?1` pattern, `?2` patient IDs, `?3` client IDs as JSON arrays): the report
-/// number, or the report's accession by number, patient or client, or by an ordered test.
-const FOUND: &str = "(?1 IS NULL OR v.report_number LIKE ?1 ESCAPE '\\' \
-     OR EXISTS (SELECT 1 FROM spc_specimens s \
-                JOIN spc_collections c ON c.id = s.collection_id \
-                JOIN spc_accessions a ON a.id = c.accession_id \
-                WHERE s.id = v.specimen_id \
-                AND (a.accession_number LIKE ?1 ESCAPE '\\' \
-                     OR a.subject_id IN (SELECT value FROM json_each(?2)) \
-                     OR EXISTS (SELECT 1 FROM ord_orders o WHERE o.id = a.order_id \
-                                AND o.client_id IN (SELECT value FROM json_each(?3))) \
-                     OR EXISTS (SELECT 1 FROM ord_order_items i \
-                                JOIN cat_orderable_versions ov ON ov.id = i.orderable_version_id \
-                                JOIN cat_orderables co ON co.id = ov.orderable_id \
-                                WHERE i.order_id = a.order_id \
-                                AND (co.name LIKE ?1 ESCAPE '\\' OR co.code LIKE ?1 ESCAPE '\\')))))";
-
-/// A current report with an obligation that is not closed and has no hand-off attempt.
-const NOT_DELIVERED: &str = "(v.availability = 'current' AND EXISTS ( \
-     SELECT 1 FROM rpt_delivery_obligations o WHERE o.revision_id = v.revision_id \
-     AND NOT EXISTS (SELECT 1 FROM rpt_obligation_closures c WHERE c.obligation_id = o.id) \
-     AND NOT EXISTS (SELECT 1 FROM rpt_delivery_attempts a \
-                     WHERE a.obligation_id = o.id AND a.evidence = 'handed_off')))";
-
 /// Reports with a released revision, latest release first, each with its patient, client,
 /// ordered tests, impact and delivery. PHI: the engine audits the read.
 pub fn list_reports(
@@ -256,9 +229,10 @@ pub fn count_reports(
 ) -> Result<ReportCounts, ReportingError> {
     let text = find_text(input.search.as_ref())?;
     let matches = matches_of(conn, text.as_ref())?;
+    let not_delivered = not_delivered();
     let sql = format!(
         "SELECT count(*), coalesce(sum(v.availability = 'current'), 0), \
-         coalesce(sum({NOT_DELIVERED}), 0), \
+         coalesce(sum({not_delivered}), 0), \
          coalesce(sum(v.availability = 'current' AND v.completeness = 'partial'), 0), \
          coalesce(sum(v.availability = 'withdrawn'), 0) {LATEST} AND {FOUND}"
     );
@@ -371,10 +345,11 @@ fn listed_revision_ids(
 ) -> Result<Vec<ReportRevisionId>, ReportingError> {
     let text = find_text(input.search.as_ref())?;
     let query_limit = input.limit.saturating_add(1);
+    let not_delivered = not_delivered();
     let sql = format!(
         "SELECT v.revision_id {LATEST} AND {FOUND} \
          AND (?4 = 'all' OR (?4 = 'current' AND v.availability = 'current') \
-              OR (?4 = 'not_delivered' AND {NOT_DELIVERED}) \
+              OR (?4 = 'not_delivered' AND {not_delivered}) \
               OR (?4 = 'withdrawn' AND v.availability = 'withdrawn') \
               OR (?4 = 'partial' AND v.availability = 'current' AND v.completeness = 'partial')) \
          AND (?5 IS NULL OR v.released_at < ?5 OR (v.released_at = ?5 AND ?7 IS NOT NULL AND v.report_id > ?7)) \
@@ -416,9 +391,11 @@ mod paging_tests {
              CREATE TABLE ord_order_items(order_id TEXT, orderable_version_id TEXT); \
              CREATE TABLE cat_orderable_versions(id TEXT, orderable_id TEXT); \
              CREATE TABLE cat_orderables(id TEXT, code TEXT, name TEXT); \
-             CREATE TABLE rpt_delivery_obligations(id TEXT, revision_id TEXT); \
+             CREATE TABLE rpt_delivery_obligations(id TEXT, revision_id TEXT, destination_id TEXT); \
+             CREATE TABLE rpt_destinations(id TEXT, retired_at TEXT); \
+             CREATE TABLE rpt_destination_verifications(destination_id TEXT); \
              CREATE TABLE rpt_obligation_closures(obligation_id TEXT); \
-             CREATE TABLE rpt_delivery_attempts(obligation_id TEXT, evidence TEXT);",
+             CREATE TABLE rpt_delivery_attempts(obligation_id TEXT, evidence TEXT, failure_code TEXT);",
         )
         .unwrap();
         conn
@@ -477,7 +454,9 @@ mod paging_tests {
              INSERT INTO ord_order_items VALUES ('ord','ver'); \
              INSERT INTO cat_orderable_versions VALUES ('ver','tst'); \
              INSERT INTO cat_orderables VALUES ('tst','SYN-UR','Synthetic urine panel'); \
-             INSERT INTO rpt_delivery_obligations VALUES ('obl','01a1efa2-0000-7000-8000-000000000001'); \
+             INSERT INTO rpt_delivery_obligations VALUES ('obl','01a1efa2-0000-7000-8000-000000000001','dst'); \
+             INSERT INTO rpt_destinations VALUES ('dst',NULL); \
+             INSERT INTO rpt_destination_verifications VALUES ('dst'); \
              INSERT INTO rpt_v_revisions VALUES \
              ('01a1efa2-0000-7000-8000-000000000001','rep','spe','A26000015-SYN-UR',1,'current','final','2026-10-14T12:00:00.000000000Z');",
         )
@@ -498,11 +477,28 @@ mod paging_tests {
         };
         assert_eq!(counted(&conn), (1, 1, 1, 0, 0));
         conn.execute(
-            "INSERT INTO rpt_delivery_attempts VALUES ('obl','handed_off')",
+            "INSERT INTO rpt_delivery_attempts VALUES ('obl','handed_off',NULL)",
             [],
         )
         .unwrap();
         assert_eq!(counted(&conn), (1, 1, 0, 0, 0));
+        // The destination is then reported wrong by an attempt: the hand-off
+        // no longer counts (#5130), in the count and in the "Not yet delivered" list alike.
+        conn.execute(
+            "INSERT INTO rpt_delivery_attempts VALUES ('obl','failed','wrong_destination')",
+            [],
+        )
+        .unwrap();
+        assert_eq!(counted(&conn), (1, 1, 1, 0, 0));
+        let input = ListReportsInput {
+            filter: ReportListFilter::NotDelivered,
+            search: None,
+            limit: 10,
+            before_released_at: None,
+            before_report_id: None,
+        };
+        let listed = listed_revision_ids(&conn, &input, &Matches::default()).unwrap();
+        assert_eq!(listed.len(), 1);
     }
 
     #[test]
