@@ -206,7 +206,7 @@
       "actions": [
         {
           "name": "Change operations settings / Change security policy",
-          "does": "Open the complete corresponding values for review.",
+          "does": "Open the complete corresponding values for review. Change operations settings shows each group (Backups, Backup and recovery warnings, Audit anchoring, This computer, Lots) as its own row, with a short explanation of the group at the left and its fields, each with its allowed range, at the right.",
           "availableWhen": "The section’s required capability.",
           "result": "Save settings creates a new current version; Cancel abandons the unsaved form."
         },

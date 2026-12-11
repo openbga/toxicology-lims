@@ -149,6 +149,18 @@ export const OPERATIONS_FIELDS: readonly SettingField<keyof OperationsSettings>[
   },
 ];
 
+/** What each titled group of operations settings is for, shown beside its fields in the dialog. */
+export const SECTION_NOTES: Readonly<Record<string, string>> = {
+  Backups: "How often the app saves a copy of the laboratory data and how many copies it keeps.",
+  "Backup and recovery warnings":
+    "How old a backup, an off-host or offline copy, a restore test or a recovery kit confirmation may get before the app warns.",
+  "Audit anchoring":
+    "How late the audit trail anchor may be before the app warns and then flags an incident.",
+  "This computer":
+    "Limits for the laboratory computer: free disk space, operating system support and clock changes.",
+  Lots: "How long before a lot expires the app starts to warn.",
+};
+
 /** The largest number the engine reads as a whole-number setting (an unsigned 32-bit integer). */
 const MAX_SETTING = 4_294_967_295;
 

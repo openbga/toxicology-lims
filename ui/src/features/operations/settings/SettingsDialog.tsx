@@ -1,10 +1,16 @@
 import type { FieldValues } from "react-hook-form";
-import { FieldGrid, FieldSection } from "@/components/Form";
+import { FieldGrid } from "@/components/Form";
 import { type TextFormat, TextInput } from "@/components/FormFields";
 import { ReasonField } from "@/components/ReasonField";
 import type { CommandName } from "@/generated/CommandName";
 import { CommandDialog } from "@/lib/CommandDialog";
-import { type SettingField, type SettingsView, settingNumber } from "./settingFields";
+import styles from "./SettingsDialog.module.css";
+import {
+  SECTION_NOTES,
+  type SettingField,
+  type SettingsView,
+  settingNumber,
+} from "./settingFields";
 
 const WHOLE_NUMBER: TextFormat = {
   pattern: /^\d+$/,
@@ -46,9 +52,19 @@ export function SettingsFields<Values extends Record<keyof Values, number>>({
   if (!hasSections(fields)) return fields.map(input);
   const titles = [...new Set(fields.map((field) => field.section ?? ""))];
   return titles.map((title) => (
-    <FieldSection key={title} title={title}>
-      <FieldGrid>{fields.filter((field) => (field.section ?? "") === title).map(input)}</FieldGrid>
-    </FieldSection>
+    <section key={title} className={styles.section} aria-labelledby={`settings-${title}`}>
+      <div>
+        <h3 id={`settings-${title}`} className={styles.title}>
+          {title}
+        </h3>
+        {SECTION_NOTES[title] && <p className={styles.note}>{SECTION_NOTES[title]}</p>}
+      </div>
+      <div className={styles.columns}>
+        <FieldGrid>
+          {fields.filter((field) => (field.section ?? "") === title).map(input)}
+        </FieldGrid>
+      </div>
+    </section>
   ));
 }
 
@@ -91,7 +107,7 @@ export function SettingsDialog<Values extends Record<keyof Values, number>>({
       defaultValues={defaultValues}
       toInput={toInput}
       fieldPaths={nested ? nestedPaths(fields) : undefined}
-      size={hasSections(fields) ? "wide" : "default"}
+      size={hasSections(fields) ? "extra-wide" : "default"}
     >
       <SettingsFields fields={fields} view={view} nested={nested} />
       {view.version !== null && <ReasonField />}

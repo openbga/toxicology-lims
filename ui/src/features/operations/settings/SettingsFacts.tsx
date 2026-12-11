@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { Alert } from "@/components/Alert";
 import { Facts } from "@/components/Facts";
-import { FieldSection } from "@/components/Form";
 import { Timestamp } from "@/components/Timestamp";
 import { Person } from "../Person";
+import styles from "./SettingsFacts.module.css";
 import { type SettingField, type SettingsView, SYSTEM_AUTHOR } from "./settingFields";
 
 interface SettingsFactsProps<Values extends Record<keyof Values, number>> {
@@ -26,14 +27,19 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
       return { label, value: `${value} ${unit}${marker}` };
     });
   const sectioned = fields.some((field) => field.section !== undefined);
-  const values = sectioned ? (
-    [...new Set(fields.map((field) => field.section))].map((title) => (
-      <FieldSection key={title} title={title ?? ""}>
-        <Facts items={items(fields.filter((field) => field.section === title))} />
-      </FieldSection>
-    ))
-  ) : (
-    <Facts items={items(fields)} />
+  const groups = [...new Set(fields.map((field) => field.section))].map((title) => ({
+    title,
+    items: items(fields.filter((field) => field.section === title)),
+  }));
+  const group = (title: string, content: ReactNode) => (
+    <section key={title} className={styles.group}>
+      <h3 className={styles.title}>{title}</h3>
+      {content}
+    </section>
+  );
+  const values = sectioned ? null : <Facts items={items(fields)} />;
+  const sectionedValues = groups.map(({ title, items: rows }) =>
+    group(title ?? "", <Facts items={rows} />),
   );
   if (view.version === null) {
     return (
@@ -42,7 +48,7 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
           The laboratory has not set these values yet. They are laboratory decisions; until they are
           made, the app uses the defaults shown.
         </Alert>
-        {values}
+        {sectioned ? <div className={styles.groups}>{sectionedValues}</div> : values}
       </>
     );
   }
@@ -53,7 +59,12 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
         { label: "Version", value: String(view.version) },
         ...(view.reason === undefined
           ? []
-          : [{ label: "Reason", value: view.reason ?? "Not recorded" }]),
+          : [
+              {
+                label: "Reason",
+                value: <span className={styles.reason}>{view.reason ?? "Not recorded"}</span>,
+              },
+            ]),
         {
           label: "Set",
           value: (
@@ -70,10 +81,15 @@ export function SettingsFacts<Values extends Record<keyof Values, number>>({
       ]}
     />
   );
+  if (!sectioned) {
+    return (
+      <>
+        {values}
+        {version}
+      </>
+    );
+  }
   return (
-    <>
-      {values}
-      {sectioned ? <FieldSection title="Version in force">{version}</FieldSection> : version}
-    </>
+    <div className={styles.groups}>{[...sectionedValues, group("Version in force", version)]}</div>
   );
 }

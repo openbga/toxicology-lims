@@ -1,0 +1,28 @@
+/* Groups sit side by side in reading order (two columns on a wide page, one on a narrow one). */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-4);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The reason of the version in force stands out, label and text alike. */
+.reason,
+.group dt:has(+ dd > .reason) {
+  color: var(--tone-success-text);
+}

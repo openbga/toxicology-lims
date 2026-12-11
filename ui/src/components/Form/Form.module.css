@@ -9,12 +9,12 @@
   display: contents;
 }
 
-/* Fields side by side where they fit. */
+/* Fields side by side where they fit; a form with long labels widens `--field-column-min`. */
 .fieldGrid {
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--field-column-min, 14rem), 100%), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
@@ -38,7 +38,7 @@
 
 /* Inside a section, a lone short field keeps its column width instead of the whole row. */
 .fieldSection .fieldGrid {
-  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--field-column-min, 14rem), 100%), 1fr));
 }
 
 .fieldSectionTitle {

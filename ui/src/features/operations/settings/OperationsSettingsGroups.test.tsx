@@ -68,7 +68,7 @@ describe("Operations settings page groups, ranges and authors", {
       "Lots",
     ];
     for (const title of titles) expect(await screen.findByText(title)).toBeTruthy();
-    const group = screen.getByText("Version in force").closest("fieldset");
+    const group = screen.getByText("Version in force").closest("section");
     const version = within(group as HTMLElement);
     expect(version.getByText("QA test: raise disk warning")).toBeTruthy();
     expect(version.getByText("2")).toBeTruthy();
