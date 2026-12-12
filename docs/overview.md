@@ -1,6 +1,6 @@
 # OpenBGA Toxicology LIMS at a glance
 
-Status: updated 2026-10-20 from the [project scope](project-scope.md), the
+Updated 2026-12-12 from the [project scope](project-scope.md), the
 [implementation plan](planning/implementation-plan.md#status) and the
 [operator guide](operations/README.md). This is the canonical short introduction to the
 product; keep the status line with any copy taken from it.
@@ -75,12 +75,14 @@ ordering clinics, off-site backup, report delivery and EHR interfaces, with a pa
 later. These services are not built. They would only relay requests and deliver copies; the
 local LIS remains responsible for clinical records.
 
-### Where it stands (October 2026)
+### What the laboratory can evaluate
 
-The order-to-report workflow and the backup, restore and export tools are built and tested,
-and a development build runs on macOS. Still to come: validation with a partner
-laboratory and signed installers. Extra workstations on the lab network and optional hosted
-services need their own scope decisions. Each laboratory must validate the application and
+The [development builds](https://github.com/openbga/toxicology-lims/releases/latest) for
+Windows, macOS and Linux include a [demo laboratory](operations/installation-and-first-start.md#explore-with-the-bundled-dataset).
+Use synthetic records to follow an order through review and report release, try a correction
+or test a backup. The installers lack OS code signing. [Platform checks](quality/open-items-g1-g2.md#real-host-verification-on-windows-macos-and-linux)
+and validation with a partner laboratory remain open. Additional workstations and optional
+hosted services need separate decisions. Each laboratory must validate the application and
 approve its own procedures before clinical use.
 
 ## Before publishing this text

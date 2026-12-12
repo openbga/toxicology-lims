@@ -595,6 +595,9 @@ dd {
   gap: 10px;
   font-weight: 400;
 }
+.site-footer nav p a {
+  text-decoration: underline;
+}
 .site-footer h2 {
   font-size: 13px;
   font-weight: 650;
