@@ -73,6 +73,7 @@
       <nav aria-label="Main navigation">
         <a href="#presentation">Walkthrough</a>
         <a href="#workflow">Workflow</a>
+        <a href="#status">Roadmap</a>
         <a href="#get-started">Get started</a>
         <a href="https://github.com/openbga/toxicology-lims">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
@@ -132,7 +133,7 @@
             <a class="screen-shot" href="media/screens/bench-run-1600.webp"><img src="media/screens/bench-run-960.webp" srcset="media/screens/bench-run-960.webp 960w, media/screens/bench-run-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="LC-MS/MS run showing calibrator and control lots and plate positions for blank, calibrator, control and patient samples."></a>
             <p class="screen-step">Bench</p>
             <h3>Runs and quality control</h3>
-            <p>Worklists group waiting specimens by method. The LIS imports results from ASTM and Olympus AU400/AU640 analyzers and LC-MS/MS result files. Each run keeps its calibrators, controls and QC record.</p>
+            <p>Group specimens by method on a worklist. The LIS accepts messages from ASTM instruments and Olympus AU400/AU640 analyzers. It also reads <a href="#faq-import">LC-MS/MS result files</a>. Each run keeps its calibrator and control records.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/result-review-1600.webp"><img src="media/screens/result-review-960.webp" srcset="media/screens/result-review-960.webp 960w, media/screens/result-review-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Results for an accession with analyte values, cutoff classifications, methods and the evidence for the selected result."></a>
@@ -150,13 +151,13 @@
             <a class="screen-shot" href="media/screens/delivery-1600.webp"><img src="media/screens/delivery-960.webp" srcset="media/screens/delivery-960.webp 960w, media/screens/delivery-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Delivery list of reports with handoff status, destination and last attempt, including unknown and failed outcomes."></a>
             <p class="screen-step">Deliver &amp; bill</p>
             <h3>Delivery records and billing</h3>
-            <p>Log each fax, email, mailing, courier delivery or pickup with the available evidence. The record distinguishes failed and unknown outcomes. Billing follows the work performed, regardless of the result.</p>
+            <p>If a clinic calls about a missing report, check which version went where and when. Staff can distinguish a failed attempt from a handoff that nobody has confirmed. Billing follows the tests performed, regardless of the results.</p>
           </li>
           <li>
             <a class="screen-shot" href="media/screens/audit-trail-1600.webp"><img src="media/screens/audit-trail-960.webp" srcset="media/screens/audit-trail-960.webp 960w, media/screens/audit-trail-1600.webp 1600w" sizes="(max-width: 720px) 100vw, 580px" width="960" height="505" loading="lazy" decoding="async" alt="Clinical audit trail listing sequenced events with time, user, action, outcome and record, and a Verify chain action."></a>
             <p class="screen-step">Audit</p>
-            <h3>A tamper-evident audit trail</h3>
-            <p>Every change and every view of sensitive data is recorded and attributed to a personal account. The trail can verify its own chain.</p>
+            <h3>Who viewed or changed the record?</h3>
+            <p>Look up the account, time and action in the audit trail. It records reads of sensitive data as well as changes. Staff can check the linked entries for signs of tampering.</p>
           </li>
         </ol>
         <p class="license-note">Screens from the presentation recording, with demo data and a mocked engine. Select a screen to open it at full size.</p>
@@ -164,12 +165,12 @@
 
       <section class="ownership-section" aria-labelledby="ownership-title">
         <div class="wrap ownership-layout">
-          <div><h2 id="ownership-title">Local records and backups</h2><p class="intro">The application runs offline on the lab's computer. The lab can export all of its data.</p></div>
+          <div><h2 id="ownership-title">What works offline?</h2><p class="intro">The lab keeps the original record on its own computer. You can work through an order, review the results and issue a PDF without an internet connection.</p></div>
           <dl class="principles">
-            <div><dt>Local by design</dt><dd>A standalone desktop application with no server to run. Analyzers can send results while the app is open, including while users are signed out.</dd></div>
-            <div><dt>Backup and export included</dt><dd>Encrypted backups to the lab’s own disk, NAS or USB drive, restore tests, and a complete export. None of it needs a hosted service.</dd></div>
-            <div><dt>Every action is attributed</dt><dd>Personal accounts with two-factor sign-in or a security key, roles, and configurable separation of duties, including a one-person mode.</dd></div>
-            <div><dt>Hosted services are optional</dt><dd>A clinic portal, off-site backup, secure delivery, and EHR interfaces are separate future proposals. They would only relay copies, and the LIS would remain the system of record.</dd></div>
+            <div><dt>Analyzer results between shifts</dt><dd>Keep the application open to receive results from local analyzers. Staff can sign out at the end of a shift and the LIS will still receive messages.</dd></div>
+            <div><dt>Personal accounts on a shared computer</dt><dd>Each person signs in with a password and authenticator app or a security key. The lab sets who can review and release results. A one-person lab can configure those permissions for one account.</dd></div>
+            <div><dt>Encrypted backups</dt><dd>Save a backup to a local disk, USB drive or network storage. A <a href="https://github.com/openbga/toxicology-lims/blob/main/docs/operations/backups-and-recovery-kit.md#restore-tests">restore test</a> checks the copy without replacing the working database.</dd></div>
+            <div><dt>A copy you can read outside the LIS</dt><dd>The <a href="https://github.com/openbga/toxicology-lims/blob/main/docs/operations/exit-export.md#package-contents">full data export</a> includes the database, stored files and a data dictionary. You can check the exported copy independently.</dd></div>
           </dl>
         </div>
       </section>
@@ -179,19 +180,27 @@
         <div class="faq">
           <section aria-labelledby="faq-free">
             <h3 id="faq-free">Is OpenBGA Toxicology LIMS really free?</h3>
-            <p>Yes. The application has no license fee, subscription or per-test charge. It is free software under AGPL-3.0-only: a lab may use, study, change and share it. Backup, restore and complete data export are included.</p>
+            <p>Yes. There is no software license fee, subscription or per-test charge. The <a href="#license-title">open-source license</a> covers the whole application, including backups and data export.</p>
           </section>
           <section aria-labelledby="faq-lims">
             <h3 id="faq-lims">Is it an LIS or a LIMS?</h3>
-            <p>Laboratories that report patient results usually call their system a laboratory information system (LIS). Laboratory information management system (LIMS) is the broader term, and the two are often used interchangeably. OpenBGA Toxicology LIMS is built for patient testing: orders, specimens, results, review and reports.</p>
+            <p>It’s a laboratory information system (LIS) for clinical toxicology. The name uses the broader term LIMS, short for laboratory information management system. The software links a clinic’s order to the specimens and report for one patient.</p>
           </section>
           <section aria-labelledby="faq-labs">
             <h3 id="faq-labs">Which laboratories is it for?</h3>
             <p>Small US clinical toxicology labs, such as physician-office labs and small independent labs, whose work fits on one computer. A standard catalog for urine and oral fluid drug testing loads as drafts for the lab to review and approve. Workplace, forensic and postmortem testing are not in scope.</p>
           </section>
+          <section aria-labelledby="faq-import">
+            <h3 id="faq-import">What if an LC-MS/MS file includes an extra analyte?</h3>
+            <p>Suppose the instrument measures more than the clinic ordered. The LIS keeps a valid extra measurement under “Measured, not ordered” and leaves it off the report. If the lab accepts an add-on order, a reviewer can select the saved measurement and record why. The usual review and QC checks still apply. <a href="https://github.com/openbga/toxicology-lims/blob/main/docs/operations/result-files.md#6-what-happens-to-each-row">See how the LIS handles each file row</a>.</p>
+          </section>
+          <section aria-labelledby="faq-hl7">
+            <h3 id="faq-hl7">Can the lab exchange orders and results with a clinic?</h3>
+            <p>The <a href="https://github.com/openbga/toxicology-lims/blob/main/docs/operations/interfaces.md#what-is-available">HL7 v2 interfaces</a> receive orders and send results. The lab can use a folder, transfer files over SFTP or exchange messages over MLLP on its network. Each connection needs its own setup and acceptance tests.</p>
+          </section>
           <section aria-labelledby="faq-try">
-            <h3 id="faq-try">How can I try it?</h3>
-            <p>Download a development build for Windows, macOS or Linux, or build it from source. On first start, choose the demo laboratory: a separate workspace with a fictitious laboratory, clinics and patients, so no real patient information is needed.</p>
+            <h3 id="faq-try">How do I try the demo laboratory?</h3>
+            <p>On first start, choose <a href="https://github.com/openbga/toxicology-lims/blob/main/docs/operations/installation-and-first-start.md#explore-with-the-bundled-dataset">Explore the demo laboratory</a> and leave the demo data selected. You get a separate workspace with fictitious clinics and patients. Review and approve the draft catalog in the demo before entering your first test order.</p>
           </section>
         </div>
       </section>
@@ -220,18 +229,18 @@ npm run tauri dev</code></pre>
 
       <section class="status-section" id="status" aria-labelledby="status-title">
         <div class="wrap">
-          <div class="section-heading"><h2 id="status-title">Project status</h2><p>The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/quality/README.md">quality guide</a> lists the required checks, the evidence collected and what still needs checking. See the <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/requirements/functional-requirements.md">requirements</a>, <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/architecture/decisions/README.md">architecture decisions</a> and <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/governance/engineering-standards.md#human-direction-and-review">review standards</a> for details.</p></div>
+          <div class="section-heading"><h2 id="status-title">Toxicology LIS roadmap</h2><p>Use the <a href="#get-started">development build</a> to evaluate the workflow with synthetic records. The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/planning/implementation-plan.md#status">implementation plan</a> tracks work in progress. The <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/quality/README.md#verification-limits">quality guide</a> explains what the tests establish.</p></div>
           <table class="status-table">
-            <caption>As of October 2026</caption>
-            <thead><tr><th scope="col">Built for evaluation</th><th scope="col">Remaining work</th></tr></thead>
+            <caption>Desktop features and release requirements</caption>
+            <thead><tr><th scope="col">Available for evaluation</th><th scope="col">Remaining work</th></tr></thead>
             <tbody>
-              <tr><td>Order-to-report workflow</td><td>Validation with a partner laboratory</td></tr>
-              <tr><td>Local backup, restore, and export tools</td><td>Signed installers and production verification</td></tr>
-              <tr><td>A development build running on macOS; Windows and Linux are targets</td><td>Decisions on additional workstations and optional hosted services</td></tr>
-              <tr><td>AGPL-3.0-only source and project documentation</td><td>Trademark-use policy and remaining project governance decisions</td></tr>
+              <tr><td><a href="#workflow">Follow an order</a> from specimen receipt through review. Correct a report and compare both PDF versions.</td><td>Validation with a partner lab, including its own methods, instruments and reporting procedures.</td></tr>
+              <tr><td>Run the desktop application on one computer. Unsigned installers are available for Windows, macOS and Linux.</td><td>Operating-system code signing and <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/quality/open-items-g1-g2.md#real-host-verification-on-windows-macos-and-linux">checks on each platform</a>, including printing and recovery after a power loss.</td></tr>
+              <tr><td>Make an encrypted backup and test the copy. Export the lab’s data in a separate, readable package.</td><td>Verify recovery on a replacement computer. Additional workstations and hosted services such as off-site backup remain <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/planning/open-questions.md">open proposals</a>.</td></tr>
+              <tr><td>Inspect the <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/requirements/functional-requirements.md">requirements</a> and <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/architecture/decisions/README.md">design decisions</a> alongside the source code.</td><td>Set a trademark-use policy and decide which releases the project will support.</td></tr>
             </tbody>
           </table>
-          <p class="license-note">The project uses substantial AI assistance. People set its scope, research requirements, review designs and code, write tests, check the application by hand and decide what needs more work.</p>
+          <p class="license-note">The project uses substantial AI assistance. People set its scope, research requirements, review designs and code, write tests, check the application by hand and decide what needs more work. <a href="https://github.com/openbga/toxicology-lims/blob/develop/docs/governance/engineering-standards.md#human-direction-and-review">Read the review standards</a>.</p>
           <div class="notices">
             <section aria-labelledby="license-title">
               <h3 id="license-title">License</h3>
