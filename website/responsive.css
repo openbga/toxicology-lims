@@ -35,6 +35,13 @@
   }
 }
 
+@media (min-width: 721px) and (max-width: 1000px) {
+  .site-header nav {
+    flex-shrink: 0;
+    gap: 18px;
+  }
+}
+
 @media (max-width: 720px) {
   body {
     font-size: 16px;
