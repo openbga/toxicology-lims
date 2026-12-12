@@ -51,6 +51,10 @@
   nav {
     gap: 26px;
   }
+  .site-header nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
   nav a {
     padding-block: 8px;
   }
