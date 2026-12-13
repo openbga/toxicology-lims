@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link, type NavigateOptions, useParams } from "react-router";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
@@ -179,7 +179,7 @@ function outcomeFacts(attempt: ImportAttemptDetail, keep: NavigateOptions) {
   const listed = attempt.rows.length > 0;
   const rows = (outcome?: Parameters<typeof importRowsPath>[1]) =>
     listed ? importRowsPath(id, outcome) : null;
-  const facts = [
+  const facts: { label: string; value: ReactNode }[] = [
     countFact("Rows", attempt.rowsTotal, rows(), keep),
     countFact("New results", attempt.rowsNew, rows("new"), keep),
     countFact("Duplicates", attempt.rowsDuplicate, rows("duplicate"), keep),
@@ -187,6 +187,17 @@ function outcomeFacts(attempt: ImportAttemptDetail, keep: NavigateOptions) {
     countFact("QC rows", attempt.rowsQc, rows("qc"), keep),
     countFact("Quarantined", attempt.rowsQuarantined, rows("quarantined"), keep),
   ];
+  const retried = attempt.retriedAs;
+  if (retried) {
+    facts.push({
+      label: "Retried as",
+      value: (
+        <Link to={importAttemptPath(retried.importAttemptId)}>
+          Import attempt {retried.attemptNo}
+        </Link>
+      ),
+    });
+  }
   if (attempt.file === null) return facts;
   const setAside = `${importAttemptPath(id)}/set-aside`;
   return [

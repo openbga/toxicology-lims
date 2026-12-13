@@ -85,7 +85,7 @@ pub use views::{
     AddOnComponentView, CurrentValidity, ImportAttemptDetail, ImportAttemptSummary, ImportFileView,
     ImportRowView, MatchingRunView, MeasuredNotOrderedView, MeasurementView, OutOfScopeDetection,
     ReleaseLine, ReleaseReviewStatus, ReleaseRevision, ResultLineView, ResultRevisionView,
-    ReviewQueueEntry, ReviewStatus, ReviewView, SetAsideRowView, SpecimenResults,
+    RetriedAsView, ReviewQueueEntry, ReviewStatus, ReviewView, SetAsideRowView, SpecimenResults,
     ValidityAssessmentView,
 };
 

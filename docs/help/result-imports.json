@@ -312,6 +312,12 @@
           "rules": "Read-only; duplicate does not create a second result. Reprocessing may create a new result revision. A count above zero is a link: it opens the Rows tab showing only those rows (Rows shows them all). A zero count, and every count of an attempt with no rows listed, is plain text."
         },
         {
+          "name": "Retried as",
+          "meaning": "The attempt a retry produced.",
+          "values": "A link, Import attempt N, shown on an attempt once a later attempt of the same received message exists; it names the latest one.",
+          "rules": "Read-only. A retry is queued and processed shortly after you confirm it, so the link appears after Refresh. Previous and Next follow the list as it was when you opened the attempt; use this link, or go back to the list, to reach the new attempt."
+        },
+        {
           "name": "Not results / Set aside / Measured, not ordered (kept)",
           "meaning": "Accounts for file rows outside ordinary result insertion.",
           "values": "Counts of named nonresults, listed exclusions and measurements retained outside ordered scope.",
@@ -395,7 +401,7 @@
           "name": "Retry import",
           "does": "Processes the original complete receipt again after a reasoned request. From a row it still retries the whole received message, not that row alone.",
           "availableWhen": "Result-review authority and a complete stored receipt that is not a duplicate. Offered in the page header and, once a row's cause is fixed, in each open quarantined row's menu and panel.",
-          "result": "Queues a new attempt; earlier open quarantine outcomes are superseded by the retry’s outcome. Review the new attempt."
+          "result": "Queues a new attempt; earlier open quarantine outcomes are superseded by the retry’s outcome. After Refresh, the old attempt shows Retried as with a link to the new attempt; review it there."
         },
         {
           "name": "Outcome count links",

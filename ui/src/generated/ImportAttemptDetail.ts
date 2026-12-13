@@ -5,6 +5,7 @@ import type { ImportOutcome } from "./ImportOutcome";
 import type { ImportRowView } from "./ImportRowView";
 import type { QuarantineItemView } from "./QuarantineItemView";
 import type { ResultFileOrigin } from "./ResultFileOrigin";
+import type { RetriedAsView } from "./RetriedAsView";
 import type { SetAsideRowView } from "./SetAsideRowView";
 
 /**
@@ -49,4 +50,10 @@ receivedAt: string,
  * For a `duplicate` attempt, the latest attempt of the identical earlier
  * receipt, which holds its rows. Absent until that receipt is imported.
  */
-duplicateOfAttemptId?: string, };
+duplicateOfAttemptId?: string, 
+/**
+ * The latest attempt of the same receipt when this one was retried;
+ * absent while no later attempt exists (a retry is processed after it is
+ * queued).
+ */
+retriedAs?: RetriedAsView, };

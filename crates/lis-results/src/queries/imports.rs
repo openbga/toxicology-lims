@@ -54,6 +54,7 @@ pub fn get_import_attempt(
             })
         })?
         .collect::<Result<_, _>>()?;
+    let retried_as = retried_as(conn, summary.receipt_id, summary.attempt_no)?;
     Ok(ImportAttemptDetail {
         file: import_file(conn, summary.receipt_id)?,
         summary,
@@ -61,7 +62,28 @@ pub fn get_import_attempt(
         quarantine,
         set_aside,
         rows: super::import_rows::import_rows(conn, id)?,
+        retried_as,
     })
+}
+
+/// The latest attempt of the receipt when it is later than `attempt_no`.
+fn retried_as(
+    conn: &Connection,
+    receipt_id: ReceiptId,
+    attempt_no: i64,
+) -> Result<Option<RetriedAsView>, ResultError> {
+    Ok(conn
+        .prepare_cached(
+            "SELECT id, attempt_no FROM res_import_attempts \
+             WHERE receipt_id = ?1 AND attempt_no > ?2 ORDER BY attempt_no DESC LIMIT 1",
+        )?
+        .query_row(params![receipt_id, attempt_no], |row| {
+            Ok(RetriedAsView {
+                import_attempt_id: row.get(0)?,
+                attempt_no: row.get(1)?,
+            })
+        })
+        .optional()?)
 }
 
 /// The file facts of a result-file receipt, with the digest of its bytes.
