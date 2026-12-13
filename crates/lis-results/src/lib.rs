@@ -141,6 +141,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "import_rows",
         sql: include_str!("../migrations/0010_import_rows.sql"),
     },
+    Migration {
+        version: 11,
+        name: "value_reading_reasons",
+        sql: include_str!("../migrations/0011_value_reading_reasons.sql"),
+    },
 ];
 
 /// This module's schema; the engine applies it in crate-map order.

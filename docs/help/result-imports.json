@@ -2,7 +2,7 @@
   "id": "result-imports",
   "title": "Result imports",
   "summary": "Account for received results and investigate rows that were not applied.",
-  "reviewedOn": "2026-11-18",
+  "reviewedOn": "2026-12-13",
   "routes": ["/review/imports", "/review/imports/:importAttemptId/:tab?"],
   "sections": [
     {
@@ -362,13 +362,13 @@
         {
           "name": "Why quarantined",
           "meaning": "Explains the row-level refusal.",
-          "values": "Unknown or ambiguous sample, closed run, unknown analyte, outside ordered scope, incompatible unit, unreadable value, output-scale mismatch, conflicting duplicate, unsupported/mismatched dilution, failed execution, malformed row or sample-role mismatch.",
+          "values": "Unknown or ambiguous sample, closed run, unknown analyte, outside ordered scope, incompatible unit, value read as zero or negative, unmapped value word, empty value, unreadable value (not a number), output-scale mismatch, conflicting duplicate, unsupported/mismatched dilution, failed execution, malformed row or sample-role mismatch.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Where to fix (row panel)",
           "meaning": "Links from an open row's panel to the screen where its cause is fixed.",
-          "values": "No sample on a run has this label: Worklist, Open runs and Container lookup for the label. More than one sample matches this label: Container lookup for the label and each open run of the instrument that holds it now, by when it was created. Closed run, failed analysis attempt, sample-type or dilution mismatch: The run. Unmapped test code, different units, output-scale mismatch or unsupported dilution: File template for a result file, else Instrument in Bench setup, where the source's test codes are. A different value for the same row: Existing result in Result review. Analyte not ordered: Ordered tests in Result review. None for a value or row that could not be read, which is fixed at the analyzer.",
+          "values": "No sample on a run has this label: Worklist, Open runs and Container lookup for the label. More than one sample matches this label: Container lookup for the label and each open run of the instrument that holds it now, by when it was created. Closed run, failed analysis attempt, sample-type or dilution mismatch: The run. Unmapped test code, different units, output-scale mismatch or unsupported dilution, zero or negative value and unmapped value word: File template for a result file, else Instrument in Bench setup, where the source's test codes are. A different value for the same row: Existing result in Result review. Analyte not ordered: Ordered tests in Result review. None for an empty value, a value that is not a number or a row that could not be read, which is fixed at the analyzer.",
           "rules": "Read-only links. Opening one leaves the attempt; Back returns to it. The matching runs are read when the attempt is opened, so they show the runs open now. That screen's own access rules still apply: without its authority, it shows the refusal instead of its records."
         },
         {
