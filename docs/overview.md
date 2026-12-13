@@ -1,13 +1,13 @@
 # OpenBGA Toxicology LIMS at a glance
 
-Updated 2026-12-12 from the [project scope](project-scope.md), the
+Updated 2026-12-13 from the [project scope](project-scope.md), the
 [implementation plan](planning/implementation-plan.md#status) and the
 [operator guide](operations/README.md). This is the canonical short introduction to the
 product; keep the status line with any copy taken from it.
 
 ## In one line
 
-A free, open-source laboratory information system for small US clinical toxicology laboratories,
+A free, open-source laboratory information system for small clinical toxicology laboratories,
 licensed under [AGPL-3.0-only](../LICENSE), running on a single computer the laboratory owns.
 
 ## In 30 seconds
@@ -37,7 +37,7 @@ current readiness and warranty boundaries.
 
 ### Who it is for
 
-US clinical toxicology laboratories small enough to run on one computer: physician-office labs and
+Clinical toxicology laboratories small enough to run on one computer: physician-office labs and
 small independent labs. They need full traceability from order to report, without running servers
 or depending on an internet connection.
 
