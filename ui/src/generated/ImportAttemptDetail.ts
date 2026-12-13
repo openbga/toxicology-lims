@@ -52,8 +52,6 @@ receivedAt: string,
  */
 duplicateOfAttemptId?: string, 
 /**
- * The latest attempt of the same receipt when this one was retried;
- * absent while no later attempt exists (a retry is processed after it is
- * queued).
+ * The latest later attempt of this receipt (a retry), once it exists.
  */
 retriedAs?: RetriedAsView, };
