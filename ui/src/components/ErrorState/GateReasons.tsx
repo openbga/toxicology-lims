@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { GateReason } from "@/generated/GateReason";
+import type { GateRecord } from "@/generated/GateRecord";
 import { containerLookupPath } from "@/lib/containerPath";
 import { gateLabel } from "@/lib/errors";
 import styles from "./ErrorState.module.css";
@@ -23,6 +24,33 @@ function GateMessage({ gate }: { gate: GateReason }) {
   );
 }
 
+/** Where a gate's cause is resolved: the run's QC review, or the order. */
+function recordLink(record: GateRecord): { to: string; text: string } | null {
+  const id = encodeURIComponent(record.id);
+  switch (record.kind) {
+    case "run":
+      return {
+        to: `/bench/runs/${id}/qc`,
+        text: record.name ? `Open QC review of ${record.name}` : "Open QC review of the run",
+      };
+    case "order":
+      return { to: `/orders/${id}`, text: "Open the order" };
+    default:
+      return null;
+  }
+}
+
+/** The link to the record that resolves a gate, after its message; nothing when it has none. */
+function RecordLink({ record }: { record: GateRecord | undefined }) {
+  const link = record && recordLink(record);
+  return link ? (
+    <>
+      {" "}
+      <Link to={link.to}>{link.text}</Link>
+    </>
+  ) : null;
+}
+
 /**
  * Gates that block an action: each code's plain label, then the engine's own message.
  * The engine returns one gate per causal record, so identical gates show once.
@@ -36,6 +64,7 @@ export function GateReasons({ label, gates }: { label: string; gates: readonly G
         return (
           <li key={key}>
             {name && <span className={styles.gateLabel}>{name}:</span>} <GateMessage gate={gate} />
+            <RecordLink record={gate.record} />
           </li>
         );
       })}
