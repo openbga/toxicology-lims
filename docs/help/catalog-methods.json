@@ -166,31 +166,31 @@
         {
           "name": "Cutoff",
           "meaning": "Laboratory threshold used with the method’s cutoff rule.",
-          "values": "An exact decimal such as 0.50, or blank.",
-          "rules": "Optional. No scientific notation or thousands separators; the entered decimal precision is preserved. Blank supplies no threshold."
+          "values": "An exact decimal of 0 or more, such as 0.50, or blank.",
+          "rules": "Optional. No scientific notation or thousands separators; the entered decimal precision is preserved. A negative value is refused (\"Enter 0 or more; a limit cannot be negative.\"), as for every limit and range bound on this form. Blank supplies no threshold."
         },
         {
           "name": "Limit of detection / LOD",
           "meaning": "Laboratory-configured detection bound for this analyte.",
-          "values": "An exact decimal, or blank.",
+          "values": "An exact decimal of 0 or more, or blank.",
           "rules": "Optional. Distinct from the cutoff and quantitation limit; do not substitute one for another."
         },
         {
           "name": "Limit of quantitation / LOQ",
           "meaning": "Laboratory-configured quantitation bound for this analyte.",
-          "values": "An exact decimal, or blank.",
+          "values": "An exact decimal of 0 or more, or blank.",
           "rules": "Optional; cannot be numerically below LOD when both are entered."
         },
         {
           "name": "Reportable range low",
           "meaning": "Lower end of the laboratory’s reportable range.",
-          "values": "An exact decimal, or blank.",
+          "values": "An exact decimal of 0 or more, or blank.",
           "rules": "Optional. Blank means no lower limit is configured here."
         },
         {
           "name": "Reportable range high",
           "meaning": "Upper end of the laboratory’s reportable range.",
-          "values": "An exact decimal, or blank.",
+          "values": "An exact decimal of 0 or more, or blank.",
           "rules": "Optional; cannot be below the low end when both are supplied. Blank means no upper limit is configured here."
         },
         {
@@ -273,6 +273,7 @@
         "A stale revision is refused. Reload and review the current version before repeating an edit or approval.",
         "Laboratory approval establishes the configured definition; this software does not supply clinical validation or assay acceptance criteria.",
         "Replacing or retiring a method can be blocked while a current test or panel references it. The refusal names each test or panel by code, name and version and links to it; draft and approve a new version of it that uses another method version, then try again.",
+        "Cutoff, limit of detection, limit of quantitation and both reportable range bounds take 0 or more; negative values are refused under the field. The software has no setting for negative limits.",
         "All limits are laboratory-supplied configuration, not recommended clinical values.",
         "Routine supersession does not require draining outstanding accepted orders. Explicit safety holds and retirement remain effective. Formal laboratory approval evidence may remain outside the LIS; application approval is attributable to the administrator and is not clinical validation."
       ],
