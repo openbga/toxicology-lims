@@ -234,7 +234,7 @@
           "name": "Update now",
           "does": "Download and verify the package, take and verify a pre-update backup, record the approval of that package, stop the analyzer listeners and install it.",
           "availableWhen": "Backup and restore authority and an available backup folder (the dialog offers Add backup folder when there is none); the Changes confirmation and fresh identity confirmation: password accounts enter their password; security-key accounts confirm with the selected key’s PIN or supported biometric verification.",
-          "result": "Before installing, the app waits up to one minute for any analyzer message being received to be received and acknowledged, then stops every analyzer listener without changing any analyzer’s enabled setting; the stop is recorded in the audit trail. It then checks that no other work is in progress (label print jobs, analyzer results to import, a running job), that the approval names exactly this package and that its backup is verified, audits the installation, then closes and starts the new version, which awaits acceptance. The new version starts every enabled listener again and records the restart in the audit trail; analyzers that were disabled stay disabled. Watched result folders are not stopped beforehand: their scan stops between files when the app closes, and files not yet read are read after the restart. If the installation does not happen, the listeners start again at once and that restart is audited too. An earlier approval of the same package is reused without a second backup. A package already downloaded is checked again rather than downloaded twice. A failed step leaves the running version unchanged."
+          "result": "Before installing, the app waits up to one minute for any analyzer message being received to be received and acknowledged, then stops every analyzer listener without changing any analyzer’s enabled setting; the stop is recorded in the audit trail. It then checks that no other work is in progress (label print jobs, analyzer results to import, result imports to retry, a running job), that the approval names exactly this package and that its backup is verified, audits the installation, then closes and starts the new version, which awaits acceptance. The new version starts every enabled listener again and records the restart in the audit trail; analyzers that were disabled stay disabled. Watched result folders are not stopped beforehand: their scan stops between files when the app closes, and files not yet read are read after the restart. If the installation does not happen, the listeners start again at once and that restart is audited too. An earlier approval of the same package is reused without a second backup. A package already downloaded is checked again rather than downloaded twice. A failed step leaves the running version unchanged."
         },
         {
           "name": "Add backup folder (Update to version N)",
@@ -262,9 +262,9 @@
         },
         {
           "name": "Open row / Previous / Next / Close",
-          "does": "Inspect version, nightly build or approval details.",
+          "does": "Inspect version or approval details.",
           "availableWhen": "A listed row.",
-          "result": "Shows recorded package, backup and decision evidence, or a published build’s changes, without changing them."
+          "result": "Shows recorded package, backup and decision evidence without changing them."
         },
         {
           "name": "Row menu ⋯ (Installed versions)",
