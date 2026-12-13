@@ -49,7 +49,11 @@ To install a newer build with configuration and backup authority:
      signed version (a package already downloaded is checked again instead);
    - takes a pre-update backup and waits until its copy is verified;
    - records your approval of exactly this package with that backup;
-   - refuses to install while listeners or other work are in progress; the engine checks the
+   - waits up to one minute for an analyzer message that is being received and stops the update
+     if it is still arriving after that; otherwise stops the analyzer listeners, and each
+     analyzer keeps its enabled setting;
+   - refuses to install while other work is in progress (label print jobs, analyzer results to
+     import, result imports to retry, a running job such as a backup); the engine checks the
      approval and the backup again and audits the installation.
 
    A failed step stops the update with its reason; the dialog stays open to try again.

@@ -15,7 +15,7 @@
       "paragraphs": [
         "Billing work groups items by what they need: derivation, review, handoff or partner follow-up. Open a row for its next step. A derivation shows the patient, date-of-service rule, mapping version, flags and the ordered, performed and reported classes for each specimen.",
         "Approve an eligible derivation after review. Select eligible items for a handoff where offered. The handoff page shows the stored file, its items and the partner\u2019s recorded outcome for each item.",
-        "A handoff leaves Billing work once every item is acknowledged. Billing handoffs lists every handoff, newest first, so any handoff can still be found by its number, an accession or its date of service, opened, exported again and its outcome history reviewed.",
+        "A handed-off row leaves Billing work once its item is acknowledged. Billing handoffs lists every handoff, newest first, so any handoff can still be found by its number, an accession or its date of service, opened, exported again and its outcome history reviewed.",
         "Review order billing opens the financial selection behind a specimen. Resolve billing context conflict records an allocation agreed with the external billing owner while preserving the combined performed work and all order contexts. It does not create additional services or claims."
       ]
     },
@@ -229,7 +229,7 @@
         },
         {
           "problem": "A handed-off row is no longer listed under any Show choice.",
-          "recovery": "Every item of its handoff has been acknowledged, so no billing work remains. Open Billing handoffs and find the handoff by its number, an accession or its date of service."
+          "recovery": "Its item has been acknowledged, so no billing work remains for it. Open Billing handoffs and find the handoff by its number, an accession or its date of service."
         },
         {
           "problem": "A linked patient/date work item is no longer present.",

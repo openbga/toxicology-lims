@@ -38,12 +38,12 @@ full or was removed while writing, the folder could not be used, or a file read 
 manifest.
 
 Click a row to open it in a side panel with **Open folder**, **Copy SHA-256**, the full package
-name and manifest SHA-256, what the package holds, when it was requested and finished with seconds,
+name and manifest SHA-256, what the package holds, when it was requested and finished (short times; the full time and zone on hover),
 the reason and a link to the audit trail. **Open folder** opens the stored folder in the system's file
 manager and records an access event in the audit trail (the export, never the path); if its drive is
 not connected, a notice says so. The folder's path and the reason are stored
-with the request (never in audit events or logs); exports requested before this was kept show only
-the folder name.
+with the request. The path is never written to audit events or logs; the reason is recorded in the
+request's audit event. Exports requested before this was kept show only the folder name.
 
 The application creates a new folder whose name begins `toxicology-lims-exit-`. A complete package has a
 `manifest.json`; a matching folder without that file is interrupted and must not be used.

@@ -285,7 +285,7 @@
         },
         {
           "name": "Row menu (⋯)",
-          "does": "Offers Open, then the actions the engine allows on that account in this order: Edit roles, Unlock sign-in, Reset sign-in, Enable user or Disable user, and View in audit trail.",
+          "does": "Offers Open, then the actions the engine allows on that account in this order: Edit roles, Change display name, Unlock sign-in, Reset sign-in, Enable user or Disable user, and View in audit trail.",
           "availableWhen": "Always lists Open; each other item appears only when the engine allows it for you on that account, so nothing is offered that will be refused. View in audit trail needs permission to view the audit trail. Beside an open panel the panel carries the actions.",
           "result": "Runs the chosen action, or opens the account or its audit trail."
         },

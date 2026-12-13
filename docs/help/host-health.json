@@ -10,7 +10,7 @@
       "paragraphs": [
         "Host health shows the latest evaluated state of backups, anchors, disk, operating system and listeners, together with host information. Check now asks for another probe; requests less than a minute apart may show that the previous check is still recent.",
         "Health history separates Application runs from State changes. Open a run to inspect its start, stop and any listening gap. State changes is a read-only history table with a check filter and continuation to older records.",
-        "The Health indicator in the application header opens this page. Dismiss notification can hide an App version notice across the current signed-in screens; the underlying version check and overall health remain visible here. Versions and updates describes acceptance of the detected running version and approval before a future update."
+        "The Health indicator in the application header opens a small panel with the overall state, the number of checks in each state and any alerts; its Open Host health link opens this page. Dismiss notification can hide an App version notice across the current signed-in screens; the underlying version check and overall health remain visible here. Versions and updates describes acceptance of the detected running version and approval before a future update."
       ]
     },
     {
@@ -296,7 +296,7 @@
         },
         {
           "name": "Health indicator / Versions and updates",
-          "does": "Open Host health from the application header, or open the installed-version and update records from an App version notice.",
+          "does": "Open Host health from the Health indicator’s panel in the application header, or open the installed-version and update records from an App version notice.",
           "availableWhen": "Signed in; the Versions and updates notice link is present while its warning or alert notice is shown.",
           "result": "Navigates to the relevant evidence without accepting a version, approving an update or changing the health finding."
         },
