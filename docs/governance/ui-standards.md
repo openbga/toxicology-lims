@@ -72,7 +72,7 @@ Never stack two growing grids. They create nested scrollbars and push the second
 
 **Each record type that people manage on its own is a separate screen.** It gets its own navigation entry and directory. For example, the catalog is split into Tests and panels, Methods, Analytes and Specimen types, and Clients and Practitioners are two screens. Do not put such types in tabs. Tabs are not navigation, and large independent sets of content belong in the navigation (ENG-160, ENG-165, ENG-171).
 
-**Tabs split one subject.** Use `Tabs` only for peer views of one record or one subject, which a person uses one at a time. Examples: a method's Content and Versions, or the Targets, Runs and Restore tests of backups.
+**Tabs split one subject.** Use `Tabs` only for peer views of one record or one subject, which a person uses one at a time. Example: the Targets, Runs and Restore tests of backups.
 
 - Use at most 6 tabs. The first holds the main task (ENG-160, ENG-163, ENG-168). A seventh tab is allowed only for exception records that exist on few subjects, and it is shown only while there is one, such as a report's Incidents tab for preservation incidents (ENG-163 allows 7).
 - A tab that lists records shows their count after its label, such as "Delivery 3". A tab that is no list, such as a preview, has no count.
@@ -226,7 +226,7 @@ Each screen design and each feature test names which of these states apply, and 
 - an optional last column for `RowActions`;
 - text that does not fit ending in "…" with the full text on hover, or wrapping for status and summary columns;
 - in a row that wrapped text made taller, every other cell centred vertically;
-- a `StatusBadge` as wide as its text in every cell, whatever the column width, aligned to the cell's start like other text (it no longer fills and centres the cell; counts aligned to the end keep their own width);
+- a `StatusBadge` as wide as its text in every cell, whatever the column width, aligned to the cell's start like other text (counts aligned to the end keep their own width);
 - a date-and-time column in the short list format (`<Timestamp short>`) with `zoned: true`, so the grid names the zone once in the header (`Occurred (GMT+2)`) and the full time and zone are the hover text (a time whose offset differs from today's, from before a clock change, names its own: `22 Oct 17:32 GMT+3`, ticket #5131); no seconds in a list column (the long format's `seconds` stays for a detail panel, such as the Audit trail event panel);
 - numbers aligned right with tabular digits;
 - virtualization above 100 rows.

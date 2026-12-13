@@ -9,7 +9,7 @@
       "title": "How to use this page",
       "paragraphs": [
         "Installed versions lists every version that has run, newest first, with its status; Running marks the current one. When the running version awaits acceptance, run the laboratory’s checks, choose Accept this version for clinical use in its row menu or details and enter a note with fresh identity confirmation. You do not type a version, select a package or choose a backup for this acceptance.",
-        "Available updates opens first. It starts with a status box: This app is up to date, An update is available or Updates could not be checked, with the installed version, when the app last checked and Refresh. Below it, Available versions has, while a nightly build runs, a Nightly / Release switch, then the newest version of the chosen channel, which includes every earlier one, with Update to version N at its bottom right when it is newer. A nightly build also shows when it was built, its commit and its first three changes (Show all N changes shows the rest); an official release shows its version, status and release date. When the installed version is the newest, it is marked Running and the status box says This app is up to date. Update now downloads and verifies the package, backs up this installation, records your approval, stops the analyzer listeners and installs it; the app restarts into the new version, starts again every analyzer whose listening is enabled, and the new version then awaits acceptance. You do not disable or enable analyzers by hand: each keeps its enabled setting. After the restart, the sign-in screen and the analyzer badge in the top bar (press it) say how many analyzers listen again and names any that did not start, with the reason.",
+        "Available updates opens first. It starts with a status box: This app is up to date, An update is available or Updates could not be checked, with the installed version, when the app last checked and Check now. Below it, Available versions has, while a nightly build runs, a Nightly / Release switch, then the newest version of the chosen channel, which includes every earlier one, with Update to version N at its bottom right when it is newer. A nightly build also shows when it was built, its commit and its first eight changes (Show all N changes shows the rest); an official release shows its version, status and release date. When the installed version is the newest, it is marked Running and the status box says This app is up to date. Update now downloads and verifies the package, backs up this installation, records your approval, stops the analyzer listeners and installs it; the app restarts into the new version, starts again every analyzer whose listening is enabled, and the new version then awaits acceptance. You do not disable or enable analyzers by hand: each keeps its enabled setting. After the restart, the sign-in screen and the analyzer badge in the top bar (press it) say how many analyzers listen again and names any that did not start, with the reason.",
         "Update approvals lists every approval. Approve a package from outside the app records the approval of a package installed by hand: review its release notes, copy the published version and risk description, and choose a recent verified manual or pre-update backup (Request pre-update backup is inside that dialog)."
       ]
     },
@@ -227,7 +227,7 @@
         {
           "name": "Update to version N",
           "does": "Open the update dialog for a newer build.",
-          "availableWhen": "Manage configuration; the build is newer than the running version; this build can install updates. Shown under Official release or in a newer nightly build’s details.",
+          "availableWhen": "Manage configuration; the build is newer than the running version; this build can install updates. Shown at the bottom right of the newest version under Available versions.",
           "result": "Opens Update to version N. Nothing is downloaded or recorded until Update now."
         },
         {
@@ -269,7 +269,7 @@
         {
           "name": "Row menu ⋯ (Installed versions)",
           "does": "Act on one version from its row.",
-          "availableWhen": "Every version has the menu. Open and View in audit trail (with the audit authority) are offered to everyone who can open it. View update approval and View pre-update backup need Manage configuration and a version that has an approval. Accept this version for clinical use needs Approve configuration and the running version awaiting acceptance.",
+          "availableWhen": "Every version has the menu. Open and View in audit trail (with the audit authority) are offered to everyone who can open it. View update approval needs Manage configuration and View pre-update backup needs Backup and restore authority, each for a version that has an approval. Accept this version for clinical use needs Approve configuration and the running version awaiting acceptance.",
           "result": "Open shows the details; View update approval opens Update approvals on that approval; View pre-update backup opens Backups → Runs on the retained run; View in audit trail opens the audit trail on this version. Nothing changes until a dialog is confirmed."
         },
         {

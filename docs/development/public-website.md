@@ -55,7 +55,8 @@ notice: “Are you looking for support? Contact bgasoft.com.” The domain links
 The page targets what laboratories search for, such as a free toxicology LIS or LIMS. The
 `<title>`, meta description, first heading and Open Graph tags use those terms in readable
 copy, without keyword lists (WEB-06). The questions section answers cost, LIS versus LIMS,
-intended laboratories and how to try the application. The [README](../../README.md) opens
+intended laboratories, an extra analyte in an LC-MS/MS result file, order and result exchange
+with a clinic, and how to try the demo laboratory. The [README](../../README.md) opens
 with the same terms because GitHub search and the repository page index it. A JSON-LD
 block in `index.html` describes the application (`SoftwareApplication`: free offer,
 platforms, AGPL-3.0-only, BGASoft Inc. as copyright holder) and the presentation (`VideoObject`). Keep its facts in step with

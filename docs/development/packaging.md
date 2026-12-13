@@ -2,7 +2,7 @@
 
 Status: M5 developer configuration for unsigned bundles. They are published as development
 builds ([branches and releases](releases.md)). They are not a production release and are not
-validated for clinical use. Publisher signing, notarization and the updater remain blocked on the
+validated for clinical use. Publisher signing and notarization remain blocked on the
 publisher and supported-release decisions in [Q-19 and Q-34](../planning/open-questions.md).
 
 ## Product name and compatibility

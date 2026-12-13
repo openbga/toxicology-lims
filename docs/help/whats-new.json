@@ -32,7 +32,7 @@
       "access": "Available to every signed-in user from What's new in the Help menu in the top bar.",
       "fields": [
         {
-          "name": "Release (chip and card)",
+          "name": "Release (menu and card)",
           "meaning": "The release a change belongs to, or Unreleased for changes in development builds that are not yet part of a release. The menu at the left chooses which release is listed; each card also names its release.",
           "values": "All, Unreleased or Version followed by the release number such as Version 0.1.2 in the menu, each with its number of changes; Unreleased or Version 0.1.2 on a card.",
           "rules": "The menu is the only control that filters. Unreleased is first, then releases from newest to oldest."
