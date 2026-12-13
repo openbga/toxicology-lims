@@ -2,7 +2,7 @@
   "id": "catalog-methods",
   "title": "Methods",
   "summary": "Review method definitions and preserve the versions used for analytical work.",
-  "reviewedOn": "2026-12-03",
+  "reviewedOn": "2026-12-13",
   "routes": ["/configuration/methods", "/configuration/methods/:methodId"],
   "sections": [
     {
@@ -272,7 +272,7 @@
         "Only one draft may be open per record, and only its author may edit it. Saving a draft is separate from approval.",
         "A stale revision is refused. Reload and review the current version before repeating an edit or approval.",
         "Laboratory approval establishes the configured definition; this software does not supply clinical validation or assay acceptance criteria.",
-        "Replacing or retiring a method can be blocked while a current test or panel references it; resolve the dependent catalog versions first.",
+        "Replacing or retiring a method can be blocked while a current test or panel references it. The refusal names each test or panel by code, name and version and links to it; draft and approve a new version of it that uses another method version, then try again.",
         "All limits are laboratory-supplied configuration, not recommended clinical values.",
         "Routine supersession does not require draining outstanding accepted orders. Explicit safety holds and retirement remain effective. Formal laboratory approval evidence may remain outside the LIS; application approval is attributable to the administrator and is not clinical validation."
       ],

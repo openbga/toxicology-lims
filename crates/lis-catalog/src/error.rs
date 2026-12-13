@@ -5,6 +5,32 @@ use lis_store::StoreError;
 
 use crate::model::OrderableId;
 
+/// A current test or panel that uses a method version: catalog data, safe to show.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockingOrderable {
+    /// The logical test or panel.
+    pub id: OrderableId,
+    /// Its code.
+    pub code: String,
+    /// Its name.
+    pub name: String,
+    /// Its current version number.
+    pub version: i64,
+}
+
+impl BlockingOrderable {
+    /// "CODE Name (version N)".
+    #[must_use]
+    pub fn label(&self) -> String {
+        format!("{} {} (version {})", self.code, self.name, self.version)
+    }
+}
+
+fn list_blocking(blocking: &[BlockingOrderable]) -> String {
+    let labels: Vec<String> = blocking.iter().map(BlockingOrderable::label).collect();
+    labels.join(", ")
+}
+
 /// Failure of a catalog command or query.
 #[derive(Debug, thiserror::Error)]
 pub enum CatalogError {
@@ -50,10 +76,15 @@ pub enum CatalogError {
     #[error("every component must use a current approved method version")]
     IncompleteConfiguration,
     /// Current approved orderables still use this method version.
-    #[error("current orderables use this method version: {blocking_orderables:?}")]
+    #[error(
+        "this method version is used by a current test or panel: {}. Draft and approve a new \
+         version of {} that uses another method version, then try again",
+        list_blocking(.blocking_orderables),
+        if .blocking_orderables.len() == 1 { "it" } else { "each" }
+    )]
     MethodInUse {
         /// Logical orderables whose current versions block the change.
-        blocking_orderables: Vec<OrderableId>,
+        blocking_orderables: Vec<BlockingOrderable>,
     },
     /// The bundled Standard Catalog file breaks its format; a build defect.
     #[error("the bundled standard catalog is invalid at {}: {}", .0.field, .0.code)]

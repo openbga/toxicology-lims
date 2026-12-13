@@ -2,7 +2,7 @@
 //! versions for orders (REQ-ANA-009, REQ-ORD-002).
 
 use lis_catalog::{
-    ApproveOrderableVersion, CatalogError, ComponentInput, ComponentPurpose, OrderableKind,
+    ApproveOrderableVersion, BlockingOrderable, CatalogError, ComponentInput, ComponentPurpose, OrderableKind,
     OrderableVersionContent, OrderableVersionId, RetireMethodVersion, RetireOrderableVersion,
     UpdateMethodDraft, UpdateOrderableDraft, VersionStatus, approve_orderable_version,
     get_orderable_version, list_active_orderables, list_orderable_versions, retire_method_version,
@@ -11,6 +11,10 @@ use lis_catalog::{
 use lis_core::ErrorCode;
 
 use crate::Catalog;
+
+fn ids(blocking: &[BlockingOrderable]) -> Vec<lis_catalog::OrderableId> {
+    blocking.iter().map(|b| b.id).collect()
+}
 
 fn approve(
     c: &Catalog,
@@ -150,10 +154,13 @@ fn a_current_orderable_blocks_method_supersession() {
     match &error {
         CatalogError::MethodInUse {
             blocking_orderables,
-        } => assert_eq!(blocking_orderables, &[orderable]),
+        } => assert_eq!(ids(blocking_orderables), [orderable]),
         other => panic!("{other:?}"),
     }
     assert_eq!(error.code(), ErrorCode::GateBlocked);
+    let message = error.to_string();
+    assert!(message.contains("SYN-O1 Synthetic panel (version 1)"), "{message}");
+    assert!(!message.contains("Id<"), "{message}");
     assert!(
         c.read(move |conn| lis_catalog::get_method_version(conn, m1))
             .lifecycle
@@ -246,7 +253,7 @@ fn a_method_version_in_current_use_cannot_be_retired() {
     match result.unwrap_err() {
         CatalogError::MethodInUse {
             blocking_orderables,
-        } => assert_eq!(blocking_orderables, [panel]),
+        } => assert_eq!(ids(blocking_orderables), [panel]),
         other => panic!("{other:?}"),
     }
 }

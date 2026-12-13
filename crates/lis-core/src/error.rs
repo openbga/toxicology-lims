@@ -94,6 +94,26 @@ pub struct GateReason {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub container: Option<GateContainer>,
+    /// The test or panel the gate is about, for a gate that names one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub orderable: Option<GateOrderable>,
+}
+
+/// The test or panel a gate is about: enough to name it and open its page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GateOrderable {
+    /// The logical test or panel's ID, for the link to its page.
+    pub id: String,
+    /// Its code, such as `PANELCODE01`.
+    pub code: String,
+    /// Its name.
+    pub name: String,
+    /// The current version that is in the way.
+    #[ts(type = "number")]
+    pub version: i64,
 }
 
 /// The container a hold gate is about: its barcode and why it is held.

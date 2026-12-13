@@ -197,7 +197,7 @@ pub fn retire_method_version(
 }
 
 fn ensure_no_blocking_orderables(
-    blocking_orderables: Vec<crate::model::OrderableId>,
+    blocking_orderables: Vec<crate::error::BlockingOrderable>,
 ) -> Result<(), CatalogError> {
     if blocking_orderables.is_empty() {
         Ok(())

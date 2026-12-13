@@ -4,7 +4,8 @@ use lis_core::{UserId, UtcTimestamp};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::content::{MethodAnalyte, MethodVersionContent};
-use crate::model::{AnalyteId, MethodId, MethodVersionId, OrderableId};
+use crate::error::BlockingOrderable;
+use crate::model::{AnalyteId, MethodId, MethodVersionId};
 use crate::repo::lifecycle::{LIFECYCLE_COLUMNS, lifecycle_at};
 use crate::views::{MethodAnalyteView, MethodVersionView};
 
@@ -227,18 +228,28 @@ pub(crate) fn blank_cutoffs(
     .collect()
 }
 
+fn blocking_from_row(row: &Row<'_>) -> rusqlite::Result<BlockingOrderable> {
+    Ok(BlockingOrderable {
+        id: row.get(0)?,
+        code: row.get(1)?,
+        name: row.get(2)?,
+        version: row.get(3)?,
+    })
+}
+
 /// Current logical orderables whose current versions use `id`.
 pub(crate) fn blocking_current_orderables(
     conn: &Connection,
     id: MethodVersionId,
-) -> rusqlite::Result<Vec<OrderableId>> {
+) -> rusqlite::Result<Vec<BlockingOrderable>> {
     conn.prepare_cached(
-        "SELECT DISTINCT v.orderable_id FROM cat_orderable_components c \
+        "SELECT DISTINCT o.id, o.code, o.name, v.version FROM cat_orderable_components c \
          JOIN cat_orderable_versions v ON v.id = c.orderable_version_id \
+         JOIN cat_orderables o ON o.id = v.orderable_id \
          WHERE c.method_version_id = ?1 AND v.status = 'approved' AND v.effective_to IS NULL \
-         ORDER BY v.orderable_id",
+         ORDER BY o.code",
     )?
-    .query_map([id], |row| row.get(0))?
+    .query_map([id], blocking_from_row)?
     .collect()
 }
 
@@ -264,14 +275,15 @@ pub(crate) fn current_orderables_on_replaced_methods(
 pub(crate) fn blocking_orderables_for_supersession(
     conn: &Connection,
     method_id: MethodId,
-) -> rusqlite::Result<Vec<OrderableId>> {
+) -> rusqlite::Result<Vec<BlockingOrderable>> {
     conn.prepare_cached(
-        "SELECT DISTINCT ov.orderable_id FROM cat_method_versions mv \
+        "SELECT DISTINCT o.id, o.code, o.name, ov.version FROM cat_method_versions mv \
          JOIN cat_orderable_components c ON c.method_version_id = mv.id \
          JOIN cat_orderable_versions ov ON ov.id = c.orderable_version_id \
+         JOIN cat_orderables o ON o.id = ov.orderable_id \
          WHERE mv.method_id = ?1 AND mv.status = 'approved' AND mv.effective_to IS NULL \
-         AND ov.status = 'approved' AND ov.effective_to IS NULL ORDER BY ov.orderable_id",
+         AND ov.status = 'approved' AND ov.effective_to IS NULL ORDER BY o.code",
     )?
-    .query_map([method_id], |row| row.get(0))?
+    .query_map([method_id], blocking_from_row)?
     .collect()
 }
