@@ -398,7 +398,7 @@
         {
           "name": "Approve results",
           "does": "Confirms approval of the exact current revisions displayed that do not already have a current approval.",
-          "availableWhen": "Review authority and at least one current revision that is not yet approved, was rejected or whose approval is out of date; all applicable gates must pass. When every current revision is approved, the button is replaced by the note All current results are approved. Nothing new to review.",
+          "availableWhen": "Review authority and at least one current revision that is not yet approved, was rejected or whose approval is out of date; all applicable gates must pass. When every current revision is approved, the button is replaced by the note All current results are approved. Nothing new to review., followed, for people who may release reports, by the link Prepare report to this specimen\u2019s report workspace in Reports.",
           "result": "Records technical approval; it does not issue a report. A repeat approval of already-approved revisions is refused and records nothing."
         },
         {

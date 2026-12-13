@@ -131,6 +131,20 @@ describe("DerivationPage (REQ-BIL-005)", () => {
     await expectNoA11yViolations(container, { wholePage: true });
   });
 
+  it("offers Create handoff for an approved derivation and opens the new handoff", async () => {
+    const create = vi.fn(() => ({ handoffId: "handoff-1" }));
+    const { user } = renderPage(
+      { ...DERIVATION, state: "approved", allowedActions: ["create_billing_handoff"] },
+      { create_billing_handoff: create },
+    );
+    await user.click(await screen.findByRole("button", { name: "Create handoff" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Create a handoff file?" });
+    await user.click(within(dialog).getByRole("button", { name: "Create handoff" }));
+    await vi.waitFor(() =>
+      expect(create).toHaveBeenCalledWith({ input: { derivationIds: [DERIVATION.derivationId] } }),
+    );
+  });
+
   it("links each blocking flag to where it is fixed", async () => {
     const { container } = renderPage({
       ...DERIVATION,
