@@ -204,3 +204,25 @@ fn location_codes_are_unique() {
     let locations = read(&f.t, lis_specimens::list_locations);
     assert_eq!(locations[0].code, "freezer-1");
 }
+
+#[test]
+fn location_and_printer_codes_are_lowercase_so_case_variants_never_reach_the_unique_check() {
+    let f = fixture();
+    let mut printer = printer_input();
+    printer.code = "BENCH-1".to_owned();
+    assert_eq!(code_of(configure(&f, printer)), ErrorCode::Validation);
+    let location = ConfigureStorageLocationInput {
+        location_id: None,
+        expected_revision: None,
+        code: "FREEZER-1".to_owned(),
+        name: "Synthetic freezer".to_owned(),
+        storage_condition: None,
+        active: true,
+    };
+    assert_eq!(
+        code_of(run(&f.t, CONFIGURATION, move |ctx| {
+            lis_specimens::configure_location(ctx, location)
+        })),
+        ErrorCode::Validation
+    );
+}

@@ -9,4 +9,4 @@ A code now counts as already used when another record has the same letters in a 
 
 ## Technical notes
 
-The catalog refusal is now a `validation` error on the `code` field (`duplicate`) instead of a `conflict`. Codes are compared with SQLite's `NOCASE` collation; stored duplicates are not changed.
+The catalog refusal is now a `validation` error on the `code` field (`duplicate`) instead of a `conflict`. Codes are compared with SQLite's `NOCASE` collation, which folds only the letters A to Z: a client code with another character, such as **Émile** and **émile**, is compared as typed. Stored duplicates are not changed.
