@@ -243,7 +243,10 @@ fn assert_accepted_history(fixture: &Fixture) -> TestResult {
     assert_eq!(view.items[0].outcome_revision, Some(2));
     assert!(view.items[0].accession_numbers.is_empty());
     assert_eq!(
-        view.items[0].patient.as_ref().map(|name| name.expose().as_str()),
+        view.items[0]
+            .patient
+            .as_ref()
+            .map(|name| name.expose().as_str()),
         Some("Synthetic")
     );
     assert!(view.items[0].allowed_actions.is_empty());
