@@ -57,7 +57,10 @@ export function CreateRunDialog({ methodVersionId, onCreated, onClose }: CreateR
       onClose={onClose}
     >
       <ChoiceInput name="instrumentId" label="Instrument" options={instrumentOptions} isRequired />
-      <CheckList name="lotIds" legend="Lots used on this run" options={lotOptions} />
+      {/* Lots are optional: with none to offer, an empty list would only be a box with a title. */}
+      {lotOptions.length > 0 && (
+        <CheckList name="lotIds" legend="Lots used on this run" options={lotOptions} />
+      )}
       <ExpiredLotsNote lots={(lots.data ?? []).filter((lot) => lot.expired)} />
       <ExpiringLotsWarning lots={usableLots} />
     </CommandDialog>
