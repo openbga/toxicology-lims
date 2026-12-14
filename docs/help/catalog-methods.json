@@ -2,7 +2,7 @@
   "id": "catalog-methods",
   "title": "Methods",
   "summary": "Review method definitions and preserve the versions used for analytical work.",
-  "reviewedOn": "2026-12-13",
+  "reviewedOn": "2026-12-14",
   "routes": ["/configuration/methods", "/configuration/methods/:methodId"],
   "sections": [
     {
@@ -43,7 +43,7 @@
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique for this record type. Choose carefully: this screen does not rename codes."
+          "rules": "Required; at most 64 characters; unique for this record type, without regard to case (a code that matches an existing one in another case is refused under the Code field and names the record that holds it). Choose carefully: this screen does not rename codes."
         },
         {
           "name": "Name",

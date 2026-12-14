@@ -2,7 +2,7 @@
   "id": "operations-settings",
   "title": "Operations settings",
   "summary": "Review versioned backup, health, sign-in and separation-of-duties policies.",
-  "reviewedOn": "2026-11-09",
+  "reviewedOn": "2026-12-10",
   "routes": ["/operations/settings"],
   "sections": [
     {
@@ -38,7 +38,7 @@
           "name": "Backup interval",
           "meaning": "Minutes between scheduled backups while the app is open.",
           "values": "5–1440 minutes; default 60.",
-          "rules": "Required whole number when editing; current values are prefilled. Backup age warning must be greater than this interval."
+          "rules": "Required whole number when editing; current values are prefilled. Backup age warning must be greater than this interval. Every field of the dialog shows its allowed range under it before you save; a number too large to be read is refused with the same range message."
         },
         {
           "name": "Recent backup sets kept",
@@ -104,7 +104,7 @@
           "name": "Audit anchor lag incident",
           "meaning": "Longer lag that raises an incident alert and work item.",
           "values": "1–168 hours; default 24.",
-          "rules": "Required whole number when editing; current values are prefilled. Converted to minutes, must exceed Audit anchor lag warning."
+          "rules": "Required whole number when editing; current values are prefilled. Converted to minutes (hours \u00d7 60), must exceed Audit anchor lag warning, which is in minutes; the error names both lags in minutes, for example 1 hour = 60 minutes against a warning of 120 minutes."
         },
         {
           "name": "Free disk space warning",
@@ -161,10 +161,10 @@
           "rules": "Read-only policy fact. It does not state whether a particular key supports touch-only use or remove stronger verification already retained for a key."
         },
         {
-          "name": "Defaults apply / Version / Set",
-          "meaning": "Identify whether software defaults or a laboratory-saved policy is in effect and who set it.",
-          "values": "Defaults apply until saved; then version, person and time. Values equal to a default are marked (default).",
-          "rules": "Read-only. Matching a default value does not mean the laboratory has reviewed its suitability."
+          "name": "Defaults apply / Version / Reason / Set",
+          "meaning": "Identify whether software defaults or a laboratory-saved policy is in effect, why the version in force was set and who set it.",
+          "values": "Defaults apply until saved; then version, reason (Operations settings and Separation of duties), person and time. Values equal to a default are marked (default). The author is the person\u2019s name, \"System (first-run setup)\" for a version the app recorded itself while the laboratory was set up, or \"another user\" for an account that can no longer be named.",
+          "rules": "Read-only. Operations settings shows its 16 values under the dialog\u2019s five titles (Backups, Backup and recovery warnings, Audit anchoring, This computer, Lots) and the version, reason and author apart under Version in force. The first version has no reason (Not recorded). Matching a default value does not mean the laboratory has reviewed its suitability."
         },
         {
           "name": "Approve configuration they wrote",
@@ -206,7 +206,7 @@
       "actions": [
         {
           "name": "Change operations settings / Change security policy",
-          "does": "Open the complete corresponding values for review.",
+          "does": "Open the complete corresponding values for review. Change operations settings shows each group (Backups, Backup and recovery warnings, Audit anchoring, This computer, Lots) as its own row, with a short explanation of the group at the left and its fields, each with its allowed range, at the right.",
           "availableWhen": "The section’s required capability.",
           "result": "Save settings creates a new current version; Cancel abandons the unsaved form."
         },
@@ -239,7 +239,7 @@
       "troubleshooting": [
         {
           "problem": "A warning/alert threshold is refused",
-          "recovery": "Keep backup warning above the backup interval, backup alert above warning, and anchor incident hours greater than anchor warning minutes after unit conversion."
+          "recovery": "Keep backup warning above the backup interval, backup alert above warning, and the audit anchor lag incident (hours, shown in minutes in the error) longer than the audit anchor lag warning (minutes). Each field shows its allowed range under it."
         },
         {
           "problem": "No settings to show",

@@ -2,7 +2,7 @@
   "id": "catalog-tests",
   "title": "Tests and panels",
   "summary": "Manage the versioned tests and panels available for order entry.",
-  "reviewedOn": "2026-12-13",
+  "reviewedOn": "2026-12-14",
   "routes": ["/configuration/orderables", "/configuration/orderables/:orderableId"],
   "sections": [
     {
@@ -43,7 +43,7 @@
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique for this record type. Choose carefully: this screen does not rename codes."
+          "rules": "Required; at most 64 characters; unique for this record type, without regard to case (a code that matches an existing one in another case is refused under the Code field and names the record that holds it). Choose carefully: this screen does not rename codes."
         },
         {
           "name": "Name",

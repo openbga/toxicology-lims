@@ -100,6 +100,7 @@ fn settings_default_until_set_then_version_with_a_reason() {
     let first = set(&test, &configurator(), None, half_hourly, None).unwrap();
     assert_eq!((first.version, first.values), (Some(1), half_hourly));
     assert_eq!(first.defaults, DEFAULT_SETTINGS);
+    assert_eq!(first.reason, None);
     assert_eq!(first.set_at, Some(test_start()));
     let unexplained = set(&test, &configurator(), Some(1), DEFAULT_SETTINGS, None);
     assert_eq!(unexplained.unwrap_err().field_errors()[0].field, "reason");
@@ -112,6 +113,10 @@ fn settings_default_until_set_then_version_with_a_reason() {
     )
     .unwrap();
     assert_eq!(second.version, Some(2));
+    assert_eq!(
+        second.reason.as_deref(),
+        Some("Back to the defaults per QP-7")
+    );
     let current = test.db.read_blocking(lis_ops::settings::current).unwrap();
     assert_eq!(current, DEFAULT_SETTINGS);
 

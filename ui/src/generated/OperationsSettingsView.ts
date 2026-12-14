@@ -18,6 +18,10 @@ values: OperationsSettings,
  */
 defaults: OperationsSettings, 
 /**
+ * Why the version in force was set; `None` for the first version.
+ */
+reason: string | null, 
+/**
  * Who set the version in force (principal ID text).
  */
 setBy: string | null, 

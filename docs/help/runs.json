@@ -2,7 +2,7 @@
   "id": "runs",
   "title": "Runs and positions",
   "summary": "Track a run’s instrument, method version, materials and sample positions.",
-  "reviewedOn": "2026-12-08",
+  "reviewedOn": "2026-12-14",
   "routes": ["/bench/runs", "/bench/runs/:runId"],
   "sections": [
     {
@@ -273,7 +273,7 @@
         {
           "name": "Control lot / Calibrator lot",
           "meaning": "Associates a QC position with the actual material.",
-          "values": "Active, unexpired lots of the selected kind.",
+          "values": "Active, unexpired lots of the selected kind. An expired lot is not offered; a note under the field names it with its expiry date.",
           "rules": "Required for controls and calibrators; the lot must have a sample label. Its label is used automatically."
         },
         {

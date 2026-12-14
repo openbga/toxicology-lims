@@ -2,7 +2,7 @@
   "id": "worklist",
   "title": "Worklist",
   "summary": "See which methods have accepted containers waiting, open one method's worklist and start a run.",
-  "reviewedOn": "2026-12-03",
+  "reviewedOn": "2026-12-14",
   "routes": ["/bench/worklist"],
   "sections": [
     {
@@ -117,7 +117,7 @@
         {
           "name": "Create run: Lots used on this run",
           "meaning": "Records the reagent, calibrator, control and internal-standard materials used.",
-          "values": "Registered active lots, including product, lot number and expiry; a lot inside the laboratory's expiry warning period also shows Expires today or Expires in N days.",
+          "values": "Registered active, unexpired lots, including product, lot number and expiry; an expired lot is not offered, and a note under the list names it with its expiry date (for example LOT-TEST-1 expired on 2026-11-26); a lot inside the laboratory's expiry warning period also shows Expires today or Expires in N days.",
           "rules": "Optional checklist; every selected lot must remain active and unexpired at submission. Choosing a lot that expires soon shows the warning A lot on this run expires soon with the lot and its days left; the run can still be created. Register a replacement lot in Bench setup › Lots."
         },
         {
