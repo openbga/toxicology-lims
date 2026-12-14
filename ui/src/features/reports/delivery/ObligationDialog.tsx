@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ChoiceInput } from "@/components/FormFields";
 import { ReasonField } from "@/components/ReasonField";
 import { CommandDialog } from "@/lib/CommandDialog";
@@ -51,6 +52,7 @@ export function ObligationDialog({ mode, onClose }: { mode: Mode; onClose: () =>
     id: each.destinationId,
     label: each.address ? `${each.label} (${each.address})` : each.label,
   }));
+  const noneVerified = destinations.isSuccess && options.length === 0;
   const text = TEXT[mode.kind];
   const toInput = ({ destinationId, reason }: ObligationValues) => {
     const target = { destinationId: checked(destinationId), reason: reason.trim() };
@@ -68,10 +70,20 @@ export function ObligationDialog({ mode, onClose }: { mode: Mode; onClose: () =>
       }}
       defaultValues={{ destinationId: null, reason: "" }}
       toInput={toInput}
+      canSubmit={() => !noneVerified}
       successTitle={text.success}
       onClose={onClose}
     >
       <p>{text.intro}</p>
+      {noneVerified && (
+        <p role="status">
+          The ordering client has no verified delivery destination. Add or verify one in{" "}
+          <Link to={`/configuration/destinations?client=${mode.clientId}`} onClick={onClose}>
+            Delivery destinations
+          </Link>
+          .
+        </p>
+      )}
       <ChoiceInput
         name="destinationId"
         label="Destination"

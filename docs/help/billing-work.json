@@ -2,7 +2,7 @@
   "id": "billing-work",
   "title": "Billing work and handoffs",
   "summary": "Review performed-service derivations, hand them off and reconcile the partner\u2019s outcomes.",
-  "reviewedOn": "2026-12-13",
+  "reviewedOn": "2026-12-14",
   "routes": [
     "/billing/work",
     "/billing/derivations/:derivationId",
@@ -519,10 +519,10 @@
           "rules": "The checksum helps distinguish file versions; it is not a payer acknowledgement."
         },
         {
-          "name": "Derivation / Item / Kind / Adjusts item",
-          "meaning": "Calculation included in each handoff item and adjustment lineage.",
-          "values": "Derivation number/link; item identifier; Original or Adjustment; earlier item or None.",
-          "rules": "Read-only. An item belongs to this stored file and is not edited in place."
+          "name": "Derivation / Accessions / Patient / Kind / Adjusts item",
+          "meaning": "Calculation included in each handoff item, the specimens and patient it covers, and adjustment lineage.",
+          "values": "Derivation number/link; the accession numbers of the derivation\u2019s specimens, or None; the patient as Family, Given; Original or Adjustment; earlier item or None. The item identifier the partner file uses is shown in full in the side panel.",
+          "rules": "Read-only. An item belongs to this stored file and is not edited in place. Reading the handoff, patient names included, is audited."
         },
         {
           "name": "Status / Outcome details / Outcome history",

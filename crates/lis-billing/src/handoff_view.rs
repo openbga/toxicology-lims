@@ -1,13 +1,17 @@
 //! The handoff read model: items with their reconciliation status from
 //! `bil_v_handoff_status` and any recorded outcome (REQ-BIL-002).
 
+use std::collections::HashMap;
+
 use lis_audit::{RecordRef, RecordSearch};
-use lis_core::{UserId, UtcTimestamp};
+use lis_core::{Phi, UserId, UtcTimestamp};
+use lis_identity::SubjectId;
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use ts_rs::TS;
 
 use crate::error::BillingError;
+use crate::handoff_list::derivation_accessions;
 use crate::model::{
     BillingDerivationId, BillingHandoffId, BillingHandoffItemId, HandoffItemKind, HandoffOutcome,
     HandoffStatus,
@@ -44,6 +48,12 @@ pub struct HandoffItemView {
     pub derivation_id: BillingDerivationId,
     #[ts(type = "number")]
     pub derivation_no: i64,
+    /// Accession numbers of the specimens the item's derivation covers, so the item can be
+    /// recognized without opening the derivation.
+    pub accession_numbers: Vec<String>,
+    /// The patient as `Family, Given`; this read is audited like the derivation's.
+    #[ts(optional)]
+    pub patient: Option<Phi<String>>,
     pub kind: HandoffItemKind,
     pub adjusts_item_id: Option<BillingHandoffItemId>,
     pub status: HandoffStatus,
@@ -93,11 +103,11 @@ pub fn get_billing_handoff(
         })
         .optional()?
         .ok_or(BillingError::NotFound("billing handoff"))?;
-    let mut items: Vec<HandoffItemView> = conn
+    let rows: Vec<(HandoffItemView, SubjectId)> = conn
         .prepare_cached(
             "SELECT item.id, item.derivation_id, d.derivation_no, item.kind, item.adjusts_item_id, \
                     status.status, outcome.outcome, outcome.external_reference, outcome.reason, \
-                    outcome.recorded_by, outcome.recorded_at \
+                    outcome.recorded_by, outcome.recorded_at, d.subject_id \
              FROM bil_handoff_items item \
              JOIN bil_derivations d ON d.id = item.derivation_id \
              JOIN bil_v_handoff_status status ON status.item_id = item.id \
@@ -106,13 +116,34 @@ pub fn get_billing_handoff(
         )?
         .query_map([id], item_row)?
         .collect::<Result<_, _>>()?;
-    for item in &mut items {
+    // Items often share a derivation or a patient: each is read once per call.
+    let mut accessions: HashMap<BillingDerivationId, Vec<String>> = HashMap::new();
+    let mut patients: HashMap<SubjectId, Phi<String>> = HashMap::new();
+    let mut items = Vec::with_capacity(rows.len());
+    for (mut item, subject_id) in rows {
         let history = outcome_history(conn, item.item_id)?;
         item.outcome_revision = Some(
             i64::try_from(history.len())
                 .map_err(|_| BillingError::Inconsistent("outcome history"))?,
         );
         item.outcome_history = Some(history);
+        item.accession_numbers = match accessions.get(&item.derivation_id) {
+            Some(numbers) => numbers.clone(),
+            None => {
+                let numbers = derivation_accessions(conn, item.derivation_id)?;
+                accessions.insert(item.derivation_id, numbers.clone());
+                numbers
+            }
+        };
+        item.patient = Some(match patients.get(&subject_id) {
+            Some(name) => name.clone(),
+            None => {
+                let name = patient_name(conn, subject_id)?;
+                patients.insert(subject_id, name.clone());
+                name
+            }
+        });
+        items.push(item);
     }
     Ok(HandoffView {
         handoff_id: id,
@@ -195,7 +226,8 @@ fn number_label(
         .map(|number| format!("{kind} {number}")))
 }
 
-fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<HandoffItemView> {
+/// An item as listed, and the subject of its derivation.
+fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(HandoffItemView, SubjectId)> {
     let status: HandoffStatus = row.get(5)?;
     let outcome = match row.get::<_, Option<HandoffOutcome>>(6)? {
         Some(outcome) => Some(HandoffOutcomeView {
@@ -213,10 +245,12 @@ fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<HandoffItemView> {
         HandoffStatus::Rejected => vec!["record_handoff_followup".to_owned()],
         HandoffStatus::Acknowledged => Vec::new(),
     };
-    Ok(HandoffItemView {
+    let view = HandoffItemView {
         item_id: row.get(0)?,
         derivation_id: row.get(1)?,
         derivation_no: row.get(2)?,
+        accession_numbers: Vec::new(),
+        patient: None,
         kind: row.get(3)?,
         adjusts_item_id: row.get(4)?,
         status,
@@ -224,7 +258,18 @@ fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<HandoffItemView> {
         outcome_revision: None,
         outcome_history: None,
         allowed_actions,
-    })
+    };
+    Ok((view, row.get(11)?))
+}
+
+/// The subject's name as `Family, Given`.
+fn patient_name(conn: &Connection, subject_id: SubjectId) -> Result<Phi<String>, BillingError> {
+    let subject = lis_identity::subject_summary(conn, subject_id)?;
+    let family = subject.family_name.expose();
+    Ok(Phi::new(match &subject.given_names {
+        Some(given) if !given.expose().is_empty() => format!("{family}, {}", given.expose()),
+        _ => family.clone(),
+    }))
 }
 
 fn outcome_history(
