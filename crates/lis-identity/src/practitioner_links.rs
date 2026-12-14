@@ -70,6 +70,42 @@ pub(crate) fn normalize(
     Ok(set)
 }
 
+/// The links as the JSON the directory history stores with each revision.
+pub(crate) fn to_json(links: &[OrdersFor]) -> String {
+    serde_json::to_string(links).unwrap_or_else(|_| "[]".to_owned())
+}
+
+/// The links as names, such as `Clinic, Clinic › Annex`, or `None` for no links.
+pub(crate) fn names(conn: &Connection, links: &[OrdersFor]) -> rusqlite::Result<String> {
+    let mut names = links
+        .iter()
+        .map(|link| match link.client_location_id {
+            Some(location) => conn.query_row(
+                "SELECT c.name || ' › ' || l.name FROM idn_client_locations l \
+                 JOIN idn_client_organizations c ON c.id = l.client_id WHERE l.id = ?1",
+                [location],
+                |row| row.get::<_, String>(0),
+            ),
+            None => conn.query_row(
+                "SELECT name FROM idn_client_organizations WHERE id = ?1",
+                [link.client_id],
+                |row| row.get(0),
+            ),
+        })
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    names.sort();
+    Ok(if names.is_empty() {
+        "None".to_owned()
+    } else {
+        names.join(", ")
+    })
+}
+
+/// The links of a stored revision; none when it predates them or the text is not a link list.
+pub(crate) fn from_json(text: Option<String>) -> Option<Vec<OrdersFor>> {
+    serde_json::from_str(&text?).ok()
+}
+
 /// When a practitioner started ordering for a client or location; read-only, shown beside
 /// each link.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

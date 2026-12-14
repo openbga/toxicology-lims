@@ -170,6 +170,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "practitioner_orders_for",
         sql: include_str!("../migrations/0008_practitioner_orders_for.sql"),
     },
+    Migration {
+        version: 9,
+        name: "directory_history_orders_for",
+        sql: include_str!("../migrations/0009_directory_history_orders_for.sql"),
+    },
 ];
 
 /// This module's schema descriptor.

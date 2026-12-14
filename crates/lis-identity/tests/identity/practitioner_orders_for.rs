@@ -3,10 +3,11 @@
 
 use lis_core::{Capability, ErrorCode};
 use lis_identity::{
-    AddClientLocation, ClientId, ClientLocationId, CreateClient, IdentityError, OrdersFor,
-    PractitionerId, PractitionerView, RegisterPractitioner, UpdatePractitioner,
-    add_client_location, create_client, get_practitioner, list_practitioners,
-    register_practitioner, update_practitioner,
+    AddClientLocation, ClientId, ClientLocationId, CreateClient, DirectoryHistoryInput,
+    DirectoryRecord, DirectorySnapshot, IdentityError, OrdersFor, PractitionerId, PractitionerView,
+    RegisterPractitioner, UpdatePractitioner, add_client_location, create_client,
+    directory_history, get_practitioner, list_practitioners, register_practitioner,
+    update_practitioner,
 };
 use lis_store::testing::TestDatabase;
 
@@ -217,4 +218,32 @@ fn each_link_is_shown_with_when_it_was_made_and_keeps_it_through_a_correction() 
         .find(|since| since.client_id == north)
         .unwrap();
     assert_eq!(kept.linked_at, first[0].linked_at);
+}
+
+#[test]
+fn the_history_keeps_who_they_ordered_for_at_each_revision() {
+    let t = open();
+    let north = client(&t, "NORTH");
+    let south = client(&t, "SOUTH");
+    let id = register(&t, vec![whole(north)]).unwrap();
+    correct(&t, id, 1, vec![whole(south)]).unwrap();
+    let history = read(&t, move |conn| {
+        directory_history(
+            conn,
+            DirectoryHistoryInput {
+                record: DirectoryRecord::Practitioner(id),
+            },
+        )
+    });
+    let links: Vec<_> = history
+        .iter()
+        .map(|entry| match &entry.snapshot {
+            DirectorySnapshot::Practitioner { orders_for, .. } => orders_for.clone(),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        links,
+        vec![Some(vec![whole(north)]), Some(vec![whole(south)])]
+    );
 }

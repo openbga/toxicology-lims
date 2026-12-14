@@ -27,7 +27,16 @@ pub(crate) fn record_registration(
     let actor = ActorRef::user(ctx.principal())?;
     let (kind, id) = record.key();
     let (code, name, given, active, revision, phone) = current_values(ctx.tx(), record)?;
-    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,origin,phone) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,'registered',?10)",params![kind,id,revision,code,name,given,active,ctx.now(),actor.id,phone])?;
+    let orders_for = match record {
+        DirectoryRecord::Practitioner(practitioner) => {
+            let links = practitioner_links::of(ctx.tx(), practitioner)?;
+            Some(practitioner_links::to_json(
+                &practitioner_links::split(links).0,
+            ))
+        }
+        DirectoryRecord::Client(_) | DirectoryRecord::Location(_) => None,
+    };
+    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,origin,phone,orders_for) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,'registered',?10,?11)",params![kind,id,revision,code,name,given,active,ctx.now(),actor.id,phone,orders_for])?;
     Ok(())
 }
 
@@ -69,6 +78,8 @@ struct Correction<'a> {
     phone: Option<&'a str>,
     /// The practitioner's "orders for" links change with this correction.
     orders_for_changed: bool,
+    /// The practitioner's links after this correction, saved with the revision.
+    orders_for: Option<&'a [OrdersFor]>,
     reason: &'a str,
 }
 fn append_correction(
@@ -95,7 +106,8 @@ fn append_correction(
     }
     let reason = required_text("reason", value.reason, REASON_MAX)?;
     let (kind, id) = value.record.key();
-    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'corrected',?11)",params![kind,id,value.revision+1,value.code,value.name,value.given,value.active,ctx.now(),actor.id,reason,value.phone])?;
+    let orders_for = value.orders_for.map(practitioner_links::to_json);
+    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone,orders_for) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'corrected',?11,?12)",params![kind,id,value.revision+1,value.code,value.name,value.given,value.active,ctx.now(),actor.id,reason,value.phone,orders_for])?;
     let action = match value.record {
         DirectoryRecord::Client(_) => "identity.update_client",
         DirectoryRecord::Location(_) => "identity.update_client_location",
@@ -160,6 +172,7 @@ pub fn update_client(
             active: input.active,
             phone: None,
             orders_for_changed: false,
+            orders_for: None,
             reason: &input.reason,
         },
     )?;
@@ -216,6 +229,7 @@ pub fn update_client_location(
             active: input.active,
             phone: None,
             orders_for_changed: false,
+            orders_for: None,
             reason: &input.reason,
         },
     )?;
@@ -290,6 +304,7 @@ pub fn update_practitioner(
             active: input.active,
             phone: Some(&phone),
             orders_for_changed,
+            orders_for: Some(&orders_for),
             reason: &input.reason,
         },
     )?;

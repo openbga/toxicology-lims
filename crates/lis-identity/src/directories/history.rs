@@ -1,6 +1,7 @@
 //! Typed immutable directory history and its exact-record query.
 use crate::error::IdentityError;
 use crate::model::{ClientId, ClientLocationId, PractitionerId};
+use crate::practitioner_links::{self, OrdersFor};
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -52,6 +53,10 @@ pub enum DirectorySnapshot {
         active: bool,
         /// Absent in revisions from before the phone was required.
         phone: Option<String>,
+        /// The clients and locations they ordered for; absent in revisions from before it was
+        /// recorded.
+        #[ts(optional = nullable)]
+        orders_for: Option<Vec<OrdersFor>>,
     },
 }
 /// One immutable revision. Legacy baseline attribution is explicitly unknown.
@@ -91,12 +96,12 @@ pub fn directory_history(
     input: DirectoryHistoryInput,
 ) -> Result<Vec<DirectoryHistoryEntry>, IdentityError> {
     let (kind, id) = input.record.key();
-    let rows=conn.prepare_cached("SELECT revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone FROM idn_directory_history WHERE record_kind=?1 AND record_id=?2 ORDER BY revision")?.query_map(params![kind,id],|row| {
+    let rows=conn.prepare_cached("SELECT revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone,orders_for FROM idn_directory_history WHERE record_kind=?1 AND record_id=?2 ORDER BY revision")?.query_map(params![kind,id],|row| {
         let code:String=row.get(1)?; let name:String=row.get(2)?; let active:bool=row.get(4)?;
         let snapshot=match input.record {
             DirectoryRecord::Client(_)=>DirectorySnapshot::Client{code,name,active},
             DirectoryRecord::Location(_)=>DirectorySnapshot::Location{code,name,active},
-            DirectoryRecord::Practitioner(_)=>DirectorySnapshot::Practitioner{npi:code,family_name:name,given_names:row.get(3)?,active,phone:row.get(9)?},
+            DirectoryRecord::Practitioner(_)=>DirectorySnapshot::Practitioner{npi:code,family_name:name,given_names:row.get(3)?,active,phone:row.get(9)?,orders_for:practitioner_links::from_json(row.get(10)?)},
         };
         Ok(DirectoryHistoryEntry{revision:row.get(0)?,snapshot,recorded_at:row.get(5)?,recorded_by:row.get(6)?,recorded_by_display:None,reason:row.get(7)?,origin:row.get(8)?})
     })?.collect::<Result<Vec<_>,_>>()?;

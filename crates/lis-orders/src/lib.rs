@@ -121,6 +121,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "client_order_index",
         sql: include_str!("../migrations/0007_client_order_index.sql"),
     },
+    Migration {
+        version: 8,
+        name: "practitioner_order_index",
+        sql: include_str!("../migrations/0008_practitioner_order_index.sql"),
+    },
 ];
 
 /// This module's schema; the engine applies it in crate-map order.
