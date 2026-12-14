@@ -41,7 +41,7 @@ export function MaterialActionDialog({
         successTitle="Container move recorded"
         onClose={onClose}
       >
-        <LocationChoice />
+        <LocationChoice showFill />
         <ReasonField />
         <p>
           Verify the physical container and destination. A new move establishes its current location

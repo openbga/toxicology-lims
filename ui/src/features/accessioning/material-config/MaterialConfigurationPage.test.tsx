@@ -33,6 +33,14 @@ const FRIDGE: StorageLocationView = {
   name: "Synthetic fridge",
   storageCondition: "2-8 C",
   active: true,
+  parentId: null,
+  locationType: null,
+  usesParentRange: false,
+  lowestCelsius: null,
+  highestCelsius: null,
+  effectiveLowestCelsius: null,
+  effectiveHighestCelsius: null,
+  capacity: null,
   revision: 1,
 };
 
@@ -258,12 +266,65 @@ describe("Printers and storage", () => {
       },
       "/setup/material?tab=locations",
     );
-    expect(await screen.findByRole("columnheader", { name: /Containers here/ })).toBeTruthy();
+    expect(
+      await screen.findByRole("columnheader", { name: /Containers \(used of capacity\)/ }),
+    ).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: /Open excursions/ })).toBeTruthy();
     await openRow(user, "fridge-1");
     expect(await screen.findByText("C00000007")).toBeTruthy();
     expect(screen.getByText("Containers here (3)")).toBeTruthy();
     expect(screen.getByText(/Synthetic temperature alarm/)).toBeTruthy();
     expect(screen.getByText("+2 more")).toBeTruthy();
+  });
+
+  it("lists locations as a tree with type, range and used of capacity (#5234)", async () => {
+    const room: StorageLocationView = {
+      ...FRIDGE,
+      locationId: "00000000-0000-7000-8000-000000000c10",
+      code: "lab-main",
+      name: "Synthetic room",
+      locationType: "room",
+    };
+    const fridge: StorageLocationView = {
+      ...FRIDGE,
+      parentId: room.locationId,
+      locationType: "refrigerator",
+      lowestCelsius: "2",
+      highestCelsius: "8",
+      effectiveLowestCelsius: "2",
+      effectiveHighestCelsius: "8",
+      capacity: 3,
+    };
+    const shelf: StorageLocationView = {
+      ...FRIDGE,
+      locationId: "00000000-0000-7000-8000-000000000c11",
+      code: "fridge-1.shelf-a",
+      name: "Synthetic shelf",
+      parentId: fridge.locationId,
+      locationType: "shelf",
+      usesParentRange: true,
+      effectiveLowestCelsius: "2",
+      effectiveHighestCelsius: "8",
+    };
+    const { user } = renderPage(
+      ["manage_configuration"],
+      {
+        list_locations: () => [fridge, room, shelf],
+        list_location_activity: () => [
+          { locationId: fridge.locationId, containersHere: 1, openExcursions: 0 },
+          { locationId: shelf.locationId, containersHere: 2, openExcursions: 0 },
+        ],
+      },
+      "/setup/material?tab=locations",
+    );
+    await screen.findByRole("gridcell", { name: "fridge-1.shelf-a" });
+    expect(screen.getAllByText("2 to 8 °C")).toHaveLength(2);
+    expect(screen.getByText("Refrigerator")).toBeTruthy();
+    expect(screen.getByText("3 of 3")).toBeTruthy();
+    expect(screen.getByText("Full")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Collapse fridge-1" }));
+    expect(screen.queryByRole("gridcell", { name: "fridge-1.shelf-a" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Expand fridge-1" }));
+    expect(screen.getByRole("gridcell", { name: "fridge-1.shelf-a" })).toBeTruthy();
   });
 });

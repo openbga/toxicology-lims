@@ -15,6 +15,7 @@ import type { StorageLocationView } from "@/generated/StorageLocationView";
 import { labelOf } from "@/lib/choices";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
 import { usePersonText } from "@/lib/person";
+import { rangeText } from "../material-config/locationTree";
 import { AssessExcursionDialog } from "./AssessExcursionDialog";
 import { EXCURSION_OUTCOMES, EXCURSION_STATES } from "./labels";
 import { RecordExcursionDialog } from "./RecordExcursionDialog";
@@ -32,6 +33,10 @@ export function StorageExcursionsPage() {
   const locations = useCommandQuery<StorageLocationView[]>("list_locations");
   const locationName = (id: string) =>
     locations.data?.find((r) => r.locationId === id)?.name ?? "Location details unavailable";
+  const locationRange = (id: string) => {
+    const location = locations.data?.find((r) => r.locationId === id);
+    return location ? rangeText(location) : null;
+  };
   const open = (id: string) =>
     setParams((old) => {
       const next = new URLSearchParams(old);
@@ -87,6 +92,11 @@ export function StorageExcursionsPage() {
                 columns={[
                   { id: "location", header: "Location", cell: (r) => locationName(r.locationId) },
                   {
+                    id: "range",
+                    header: "Allowed range",
+                    cell: (r) => locationRange(r.locationId) ?? "Not recorded",
+                  },
+                  {
                     id: "observed",
                     header: "Observed start",
                     cell: (r) => <Timestamp short value={r.observedFrom} />,
@@ -114,7 +124,12 @@ export function StorageExcursionsPage() {
         )}
       </QueryContent>
       {excursionId && (
-        <ExcursionDetail key={excursionId} id={excursionId} locationName={locationName} />
+        <ExcursionDetail
+          key={excursionId}
+          id={excursionId}
+          locationName={locationName}
+          locationRange={locationRange}
+        />
       )}
       {record && <RecordExcursionDialog onClose={() => setRecord(false)} onDone={open} />}
     </Page>
@@ -123,9 +138,11 @@ export function StorageExcursionsPage() {
 function ExcursionDetail({
   id,
   locationName,
+  locationRange,
 }: {
   id: string;
   locationName: (id: string) => string;
+  locationRange: (id: string) => string | null;
 }) {
   const query = useCommandQuery<ExcursionView>("get_excursion", { input: { excursionId: id } });
   const quality = useHasCapability("manage_quality");
@@ -139,6 +156,10 @@ function ExcursionDetail({
           <>
             <p>
               {locationName(entry.locationId)}: {entry.description}
+            </p>
+            <p>
+              Allowed range at this location: {locationRange(entry.locationId) ?? "not recorded"}.
+              Compare the reading with it; the range does not assess the excursion.
             </p>
             <p>
               Observed <Timestamp value={entry.observedFrom} /> to{" "}

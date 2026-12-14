@@ -88,12 +88,10 @@ pub struct ConfigureStorageLocationInput {
     pub capacity: Option<i64>,
 }
 
-/// The largest capacity accepted, in positions.
 const CAPACITY_MAX: i64 = 100_000;
 
-/// Creates or updates a storage location, nested inside another with an optional type,
-/// allowed temperature range and capacity (#5234). A location cannot be inside itself or
-/// what it contains, and nesting is limited in depth.
+/// Creates or updates a storage location, which may be inside another and have a type, an
+/// allowed temperature range and a capacity (#5234).
 pub fn configure_location(
     ctx: &mut CommandContext<'_>,
     input: ConfigureStorageLocationInput,
@@ -131,14 +129,11 @@ pub fn configure_location(
     }
     let all = repo::locations(ctx.tx())?;
     location_tree::check_parent(&all, id, input.parent_id)?;
-    let parent = all
-        .iter()
-        .find(|candidate| Some(candidate.location_id) == input.parent_id);
     let (lowest_celsius, highest_celsius) = location_tree::own_range(
         input.uses_parent_range,
         input.lowest_celsius,
         input.highest_celsius,
-        parent,
+        (&all, input.parent_id),
     )?;
     let mut location = StorageLocationView {
         location_id: id,

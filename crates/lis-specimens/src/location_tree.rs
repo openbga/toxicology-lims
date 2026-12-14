@@ -107,14 +107,14 @@ fn subtree_height(all: &[StorageLocationView], id: LocationId) -> usize {
     height
 }
 
-/// The own range to store. With `uses_parent_range` the parent must have a range and no own
-/// range is entered; otherwise both limits are entered or neither, the lowest not above the
+/// The own range to store, given the parent as the locations and the parent's ID. With
+/// `uses_parent_range` the parent must have a range and no own range is entered; otherwise both limits are entered or neither, the lowest not above the
 /// highest. The limits are recorded as supplied.
 pub(crate) fn own_range(
     uses_parent_range: bool,
     lowest: Option<DecimalText>,
     highest: Option<DecimalText>,
-    parent: Option<&StorageLocationView>,
+    (all, parent_id): (&[StorageLocationView], Option<LocationId>),
 ) -> Result<Range, SpecimenError> {
     if uses_parent_range {
         if lowest.is_some() || highest.is_some() {
@@ -124,7 +124,9 @@ pub(crate) fn own_range(
                 "Clear the limits to use the parent's range.",
             ));
         }
-        let has_range = parent.is_some_and(|p| p.effective_lowest_celsius.is_some());
+        let has_range = all.iter().any(|row| {
+            Some(row.location_id) == parent_id && row.effective_lowest_celsius.is_some()
+        });
         if !has_range {
             return Err(invalid(
                 "usesParentRange",
@@ -221,16 +223,18 @@ mod tests {
 
     #[test]
     fn ranges_are_both_limits_in_order_or_the_parents() {
-        assert!(own_range(false, degrees("2"), degrees("8"), None).is_ok());
-        assert!(own_range(false, None, None, None).is_ok());
-        assert!(own_range(false, degrees("-20"), degrees("-10"), None).is_ok());
-        assert!(own_range(false, degrees("8"), degrees("2"), None).is_err());
-        assert!(own_range(false, degrees("2"), None, None).is_err());
-        assert!(own_range(true, degrees("2"), degrees("8"), None).is_err());
-        assert!(own_range(true, None, None, None).is_err());
+        assert!(own_range(false, degrees("2"), degrees("8"), (&[], None)).is_ok());
+        assert!(own_range(false, None, None, (&[], None)).is_ok());
+        assert!(own_range(false, degrees("-20"), degrees("-10"), (&[], None)).is_ok());
+        assert!(own_range(false, degrees("8"), degrees("2"), (&[], None)).is_err());
+        assert!(own_range(false, degrees("2"), None, (&[], None)).is_err());
+        assert!(own_range(true, degrees("2"), degrees("8"), (&[], None)).is_err());
+        assert!(own_range(true, None, None, (&[], None)).is_err());
         let mut parent = location(None);
         parent.effective_lowest_celsius = degrees("2");
         parent.effective_highest_celsius = degrees("8");
-        assert_eq!(own_range(true, None, None, Some(&parent)).unwrap(), (None, None));
+        let id = parent.location_id;
+        let all = [parent];
+        assert_eq!(own_range(true, None, None, (&all, Some(id))).unwrap(), (None, None));
     }
 }
