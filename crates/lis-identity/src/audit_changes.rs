@@ -338,6 +338,7 @@ fn directory_values(
             given_names,
             active,
             phone,
+            ..
         } => vec![
             ("NPI", Some(npi.clone())),
             ("Family name", Some(family_name.clone())),
