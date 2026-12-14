@@ -209,7 +209,7 @@ describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_
     await user.click(within(dialog).getByRole("button", { name: "Add client" }));
     expect(
       await within(dialog).findByText(
-        "Use letters, digits, dot, underscore or hyphen: ' ' and '!' are not allowed.",
+        "Use letters, digits, dot, underscore or hyphen: a space and '!' are not allowed.",
       ),
     ).toBeTruthy();
     expect(create).not.toHaveBeenCalled();

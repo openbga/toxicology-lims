@@ -49,7 +49,7 @@ export function validateCode(value: string): true | string {
 export function validateDirectoryCode(value: string): true | string {
   const wrong = [...new Set([...value.trim()].filter((char) => !/[A-Za-z0-9._-]/.test(char)))];
   if (wrong.length === 0) return true;
-  const named = wrong.map((char) => `'${char}'`);
+  const named = wrong.map((char) => (char === " " ? "a space" : `'${char}'`));
   const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
   return `Use letters, digits, dot, underscore or hyphen: ${list} ${wrong.length > 1 ? "are" : "is"} not allowed.`;
 }

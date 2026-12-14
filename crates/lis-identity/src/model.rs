@@ -73,7 +73,16 @@ pub(crate) fn directory_code(field: &str, value: &str) -> Result<String, Identit
     if wrong.is_empty() {
         return Ok(code);
     }
-    let named: Vec<String> = wrong.iter().map(|c| format!("'{c}'")).collect();
+    let named: Vec<String> = wrong
+        .iter()
+        .map(|&c| {
+            if c == ' ' {
+                "a space".to_owned()
+            } else {
+                format!("'{c}'")
+            }
+        })
+        .collect();
     let list = match named.split_last() {
         Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
         _ => named.join(""),
@@ -414,7 +423,7 @@ mod tests {
         };
         assert_eq!(
             message("bad code!"),
-            "Use letters, digits, dot, underscore or hyphen: ' ' and '!' are not allowed."
+            "Use letters, digits, dot, underscore or hyphen: a space and '!' are not allowed."
         );
         assert_eq!(
             message("QA|CL^2"),
@@ -422,7 +431,7 @@ mod tests {
         );
         assert_eq!(
             message("a b!c|"),
-            "Use letters, digits, dot, underscore or hyphen: ' ', '!' and '|' are not allowed."
+            "Use letters, digits, dot, underscore or hyphen: a space, '!' and '|' are not allowed."
         );
         assert!(message("x/y").ends_with("'/' is not allowed."));
     }

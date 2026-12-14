@@ -196,8 +196,12 @@ fn readable_facts(
                 serde_json::Value::String(id) => named_detail(conn, key, id)?,
                 _ => None,
             };
-            let text = named.unwrap_or_else(|| lis_audit::detail_text(value));
-            Ok((lis_audit::detail_label(key), text))
+            let label = lis_audit::detail_label(key);
+            Ok(match named {
+                // A name is shown in place of the ID, so the label drops its "id".
+                Some(name) => (label.strip_suffix(" id").unwrap_or(&label).to_owned(), name),
+                None => (label, lis_audit::detail_text(value)),
+            })
         })
         .collect()
 }
