@@ -72,6 +72,7 @@ mod error;
 mod intake;
 mod model;
 mod portal_contacts;
+mod practitioner_links;
 pub mod queries;
 mod repo;
 mod search;
@@ -110,6 +111,7 @@ pub use model::{
     SubjectIdentifier, SubjectIdentifierId,
 };
 pub use portal_contacts::{current_subject_email, practitioner_phone};
+pub use practitioner_links::OrdersFor;
 pub use queries::{
     SubjectMatchQuery, audit_record_label, audit_record_search, current_laboratory_profile,
     find_subject_matches, get_client, get_laboratory_profile_by_id, get_practitioner, get_subject,
@@ -117,7 +119,9 @@ pub use queries::{
     list_open_identity_holds, list_practitioners, match_subjects, subject_summaries,
     subject_summary,
 };
-pub use search::{SubjectSearch, clients_matching, search_subjects, subjects_matching};
+pub use search::{
+    SubjectSearch, clients_matching, practitioners_matching, search_subjects, subjects_matching,
+};
 pub use views::{
     AssertionView, ClientLocationView, ClientView, HoldKind, IdentifierView, IdentityHoldRecord,
     IdentityHoldView, LaboratoryProfileView, PractitionerView, SubjectCandidates, SubjectMatches,
@@ -160,6 +164,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 7,
         name: "practitioner_phone",
         sql: include_str!("../migrations/0007_practitioner_phone.sql"),
+    },
+    Migration {
+        version: 8,
+        name: "practitioner_orders_for",
+        sql: include_str!("../migrations/0008_practitioner_orders_for.sql"),
     },
 ];
 

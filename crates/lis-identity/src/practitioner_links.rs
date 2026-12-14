@@ -1,0 +1,134 @@
+//! The clients and locations each practitioner orders for. This is configuration only: it
+//! never fills in, limits or infers the scope of an order (AGENTS.md domain invariants).
+use crate::error::{IdentityError, invalid};
+use crate::model::{ClientId, ClientLocationId, PractitionerId};
+use crate::repo::organizations::client_exists;
+use lis_core::UtcTimestamp;
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use ts_rs::TS;
+
+/// Most clients and locations one practitioner can order for.
+const LINKS_MAX: usize = 50;
+
+/// A client a practitioner orders for, or one of its locations when `client_location_id`
+/// is set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, TS)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+#[ts(export)]
+pub struct OrdersFor {
+    /// The client; for a location link, the location's own client.
+    pub client_id: ClientId,
+    /// The location, when the practitioner orders for one location of the client only.
+    #[serde(default)]
+    #[ts(optional = nullable)]
+    pub client_location_id: Option<ClientLocationId>,
+}
+
+/// Checks the submitted links and returns them sorted without duplicates: every client and
+/// location exists and each location belongs to its client.
+pub(crate) fn normalize(
+    conn: &Connection,
+    links: &[OrdersFor],
+) -> Result<Vec<OrdersFor>, IdentityError> {
+    if links.len() > LINKS_MAX {
+        return Err(invalid(
+            "ordersFor",
+            "too_many",
+            "Choose at most 50 clients or locations.",
+        ));
+    }
+    let mut set = links.to_vec();
+    set.sort();
+    set.dedup();
+    for link in &set {
+        if !client_exists(conn, link.client_id)? {
+            return Err(invalid(
+                "ordersFor",
+                "unknown_client",
+                "Choose clients and locations from the list.",
+            ));
+        }
+        if let Some(location) = link.client_location_id {
+            let owner: Option<ClientId> = conn
+                .query_row(
+                    "SELECT client_id FROM idn_client_locations WHERE id = ?1",
+                    [location],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if owner != Some(link.client_id) {
+                return Err(invalid(
+                    "ordersFor",
+                    "wrong_client",
+                    "Choose a location that belongs to its client.",
+                ));
+            }
+        }
+    }
+    Ok(set)
+}
+
+fn link_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(PractitionerId, OrdersFor)> {
+    Ok((
+        row.get(0)?,
+        OrdersFor {
+            client_id: row.get(1)?,
+            client_location_id: row.get(2)?,
+        },
+    ))
+}
+
+/// Every practitioner's links, sorted.
+pub(crate) fn all(
+    conn: &Connection,
+) -> rusqlite::Result<BTreeMap<PractitionerId, Vec<OrdersFor>>> {
+    let mut links: BTreeMap<PractitionerId, Vec<OrdersFor>> = BTreeMap::new();
+    let mut statement = conn.prepare_cached(
+        "SELECT practitioner_id, client_id, client_location_id FROM idn_practitioner_clients",
+    )?;
+    for row in statement.query_map([], link_from_row)? {
+        let (practitioner, link) = row?;
+        links.entry(practitioner).or_default().push(link);
+    }
+    for each in links.values_mut() {
+        each.sort();
+    }
+    Ok(links)
+}
+
+/// One practitioner's links, sorted.
+pub(crate) fn of(conn: &Connection, id: PractitionerId) -> rusqlite::Result<Vec<OrdersFor>> {
+    let mut links = conn
+        .prepare_cached(
+            "SELECT practitioner_id, client_id, client_location_id \
+             FROM idn_practitioner_clients WHERE practitioner_id = ?1",
+        )?
+        .query_map([id], link_from_row)?
+        .map(|row| row.map(|(_, link)| link))
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    links.sort();
+    Ok(links)
+}
+
+/// Replaces the practitioner's links with `links`, already checked by [`normalize`].
+pub(crate) fn replace(
+    conn: &Connection,
+    id: PractitionerId,
+    links: &[OrdersFor],
+    now: UtcTimestamp,
+) -> rusqlite::Result<()> {
+    conn.execute(
+        "DELETE FROM idn_practitioner_clients WHERE practitioner_id = ?1",
+        [id],
+    )?;
+    let mut insert = conn.prepare_cached(
+        "INSERT INTO idn_practitioner_clients \
+         (practitioner_id, client_id, client_location_id, linked_at) VALUES (?1, ?2, ?3, ?4)",
+    )?;
+    for link in links {
+        insert.execute(params![id, link.client_id, link.client_location_id, now])?;
+    }
+    Ok(())
+}

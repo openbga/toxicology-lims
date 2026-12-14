@@ -11,6 +11,7 @@ use crate::model::{
     ClientId, ClientLocationId, IdentityAssertionId, IdentityHoldId, LaboratoryProfileId, Npi,
     PractitionerId, SubjectId, SubjectIdentifierId,
 };
+use crate::practitioner_links::OrdersFor;
 
 /// A subject with every assertion (oldest first) and every identifier.
 #[derive(Debug, Clone, Serialize, TS)]
@@ -251,6 +252,8 @@ pub struct PractitionerView {
     pub given_names: Option<String>,
     /// Telephone number; absent for a practitioner registered before it was required.
     pub phone: Option<String>,
+    /// The clients and locations the practitioner orders for; none until linked.
+    pub orders_for: Vec<OrdersFor>,
 }
 
 /// A subject as search results and other modules show it: the current

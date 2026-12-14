@@ -202,6 +202,7 @@ async fn delivery_call(engine: &Engine, name: &str) -> Option<Result<(), Command
             .await
             .map(drop),
         "list_client_activity" => engine.list_client_activity().await.map(drop),
+        "list_practitioner_activity" => engine.list_practitioner_activity().await.map(drop),
         "create_delivery_destination" => engine
             .create_delivery_destination(fax(ClientId::generate(), "555-0100"))
             .await
@@ -635,10 +636,12 @@ async fn assert_listed_and_audited(desk: &Desk) {
         .await
         .unwrap();
     assert_client_activity(desk).await;
+    assert_practitioner_activity(desk).await;
     desk.lab.sign_in(Role::Quality).await;
     let access = desk.lab.t().events("access");
     for action in [
         "report.list_client_activity",
+        "report.list_practitioner_activity",
         "report.list_reports",
         "report.list_obligations",
         "report.list_destinations",
@@ -667,6 +670,17 @@ async fn assert_client_activity(desk: &Desk) {
             .iter()
             .filter(|row| row.client_id != desk.client)
             .all(|row| row.reports_released == 0 && row.last_order_at.is_none())
+    );
+}
+
+/// The Practitioners list's activity: the practitioner who ordered has a latest order.
+async fn assert_practitioner_activity(desk: &Desk) {
+    desk.lab.sign_in(Role::Admin).await;
+    let activity = desk.engine().list_practitioner_activity().await.unwrap();
+    assert!(
+        activity
+            .iter()
+            .any(|row| row.last_order_at.is_some() && row.orders_last_30_days >= 1)
     );
 }
 

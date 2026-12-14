@@ -1518,6 +1518,7 @@ fn identity_fixture(
             register_practitioner(
                 ctx,
                 RegisterPractitioner {
+                    orders_for: Vec::new(),
                     npi: "1234567893".to_owned(),
                     family_name: "Synthetic".to_owned(),
                     given_names: Some("Practitioner".to_owned()),

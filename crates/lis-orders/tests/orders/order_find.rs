@@ -56,6 +56,11 @@ fn order_list_finds_by_order_number_start_or_resolved_matches() {
         ..none()
     };
     assert_eq!(find(&fixture, "Synth", by_client).unwrap().len(), 2);
+    let by_practitioner = lis_orders::OrderMatches {
+        practitioner_ids: vec![fixture.practitioner_id],
+        ..none()
+    };
+    assert_eq!(find(&fixture, "Doc", by_practitioner).unwrap().len(), 2);
     // Blank find text lists every order.
     assert_eq!(find(&fixture, "  ", none()).unwrap().len(), 2);
 }

@@ -157,6 +157,7 @@ async fn organization_call(engine: &Engine, name: &str) -> Option<Result<(), Com
             .map(drop),
         "register_practitioner" => engine
             .register_practitioner(RegisterPractitioner {
+                orders_for: Vec::new(),
                 npi: "1234567893".to_owned(),
                 family_name: "Synthetic".to_owned(),
                 given_names: None,
@@ -379,6 +380,7 @@ async fn an_administrator_configures_clients_and_practitioners_for_order_entry()
         .unwrap();
     t.engine
         .register_practitioner(RegisterPractitioner {
+            orders_for: Vec::new(),
             npi: "1234567893".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: Some("Prescriber".to_owned()),
@@ -397,6 +399,7 @@ async fn an_administrator_configures_clients_and_practitioners_for_order_entry()
     let bad_npi = t
         .engine
         .register_practitioner(RegisterPractitioner {
+            orders_for: Vec::new(),
             npi: "1234567890".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: None,

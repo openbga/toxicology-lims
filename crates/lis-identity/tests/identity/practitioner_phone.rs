@@ -21,6 +21,7 @@ fn register(t: &TestDatabase, phone: &str) -> Result<PractitionerId, IdentityErr
         register_practitioner(
             ctx,
             RegisterPractitioner {
+                orders_for: Vec::new(),
                 npi: NPI.to_owned(),
                 family_name: "Doctorperson".to_owned(),
                 given_names: Some("Delta".to_owned()),
@@ -41,6 +42,7 @@ fn correct(
         update_practitioner(
             ctx,
             UpdatePractitioner {
+                orders_for: Vec::new(),
                 practitioner_id,
                 expected_revision,
                 npi: NPI.to_owned(),

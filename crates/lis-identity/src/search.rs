@@ -7,8 +7,8 @@ use ts_rs::TS;
 
 use crate::error::{IdentityError, invalid};
 use crate::model::{
-    ClientId, Identifier, IdentifierInput, MATCH_KEY_SEPARATOR, NAME_MAX, SubjectId, birth_date,
-    name_key, optional_text,
+    ClientId, Identifier, IdentifierInput, MATCH_KEY_SEPARATOR, NAME_MAX, PractitionerId, SubjectId,
+    birth_date, name_key, optional_text,
 };
 use crate::queries::subject_summaries;
 use crate::repo::{search::PatientSearch, subjects};
@@ -127,6 +127,24 @@ pub fn clients_matching(conn: &Connection, text: &str) -> Result<Vec<ClientId>, 
         .into_iter()
         .filter(|client| name_key(&client.name).starts_with(&key))
         .map(|client| client.id)
+        .collect())
+}
+
+/// Every practitioner whose family name or NPI starts with `text`, ignoring case and Unicode
+/// composition, for finding their orders (REQ-ORD-001).
+pub fn practitioners_matching(
+    conn: &Connection,
+    text: &str,
+) -> Result<Vec<PractitionerId>, IdentityError> {
+    let text = text.trim();
+    let key = name_key(text);
+    Ok(crate::repo::organizations::practitioners(conn)?
+        .into_iter()
+        .filter(|practitioner| {
+            name_key(&practitioner.family_name).starts_with(&key)
+                || practitioner.npi.as_str().starts_with(text)
+        })
+        .map(|practitioner| practitioner.id)
         .collect())
 }
 

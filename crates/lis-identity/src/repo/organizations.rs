@@ -4,6 +4,7 @@ use lis_core::UtcTimestamp;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::model::{ClientId, ClientLocationId, Npi, PractitionerId};
+use crate::practitioner_links;
 use crate::views::{ClientLocationView, ClientView, PractitionerView};
 
 pub(crate) fn client_code_exists(conn: &Connection, code: &str) -> rusqlite::Result<bool> {
@@ -148,25 +149,39 @@ fn practitioner_view(row: &Row<'_>) -> rusqlite::Result<PractitionerView> {
         active: row.get(4)?,
         revision: row.get(5)?,
         phone: row.get(6)?,
+        orders_for: Vec::new(),
     })
 }
 
 pub(crate) fn practitioners(conn: &Connection) -> rusqlite::Result<Vec<PractitionerView>> {
-    conn.prepare_cached(
-        "SELECT id, npi, family_name, given_names, active, revision, phone FROM idn_practitioners \
-         ORDER BY family_name, id",
-    )?
-    .query_map([], practitioner_view)?
-    .collect()
+    let mut links = practitioner_links::all(conn)?;
+    let mut rows = conn
+        .prepare_cached(
+            "SELECT id, npi, family_name, given_names, active, revision, phone \
+             FROM idn_practitioners ORDER BY family_name, id",
+        )?
+        .query_map([], practitioner_view)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for row in &mut rows {
+        row.orders_for = links.remove(&row.id).unwrap_or_default();
+    }
+    Ok(rows)
 }
 
 pub(crate) fn practitioner(
     conn: &Connection,
     id: PractitionerId,
 ) -> rusqlite::Result<Option<PractitionerView>> {
-    conn.prepare_cached(
-        "SELECT id, npi, family_name, given_names, active, revision, phone FROM idn_practitioners WHERE id = ?1",
-    )?
-    .query_row([id], practitioner_view)
-    .optional()
+    let row = conn
+        .prepare_cached(
+            "SELECT id, npi, family_name, given_names, active, revision, phone \
+             FROM idn_practitioners WHERE id = ?1",
+        )?
+        .query_row([id], practitioner_view)
+        .optional()?;
+    row.map(|mut view| {
+        view.orders_for = practitioner_links::of(conn, id)?;
+        Ok(view)
+    })
+    .transpose()
 }

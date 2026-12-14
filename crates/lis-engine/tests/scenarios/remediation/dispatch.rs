@@ -89,6 +89,7 @@ async fn directory_call(engine: &Engine, name: &str) -> Option<Result<(), Comman
             .map(drop),
         "update_practitioner" => engine
             .update_practitioner(lis_identity::UpdatePractitioner {
+                orders_for: Vec::new(),
                 practitioner_id: lis_identity::PractitionerId::generate(),
                 expected_revision: 1,
                 npi: "1234567893".into(),

@@ -227,6 +227,7 @@ fn register_fixtures(
     let registered = lis_identity::register_practitioner(
         ctx,
         RegisterPractitioner {
+            orders_for: Vec::new(),
             npi: NPI.to_owned(),
             family_name: "Acceptance".to_owned(),
             given_names: Some("Synthetic".to_owned()),

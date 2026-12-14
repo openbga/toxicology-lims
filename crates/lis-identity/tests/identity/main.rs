@@ -10,6 +10,7 @@ mod email;
 mod holds;
 mod laboratory;
 mod organizations;
+mod practitioner_orders_for;
 mod practitioner_phone;
 mod search;
 mod subjects;
@@ -24,7 +25,7 @@ use lis_store::{CommandContext, StoreError, lint_schema};
 use rusqlite::Connection;
 
 /// Every table this module and the audit trail write.
-const TABLES: [&str; 11] = [
+const TABLES: [&str; 12] = [
     "idn_subjects",
     "idn_identity_assertions",
     "idn_subject_identifiers",
@@ -33,6 +34,7 @@ const TABLES: [&str; 11] = [
     "idn_client_organizations",
     "idn_client_locations",
     "idn_practitioners",
+    "idn_practitioner_clients",
     "idn_laboratory_profiles",
     "idn_patient_billing_profiles",
     "idn_subject_emails",
