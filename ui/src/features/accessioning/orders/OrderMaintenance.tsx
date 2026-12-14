@@ -13,6 +13,7 @@ import { CommandDialog } from "@/lib/CommandDialog";
 import { labelOf } from "@/lib/choices";
 import { useHasCapability } from "@/lib/commands";
 import { usePersonText } from "@/lib/person";
+import layout from "@/styles/layout.module.css";
 import { ORDER_QUERIES } from "./contract";
 import { EvidenceFields } from "./EvidenceFields";
 import { AUTHORITY_KINDS } from "./labels";
@@ -56,6 +57,7 @@ export function OrderMaintenance({ order }: { order: OrderDetail }) {
         Amendments retain earlier evidence. Cancellation is a request followed by an explicit
         decision; existing observations and reports are preserved.
       </p>
+      <h3 className={layout.subheading}>Cancellation history</h3>
       <DataGrid
         label="Cancellation history"
         rows={order.cancellations}
@@ -87,6 +89,7 @@ export function OrderMaintenance({ order }: { order: OrderDetail }) {
           },
         ]}
       />
+      <h3 className={layout.subheading}>Evidence amendments</h3>
       <DataGrid
         label="Evidence amendments"
         rows={order.evidenceAmendments}

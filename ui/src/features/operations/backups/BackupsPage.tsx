@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { Page, PageHeader } from "@/components/Page";
@@ -44,7 +45,15 @@ export function BackupsPage() {
     undefined,
     (data) => data.running !== null,
   );
-  const problem = targetProblem(useCommandQuery<TargetView[]>(LIST_BACKUP_TARGETS).data);
+  const targets = useCommandQuery<TargetView[]>(LIST_BACKUP_TARGETS);
+  const problem = targetProblem(targets.data);
+  // The status band depends on which targets can be reached, so it is read again whenever the
+  // targets are (Refresh on the Targets tab, or a change made there).
+  const { refetch: refetchStatus } = status;
+  const targetsReadAt = targets.dataUpdatedAt;
+  useEffect(() => {
+    if (targetsReadAt > 0) void refetchStatus();
+  }, [targetsReadAt, refetchStatus]);
   const request = useCommandMutation<BackupRunView, { input: RequestBackupInput }>(REQUEST_BACKUP, {
     invalidates: BACKUP_QUERIES,
   });
