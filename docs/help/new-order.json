@@ -2,7 +2,7 @@
   "id": "new-order",
   "title": "Entering a new order",
   "summary": "Choose the patient and capture the ordering source’s request before acceptance and receipt.",
-  "reviewedOn": "2026-11-23",
+  "reviewedOn": "2026-12-14",
   "routes": ["/orders/new"],
   "sections": [
     {
@@ -124,8 +124,8 @@
         {
           "name": "Ordering practitioner",
           "meaning": "The practitioner who ordered the tests.",
-          "values": "Configured practitioner identified by name/NPI.",
-          "rules": "Required; no initial selection: the empty field reads Select…. Missing practitioners need configuration before the order can be saved."
+          "values": "Configured practitioner identified by name/NPI. Practitioners who order for the chosen client, or for the chosen location or its whole client, are listed first and marked Orders for this client (or location); everyone else follows and stays choosable.",
+          "rules": "Required; no initial selection: the empty field reads Select…. The links set in Laboratory setup › Practitioners only order the list: they never choose the practitioner or limit the order. Missing practitioners need configuration before the order can be saved."
         },
         {
           "name": "Received as",

@@ -2,7 +2,7 @@
   "id": "laboratory-directory",
   "title": "Laboratory and ordering directories",
   "summary": "Set the laboratory profile and register the clients and practitioners referenced by orders.",
-  "reviewedOn": "2026-12-04",
+  "reviewedOn": "2026-12-14",
   "routes": [
     "/configuration/laboratory",
     "/configuration/clients",
@@ -452,13 +452,13 @@
     {
       "title": "Practitioners",
       "routes": ["/configuration/practitioners"],
-      "purpose": "Register ordering practitioners using their supplied identity and NPI.",
+      "purpose": "Register ordering practitioners using their supplied identity and NPI, and record the clients and locations each one orders for.",
       "access": "Manage configuration is required for registration, correction and retirement.",
       "fields": [
         {
           "name": "Find practitioners",
           "meaning": "Locate an ordering professional.",
-          "values": "Name or NPI text; blank shows all.",
+          "values": "Name or NPI text; blank shows all. The count above the list, such as 1 of 6 practitioners, follows Find and Show.",
           "rules": "Optional; check before registering."
         },
         {
@@ -480,10 +480,28 @@
           "rules": "Optional; absent values show Not provided."
         },
         {
+          "name": "Show",
+          "meaning": "Narrows the list to one kind of practitioner. Each choice shows its count over all practitioners, and a line beside the field repeats them, such as Active (6) · Retired (0) · No client (1) · No phone (5).",
+          "values": "All practitioners (the default), Active, Retired, No client (orders for no client or location yet) or No phone (registered before the phone was required). Kept in the address as ?show=, so Back and a shared link keep it.",
+          "rules": "Read-only filter; Clear filters returns to All practitioners. It changes nothing stored."
+        },
+        {
           "name": "Phone",
           "meaning": "The ordering practitioner's phone. The LIMSiq Patient Portal shows it to patients with each result, so they can call the practitioner; the info icon beside the label says so.",
           "values": "A US number of 10 digits, (555) 555-0100. Type only the digits: the field adds the brackets, space and hyphen as you type, ignores letters and anything after the tenth digit, and drops a pasted +1 country code. Deleting a bracket, space or hyphen deletes the digit before it. The list's Phone column shows a yellow Not recorded badge, only as wide as its text, and the panel shows Not recorded, for a practitioner registered before the phone was required. The panel of such a practitioner also shows the warning Phone not recorded, with an Add phone button that opens Correct practitioner for people who can manage configuration.",
           "rules": "Required in Register practitioner and in Correct practitioner. A number with fewer than 10 digits is refused as Wrong phone format. A practitioner without a phone keeps working for orders; Correct practitioner says Not recorded yet. Required with this correction."
+        },
+        {
+          "name": "Orders for / Clients column",
+          "meaning": "The clients and locations this practitioner orders for. It answers “which doctors work for this client” and tells practitioners of the same name at different clinics apart. It is configuration only: it never fills in, limits or infers an order, and New order only lists the linked practitioners first.",
+          "values": "In Register practitioner and Correct practitioner, one or more clients or locations chosen by typing part of a name or code. Choosing a client covers all its locations; choosing a location (shown as Client › Location) covers that location only. At most 50. The Clients column of the list shows them separated by commas, or None; the panel lists one per line under Orders for, with a Change link for people who can manage configuration. Retired clients and locations are not offered, but a retired one already chosen stays visible so it can be removed.",
+          "rules": "Optional: a practitioner may order for no client, and practitioners registered before this existed start with none (No client in Show). Saving refuses a client or location that does not exist or a location that does not belong to its client. A correction that changes only Orders for is saved as a correction with its own revision and reason, and the audit trail records that Orders for changed."
+        },
+        {
+          "name": "Last order / Orders in the last 30 days",
+          "meaning": "The practitioner's activity as an ordering source: when their latest order was received, and how many orders they ordered in the 30 days before now.",
+          "values": "Last order in the list is a short day (today, 20 Nov) with the full time on hover, or None; in the panel it adds the clinic's order number, such as 2 Jan 2020 · ORD-1006. Orders in the last 30 days is a count (— while loading) with the link Open in Orders.",
+          "rules": "Read-only counts of orders in any state; no patient data. Open in Orders opens the Orders list found by the practitioner's family name, which also matches patients and clients with that name. People with View audit also see View in audit trail in the panel."
         },
         {
           "name": "Availability / Revision",
@@ -507,20 +525,26 @@
       "actions": [
         {
           "name": "Register practitioner",
-          "does": "Save the supplied NPI, names and phone.",
+          "does": "Save the supplied NPI, names, phone and the clients and locations the practitioner orders for.",
           "availableWhen": "Manage configuration; NPI is valid and unused; Phone is filled in and well formed.",
-          "result": "Opens the registered practitioner panel with current facts and correction history."
+          "result": "Opens the registered practitioner panel with current facts, Orders for and correction history."
+        },
+        {
+          "name": "Row menu (the ⋯ button of a row)",
+          "does": "Opens the practitioner, corrects it, or shows its audit trail.",
+          "availableWhen": "Every person who can open the page sees Open; Correct practitioner needs manage configuration; View in audit trail needs View audit.",
+          "result": "Open shows the panel; Correct practitioner opens the same dialog as the panel button; View in audit trail opens the Audit trail filtered on this practitioner."
         },
         {
           "name": "Open row / Previous / Next / Close",
-          "does": "Inspect saved names and NPI.",
+          "does": "Inspect saved names, NPI, phone, who the practitioner orders for and their latest orders.",
           "availableWhen": "A listed practitioner.",
           "result": "Shows or navigates the panel. Correct practitioner is available to configuration managers; no deletion is offered."
         },
         {
           "name": "Correct practitioner / Save correction",
-          "does": "Records corrected supplied names/NPI, phone or availability on the same practitioner identity.",
-          "availableWhen": "Manage configuration, current revision, valid unique NPI, a well-formed Phone (required, also for a practitioner who had none), at least one changed NPI, name, phone or Availability value, and required reason.",
+          "does": "Records corrected supplied names/NPI, phone, Orders for or availability on the same practitioner identity.",
+          "availableWhen": "Manage configuration, current revision, valid unique NPI, a well-formed Phone (required, also for a practitioner who had none), at least one changed NPI, name, phone, Orders for or Availability value, and required reason. Also reached from the panel's Change link and Add phone button and from the row menu.",
           "result": "Appends immutable prior/current facts and actor audit. Retired practitioners disappear from new order choices; historical lookup and accepted orders remain."
         },
         {
@@ -562,6 +586,10 @@
         {
           "problem": "The record changed, or a retired source is refused for a new order",
           "recovery": "Reload and inspect the current record/history before resubmitting a correction. Select an active source only when supported by the ordering evidence; do not substitute another organization or practitioner to bypass retirement."
+        },
+        {
+          "problem": "Orders for refuses a client or location",
+          "recovery": "Choose the client or location from the list again: it may have been added or changed since the page loaded, or the location belongs to another client. Reload the page and choose again; the correction is not saved until the choice is valid."
         }
       ]
     }
@@ -598,6 +626,16 @@
     "ui/src/features/configuration/clients/ClientCards.tsx",
     "ui/src/features/configuration/clients/ClientHeaderLine.tsx",
     "ui/src/features/configuration/clients/ClientDestinationBadge.tsx",
-    "crates/lis-reporting/src/queries/client_activity.rs"
+    "crates/lis-reporting/src/queries/client_activity.rs",
+    "ui/src/features/configuration/practitioners/PractitionerPanel.tsx",
+    "ui/src/features/configuration/practitioners/practitionerColumns.tsx",
+    "ui/src/features/configuration/practitioners/practitionerFilters.ts",
+    "ui/src/features/configuration/practitioners/OrdersForField.tsx",
+    "ui/src/features/configuration/practitioners/ordersFor.ts",
+    "ui/src/features/configuration/showFilter.tsx",
+    "ui/src/features/accessioning/material-config/setupParts.tsx",
+    "crates/lis-identity/migrations/0008_practitioner_orders_for.sql",
+    "crates/lis-identity/src/practitioner_links.rs",
+    "crates/lis-reporting/src/queries/practitioner_activity.rs"
   ]
 }
