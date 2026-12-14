@@ -56,6 +56,10 @@ pub fn release_queue(
     limit: u32,
     outbound_gate: Option<&GateReason>,
 ) -> Result<Vec<ReleaseQueueItem>, ReportingError> {
+    // A gate on every release leaves nothing ready: skip the snapshot of each specimen.
+    if matches!(queue, ReleaseQueue::Ready) && outbound_gate.is_some() {
+        return Ok(Vec::new());
+    }
     let rows: Vec<(SpecimenId, UtcTimestamp)> = conn
         .prepare_cached(
             "SELECT l.specimen_id, min(l.reviewed_at) FROM res_v_reviewed_lines l \
