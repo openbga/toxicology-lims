@@ -28,11 +28,11 @@
 /* Shown in the middle of the clients box when there are none. */
 .noClient {
   margin: 0;
-  padding: var(--space-6) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-lg);
   color: var(--color-text-muted);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.05em;
   text-align: center;
