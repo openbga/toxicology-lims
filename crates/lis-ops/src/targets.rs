@@ -165,8 +165,8 @@ pub fn add_target(
     let installation = installation_id(ctx.tx())?.ok_or(BackupError::NoInstallation)?;
     let folder = usable_folder(data_dir, &input.folder)?;
     let path_text = folder.to_str().ok_or(BackupError::TargetFolderUnusable)?;
-    if active_with_path(ctx.tx(), path_text)? {
-        return Err(BackupError::TargetAlreadyAdded);
+    if let Some(label) = active_label_with_path(ctx.tx(), path_text)? {
+        return Err(BackupError::TargetAlreadyAdded { label });
     }
     let root = root_in(&folder);
     let existing = read_marker(&root).map_err(|_| BackupError::TargetFolderUnusable)?;
@@ -262,10 +262,12 @@ fn usable_folder(data_dir: &Path, folder: &Path) -> Result<PathBuf, BackupError>
     Ok(folder)
 }
 
-fn active_with_path(conn: &Connection, path: &str) -> Result<bool, BackupError> {
+/// The label of the active target at `path`, if any.
+fn active_label_with_path(conn: &Connection, path: &str) -> Result<Option<String>, BackupError> {
     Ok(conn
-        .prepare_cached("SELECT 1 FROM ops_targets WHERE path = ?1 AND retired_at IS NULL")?
-        .exists([path])?)
+        .prepare_cached("SELECT label FROM ops_targets WHERE path = ?1 AND retired_at IS NULL")?
+        .query_row([path], |row| row.get(0))
+        .optional()?)
 }
 
 /// A marker of this installation and key may be taken over, unless an active target
@@ -282,11 +284,12 @@ fn check_existing_marker(
     if marker.key_id != key_id.to_string() {
         return Err(BackupError::TargetKeyMismatch);
     }
-    let owned = conn
-        .prepare_cached("SELECT 1 FROM ops_targets WHERE id = ?1 AND retired_at IS NULL")?
-        .exists([marker.target_id])?;
-    if owned {
-        return Err(BackupError::TargetAlreadyAdded);
+    let owner: Option<String> = conn
+        .prepare_cached("SELECT label FROM ops_targets WHERE id = ?1 AND retired_at IS NULL")?
+        .query_row([marker.target_id], |row| row.get(0))
+        .optional()?;
+    match owner {
+        Some(label) => Err(BackupError::TargetAlreadyAdded { label }),
+        None => Ok(()),
     }
-    Ok(())
 }

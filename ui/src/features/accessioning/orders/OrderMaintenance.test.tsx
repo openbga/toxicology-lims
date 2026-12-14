@@ -26,7 +26,7 @@ function renderMaintenance(
 describe("Order maintenance mocked IPC", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
   beforeEach(mockGridLayout);
   it("requires explicit evidence supersession and preserves exact newly supplied medication", async () => {
-    const amend = vi.fn(() => ACCEPTED);
+    const amend = vi.fn(() => ({ ...ACCEPTED, version: 2 }));
     const { user } = renderMaintenance(ACCEPTED, { amend_order_evidence: amend });
     await user.click(await screen.findByRole("button", { name: "Amend supplied evidence" }));
     const dialog = await screen.findByRole("dialog", { name: "Amend supplied evidence" });
@@ -45,7 +45,7 @@ describe("Order maintenance mocked IPC", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
       "Corrected clinic list, synthetic source 42",
     );
     await user.click(within(dialog).getByRole("button", { name: "Save evidence amendment" }));
-    expect(await screen.findByText("Evidence amendment saved")).toBeTruthy();
+    expect(await screen.findByText("Evidence amended – version 2")).toBeTruthy();
     expect(amend).toHaveBeenCalledWith({
       input: {
         orderId: ACCEPTED.orderId,
@@ -70,6 +70,44 @@ describe("Order maintenance mocked IPC", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
         },
       },
     });
+  });
+  it("names the existing evidence in words and lists the amendments made", async () => {
+    const received: OrderDetail = {
+      ...ACCEPTED,
+      version: 2,
+      evidence: {
+        ...ACCEPTED.evidence,
+        authority: [
+          {
+            evidenceId: "ev-9",
+            kind: "not_supplied",
+            documentRef: "hl7-message:sha256:e33a2772c0ffee",
+            addedInVersion: 1,
+            removedInVersion: null,
+          },
+        ],
+      },
+      evidenceAmendments: [
+        {
+          version: 2,
+          amendedBy: "00000000-0000-7000-8000-000000000001",
+          amendedByDisplay: "Synthetic orderer",
+          amendedAt: "2026-12-01T10:00:00Z",
+          reason: "Signed form received, synthetic source 7",
+        },
+      ],
+    };
+    const { user } = renderMaintenance(received);
+    const grid = await screen.findByRole("grid", { name: "Evidence amendments" });
+    expect(within(grid).getByText("Synthetic orderer")).toBeTruthy();
+    expect(within(grid).getByText("Signed form received, synthetic source 7")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Amend supplied evidence" }));
+    const dialog = await screen.findByRole("dialog", { name: "Amend supplied evidence" });
+    expect(
+      within(dialog).getByRole("checkbox", {
+        name: "Authority to test: Not supplied · HL7 message",
+      }),
+    ).toBeTruthy();
   });
   it("records a cancellation request without treating it as the cancellation decision", async () => {
     const request = vi.fn(() => ACCEPTED);

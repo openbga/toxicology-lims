@@ -1,3 +1,4 @@
+import { Alert } from "@/components/Alert";
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
 import { RecordActions } from "@/components/RowActions";
@@ -9,6 +10,7 @@ import { TARGET_KINDS, TARGET_PURPOSES } from "../labels";
 import { SetsSection } from "./SetsSection";
 import { TARGET_ACTIONS, type TargetDialog } from "./targetActions";
 import { TargetBadge } from "./targetColumns";
+import { unavailableAdvice, unavailableReason, unavailableState } from "./targetProblem";
 
 interface TargetPanelProps {
   target: TargetView;
@@ -29,6 +31,11 @@ export function TargetPanel({ target, onAction, ...navigation }: TargetPanelProp
       actions={items.length > 0 && <RecordActions items={items} />}
       {...navigation}
     >
+      {!target.retired && !target.available && (
+        <Alert tone="warning" title={unavailableState(target)}>
+          {target.label}: {unavailableReason(target)}. {unavailableAdvice(target)}
+        </Alert>
+      )}
       <Facts
         items={[
           { label: "Kind", value: labelOf(TARGET_KINDS, target.kind) },
