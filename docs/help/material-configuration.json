@@ -83,7 +83,7 @@
           "name": "Code / Name",
           "meaning": "Stable configuration code and operator-facing label.",
           "values": "Code 1–64 lowercase letters/digits/dot/dash/underscore; Name up to 200 characters.",
-          "rules": "Both required; code unique, without regard to case. In a storage location, the Code error names what is wrong with the value (an uppercase letter, a space, a character that is not allowed, or more than 64 characters) and appears when you leave the field, before Save location; the engine checks the code again on save."
+          "rules": "Both required; code unique, without regard to case. In a label printer or a storage location, the Code error names what is wrong with the value (an uppercase letter, a space, a character that is not allowed, or more than 64 characters) and appears when you leave the field, before Save location; the engine checks the code again on save."
         },
         {
           "name": "Transport",
