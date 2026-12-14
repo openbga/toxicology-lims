@@ -12,7 +12,7 @@ import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import styles from "@/styles/layout.module.css";
 import { ITEM_KINDS, itemStatus } from "../labels";
-import { derivationText, HandoffItemPanel } from "./HandoffItemPanel";
+import { accessionsText, derivationText, HandoffItemPanel } from "./HandoffItemPanel";
 import { RecordOutcomeDialog } from "./RecordOutcomeDialog";
 
 function outcomeText({ outcome }: HandoffItemView) {
@@ -35,7 +35,8 @@ const COLUMNS: readonly DataGridColumn<HandoffItemView>[] = [
     width: 140,
     identifier: true,
   },
-  { id: "item", header: "Item", cell: (item) => item.itemId },
+  { id: "accessions", header: "Accessions", cell: accessionsText, sortValue: accessionsText },
+  { id: "patient", header: "Patient", cell: (item) => item.patient ?? "", width: 200 },
   { id: "kind", header: "Kind", cell: (item) => labelOf(ITEM_KINDS, item.kind), width: 120 },
   { id: "adjusts", header: "Adjusts item", cell: (item) => item.adjustsItemId ?? "None" },
   {

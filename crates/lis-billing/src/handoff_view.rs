@@ -2,12 +2,14 @@
 //! `bil_v_handoff_status` and any recorded outcome (REQ-BIL-002).
 
 use lis_audit::{RecordRef, RecordSearch};
-use lis_core::{UserId, UtcTimestamp};
+use lis_core::{Phi, UserId, UtcTimestamp};
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::derivation_repo as repo;
 use crate::error::BillingError;
+use crate::handoff_list::derivation_accessions;
 use crate::model::{
     BillingDerivationId, BillingHandoffId, BillingHandoffItemId, HandoffItemKind, HandoffOutcome,
     HandoffStatus,
@@ -44,6 +46,12 @@ pub struct HandoffItemView {
     pub derivation_id: BillingDerivationId,
     #[ts(type = "number")]
     pub derivation_no: i64,
+    /// Accession numbers of the specimens the item's derivation covers, so the item can be
+    /// recognized without opening the derivation.
+    pub accession_numbers: Vec<String>,
+    /// The patient as `Family, Given`; this read is audited like the derivation's.
+    #[ts(optional)]
+    pub patient: Option<Phi<String>>,
     pub kind: HandoffItemKind,
     pub adjusts_item_id: Option<BillingHandoffItemId>,
     pub status: HandoffStatus,
@@ -113,6 +121,8 @@ pub fn get_billing_handoff(
                 .map_err(|_| BillingError::Inconsistent("outcome history"))?,
         );
         item.outcome_history = Some(history);
+        item.accession_numbers = derivation_accessions(conn, item.derivation_id)?;
+        item.patient = Some(patient_name(conn, item.derivation_id)?);
     }
     Ok(HandoffView {
         handoff_id: id,
@@ -217,6 +227,8 @@ fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<HandoffItemView> {
         item_id: row.get(0)?,
         derivation_id: row.get(1)?,
         derivation_no: row.get(2)?,
+        accession_numbers: Vec::new(),
+        patient: None,
         kind: row.get(3)?,
         adjusts_item_id: row.get(4)?,
         status,
@@ -225,6 +237,19 @@ fn item_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<HandoffItemView> {
         outcome_history: None,
         allowed_actions,
     })
+}
+
+/// The derivation's patient as `Family, Given`.
+fn patient_name(
+    conn: &Connection,
+    derivation: BillingDerivationId,
+) -> Result<Phi<String>, BillingError> {
+    let subject = lis_identity::subject_summary(conn, repo::load(conn, derivation)?.subject_id)?;
+    let family = subject.family_name.expose();
+    Ok(Phi::new(match &subject.given_names {
+        Some(given) => format!("{family}, {}", given.expose()),
+        None => family.clone(),
+    }))
 }
 
 fn outcome_history(

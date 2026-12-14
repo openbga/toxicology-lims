@@ -6,4 +6,13 @@ import type { HandoffStatus } from "./HandoffStatus";
 /**
  * One item and where its reconciliation stands.
  */
-export type HandoffItemView = { itemId: string, derivationId: string, derivationNo: number, kind: HandoffItemKind, adjustsItemId: string | null, status: HandoffStatus, outcome: HandoffOutcomeView | null, outcomeRevision?: number, outcomeHistory?: Array<HandoffOutcomeView>, allowedActions: Array<string>, };
+export type HandoffItemView = { itemId: string, derivationId: string, derivationNo: number, 
+/**
+ * Accession numbers of the specimens the item's derivation covers, so the item can be
+ * recognized without opening the derivation.
+ */
+accessionNumbers: Array<string>, 
+/**
+ * The patient as `Family, Given`; this read is audited like the derivation's.
+ */
+patient?: string, kind: HandoffItemKind, adjustsItemId: string | null, status: HandoffStatus, outcome: HandoffOutcomeView | null, outcomeRevision?: number, outcomeHistory?: Array<HandoffOutcomeView>, allowedActions: Array<string>, };
