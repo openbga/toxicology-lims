@@ -149,7 +149,7 @@
           "name": "Method version",
           "meaning": "Exact method definition the component references.",
           "values": "Versions of the chosen method, with their status.",
-          "rules": "Required. A draft may reference an open method draft or current approved version; approval requires every dependency to be current and approved. Retired or replaced versions are refused."
+          "rules": "Required. The hint under the field says the same: choose the current approved version or an open draft of the method. A draft may reference an open method draft or the current approved version; approval requires every dependency to be current and approved, so approve the method draft first. Retired or replaced versions are refused."
         },
         {
           "name": "Purpose",

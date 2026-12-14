@@ -4,6 +4,7 @@ import type { MethodView } from "@/generated/MethodView";
 import type { OrderableView } from "@/generated/OrderableView";
 import type { SpecimenTypeView } from "@/generated/SpecimenTypeView";
 import { labelOf } from "@/lib/choices";
+import { orderablePath } from "@/lib/orderablePath";
 import { AvailabilityBadge } from "../accessioning/material-config/setupParts";
 import { ORDERABLE_KINDS } from "./labels";
 import { type VersionNumbers, VersionState, versionStateText } from "./VersionState";
@@ -50,7 +51,7 @@ export const ANALYTE_COLUMNS: readonly DataGridColumn<AnalyteView>[] = [
 
 export const specimenTypePath = (id: string) => `/configuration/specimen-types/${id}`;
 export const methodPath = (id: string) => `/configuration/methods/${id}`;
-export const orderablePath = (id: string) => `/configuration/orderables/${id}`;
+export { orderablePath };
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
