@@ -1,11 +1,10 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorState } from "@/components/ErrorState";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
-import { useCommandMutation } from "@/lib/commands";
-import { useIsSignedInUser } from "@/lib/person";
+import { useDialogCommand } from "@/lib/useDialogCommand";
 import styles from "@/styles/layout.module.css";
 
 /** The command's input, or how to build it from a self-approval confirmation. */
@@ -48,13 +47,10 @@ export function CommandConfirmDialog<Input, Result = unknown>(
 ) {
   const { title, confirmLabel, variant, command, successTitle, onDone, onClose, children } = props;
   const toast = useToast();
-  const [selfApproval, setSelfApproval] = useState(false);
-  const isAuthor = useIsSignedInUser(props.authorId);
-  const run = useCommandMutation<Result, { input: Input }>(command.name, {
-    invalidates: command.invalidates,
-  });
-  // The flag counts only while its box is on screen: the author's, or the engine's question.
-  const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
+  const { run, isAuthor, selfApproval, setSelfApproval, confirmed } = useDialogCommand<
+    Result,
+    Input
+  >(command, props.authorId);
   const confirm = () =>
     run.mutate(
       { input: props.selfApprovalInput ? props.selfApprovalInput(confirmed) : props.input },
