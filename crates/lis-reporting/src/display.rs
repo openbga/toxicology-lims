@@ -127,14 +127,25 @@ pub fn comparison_code(classification: &str) -> Option<ToxComparisonCode> {
 
 /// The zone names the app's screens also spell as abbreviations; every other zone is written as
 /// its offset from GMT, such as `GMT+2`, so the report and the screens name one zone one way.
-const NAMED_ZONES: [&str; 12] = [
-    "UTC", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "AKST", "AKDT", "HST",
+const NAMED_ZONES: [&str; 14] = [
+    "UTC", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "AKST", "AKDT", "HST", "AST",
+    "ADT",
 ];
+
+/// Whether the zone is one of the American zones whose abbreviation the screens use. A zone
+/// elsewhere can share an abbreviation (`CST` in China), so the abbreviation alone is not enough.
+fn abbreviates_like_the_screens(at: &Zoned) -> bool {
+    at.time_zone().iana_name().is_some_and(|name| {
+        matches!(name, "UTC" | "Etc/UTC" | "Pacific/Honolulu")
+            || name.starts_with("America/")
+            || name.starts_with("US/")
+    })
+}
 
 /// The short name of the zone an instant is shown in: `CDT`, `UTC`, `GMT`, `GMT+2`, `GMT+5:30`.
 fn zone_name(at: &Zoned) -> String {
     let abbreviation = at.strftime("%Z").to_string();
-    if NAMED_ZONES.contains(&abbreviation.as_str()) {
+    if abbreviates_like_the_screens(at) && NAMED_ZONES.contains(&abbreviation.as_str()) {
         return abbreviation;
     }
     let minutes = at.offset().seconds() / 60;
@@ -153,6 +164,18 @@ fn zone_name(at: &Zoned) -> String {
 /// An instant as `2026-10-12 09:30 CDT`, in the zone it was converted to.
 fn zoned_text(at: &Zoned) -> String {
     format!("{} {}", at.strftime("%Y-%m-%d %H:%M"), zone_name(at))
+}
+
+/// An instant to the second in the laboratory's zone, such as `2026-10-12 09:30:15 CDT`, named
+/// like every other time on a report; the audit export writes its times this way.
+pub fn lab_time_seconds(at: UtcTimestamp, time_zone: &str) -> Result<String, ReportingError> {
+    let zone = TimeZone::get(time_zone).map_err(|_| ReportingError::LaboratoryTimeZone)?;
+    let zoned = instant(at)?.to_zoned(zone);
+    Ok(format!(
+        "{} {}",
+        zoned.strftime("%Y-%m-%d %H:%M:%S"),
+        zone_name(&zoned)
+    ))
 }
 
 /// An instant in the laboratory's zone, for example `2026-10-12 09:30 CDT` or
@@ -297,6 +320,23 @@ pub fn validity_text(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_zone_outside_america_is_not_named_by_a_shared_abbreviation() {
+        let at: UtcTimestamp = "2026-12-02T12:30:00.000000000Z".parse().unwrap();
+        assert_eq!(
+            lab_time(at, "Asia/Shanghai").unwrap(),
+            "2026-12-02 20:30 GMT+8"
+        );
+        assert_eq!(
+            lab_time(at, "America/Puerto_Rico").unwrap(),
+            "2026-12-02 08:30 AST"
+        );
+        assert_eq!(
+            lab_time_seconds(at, "America/Chicago").unwrap(),
+            "2026-12-02 06:30:00 CST"
+        );
+    }
 
     fn dec(text: &str) -> DecimalText {
         DecimalText::parse(text).unwrap()
