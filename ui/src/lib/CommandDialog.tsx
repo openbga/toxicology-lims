@@ -1,13 +1,12 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { type DefaultValues, type FieldValues, useForm, useWatch } from "react-hook-form";
 import type { DialogSize } from "@/components/Dialog";
 import { FormDialog } from "@/components/FormDialog";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
-import { useCommandMutation } from "@/lib/commands";
 import type { FieldPaths } from "@/lib/errors";
-import { useIsSignedInUser } from "@/lib/person";
+import { useDialogCommand } from "@/lib/useDialogCommand";
 
 interface CommandDialogProps<Values extends FieldValues, Input, Result> {
   title: string;
@@ -58,11 +57,10 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
   const { title, submitLabel, command, defaultValues, toInput, successTitle, onDone, onClose } =
     props;
   const toast = useToast();
-  const [selfApproval, setSelfApproval] = useState(false);
-  const isAuthor = useIsSignedInUser(props.authorId);
-  const run = useCommandMutation<Result, { input: Input }>(command.name, {
-    invalidates: command.invalidates,
-  });
+  const { run, isAuthor, selfApproval, setSelfApproval, confirmed } = useDialogCommand<
+    Result,
+    Input
+  >(command, props.authorId);
   const form = useForm<Values>({ defaultValues });
   const values = useWatch({ control: form.control }) as Values;
   const size = typeof props.size === "function" ? props.size(values) : props.size;
@@ -73,8 +71,6 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       onDone?.(result);
       onClose();
     };
-    // The flag counts only while its box is on screen: the author's, or the engine's question.
-    const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
     run.mutate({ input: toInput(values, confirmed) }, { onSuccess });
   });
   return (
