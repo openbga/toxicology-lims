@@ -51,6 +51,7 @@ export const VALIDITY_POLICY_QUERIES: readonly CommandName[] = [
 export const LIST_CLIENTS = "list_clients";
 export const LIST_CLIENT_ACTIVITY = "list_client_activity";
 export const LIST_PRACTITIONERS = "list_practitioners";
+export const LIST_PRACTITIONER_ACTIVITY = "list_practitioner_activity";
 
 export const LIST_INSTRUMENTS = "list_instruments";
 export { INSTRUMENT_QUERIES } from "@/lib/instrumentPages";

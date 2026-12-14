@@ -9,7 +9,7 @@ import { YES_NO } from "@/lib/choices";
 import { BILLING_RESPONSIBILITIES, SOURCE_KINDS, TEMPLATE_KINDS } from "./labels";
 import styles from "./OrderForm.module.css";
 import type { OrderFormValues } from "./orderValues";
-import { practitionerOption } from "./references";
+import { practitionerOptions } from "./references";
 
 const clientOption = (client: ClientView) => ({
   id: client.id,
@@ -36,10 +36,17 @@ export function RequisitionFields({ clients, practitioners }: RequisitionFieldsP
     "sourceDocumentRef",
     "facilitySetting",
   ].some((name) => errors[name]);
-  const [clientId, templateKind] = useWatch({ control, name: ["clientId", "templateKind"] });
+  const [clientId, clientLocationId, templateKind] = useWatch({
+    control,
+    name: ["clientId", "clientLocationId", "templateKind"],
+  });
   // The lists can be long (NFR-33): build their options once, not on every keystroke.
   const clientOptions = useMemo(() => clients.map(clientOption), [clients]);
-  const practitionerOptions = useMemo(() => practitioners.map(practitionerOption), [practitioners]);
+  // Those who order for the chosen client or location come first.
+  const practitionerChoices = useMemo(
+    () => practitionerOptions(practitioners, clientId, clientLocationId),
+    [practitioners, clientId, clientLocationId],
+  );
   // No client yet: no location to choose.
   const locations = clientId
     ? (clients.find((client) => client.id === clientId)?.locations ?? [])
@@ -62,7 +69,7 @@ export function RequisitionFields({ clients, practitioners }: RequisitionFieldsP
         <RecordPickerInput
           name="practitionerId"
           label="Ordering practitioner"
-          options={practitionerOptions}
+          options={practitionerChoices}
           placeholder="Select…"
           onChange={() => setValue("standingOrderId", null)}
           isRequired

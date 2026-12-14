@@ -131,3 +131,9 @@
   height: var(--icon-size);
   margin-top: 0.2em;
 }
+
+/* The counts after a directory's Show filter. */
+.counts {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}

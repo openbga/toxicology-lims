@@ -1,10 +1,13 @@
 import { ChoiceInput, NPI_FORMAT, TextInput } from "@/components/FormFields";
+import type { ClientView } from "@/generated/ClientView";
 import type { PractitionerView } from "@/generated/PractitionerView";
 import type { UpdatePractitioner } from "@/generated/UpdatePractitioner";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { optionalText } from "@/lib/choices";
 import { DIRECTORY_STATES } from "../clients/CorrectClientDialog";
-import { LIST_PRACTITIONERS } from "../contract";
+import { LIST_PRACTITIONER_ACTIVITY, LIST_PRACTITIONERS } from "../contract";
+import { OrdersForField } from "./OrdersForField";
+import { linkChoice, linksFor } from "./ordersFor";
 import { formatPhoneAsTyped, PRACTITIONER_PHONE_HELP, validatePractitionerPhone } from "./phone";
 
 interface Values {
@@ -12,14 +15,17 @@ interface Values {
   familyName: string;
   givenNames: string;
   phone: string;
+  ordersFor: string[];
   state: string | null;
   reason: string;
 }
 export function CorrectPractitionerDialog({
   practitioner,
+  clients,
   onClose,
 }: {
   practitioner: PractitionerView;
+  clients: readonly ClientView[];
   onClose: () => void;
 }) {
   return (
@@ -28,13 +34,14 @@ export function CorrectPractitionerDialog({
       submitLabel="Save correction"
       command={{
         name: "update_practitioner",
-        invalidates: [LIST_PRACTITIONERS, "directory_history"],
+        invalidates: [LIST_PRACTITIONERS, LIST_PRACTITIONER_ACTIVITY, "directory_history"],
       }}
       defaultValues={{
         npi: practitioner.npi,
         familyName: practitioner.familyName,
         givenNames: practitioner.givenNames ?? "",
         phone: practitioner.phone ?? "",
+        ordersFor: practitioner.ordersFor.map(linkChoice),
         state: practitioner.active ? "active" : "retired",
         reason: "",
       }}
@@ -45,6 +52,7 @@ export function CorrectPractitionerDialog({
         familyName: values.familyName.trim(),
         givenNames: optionalText(values.givenNames),
         phone: values.phone.trim(),
+        ordersFor: linksFor(clients, values.ordersFor),
         active: values.state === "active",
         reason: values.reason.trim(),
       })}
@@ -86,6 +94,7 @@ export function CorrectPractitionerDialog({
           practitioner.phone ? undefined : "Not recorded yet. Required with this correction."
         }
       />
+      <OrdersForField clients={clients} />
       <ChoiceInput
         name="state"
         label="Availability for new orders"

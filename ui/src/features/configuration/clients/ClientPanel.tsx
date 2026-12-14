@@ -41,7 +41,10 @@ function PanelDestination({ destination }: { destination: DestinationView }) {
 }
 
 /** The latest order as `today · ORD-1006`, or None. */
-function lastOrderText(activity: ClientActivityView | undefined, zone: string | null) {
+export function lastOrderText(
+  activity: Pick<ClientActivityView, "lastOrderAt" | "lastOrderRef"> | undefined,
+  zone: string | null,
+) {
   if (!activity?.lastOrderAt) return "None";
   const day = formatShortDay(activity.lastOrderAt, zone, new Date());
   return activity.lastOrderRef ? `${day} · ${activity.lastOrderRef}` : day;
