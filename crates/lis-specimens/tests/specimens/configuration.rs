@@ -1,8 +1,8 @@
 //! Storage locations and label printers.
 
+use lis_core::DecimalText;
 use lis_core::{Capability, ErrorCode};
 use lis_labels::PrinterDestinations;
-use lis_core::DecimalText;
 use lis_specimens::{
     ConfigureLabelPrinterInput, ConfigureStorageLocationInput, LocationId, LocationType,
     PrinterTransport, SpecimenError, StorageLocationView,

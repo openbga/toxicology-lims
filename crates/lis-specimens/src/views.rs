@@ -10,9 +10,8 @@ use ts_rs::TS;
 use crate::model::{
     AccessionId, CollectionId, CollectionObservationId, CollectionPrecision, ContainerHoldKind,
     ContainerHoldState, ContainerId, ContainerKind, ContainerState, ExcursionId, ExcursionOutcome,
-    ExcursionState, HoldId, LocationId, LocationType, PrinterId, PrinterTransport,
-    ReceiptDecision, ReceiptDecisionId, ReceiptDiscrepancyCode, SpecimenAcceptance, SpecimenId,
-    VolumeKind,
+    ExcursionState, HoldId, LocationId, LocationType, PrinterId, PrinterTransport, ReceiptDecision,
+    ReceiptDecisionId, ReceiptDiscrepancyCode, SpecimenAcceptance, SpecimenId, VolumeKind,
 };
 
 pub use crate::label_view::LabelJobView;

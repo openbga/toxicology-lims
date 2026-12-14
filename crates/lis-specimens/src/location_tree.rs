@@ -46,7 +46,10 @@ fn effective_range(
         current = &locations[parent];
         steps += 1;
     }
-    (current.lowest_celsius.clone(), current.highest_celsius.clone())
+    (
+        current.lowest_celsius.clone(),
+        current.highest_celsius.clone(),
+    )
 }
 
 /// Refuses a parent that is unknown, that is the location itself or one of its descendants
@@ -64,7 +67,11 @@ pub(crate) fn check_parent(
         .map(|location| (location.location_id, location.parent_id))
         .collect();
     if !parents.contains_key(&parent) {
-        return Err(invalid("parentId", "unknown_parent", "Choose an existing location."));
+        return Err(invalid(
+            "parentId",
+            "unknown_parent",
+            "Choose an existing location.",
+        ));
     }
     let mut depth = 0;
     let mut at = Some(parent);
@@ -235,6 +242,9 @@ mod tests {
         parent.effective_highest_celsius = degrees("8");
         let id = parent.location_id;
         let all = [parent];
-        assert_eq!(own_range(true, None, None, (&all, Some(id))).unwrap(), (None, None));
+        assert_eq!(
+            own_range(true, None, None, (&all, Some(id))).unwrap(),
+            (None, None)
+        );
     }
 }
