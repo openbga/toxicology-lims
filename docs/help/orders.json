@@ -553,7 +553,7 @@
         {
           "name": "Evidence amendments",
           "meaning": "Each amendment of the supplied evidence under Order changes: version, who amended it, when and the reason entered.",
-          "values": "Version number, account name, date and time, reason text; empty for an order never amended. Amendments made before this list existed appear only in the audit trail.",
+          "values": "Version number, account name, date and time, reason text; empty for an order never amended. The version is the order\u2019s version after the amendment, which other changes to the order (a billing review, for example) also raise, so the numbers listed can skip. Amendments made before this list existed appear only in the audit trail.",
           "rules": "Read-only; the entries themselves stay in Evidence as supplied with their added-in and removed-in versions."
         },
         {
