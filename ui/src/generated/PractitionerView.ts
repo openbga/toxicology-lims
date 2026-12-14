@@ -31,14 +31,14 @@ familyName: string,
  */
 givenNames: string | null, 
 /**
- * When each of those links was made, in the same order.
- */
-linkedSince: Array<LinkedSince>, 
-/**
  * Telephone number; absent for a practitioner registered before it was required.
  */
 phone: string | null, 
 /**
  * The clients and locations the practitioner orders for; none until linked.
  */
-ordersFor: Array<OrdersFor>, };
+ordersFor: Array<OrdersFor>, 
+/**
+ * When each of those links was made, in the same order.
+ */
+linkedSince: Array<LinkedSince>, };
