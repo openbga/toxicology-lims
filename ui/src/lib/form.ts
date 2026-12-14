@@ -47,6 +47,8 @@ export function validateCode(value: string): true | string {
  * underscore or hyphen), before Save. The engine checks the code again and stays the authority.
  */
 export function validateDirectoryCode(value: string): true | string {
+  const length = [...value.trim()].length;
+  if (length > CODE_MAX) return `Use at most ${CODE_MAX} characters (now ${length}).`;
   const wrong = [...new Set([...value.trim()].filter((char) => !/[A-Za-z0-9._-]/.test(char)))];
   if (wrong.length === 0) return true;
   const named = wrong.map((char) => (char === " " ? "a space" : `'${char}'`));
