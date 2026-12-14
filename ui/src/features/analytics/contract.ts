@@ -37,6 +37,9 @@ export const LIST_RUNS = "list_runs";
 /** `count_runs({input:{instrumentId?, methodCode?, search?}}) → RunCounts` (signed in). */
 export const COUNT_RUNS = "count_runs";
 /** `get_run({input:{runId}}) → RunDetail` (`perform_analysis`). */
+/** The capability that releases reports; the link on to the report needs it. */
+export const RELEASE_REPORTS = "release_reports";
+
 export const GET_RUN = "get_run";
 export const LIST_PREP_BATCHES = "list_prep_batches";
 export const GET_PREP_BATCH = "get_prep_batch";

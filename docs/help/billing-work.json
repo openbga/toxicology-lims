@@ -333,7 +333,13 @@
           "name": "Approve derivation",
           "does": "Confirms exactly the displayed services for handoff.",
           "availableWhen": "Current Ready for approval derivation, current revision and no blocking flags.",
-          "result": "Marks this calculation Approved. Later source changes make it stale and require derivation/review again."
+          "result": "Marks this calculation Approved; the derivation page then offers Create handoff. Later source changes make it stale and require derivation/review again."
+        },
+        {
+          "name": "Create handoff (derivation page)",
+          "does": "Puts this approved derivation into one handoff file for the billing partner, the same action as Create handoff on Billing work for one selected row.",
+          "availableWhen": "The derivation is Approved and not handed off yet, and you have billing authority.",
+          "result": "Creates the handoff and opens it. The derivation is handed off once; a later change becomes an adjustment. Nothing is sent to the partner until the handoff file is exported."
         },
         {
           "name": "Derive again / Derive services",

@@ -94,6 +94,60 @@ pub struct GateReason {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub container: Option<GateContainer>,
+    /// The record where the cause is resolved, when the gate has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub record: Option<GateRecord>,
+    /// The test or panel the gate is about, for a gate that names one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub orderable: Option<GateOrderable>,
+}
+
+/// The record a gate's cause is resolved on: a run (its QC review) or an
+/// order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GateRecord {
+    /// `run` or `order`.
+    pub kind: String,
+    /// The record's identifier.
+    pub id: String,
+    /// A plain name for the record, such as a run's method and instrument;
+    /// PHI-free.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name: Option<String>,
+}
+
+impl GateReason {
+    /// This gate, resolved on the record `kind` with `id` and `name`.
+    #[must_use]
+    pub fn on_record(mut self, kind: &str, id: impl ToString, name: Option<String>) -> Self {
+        self.record = Some(GateRecord {
+            kind: kind.to_owned(),
+            id: id.to_string(),
+            name,
+        });
+        self
+    }
+}
+
+/// The test or panel a gate is about: enough to name it and open its page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GateOrderable {
+    /// The logical test or panel's ID, for the link to its page.
+    pub id: String,
+    /// Its code, such as `PANELCODE01`.
+    pub code: String,
+    /// Its name.
+    pub name: String,
+    /// The current version that is in the way.
+    #[ts(type = "number")]
+    pub version: i64,
 }
 
 /// The container a hold gate is about: its barcode and why it is held.

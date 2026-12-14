@@ -126,7 +126,7 @@ pub(super) fn file_value(
             return Ok(Err(QuarantineReason::IncompatibleUnit));
         }
         let FileValueReading::Value(value) = reading else {
-            return Ok(Err(QuarantineReason::MalformedValue));
+            return Ok(Err(unreadable_reason(&reading)));
         };
         ResultValue {
             value: Some(value),
@@ -141,6 +141,19 @@ pub(super) fn file_value(
         return Ok(Err(QuarantineReason::DilutionMismatch));
     }
     Ok(Ok(value))
+}
+
+/// The quarantine reason of a value that is not a number or an approved word,
+/// named as the template check names the same cases.
+const fn unreadable_reason(reading: &FileValueReading) -> QuarantineReason {
+    match reading {
+        FileValueReading::Empty => QuarantineReason::EmptyValue,
+        FileValueReading::UnmappedWord => QuarantineReason::UnmappedValueWord,
+        FileValueReading::ZeroOrNegative => QuarantineReason::ZeroOrNegativeValue,
+        FileValueReading::Value(_) | FileValueReading::Word(_) | FileValueReading::Malformed(_) => {
+            QuarantineReason::MalformedValue
+        }
+    }
 }
 
 /// F11: the file's dilution factor equals the execution's numerically; an

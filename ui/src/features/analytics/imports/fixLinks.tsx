@@ -68,6 +68,8 @@ function rowLinks(
     case "incompatible_unit":
     case "scale_mismatch":
     case "dilution_not_supported":
+    case "zero_or_negative_value":
+    case "unmapped_value_word":
       return [sourceLink(attempt)];
     case "conflicting_duplicate":
       return results("Existing result in Result review");
