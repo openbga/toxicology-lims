@@ -4,10 +4,21 @@ import { containerLookupPath } from "@/lib/containerPath";
 import { gateLabel } from "@/lib/errors";
 import styles from "./ErrorState.module.css";
 
+/** The gate while a restore's recovery reconciliation is open, and the page that closes it. */
+const RECOVERY_GATE = "recovery_reconciliation_open";
+const RECOVERY_PATH = "/operations/recovery";
+
 /**
  * The engine's message, with the barcode of a held container linked to its Container lookup.
  */
 function GateMessage({ gate }: { gate: GateReason }) {
+  if (gate.code === RECOVERY_GATE) {
+    return (
+      <>
+        {gate.message} <Link to={RECOVERY_PATH}>Open the recovery reconciliation</Link>
+      </>
+    );
+  }
   const barcode = gate.container?.barcode;
   // The engine words it "Container <barcode> has …"; link that barcode, not an earlier match.
   const lead = barcode ? `Container ${barcode}` : "";

@@ -146,6 +146,37 @@ pub(crate) fn user_of(principal: &Principal) -> Result<UserId, Failure> {
     }
 }
 
+/// Release waits while the recovery reconciliation is open, so a workspace that could
+/// prepare a candidate shows that reason too. Preparing stays allowed; release is refused.
+fn with_recovery_gate_workspace(
+    conn: &rusqlite::Connection,
+    mut workspace: ReportWorkspace,
+) -> Result<ReportWorkspace, ReportingError> {
+    if !workspace.allowed_actions.is_empty() {
+        workspace
+            .preview
+            .gates
+            .extend(crate::report_rendering::recovery_gate(conn)?);
+    }
+    Ok(workspace)
+}
+
+/// A candidate that could be released shows the open recovery reconciliation as a gate and
+/// offers no release, so nobody enters a password for a release that cannot succeed.
+fn with_recovery_gate_candidate(
+    conn: &rusqlite::Connection,
+    mut candidate: CandidateView,
+) -> Result<CandidateView, ReportingError> {
+    if candidate.allowed_actions.is_empty() {
+        return Ok(candidate);
+    }
+    if let Some(gate) = crate::report_rendering::recovery_gate(conn)? {
+        candidate.gates.push(gate);
+        candidate.allowed_actions.clear();
+    }
+    Ok(candidate)
+}
+
 impl Engine {
     /// `get_report_workspace`: what a candidate prepared now would contain.
     pub async fn get_report_workspace(
@@ -160,7 +191,9 @@ impl Engine {
                     &call,
                     Capability::ReleaseReports,
                     move |conn| {
-                        lis_reporting::report_workspace(conn, input.specimen_id, viewer, now)
+                        let workspace =
+                            lis_reporting::report_workspace(conn, input.specimen_id, viewer, now)?;
+                        with_recovery_gate_workspace(conn, workspace)
                     },
                     move |_| {
                         access(GET_REPORT_WORKSPACE.action).record("specimen", input.specimen_id)
@@ -184,7 +217,10 @@ impl Engine {
             self.audited_report_read(
                 &call,
                 Capability::ReleaseReports,
-                move |conn| lis_reporting::get_candidate(conn, input.candidate_id, now),
+                move |conn| {
+                    let candidate = lis_reporting::get_candidate(conn, input.candidate_id, now)?;
+                    with_recovery_gate_candidate(conn, candidate)
+                },
                 move |_| {
                     access(GET_REPORT_CANDIDATE.action)
                         .record("report_candidate", input.candidate_id)

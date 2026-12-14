@@ -312,6 +312,7 @@ pub(crate) fn state_label(code: &str) -> String {
         "open" => "Open",
         "ready" => "Ready",
         "blocked" => "Blocked",
+        "recovery_reconciliation_open" => "Waiting for the recovery reconciliation",
         "awaiting_result" => "Awaiting result",
         "unknown_sample" => "Unknown sample",
         "ambiguous_sample" => "More than one sample matches",

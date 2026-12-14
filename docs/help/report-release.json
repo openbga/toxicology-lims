@@ -2,7 +2,7 @@
   "id": "report-release",
   "title": "Preparing and releasing reports",
   "summary": "Review a specimen’s report content, resolve release gates and release a current candidate.",
-  "reviewedOn": "2026-11-18",
+  "reviewedOn": "2026-12-14",
   "routes": [
     "/reports/release",
     "/reports/specimens/:specimenId",
@@ -100,7 +100,7 @@
         {
           "name": "State",
           "meaning": "Explains the current work condition.",
-          "values": "Current queue wording such as Ready, Blocked, Partial report or Correction due.",
+          "values": "Current queue wording such as Ready, Blocked, Waiting for the recovery reconciliation, Partial report or Correction due. While a restore's recovery reconciliation is open no report is Ready: each lists under Report release blocked, with Waiting for the recovery reconciliation and a link to it when nothing else blocks it.",
           "rules": "Read-only; supplied by the current record."
         },
         {
@@ -431,6 +431,10 @@
         "Review the resulting candidate before releasing it."
       ],
       "troubleshooting": [
+        {
+          "problem": "The workspace says Restored from a backup: release, delivery and billing handoff wait until the laboratory closes the recovery reconciliation.",
+          "recovery": "This is expected after a restore. Prepare candidate is still offered, but a candidate cannot be released and shows the same reason with no Release report button, so no password is asked. A quality manager closes the recovery reconciliation (Open the recovery reconciliation); then release."
+        },
         {
           "problem": "Content as it would print is unavailable.",
           "recovery": "Resolve the named missing data or blocking condition in the workspace; no candidate can substitute for missing required content."

@@ -887,7 +887,7 @@ async fn the_release_queues_filter_before_the_limit() {
         (ReleaseQueue::Ready, 1, true),
         (ReleaseQueue::Blocked, 0, false),
     ] {
-        let owner = lis_reporting::release_queue(&conn, queue, 1).unwrap();
+        let owner = lis_reporting::release_queue(&conn, queue, 1, None).unwrap();
         assert_eq!(owner.len(), 1, "{queue:?}");
         assert_eq!(owner[0].specimen_id, specimen(index), "{queue:?}");
         assert!(owner[0].report_number.is_none());
@@ -1125,6 +1125,61 @@ async fn a_delivery_export_writes_no_file_while_recovery_is_open() {
         desk.count("SELECT count(*) FROM audit_events WHERE record_type = 'export_intent'"),
         0
     );
+}
+
+/// While the recovery reconciliation is open the release queue lists a report as blocked by
+/// it, not ready, and the workspace and the candidate show the reason and offer no release.
+#[tokio::test]
+async fn an_open_recovery_reconciliation_blocks_the_queue_workspace_and_release_action() {
+    let desk = Desk::start().await;
+    open_recovery_reconciliation(&desk);
+    desk.as_releaser().await;
+    let specimen_id = desk.lab.samples[0].specimen_id;
+    for (queue, expected) in [("release_ready", 0), ("release_blocked", 1)] {
+        let items = desk
+            .engine()
+            .list_work_queue_items(ListWorkQueueItemsInput {
+                after: None,
+                queue: queue.to_owned(),
+                limit: 10,
+            })
+            .await
+            .unwrap()
+            .items;
+        assert_eq!(items.len(), expected, "{queue}");
+        if let Some(item) = items.first() {
+            assert_eq!(item.item_id, specimen_id.to_string());
+            assert_eq!(item.state, lis_ops::recovery::GATE_CODE);
+        }
+    }
+    let workspace = desk
+        .engine()
+        .get_report_workspace(GetReportWorkspaceInput { specimen_id })
+        .await
+        .unwrap();
+    assert!(
+        workspace
+            .preview
+            .gates
+            .iter()
+            .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
+    );
+    assert!(workspace.allowed_actions.contains(&"prepare_report_candidate".to_owned()));
+    let candidate = desk.prepare(None).await.unwrap();
+    let shown = desk
+        .engine()
+        .get_report_candidate(GetReportCandidateInput {
+            candidate_id: candidate.candidate_id,
+        })
+        .await
+        .unwrap();
+    assert!(
+        shown
+            .gates
+            .iter()
+            .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
+    );
+    assert!(shown.allowed_actions.is_empty());
 }
 
 /// A restore record without a closure: the recovery reconciliation is open.

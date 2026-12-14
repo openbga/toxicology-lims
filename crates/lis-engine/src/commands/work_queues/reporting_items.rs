@@ -1,5 +1,6 @@
 //! Reporting and infrastructure queue adapters.
 
+use lis_core::GateReason;
 use lis_reporting::{DestinationState, IncidentQueueSubject, ReleaseQueue};
 
 use super::{QueueDefinition, WorkQueueError, WorkQueueItem, billing_items};
@@ -37,14 +38,18 @@ fn release_items(
     limit: u32,
     queue: ReleaseQueue,
 ) -> Result<Vec<WorkQueueItem>, WorkQueueError> {
-    let state = match queue {
-        ReleaseQueue::Ready => "ready",
-        ReleaseQueue::Blocked => "blocked",
-    };
-    Ok(lis_reporting::release_queue(conn, queue, limit)?
+    // Release waits for an open recovery reconciliation, so no report is ready until it closes.
+    let recovery = crate::report_rendering::recovery_gate(conn)?;
+    Ok(lis_reporting::release_queue(conn, queue, limit, recovery.as_ref())?
         .into_iter()
         .map(|row| {
-            let state = state.to_owned();
+            let state = match queue {
+                ReleaseQueue::Ready => "ready",
+                // Blocked by nothing else, the report waits only for the reconciliation.
+                ReleaseQueue::Blocked if only_recovery_gate(&row.gates) => RECOVERY_STATE,
+                ReleaseQueue::Blocked => "blocked",
+            }
+            .to_owned();
             WorkQueueItem {
                 queue: definition.code.to_owned(),
                 item_kind: "specimen_report".to_owned(),
@@ -61,6 +66,13 @@ fn release_items(
             }
         })
         .collect())
+}
+
+/// The state of a report whose only gate is the open recovery reconciliation.
+const RECOVERY_STATE: &str = lis_ops::recovery::GATE_CODE;
+
+fn only_recovery_gate(gates: &[GateReason]) -> bool {
+    !gates.is_empty() && gates.iter().all(|gate| gate.code == RECOVERY_STATE)
 }
 
 /// Destinations awaiting verification, or found wrong

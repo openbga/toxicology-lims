@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { DataGridColumn } from "@/components/DataGrid";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
@@ -30,7 +31,7 @@ const COLUMNS: readonly DataGridColumn<WorkQueueItem>[] = [
     id: "state",
     header: "State",
     // The engine's words for the state; a state without them shows as sent.
-    cell: (row) => row.stateLabel ?? row.state,
+    cell: (row) => <QueueState row={row} />,
     width: 200,
     wrap: true,
   },
@@ -44,6 +45,17 @@ const COLUMNS: readonly DataGridColumn<WorkQueueItem>[] = [
   },
   { id: "next", header: "Next action", cell: (row) => row.nextAction, width: 240, wrap: true },
 ];
+
+/** The engine's words for the state, with the way out of a wait for the recovery reconciliation. */
+function QueueState({ row }: { row: WorkQueueItem }) {
+  const text = row.stateLabel ?? row.state;
+  if (row.state !== "recovery_reconciliation_open") return text;
+  return (
+    <>
+      {text}. <Link to="/operations/recovery">Open the recovery reconciliation</Link>
+    </>
+  );
+}
 
 /**
  * The report screen of each kind of release item: a specimen's report workspace, or a
