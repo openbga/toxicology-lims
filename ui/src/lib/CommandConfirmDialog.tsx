@@ -1,10 +1,10 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorState } from "@/components/ErrorState";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
-import { useCommandMutation } from "@/lib/commands";
+import { useDialogCommand } from "@/lib/useDialogCommand";
 import styles from "@/styles/layout.module.css";
 
 /** The command's input, or how to build it from a self-approval confirmation. */
@@ -26,6 +26,11 @@ type CommandConfirmDialogProps<Input, Result> = InputSource<Input> & {
   variant: "primary" | "danger";
   command: { name: CommandName; invalidates: readonly CommandName[] };
   successTitle: string;
+  /**
+   * The account that wrote what is approved. When it is the signed-in person, the
+   * self-approval confirmation shows from the start and confirming waits for it.
+   */
+  authorId?: string;
   onDone?: (result: Result) => void;
   onClose: () => void;
   /** What will happen, in laboratory terms. */
@@ -42,13 +47,13 @@ export function CommandConfirmDialog<Input, Result = unknown>(
 ) {
   const { title, confirmLabel, variant, command, successTitle, onDone, onClose, children } = props;
   const toast = useToast();
-  const [selfApproval, setSelfApproval] = useState(false);
-  const run = useCommandMutation<Result, { input: Input }>(command.name, {
-    invalidates: command.invalidates,
-  });
+  const { run, isAuthor, selfApproval, setSelfApproval, confirmed } = useDialogCommand<
+    Result,
+    Input
+  >(command, props.authorId);
   const confirm = () =>
     run.mutate(
-      { input: props.selfApprovalInput ? props.selfApprovalInput(selfApproval) : props.input },
+      { input: props.selfApprovalInput ? props.selfApprovalInput(confirmed) : props.input },
       {
         onSuccess: (result) => {
           toast.show({ tone: "success", title: successTitle });
@@ -67,12 +72,14 @@ export function CommandConfirmDialog<Input, Result = unknown>(
       confirmLabel={confirmLabel}
       onConfirm={confirm}
       isPending={run.isPending}
+      isConfirmDisabled={isAuthor && !selfApproval}
       variant={variant}
     >
       <div className={styles.stack}>
         {children}
         <SelfApprovalConfirm
           error={run.error}
+          isExpected={isAuthor}
           isConfirmed={selfApproval}
           onChange={setSelfApproval}
         />

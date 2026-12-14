@@ -2,7 +2,7 @@
   "id": "delivery-destinations",
   "title": "Delivery destinations",
   "summary": "Register, verify and replace the addresses used for a client’s reports.",
-  "reviewedOn": "2026-10-14",
+  "reviewedOn": "2026-12-14",
   "routes": ["/configuration/destinations"],
   "sections": [
     {
@@ -117,7 +117,7 @@
           "name": "Verify / Verify destination",
           "does": "Record completed recipient verification.",
           "availableWhen": "An active, unverified destination and the required independent verifier or permitted self-verification.",
-          "result": "Verification evidence is retained and the destination becomes Verified."
+          "result": "Verification evidence is retained and the destination becomes Verified. When you added the destination yourself, the dialog shows the self-verification acknowledgement as soon as it opens and Verify destination stays unavailable until it is checked; the laboratory policy must still permit it."
         },
         {
           "name": "Replace / Replace destination",
@@ -158,7 +158,7 @@
       "troubleshooting": [
         {
           "problem": "Verify is refused for the creator",
-          "recovery": "Have another authorized person verify it, or follow the explicit self-verification prompt only when the laboratory permits that duty."
+          "recovery": "Have another authorized person verify it, or check the self-verification acknowledgement shown in the dialog only when the laboratory permits that duty."
         },
         {
           "problem": "A replacement still cannot receive reports",

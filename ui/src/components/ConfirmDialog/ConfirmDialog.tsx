@@ -15,6 +15,8 @@ interface ConfirmDialogProps {
   confirmIcon?: LucideIcon;
   onConfirm: () => void;
   isPending?: boolean;
+  /** The action waits for something in `children`, such as a confirmation to tick. */
+  isConfirmDisabled?: boolean;
   /** `danger` for destructive or irreversible actions. */
   variant?: "primary" | "danger";
 }
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   confirmIcon: ConfirmIcon,
   onConfirm,
   isPending = false,
+  isConfirmDisabled = false,
   variant = "danger",
 }: ConfirmDialogProps) {
   return (
@@ -52,7 +55,12 @@ export function ConfirmDialog({
           <Button autoFocus isDisabled={isPending} onPress={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" variant={variant} isPending={isPending}>
+          <Button
+            type="submit"
+            variant={variant}
+            isPending={isPending}
+            isDisabled={isConfirmDisabled}
+          >
             {ConfirmIcon && <ConfirmIcon aria-hidden="true" />}
             {confirmLabel}
           </Button>

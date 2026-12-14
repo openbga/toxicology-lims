@@ -251,7 +251,7 @@ fn printed_data_keeps_exact_values_and_lists_tests_not_reported() {
     );
     assert_eq!(
         data.specimen.collected.as_deref(),
-        Some("2026-10-12 03:30 (UTC-04:00)")
+        Some("2026-10-12 03:30 GMT-4")
     );
     assert_eq!(data.subject.name, "SYNTHETIC, Patient Mu");
 }

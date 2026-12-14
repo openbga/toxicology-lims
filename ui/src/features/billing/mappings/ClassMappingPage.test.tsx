@@ -115,7 +115,7 @@ describe("ClassMappingPage (REQ-BIL-005)", { timeout: WALKTHROUGH_TIMEOUT_MS }, 
   it("shows the engine's refusal when the author approves", async () => {
     const approve = vi.fn(() =>
       Promise.reject(
-        engineError("gate_blocked", "A billing user other than the author must approve."),
+        engineError("gate_blocked", "Your laboratory requires someone else to approve."),
       ),
     );
     const { user } = renderPage(DRAFT_VIEW, { approve_class_mapping_version: approve });
@@ -123,35 +123,29 @@ describe("ClassMappingPage (REQ-BIL-005)", { timeout: WALKTHROUGH_TIMEOUT_MS }, 
     const dialog = await screen.findByRole("alertdialog", {
       name: "Approve class mapping version 2?",
     });
+    await user.click(await within(dialog).findByRole("checkbox", { name: /no second person/ }));
     await user.click(within(dialog).getByRole("button", { name: "Approve version" }));
     expect(
-      await within(dialog).findByText("A billing user other than the author must approve."),
+      await within(dialog).findByText("Your laboratory requires someone else to approve."),
     ).toBeTruthy();
     expect(approve).toHaveBeenCalledWith({
-      input: { versionId: DRAFT_VIEW.versionId, expectedRevision: 1, selfApproval: false },
+      input: { versionId: DRAFT_VIEW.versionId, expectedRevision: 1, selfApproval: true },
     });
   });
 
-  it("asks the author to confirm a self-approval the laboratory allows (ADR 0015)", async () => {
-    const message =
-      "You wrote this configuration. Your laboratory allows you to approve it yourself: confirm that no second person reviewed it.";
-    const approve = vi
-      .fn()
-      .mockRejectedValueOnce(
-        engineError("validation", "Check the highlighted fields.", {
-          fieldErrors: [{ field: "selfApproval", code: "self_approval_unconfirmed", message }],
-        }),
-      )
-      .mockReturnValue({});
+  it("shows the self-approval confirmation when the author opens the dialog (ADR 0015)", async () => {
+    const approve = vi.fn(() => ({}));
     const { user } = renderPage(DRAFT_VIEW, { approve_class_mapping_version: approve });
     await user.click(await screen.findByRole("button", { name: "Approve version" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Approve class mapping version 2?",
     });
-    await user.click(within(dialog).getByRole("button", { name: "Approve version" }));
+    const approveButton = within(dialog).getByRole("button", { name: "Approve version" });
+    expect(approveButton).toHaveProperty("disabled", true);
     await user.click(await within(dialog).findByRole("checkbox", { name: /no second person/ }));
-    await user.click(within(dialog).getByRole("button", { name: "Approve version" }));
+    await user.click(approveButton);
     expect(await screen.findByText("Version 2 approved")).toBeTruthy();
+    expect(approve).toHaveBeenCalledTimes(1);
     expect(approve).toHaveBeenLastCalledWith({
       input: { versionId: DRAFT_VIEW.versionId, expectedRevision: 1, selfApproval: true },
     });
