@@ -310,7 +310,9 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
       `/audit?recordType=practitioner&recordId=${DOCTOR.id}`,
     );
     await user.click(panel.getByRole("button", { name: "Change" }));
-    expect(await screen.findByRole("dialog", { name: "Correct practitioner" })).toBeTruthy();
+    const dialog = await screen.findByRole("dialog", { name: "Change who they order for" });
+    expect(within(dialog).getByRole("combobox", { name: "Orders for" })).toBeTruthy();
+    expect(within(dialog).queryByRole("textbox", { name: /^NPI/ })).toBeNull();
   });
 
   it("registers a practitioner for a chosen client", async () => {

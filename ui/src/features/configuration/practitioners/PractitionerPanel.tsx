@@ -21,6 +21,7 @@ interface PractitionerPanelProps {
   clients: readonly ClientView[];
   activity: PractitionerActivityView | undefined;
   onCorrect: () => void;
+  onChangeClients: () => void;
   onClose: () => void;
   onPrevious: (() => void) | undefined;
   onNext: (() => void) | undefined;
@@ -68,6 +69,7 @@ export function PractitionerPanel({
   clients,
   activity,
   onCorrect,
+  onChangeClients,
   ...navigation
 }: PractitionerPanelProps) {
   const canEdit = useHasCapability("manage_configuration");
@@ -101,7 +103,7 @@ export function PractitionerPanel({
       <OrdersFor
         practitioner={practitioner}
         clients={clients}
-        onChange={canEdit ? onCorrect : null}
+        onChange={canEdit ? onChangeClients : null}
       />
       <Facts
         items={[

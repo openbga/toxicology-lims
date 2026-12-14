@@ -36,6 +36,7 @@ export function PractitionersPage() {
   const activityQuery = useCommandQuery<PractitionerActivityView[]>(LIST_PRACTITIONER_ACTIVITY);
   const record = useOpenRecord();
   const [correcting, setCorrecting] = useState<string | null>(null);
+  const [changingClients, setChangingClients] = useState<string | null>(null);
   const clients = clientsQuery.data ?? NO_CLIENTS;
   const activity = useMemo(
     () => indexPractitionerActivity(activityQuery.data ?? NO_ACTIVITY),
@@ -51,6 +52,7 @@ export function PractitionersPage() {
     recordId: byId,
   });
   const corrected = query.data?.find((each) => each.id === correcting);
+  const changing = query.data?.find((each) => each.id === changingClients);
   return (
     <>
       <Directory
@@ -91,6 +93,7 @@ export function PractitionersPage() {
             clients={clients}
             activity={activity.get(open.id)}
             onCorrect={() => setCorrecting(open.id)}
+            onChangeClients={() => setChangingClients(open.id)}
             onClose={record.close}
             onPrevious={record.previous}
             onNext={record.next}
@@ -113,6 +116,14 @@ export function PractitionersPage() {
           practitioner={corrected}
           clients={clients}
           onClose={() => setCorrecting(null)}
+        />
+      )}
+      {changing && (
+        <CorrectPractitionerDialog
+          ordersForOnly
+          practitioner={changing}
+          clients={clients}
+          onClose={() => setChangingClients(null)}
         />
       )}
     </>
