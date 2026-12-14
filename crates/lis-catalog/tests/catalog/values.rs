@@ -45,21 +45,27 @@ fn decimal_limits_round_trip_exactly() {
     assert_eq!(json["thresholdRule"], "at_or_above");
 }
 
+/// Whether the result is a refusal under the Code field naming the record that holds `holder`.
+fn is_duplicate<T>(result: &Result<T, CatalogError>, holder: &str) -> bool {
+    matches!(result, Err(CatalogError::Invalid(error))
+        if error.field == "code"
+            && error.code == "duplicate"
+            && error.message.starts_with(&format!("This code is already used by {holder} ")))
+}
+
 #[test]
 fn duplicate_and_malformed_codes_are_refused() {
     let c = Catalog::open();
     let before = c.counts();
     let duplicate = c.as_author(|ctx| create_specimen_type(ctx, coded("SYN-UR", "Another")));
-    assert!(matches!(
-        duplicate,
-        Err(CatalogError::Duplicate("specimen type"))
-    ));
+    assert!(is_duplicate(&duplicate, "SYN-UR"));
+    // Codes that differ only in case are the same code.
+    let other_case = c.as_author(|ctx| create_specimen_type(ctx, coded("syn-ur", "Another")));
+    assert!(is_duplicate(&other_case, "SYN-UR"));
     let malformed = c.as_author(|ctx| create_specimen_type(ctx, coded("bad code", "Another")));
     assert_eq!(malformed.unwrap_err().code(), ErrorCode::Validation);
-    assert!(matches!(
-        c.analyte("SYN-A"),
-        Err(CatalogError::Duplicate("analyte"))
-    ));
+    assert!(is_duplicate(&c.analyte("SYN-A"), "SYN-A"));
+    assert!(is_duplicate(&c.analyte("syn-a"), "SYN-A"));
     assert_eq!(c.counts(), before);
 }
 

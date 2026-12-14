@@ -11,10 +11,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::commands::lifecycle::acting_user;
+use crate::commands::reference::ensure_code_free;
 use crate::error::{CatalogError, invalid};
 use crate::model::{AnalyteId, NAME_MAX, REASON_MAX, VersionStatus, code, optional_code, text};
 use crate::repo::analytes::{self as repo, AnalyteFacts, HistoryRow};
-use crate::repo::reference::{self as reference, CodeTable};
+use crate::repo::reference::CodeTable;
 use crate::views::AnalyteView;
 use lis_store::CommandContext;
 
@@ -104,9 +105,7 @@ pub fn update_analyte(
                 "The code is permanent because records use this analyte. Retire it and add a new analyte instead.",
             ));
         }
-        if reference::code_exists(ctx.tx(), CodeTable::Analytes, &code)? {
-            return Err(CatalogError::Duplicate("analyte"));
-        }
+        ensure_code_free(ctx.tx(), CodeTable::Analytes, &code, Some(&old.id))?;
     }
     if old.active && !input.active {
         check_retirable(ctx.tx(), old.id)?;

@@ -137,7 +137,7 @@ pub fn update_client(
     let code = required_text("code", &input.code, CODE_MAX)?;
     let name = required_text("name", &input.name, NAME_MAX)?;
     if ctx.tx().query_row(
-        "SELECT EXISTS(SELECT 1 FROM idn_client_organizations WHERE code=?1 AND id<>?2)",
+        "SELECT EXISTS(SELECT 1 FROM idn_client_organizations WHERE code=?1 COLLATE NOCASE AND id<>?2)",
         params![code, input.client_id],
         |r| r.get::<_, bool>(0),
     )? {
@@ -197,7 +197,7 @@ pub fn update_client_location(
     ensure_revision(revision, input.expected_revision)?;
     let code = required_text("code", &input.code, CODE_MAX)?;
     let name = required_text("name", &input.name, NAME_MAX)?;
-    if ctx.tx().query_row("SELECT EXISTS(SELECT 1 FROM idn_client_locations WHERE client_id=?1 AND code=?2 AND id<>?3)",params![client,code,input.location_id],|r|r.get::<_,bool>(0))? { return Err(IdentityError::Duplicate("client location")); }
+    if ctx.tx().query_row("SELECT EXISTS(SELECT 1 FROM idn_client_locations WHERE client_id=?1 AND code=?2 COLLATE NOCASE AND id<>?3)",params![client,code,input.location_id],|r|r.get::<_,bool>(0))? { return Err(IdentityError::Duplicate("client location")); }
     append_correction(
         ctx,
         Correction {

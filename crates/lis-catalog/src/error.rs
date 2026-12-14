@@ -17,9 +17,6 @@ pub enum CatalogError {
     /// The caller's expected revision is stale.
     #[error("the record changed since it was read")]
     RevisionConflict,
-    /// A record of this kind already uses the code.
-    #[error("a {0} with this code already exists")]
-    Duplicate(&'static str),
     /// Configuration is authored and approved by signed-in people only.
     #[error("configuration changes need a signed-in user")]
     UserRequired,
@@ -131,7 +128,6 @@ impl CatalogError {
             | Self::MethodInUse { .. }
             | Self::OrderablesOnReplacedMethods { .. } => ErrorCode::GateBlocked,
             Self::RevisionConflict
-            | Self::Duplicate(_)
             | Self::NotDraft
             | Self::DraftExists
             | Self::NotApproved
