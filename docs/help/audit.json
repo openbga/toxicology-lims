@@ -363,7 +363,6 @@
     "crates/lis-report/templates/audit-export/v1.typ",
     "crates/lis-engine/src/commands/audit/find.rs",
     "crates/lis-engine/src/commands/audit/labels.rs",
-    "crates/lis-engine/src/commands/audit/changes.rs",
     "crates/lis-reporting/src/queries/audit_records.rs",
     "crates/lis-billing/src/handoff_view.rs",
     "crates/lis-catalog/src/queries.rs",

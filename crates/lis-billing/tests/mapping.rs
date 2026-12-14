@@ -158,14 +158,14 @@ fn a_mapping_version_is_named_by_its_number_in_the_audit_trail() -> TestResult {
         move |conn| lis_billing::audit_record_label(conn, "billing_class_mapping_version", &id)
     })?;
     assert_eq!(label.as_deref(), Some(number.as_str()));
-    let text = number.clone();
+    let text = number;
     let found = fixture.database.db.read_blocking(move |conn| {
         let search = lis_audit::RecordSearch {
             record_type: None,
             text: &text,
             limit: 10,
         };
-        lis_billing::audit_record_search(conn, &search)
+        lis_billing::audit_mapping_search(conn, &search)
     })?;
     assert!(found.contains(&("billing_class_mapping_version", id)));
     Ok(())

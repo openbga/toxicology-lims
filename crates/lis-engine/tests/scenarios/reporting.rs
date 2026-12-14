@@ -1170,6 +1170,7 @@ async fn an_open_recovery_reconciliation_blocks_the_queue_workspace_and_release_
             .contains(&"prepare_report_candidate".to_owned())
     );
     let candidate = desk.prepare(None).await.unwrap();
+    desk.as_releaser().await;
     let shown = desk
         .engine()
         .get_report_candidate(GetReportCandidateInput {

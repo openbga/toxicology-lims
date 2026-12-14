@@ -173,12 +173,7 @@ pub fn audit_record_search(
     conn: &Connection,
     search: &RecordSearch<'_>,
 ) -> Result<Vec<RecordRef>, BillingError> {
-    let mut records = search.records(
-        conn,
-        "billing_class_mapping_version",
-        "SELECT id FROM bil_class_mapping_versions \
-         WHERE CAST(version AS TEXT) LIKE ?1 ESCAPE '\\' ORDER BY version DESC LIMIT ?2",
-    )?;
+    let mut records = audit_mapping_search(conn, search)?;
     records.extend(search.records(
         conn,
         "billing_handoff",
@@ -194,6 +189,19 @@ pub fn audit_record_search(
          ORDER BY handoff.handoff_no DESC LIMIT ?2",
     )?);
     Ok(records)
+}
+
+/// Class mapping versions by the start of their version number.
+pub fn audit_mapping_search(
+    conn: &Connection,
+    search: &RecordSearch<'_>,
+) -> Result<Vec<RecordRef>, BillingError> {
+    Ok(search.records(
+        conn,
+        "billing_class_mapping_version",
+        "SELECT id FROM bil_class_mapping_versions \
+         WHERE CAST(version AS TEXT) LIKE ?1 ESCAPE '\\' ORDER BY version DESC LIMIT ?2",
+    )?)
 }
 
 fn number_label(
