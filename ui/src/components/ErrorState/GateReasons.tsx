@@ -56,7 +56,12 @@ function RecordLink({ record }: { record: GateRecord | undefined }) {
  * The engine returns one gate per causal record, so identical gates show once.
  */
 export function GateReasons({ label, gates }: { label: string; gates: readonly GateReason[] }) {
-  const unique = new Map(gates.map((gate) => [`${gate.code}:${gate.message}`, gate]));
+  const unique = new Map(
+    gates.map((gate) => [
+      `${gate.code}:${gate.message}:${gate.record?.kind ?? ""}:${gate.record?.id ?? ""}`,
+      gate,
+    ]),
+  );
   return (
     <ul aria-label={label} className={styles.gates}>
       {[...unique].map(([key, gate]) => {

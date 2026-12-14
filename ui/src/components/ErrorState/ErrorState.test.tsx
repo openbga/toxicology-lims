@@ -70,6 +70,19 @@ describe("ErrorState", () => {
     );
   });
 
+  it("links each run when the same QC gate names two runs", () => {
+    const gate = { code: "qc_pending", message: "QC for this analyte is not assessed." };
+    const error = engineError("gate_blocked", "This action is blocked.", {
+      gateReasons: [
+        { ...gate, record: { kind: "run", id: "run-1", name: "Run one" } },
+        { ...gate, record: { kind: "run", id: "run-2", name: "Run two" } },
+      ],
+    });
+    renderRoutes([{ path: "/", element: <ErrorState error={error} /> }], "/");
+    expect(screen.getByRole("link", { name: "Open QC review of Run one" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open QC review of Run two" })).toBeTruthy();
+  });
+
   it("shows a gate repeated by several causal records once", () => {
     const changed = {
       code: "collection_time_changed",
