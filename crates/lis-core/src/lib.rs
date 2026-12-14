@@ -32,7 +32,10 @@ mod time;
 
 pub use comparator::Comparator;
 pub use decimal::DecimalText;
-pub use error::{CommandError, ErrorCode, FieldError, GateContainer, GateOrderable, GateReason, ParseError};
+pub use error::{
+    CommandError, ErrorCode, FieldError, GateContainer, GateOrderable, GateReason, GateRecord,
+    ParseError,
+};
 pub use id::{
     AccessionId, CorrelationId, Id, InstallationId, InstrumentId, SessionId, UserId, WorkstationId,
     kinds,

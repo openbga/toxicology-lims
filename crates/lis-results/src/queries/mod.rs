@@ -17,8 +17,8 @@ use crate::model::{
 };
 use crate::views::{
     ImportAttemptDetail, ImportAttemptSummary, ImportFileView, MeasurementView, PendingAnalyteView,
-    QuarantineItemView, ResultLineView, ResultRevisionView, ReviewQueueEntry, ReviewStatus,
-    SetAsideRowView, SpecimenResults, ValidityAssessmentView,
+    QuarantineItemView, ResultLineView, ResultRevisionView, RetriedAsView, ReviewQueueEntry,
+    ReviewStatus, SetAsideRowView, SpecimenResults, ValidityAssessmentView,
 };
 
 pub(crate) mod awaiting;

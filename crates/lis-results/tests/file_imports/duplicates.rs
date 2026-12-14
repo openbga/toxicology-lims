@@ -123,3 +123,25 @@ fn assert_retry_refused(f: &Fixture, again: ReceiptId) {
         Err(ResultError::WrongState("duplicate receipt"))
     ));
 }
+
+/// A retried attempt names the latest later attempt of its receipt; the last
+/// attempt names none.
+#[test]
+fn a_retried_attempt_names_the_attempt_the_retry_produced() {
+    let f = fixture();
+    let s = f.sample();
+    let bytes = csv(&[row(&s.label, "Unknown", "Morphine", "30", UNIT, "1")]);
+    let receipt = f.receive(&bytes);
+    let layout = f.registration().unwrap().file_layout.unwrap();
+    let source = || ImportSource::File(extract_file(&bytes, &layout));
+    let first = f.import_source(receipt, 1, source());
+    assert_eq!(f.detail(&first).retried_as, None);
+
+    let second = f.import_source(receipt, 2, source());
+    let retried = f.detail(&first).retried_as.unwrap();
+    assert_eq!(
+        (retried.import_attempt_id, retried.attempt_no),
+        (second.import_attempt_id, 2)
+    );
+    assert_eq!(f.detail(&second).retried_as, None);
+}

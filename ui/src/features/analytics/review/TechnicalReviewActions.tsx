@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/Button";
 import { ReasonConfirmDialog } from "@/components/ReasonConfirmDialog";
 import type { ResultRevisionView } from "@/generated/ResultRevisionView";
@@ -6,9 +7,10 @@ import type { ReviewView } from "@/generated/ReviewView";
 import type { SpecimenResults } from "@/generated/SpecimenResults";
 import type { SubmitTechnicalReviewInput } from "@/generated/SubmitTechnicalReviewInput";
 import { CommandConfirmDialog } from "@/lib/CommandConfirmDialog";
-import { useCommandMutation } from "@/lib/commands";
+import { useCommandMutation, useHasCapability } from "@/lib/commands";
 import styles from "@/styles/layout.module.css";
-import { RESULT_QUERIES } from "../contract";
+import { RELEASE_REPORTS, RESULT_QUERIES } from "../contract";
+import { specimenReportPath } from "../paths";
 import { resultValueText } from "../resultLabels";
 import { analyteText } from "./resultColumns";
 import review from "./review.module.css";
@@ -31,6 +33,7 @@ interface ShownRevision {
 export function TechnicalReviewActions({ results }: { results: SpecimenResults }) {
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const close = () => setDialog(null);
+  const canRelease = useHasCapability(RELEASE_REPORTS);
   const shown: ShownRevision[] = results.lines.flatMap((line) =>
     line.current
       ? [
@@ -59,6 +62,12 @@ export function TechnicalReviewActions({ results }: { results: SpecimenResults }
       {allApproved ? (
         <span className={`${styles.hint} ${review.headerNote}`}>
           All current results are approved. Nothing new to review.
+          {canRelease && (
+            <>
+              {" "}
+              <Link to={specimenReportPath(results.specimenId)}>Prepare report</Link>
+            </>
+          )}
         </span>
       ) : (
         <Button

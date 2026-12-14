@@ -58,6 +58,9 @@ QuarantineReason {
     MalformedRow = "malformed_row",
     RoleMismatch = "role_mismatch",
     DilutionMismatch = "dilution_mismatch",
+    ZeroOrNegativeValue = "zero_or_negative_value",
+    UnmappedValueWord = "unmapped_value_word",
+    EmptyValue = "empty_value",
 });
 text_enum!(/// How a measurement holds its source value; `word` keeps an approved
     /// value word as received (result files brief F7).
