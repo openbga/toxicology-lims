@@ -6,8 +6,8 @@ use crate::OrderId;
 use crate::error::OrderError;
 use crate::views::{
     AuthorityEvidenceView, BillingReviewItemView, CancellationView, ClarificationHoldView,
-    DiagnosisView, EvidenceAmendmentView, MedicationView, OrderComponentView, OrderDetail, OrderEvidenceView,
-    OrderItemView, PointOfCareResultView, TriggerAssessmentView,
+    DiagnosisView, EvidenceAmendmentView, MedicationView, OrderComponentView, OrderDetail,
+    OrderEvidenceView, OrderItemView, PointOfCareResultView, TriggerAssessmentView,
 };
 
 pub(super) fn order_items(

@@ -39,7 +39,7 @@ pub enum BackupError {
     TargetKeyMismatch,
     /// The folder is already an active target, named by its label.
     #[error(
-        "The chosen folder is already the backup target \u{201c}{label}\u201d. Retire that target first, then add the folder again."
+        "The chosen folder is already the backup target \u{201c}{label}\u{201d}. Retire that target first, then add the folder again."
     )]
     TargetAlreadyAdded {
         /// The label of the active target that owns the folder.
