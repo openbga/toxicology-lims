@@ -26,11 +26,6 @@ impl BlockingOrderable {
     }
 }
 
-fn list_blocking(blocking: &[BlockingOrderable]) -> String {
-    let labels: Vec<String> = blocking.iter().map(BlockingOrderable::label).collect();
-    labels.join(", ")
-}
-
 /// Failure of a catalog command or query.
 #[derive(Debug, thiserror::Error)]
 pub enum CatalogError {
@@ -77,9 +72,8 @@ pub enum CatalogError {
     IncompleteConfiguration,
     /// Current approved orderables still use this method version.
     #[error(
-        "this method version is used by a current test or panel: {}. Draft and approve a new \
+        "This method version is used by a current test or panel. Draft and approve a new \
          version of {} that uses another method version, then try again",
-        list_blocking(.blocking_orderables),
         if .blocking_orderables.len() == 1 { "it" } else { "each" }
     )]
     MethodInUse {

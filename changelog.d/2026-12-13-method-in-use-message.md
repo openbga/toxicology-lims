@@ -6,7 +6,7 @@ title: Approving or retiring a method version names the tests and panels that us
 area: Test catalog
 link: /configuration/methods
 ---
-When a current test or panel still uses a method version, approving a new version or retiring it is refused with a message that names each test or panel by code, name and version, with a link to it, and says what to do: draft and approve a new version of it that uses another method version, then try again. The refusal no longer shows internal identifiers.
+When a current test or panel still uses a method version, approving a new version or retiring it is refused with a message that says what to do (draft and approve a new version of it that uses another method version, then try again) and a "Used by" list that names each test or panel by code, name and version, with a link to it. The refusal no longer shows internal identifiers.
 
 ## Technical notes
 

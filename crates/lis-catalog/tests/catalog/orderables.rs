@@ -161,7 +161,7 @@ fn a_current_orderable_blocks_method_supersession() {
     assert_eq!(error.code(), ErrorCode::GateBlocked);
     let message = error.to_string();
     assert!(
-        message.contains("SYN-O1 Synthetic panel (version 1)"),
+        message.starts_with("This method version is used by a current test or panel."),
         "{message}"
     );
     assert!(!message.contains("Id<"), "{message}");
