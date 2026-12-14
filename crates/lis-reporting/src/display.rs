@@ -382,15 +382,14 @@ mod tests {
             lab_time(at, "America/Chicago").unwrap(),
             "2026-10-12 09:30 CDT"
         );
-        let collected =
-            collected_text(
-                CollectionPrecision::Datetime,
-                Some(at),
-                Some(-240),
-                None,
-                "America/Chicago",
-            )
-            .unwrap();
+        let collected = collected_text(
+            CollectionPrecision::Datetime,
+            Some(at),
+            Some(-240),
+            None,
+            "America/Chicago",
+        )
+        .unwrap();
         assert_eq!(collected.as_deref(), Some("2026-10-12 10:30 GMT-4"));
         let at_lab_offset = collected_text(
             CollectionPrecision::Datetime,
