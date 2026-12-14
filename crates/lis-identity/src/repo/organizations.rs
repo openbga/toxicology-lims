@@ -181,7 +181,7 @@ pub(crate) fn practitioner(
         .optional()?;
     row.map(|mut view| {
         view.orders_for = practitioner_links::of(conn, id)?;
-        Ok(view)
+        Ok::<_, rusqlite::Error>(view)
     })
     .transpose()
 }
