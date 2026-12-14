@@ -70,21 +70,58 @@ pub(crate) fn normalize(
     Ok(set)
 }
 
-fn link_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(PractitionerId, OrdersFor)> {
+/// When a practitioner started ordering for a client or location; read-only, shown beside
+/// each link.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct LinkedSince {
+    /// The client; for a location link, the location's own client.
+    pub client_id: ClientId,
+    /// The location, when the link is to one location of the client only.
+    #[ts(optional = nullable)]
+    pub client_location_id: Option<ClientLocationId>,
+    /// When the link was made; kept when a later correction leaves it in place.
+    pub linked_at: UtcTimestamp,
+}
+
+/// A link and when it was made.
+type Link = (OrdersFor, UtcTimestamp);
+
+fn link_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(PractitionerId, Link)> {
     Ok((
         row.get(0)?,
-        OrdersFor {
-            client_id: row.get(1)?,
-            client_location_id: row.get(2)?,
-        },
+        (
+            OrdersFor {
+                client_id: row.get(1)?,
+                client_location_id: row.get(2)?,
+            },
+            row.get(3)?,
+        ),
     ))
 }
 
+/// The links as a view shows them: who the practitioner orders for, and since when.
+pub(crate) fn split(links: Vec<Link>) -> (Vec<OrdersFor>, Vec<LinkedSince>) {
+    links
+        .into_iter()
+        .map(|(link, linked_at)| {
+            let since = LinkedSince {
+                client_id: link.client_id,
+                client_location_id: link.client_location_id,
+                linked_at,
+            };
+            (link, since)
+        })
+        .unzip()
+}
+
 /// Every practitioner's links, sorted.
-pub(crate) fn all(conn: &Connection) -> rusqlite::Result<BTreeMap<PractitionerId, Vec<OrdersFor>>> {
-    let mut links: BTreeMap<PractitionerId, Vec<OrdersFor>> = BTreeMap::new();
+pub(crate) fn all(conn: &Connection) -> rusqlite::Result<BTreeMap<PractitionerId, Vec<Link>>> {
+    let mut links: BTreeMap<PractitionerId, Vec<Link>> = BTreeMap::new();
     let mut statement = conn.prepare_cached(
-        "SELECT practitioner_id, client_id, client_location_id FROM idn_practitioner_clients",
+        "SELECT practitioner_id, client_id, client_location_id, linked_at \
+         FROM idn_practitioner_clients",
     )?;
     for row in statement.query_map([], link_from_row)? {
         let (practitioner, link) = row?;
@@ -97,10 +134,10 @@ pub(crate) fn all(conn: &Connection) -> rusqlite::Result<BTreeMap<PractitionerId
 }
 
 /// One practitioner's links, sorted.
-pub(crate) fn of(conn: &Connection, id: PractitionerId) -> rusqlite::Result<Vec<OrdersFor>> {
+pub(crate) fn of(conn: &Connection, id: PractitionerId) -> rusqlite::Result<Vec<Link>> {
     let mut links = conn
         .prepare_cached(
-            "SELECT practitioner_id, client_id, client_location_id \
+            "SELECT practitioner_id, client_id, client_location_id, linked_at \
              FROM idn_practitioner_clients WHERE practitioner_id = ?1",
         )?
         .query_map([id], link_from_row)?
@@ -110,19 +147,25 @@ pub(crate) fn of(conn: &Connection, id: PractitionerId) -> rusqlite::Result<Vec<
     Ok(links)
 }
 
-/// Replaces the practitioner's links with `links`, already checked by [`normalize`].
+/// Replaces the practitioner's links with `links`, already checked by [`normalize`]. A link
+/// that stays keeps the date it was made; only the removed and the new ones change.
 pub(crate) fn replace(
     conn: &Connection,
     id: PractitionerId,
     links: &[OrdersFor],
     now: UtcTimestamp,
 ) -> rusqlite::Result<()> {
-    conn.execute(
-        "DELETE FROM idn_practitioner_clients WHERE practitioner_id = ?1",
-        [id],
-    )?;
+    for (old, _) in of(conn, id)? {
+        if !links.contains(&old) {
+            conn.execute(
+                "DELETE FROM idn_practitioner_clients \
+                 WHERE practitioner_id = ?1 AND client_id = ?2 AND client_location_id IS ?3",
+                params![id, old.client_id, old.client_location_id],
+            )?;
+        }
+    }
     let mut insert = conn.prepare_cached(
-        "INSERT INTO idn_practitioner_clients \
+        "INSERT OR IGNORE INTO idn_practitioner_clients \
          (practitioner_id, client_id, client_location_id, linked_at) VALUES (?1, ?2, ?3, ?4)",
     )?;
     for link in links {

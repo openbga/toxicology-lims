@@ -1,6 +1,7 @@
 import type { RecordOption } from "@/components/RecordPicker";
 import type { ClientView } from "@/generated/ClientView";
 import type { OrdersFor } from "@/generated/OrdersFor";
+import type { PractitionerView } from "@/generated/PractitionerView";
 
 /** A client, or one of its locations, named by `clients`; `null` when it is no longer listed. */
 function placeOf(clients: readonly ClientView[], id: string) {
@@ -34,6 +35,29 @@ export function linkLabel(clients: readonly ClientView[], id: string): string {
 /** The clients and locations a practitioner orders for, as one line each. */
 export const linkLabels = (clients: readonly ClientView[], links: readonly OrdersFor[]) =>
   links.map((link) => linkLabel(clients, linkChoice(link))).sort((a, b) => a.localeCompare(b));
+
+/** One line of the panel: the client or location, and when the link was made. */
+export interface LinkRow {
+  label: string;
+  linkedAt: string | undefined;
+}
+
+/** The practitioner's links as panel lines, by name. */
+export function linkRows(
+  clients: readonly ClientView[],
+  practitioner: PractitionerView,
+): LinkRow[] {
+  return practitioner.ordersFor
+    .map((link) => ({
+      label: linkLabel(clients, linkChoice(link)),
+      linkedAt: practitioner.linkedSince.find(
+        (since) =>
+          since.clientId === link.clientId &&
+          (since.clientLocationId ?? null) === (link.clientLocationId ?? null),
+      )?.linkedAt,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
 
 /**
  * What the Orders for field offers: every active client and active location, and any chosen

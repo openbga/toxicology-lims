@@ -111,7 +111,7 @@ pub use model::{
     SubjectIdentifier, SubjectIdentifierId,
 };
 pub use portal_contacts::{current_subject_email, practitioner_phone};
-pub use practitioner_links::OrdersFor;
+pub use practitioner_links::{LinkedSince, OrdersFor};
 pub use queries::{
     SubjectMatchQuery, audit_record_label, audit_record_search, current_laboratory_profile,
     find_subject_matches, get_client, get_laboratory_profile_by_id, get_practitioner, get_subject,

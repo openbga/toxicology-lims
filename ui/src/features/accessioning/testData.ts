@@ -144,6 +144,7 @@ export const PRACTITIONERS: PractitionerView[] = [
     givenNames: "Test",
     phone: "(555) 555-0100",
     ordersFor: [],
+    linkedSince: [],
   },
 ];
 

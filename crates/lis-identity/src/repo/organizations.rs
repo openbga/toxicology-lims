@@ -150,6 +150,7 @@ fn practitioner_view(row: &Row<'_>) -> rusqlite::Result<PractitionerView> {
         revision: row.get(5)?,
         phone: row.get(6)?,
         orders_for: Vec::new(),
+        linked_since: Vec::new(),
     })
 }
 
@@ -163,7 +164,8 @@ pub(crate) fn practitioners(conn: &Connection) -> rusqlite::Result<Vec<Practitio
         .query_map([], practitioner_view)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for row in &mut rows {
-        row.orders_for = links.remove(&row.id).unwrap_or_default();
+        (row.orders_for, row.linked_since) =
+            practitioner_links::split(links.remove(&row.id).unwrap_or_default());
     }
     Ok(rows)
 }
@@ -180,7 +182,8 @@ pub(crate) fn practitioner(
         .query_row([id], practitioner_view)
         .optional()?;
     row.map(|mut view| {
-        view.orders_for = practitioner_links::of(conn, id)?;
+        (view.orders_for, view.linked_since) =
+            practitioner_links::split(practitioner_links::of(conn, id)?);
         Ok::<_, rusqlite::Error>(view)
     })
     .transpose()

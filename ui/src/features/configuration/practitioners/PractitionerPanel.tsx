@@ -8,11 +8,11 @@ import type { ClientView } from "@/generated/ClientView";
 import type { PractitionerActivityView } from "@/generated/PractitionerActivityView";
 import type { PractitionerView } from "@/generated/PractitionerView";
 import { useHasCapability } from "@/lib/commands";
-import { LabTimeZoneContext } from "@/lib/format";
+import { formatShortDay, LabTimeZoneContext } from "@/lib/format";
 import { AvailabilityBadge, auditPath } from "../../accessioning/material-config/setupParts";
 import { lastOrderText } from "../clients/ClientPanel";
 import { DirectoryHistory } from "../clients/DirectoryHistory";
-import { linkLabels } from "./ordersFor";
+import { linkRows } from "./ordersFor";
 import { NO_PHONE, practitionerName } from "./practitionerColumns";
 import styles from "./practitioners.module.css";
 
@@ -31,18 +31,20 @@ interface PractitionerPanelProps {
 function OrdersFor({
   practitioner,
   clients,
+  zone,
   onChange,
 }: {
   practitioner: PractitionerView;
   clients: readonly ClientView[];
+  zone: string | null;
   onChange: (() => void) | null;
 }) {
-  const labels = linkLabels(clients, practitioner.ordersFor);
+  const rows = linkRows(clients, practitioner);
   return (
     <section aria-labelledby="orders-for" className={styles.ordersFor}>
       <div className={styles.ordersForHeader}>
         <h3 id="orders-for" className={styles.ordersForTitle}>
-          Orders for ({labels.length})
+          Orders for ({rows.length})
         </h3>
         {onChange && (
           <Button variant="link" onPress={onChange}>
@@ -50,12 +52,19 @@ function OrdersFor({
           </Button>
         )}
       </div>
-      {labels.length === 0 ? (
+      {rows.length === 0 ? (
         <p className={styles.noClient}>No client</p>
       ) : (
         <ul className={styles.list}>
-          {labels.map((label) => (
-            <li key={label}>{label}</li>
+          {rows.map(({ label, linkedAt }) => (
+            <li key={label}>
+              <span>{label}</span>
+              {linkedAt && (
+                <span className={styles.since}>
+                  since {formatShortDay(linkedAt, zone, new Date())}
+                </span>
+              )}
+            </li>
           ))}
         </ul>
       )}
@@ -103,6 +112,7 @@ export function PractitionerPanel({
       <OrdersFor
         practitioner={practitioner}
         clients={clients}
+        zone={zone}
         onChange={canEdit ? onChangeClients : null}
       />
       <Facts

@@ -15,6 +15,7 @@ const practitioner = (
   givenNames: null,
   phone: null,
   ordersFor,
+  linkedSince: [],
 });
 
 const ALPHA = practitioner("a", "Alpha", []);

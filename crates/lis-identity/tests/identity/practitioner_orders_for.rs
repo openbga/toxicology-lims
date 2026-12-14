@@ -199,3 +199,22 @@ fn a_refused_correction_keeps_the_earlier_links() {
         vec![whole(north)]
     );
 }
+
+#[test]
+fn each_link_is_shown_with_when_it_was_made_and_keeps_it_through_a_correction() {
+    let t = open();
+    let north = client(&t, "NORTH");
+    let south = client(&t, "SOUTH");
+    let id = register(&t, vec![whole(north)]).unwrap();
+    let first = read(&t, move |conn| get_practitioner(conn, id)).linked_since;
+    assert_eq!(first.len(), 1);
+    assert_eq!(first[0].client_id, north);
+    let corrected = correct(&t, id, 1, vec![whole(north), whole(south)]).unwrap();
+    assert_eq!(corrected.linked_since.len(), 2);
+    let kept = corrected
+        .linked_since
+        .iter()
+        .find(|since| since.client_id == north)
+        .unwrap();
+    assert_eq!(kept.linked_at, first[0].linked_at);
+}

@@ -38,6 +38,13 @@ const DOCTOR: PractitionerView = {
   givenNames: "Test",
   phone: "(555) 555-0100",
   ordersFor: [{ clientId: CLINIC.id, clientLocationId: CLINIC.locations[0]?.id ?? null }],
+  linkedSince: [
+    {
+      clientId: CLINIC.id,
+      clientLocationId: CLINIC.locations[0]?.id ?? null,
+      linkedAt: "2020-01-02T10:00:00Z",
+    },
+  ],
 };
 
 const EXAMPLE: PractitionerView = {
@@ -49,6 +56,7 @@ const EXAMPLE: PractitionerView = {
   givenNames: null,
   phone: null,
   ordersFor: [],
+  linkedSince: [],
 };
 
 const ACTIVITY: PractitionerActivityView = {
@@ -133,6 +141,7 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
       givenNames: null,
       phone: "(555) 555-0101",
       ordersFor: [],
+      linkedSince: [],
     };
     const register = vi
       .fn()
@@ -302,6 +311,7 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
     );
     const panel = within(await screen.findByRole("region", { name: "Doctor, Test" }));
     expect(panel.getByText("Synthetic Clinic › North Office")).toBeTruthy();
+    expect(panel.getByText("since 2 Jan 2020")).toBeTruthy();
     expect(panel.getByText("2 Jan 2020 · ORD-1006")).toBeTruthy();
     expect(panel.getByRole("link", { name: /Open in Orders/ }).getAttribute("href")).toBe(
       "/orders?q=Doctor",
