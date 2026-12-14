@@ -13,7 +13,7 @@ export const LOCATION_TYPES: readonly Choice<LocationType>[] = [
 ];
 
 /** A location is marked "Nearly full" from this share of its capacity. */
-export const NEARLY_FULL_PERCENT = 90;
+const NEARLY_FULL_PERCENT = 90;
 
 /** The allowed range that applies to a location, such as "2 to 8 °C", or null if none is set. */
 export function rangeText(row: StorageLocationView): string | null {
