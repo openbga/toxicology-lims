@@ -61,6 +61,31 @@ pub(crate) fn optional_text(
     lis_core::optional_text(field, value, max).map_err(IdentityError::Invalid)
 }
 
+/// A client or location code: 1–64 letters, digits, `.`, `_` or `-`, as the Code field says.
+pub(crate) fn directory_code(field: &str, value: &str) -> Result<String, IdentityError> {
+    let code = required_text(field, value, CODE_MAX)?;
+    let mut wrong: Vec<char> = Vec::new();
+    for c in code.chars() {
+        if !(c.is_ascii_alphanumeric() || "._-".contains(c)) && !wrong.contains(&c) {
+            wrong.push(c);
+        }
+    }
+    if wrong.is_empty() {
+        return Ok(code);
+    }
+    let named: Vec<String> = wrong.iter().map(|c| format!("'{c}'")).collect();
+    let list = match named.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        _ => named.join(""),
+    };
+    let verb = if wrong.len() == 1 { "is" } else { "are" };
+    Err(crate::error::invalid(
+        field,
+        "invalid_code",
+        &format!("Use letters, digits, dot, underscore or hyphen: {list} {verb} not allowed."),
+    ))
+}
+
 /// A telephone number as printed: digits with spaces and `+ - ( ) .`, 7 to 15 digits,
 /// at most 40 characters, such as `(555) 555-0100`.
 pub(crate) fn parse_phone(field: &str, value: &str) -> Result<String, IdentityError> {
@@ -378,6 +403,28 @@ mod tests {
         ] {
             assert_eq!(npi_refusal(npi), "npi_length", "{npi}");
         }
+    }
+
+    #[test]
+    fn directory_code_names_the_wrong_characters() {
+        assert_eq!(directory_code("code", " QA-1.a_b ").unwrap(), "QA-1.a_b");
+        let message = |value: &str| match directory_code("code", value) {
+            Err(IdentityError::Invalid(field)) => field.message,
+            other => panic!("{value}: {other:?}"),
+        };
+        assert_eq!(
+            message("bad code!"),
+            "Use letters, digits, dot, underscore or hyphen: ' ' and '!' are not allowed."
+        );
+        assert_eq!(
+            message("QA|CL^2"),
+            "Use letters, digits, dot, underscore or hyphen: '|' and '^' are not allowed."
+        );
+        assert_eq!(
+            message("a b!c|"),
+            "Use letters, digits, dot, underscore or hyphen: ' ', '!' and '|' are not allowed."
+        );
+        assert!(message("x/y").ends_with("'/' is not allowed."));
     }
 
     #[test]

@@ -115,6 +115,19 @@ fn duplicate_codes_and_npis_are_refused() {
 }
 
 #[test]
+fn client_and_location_codes_allow_only_letters_digits_dot_underscore_hyphen() {
+    let t = open();
+    let client_id = client(&t, "QA-1.a_b").unwrap();
+    let before = counts(&t);
+    for code in ["bad code!", "QA|CL^2", "a/b"] {
+        assert_code(client(&t, code), ErrorCode::Validation);
+        assert_code(location(&t, client_id, code), ErrorCode::Validation);
+    }
+    assert_eq!(counts(&t), before);
+    location(&t, client_id, "loc-1.a_b").unwrap();
+}
+
+#[test]
 fn an_invalid_npi_is_refused() {
     let t = open();
     for npi in ["1234567890", "123456789", "abcdefghij"] {
