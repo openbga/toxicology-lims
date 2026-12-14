@@ -7,7 +7,7 @@
 [Security](SECURITY.md)
 
 OpenBGA Toxicology LIMS is a free, open-source laboratory information system (LIS/LIMS)
-for small **US clinical toxicology** laboratories, such as physician-office labs and
+for small **clinical toxicology** laboratories, such as physician-office labs and
 small independent tox labs. It runs as a desktop application on one laboratory
 computer, which holds the laboratory's records, with no server, subscription or
 internet connection required. It is built with a Rust engine, Tauri 2 and a

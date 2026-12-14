@@ -1,6 +1,6 @@
 # Product scope and charter
 
-Status: **confirmed initial scope: US clinical toxicology on one laboratory computer.** Unresolved component, operational and pilot choices remain proposals; owner roles are not yet assigned to named people.
+Status: **confirmed initial scope: clinical toxicology on one laboratory computer.** Unresolved component, operational and pilot choices remain proposals; owner roles are not yet assigned to named people.
 
 ## Mission
 
@@ -32,7 +32,7 @@ The accepted application form and the proposals that depend on it are distinguis
 
 ## Confirmed initial scope
 
-The initial country, testing program and deployment form are **US clinical toxicology on one laboratory computer**. State coverage, patient origins, specimen matrices, assay complexity and the design-partner laboratory still require discovery. Workplace, forensic and postmortem testing are not in scope; they would be separate extensions with their own requirements.
+The initial testing program and deployment form are **clinical toxicology on one laboratory computer**. The project owner removed the US-only scope on 2026-12-13: the product names no country market. Regulatory research so far covers US rules such as CLIA, HIPAA and state overlays; no other jurisdiction's requirements have been researched, and none is claimed. Applicable jurisdictions, patient origins, specimen matrices, assay complexity and the design-partner laboratory still require discovery. Workplace, forensic and postmortem testing are not in scope; they would be separate extensions with their own requirements.
 
 Any expansion beyond toxicology requires a separate scope decision (Q-33).
 
@@ -40,7 +40,7 @@ Any expansion beyond toxicology requires a separate scope decision (Q-33).
 
 | Topic | Working baseline | What could change it |
 | --- | --- | --- |
-| Target laboratories | Small US clinical toxicology laboratories whose workflow fits one host computer | Discovery of actual workload, staffing and hardware (Q-02, Q-10) |
+| Target laboratories | Small clinical toxicology laboratories whose workflow fits one host computer | Discovery of actual workload, staffing and hardware (Q-02, Q-10) |
 | Installation and tenancy | Each laboratory runs its own installation. Any future hosted service would keep a separate database per laboratory ([ADR 0010](architecture/decisions/0010-optional-cloud-services.md)) | Counsel and security review of the service provider's role; tenancy evidence |
 | Scale | **Project-owner target, 2026-10-14:** 100–250 patients per day; accession, specimen, execution and analyte counts are separately stated benchmark assumptions ([NFRs](requirements/nonfunctional-requirements.md)). LAN access remains proposed | Partner volumes (Q-10); measured SQLite contention |
 | Host computer | A supported Windows 11, macOS or LTS Linux release with full-disk encryption (BitLocker, FileVault or LUKS), an SSD and a UPS, kept powered, awake and signed in while the lab runs analyzers (Q-29) | Partner hardware inventory and OS mix |
@@ -48,7 +48,7 @@ Any expansion beyond toxicology requires a separate scope decision (Q-33).
 | Clinical responsibility | Qualified laboratory staff approve methods, rules, exceptions, release and each software update | No software design removes this responsibility |
 | AI at runtime | No dependency for core operation | Separately scoped, evaluated and governed future feature |
 
-These assumptions bound implementation and laboratory discovery. The country/program part of Q-01 and the product form are resolved. State details and the other [open questions](planning/open-questions.md) remain open.
+These assumptions bound implementation and laboratory discovery. The program part of Q-01 and the product form are resolved. Applicable jurisdictions and the other [open questions](planning/open-questions.md) remain open.
 
 ## Capability map
 
@@ -65,6 +65,7 @@ These assumptions bound implementation and laboratory discovery. The country/pro
 | Cloud services (optional) | Not required for the first pilot unless the partner selects one; if selected, under a BAA with per-channel evidence | Client portal, managed backup, secure delivery, EHR interface service, later patient portal |
 | Clinical billing | Accurate charge events, class-based service derivation from performed work, a payer records-request package and a reconciled billing handoff | Eligibility, claims, denials and payments through validated partners |
 | Operations | Audit, access control, backup/restore, retention, downtime/reconciliation, host health checks (disk, OS support, disk encryption, backup age, app-open and listener status) | Capacity planning, analytics, support tooling |
+| Languages | English interface, reports and notifications | Multiple languages: the interface, reports and notifications in the ten most widely spoken languages by total speakers ([Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/), ENG-313): English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu, with right-to-left layout for Arabic and Urdu. Planned, no date (project owner, 2026-12-13) |
 | Workplace/forensic | Data model preserves program boundaries; operational mode disabled | Program-specific custody, split specimens, MRO/case workflows, retention and testimony/export packages |
 
 Detailed acceptance criteria are in [functional requirements](requirements/functional-requirements.md). A linked external system or cloud service can satisfy a capability only when ownership, identifiers, availability, access, retention and reconciliation are demonstrated. "Integration later" is not pilot completion.

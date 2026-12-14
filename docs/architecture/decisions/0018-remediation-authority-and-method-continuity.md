@@ -21,7 +21,7 @@ Acceptance reserves one use under the existing visit-limit contract. Later cance
 | Configuration authority | Administrator holds `approve_configuration`; quality management retains its clinical duties. |
 | Method continuity | Still-approved superseded methods support frozen accepted work. Explicit safety retirement retains its separate controls. |
 | Standing authority | Testing and release use supplied collection evidence; missing timing remains unresolved until source-backed correction. |
-| Clinical content | Configurable implementation stays within US clinical scope. The laboratory supplies and approves actual content before use; state/accreditation applicability remains open. |
+| Clinical content | Configurable implementation stays within the clinical toxicology scope. The laboratory supplies and approves actual content before use; jurisdiction/accreditation applicability remains open. |
 
 The capacity target is 100–250 patients per day; patient, accession, specimen, execution and result units are distinct. Measurement must include historical accumulation, peak imports, repeats and multi-analyte specimens before additional infrastructure is proposed.
 

@@ -4,7 +4,7 @@ Status: **active implementation**. [ADR 0013](../architecture/decisions/0013-imp
 
 ## Scope
 
-Build the **US clinical toxicology LIS** defined in the [project scope](../project-scope.md#product-decision) on synthetic data. The initial slice follows one result lineage from order through analysis, report, delivery and operational recovery. Clinical billing capture and performed-service handoff are part of the local LIS.
+Build the **clinical toxicology LIS** defined in the [project scope](../project-scope.md#product-decision) on synthetic data. The initial slice follows one result lineage from order through analysis, report, delivery and operational recovery. Clinical billing capture and performed-service handoff are part of the local LIS.
 
 [ADR 0018](../architecture/decisions/0018-remediation-authority-and-method-continuity.md) governs configuration authority, accepted-work continuity and standing-order applicability. DM-07 source-document custody, RPT-06 urgent/delayed-result communications and RPT-07 patient/proxy disclosure workflows remain separate [scope decisions](../quality/scope-decisions.md).
 

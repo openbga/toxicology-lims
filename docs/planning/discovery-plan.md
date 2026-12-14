@@ -1,6 +1,6 @@
 # Laboratory discovery plan
 
-Status: **proposed laboratory discovery; no engagement conducted**. Discovery targets physician-office and small US clinical toxicology laboratories that fit one host computer ([scope](../project-scope.md#product-decision)). The first target workflow and partner are open under Q-20, Q-33 and Q-02. Because the application must stay open for analyzers to work ([ADR 0009](../architecture/decisions/0009-single-computer-local-lis.md)), discovery also records each lab's OS mix and whether its host can stay signed in and awake. No laboratory interviews, vendor outreach or counsel engagement have been conducted; this plan does not authorize outreach or handling real clinical records.
+Status: **proposed laboratory discovery; no engagement conducted**. Discovery targets physician-office and small clinical toxicology laboratories that fit one host computer ([scope](../project-scope.md#product-decision)). The first target workflow and partner are open under Q-20, Q-33 and Q-02. Because the application must stay open for analyzers to work ([ADR 0009](../architecture/decisions/0009-single-computer-local-lis.md)), discovery also records each lab's OS mix and whether its host can stay signed in and awake. No laboratory interviews, vendor outreach or counsel engagement have been conducted; this plan does not authorize outreach or handling real clinical records.
 
 ## Intended-use brief
 
