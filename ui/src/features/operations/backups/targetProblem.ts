@@ -5,6 +5,23 @@ export function unavailableState(target: TargetView): string {
   return target.kind === "removable" ? "Not connected" : "Folder not found";
 }
 
+/**
+ * What to do about a target that cannot be reached: plug a removable drive back in; for a
+ * folder, move it back to its path, or retire the target and add the folder again.
+ */
+export function unavailableAdvice(target: TargetView): string {
+  return target.kind === "removable"
+    ? "Connect the drive again, then refresh."
+    : "Move the folder back to that path, or retire the target and add the folder again.";
+}
+
+/** Why a target cannot be reached, with where it is expected. */
+export function unavailableReason(target: TargetView): string {
+  return target.kind === "removable"
+    ? `the drive is not connected (expected at ${target.location})`
+    : `the folder was not found at ${target.location}`;
+}
+
 /** Active targets that take backups, and which of them can be reached now. */
 function backupTargets(targets: readonly TargetView[]) {
   const active = targets.filter((t) => !t.retired && t.purpose === "backup_and_anchors");

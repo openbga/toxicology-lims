@@ -5,7 +5,7 @@ import type { TargetView } from "@/generated/TargetView";
 import { labelOf } from "@/lib/choices";
 import styles from "@/styles/layout.module.css";
 import { TARGET_KINDS, TARGET_PURPOSES } from "../labels";
-import { unavailableState } from "./targetProblem";
+import { unavailableAdvice, unavailableState } from "./targetProblem";
 
 /** Retired, available, or not reachable: a drive not connected or a folder not found. */
 export function TargetBadge({ target }: { target: TargetView }) {
@@ -26,9 +26,7 @@ function TargetState({ target }: { target: TargetView }) {
         <TargetBadge target={target} />
       </div>
       {!target.retired && !target.available && (
-        <div className={styles.hint}>
-          Move the folder back, or retire this target and add the folder again.
-        </div>
+        <div className={styles.hint}>{unavailableAdvice(target)}</div>
       )}
       {lastFailure && (
         <div className={styles.hint}>

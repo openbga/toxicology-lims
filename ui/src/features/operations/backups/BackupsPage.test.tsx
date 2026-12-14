@@ -274,6 +274,21 @@ describe("BackupsPage (REQ-OPS-007)", () => {
     expect(await screen.findByRole("dialog", { name: /Test a restore/ })).toBeTruthy();
   });
 
+  it("tells the user to connect an unplugged drive again, not to retire its target", async () => {
+    renderPage({
+      list_backup_targets: () => [
+        target({ kind: "removable", location: "E:\\", available: false }),
+      ],
+      get_backup_status: () => ({ ...BACKUP_STATUS, newestVerified: null, nextDueAt: null }),
+    });
+    await screen.findByText("Back up now is not available");
+    expect(screen.getAllByText(/the drive is not connected \(expected at E:\\\)/)).toBeTruthy();
+    expect(screen.getAllByText(/Connect the drive again, then refresh\./).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText(/retire the target/)).toBeNull();
+  });
+
   it("hides target actions the engine does not allow and lists the target's sets", async () => {
     const { user } = renderPage({
       list_backup_targets: () => [target({ allowedActions: [], available: false })],

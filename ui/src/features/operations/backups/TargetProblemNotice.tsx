@@ -1,9 +1,9 @@
 import { Alert } from "@/components/Alert";
-import type { TargetProblem } from "./targetProblem";
+import { type TargetProblem, unavailableAdvice, unavailableReason } from "./targetProblem";
 
 /**
- * Why a backup cannot be taken, with the two ways forward when a target's folder was moved or
- * renamed: move it back, or retire the target and add the folder again.
+ * Why a backup cannot be taken, and what to do about each target that cannot be reached: plug a
+ * drive back in, or move the folder back or retire the target and add the folder again.
  */
 export function TargetProblemNotice({ problem, title }: { problem: TargetProblem; title: string }) {
   if (problem.kind === "none") {
@@ -18,14 +18,10 @@ export function TargetProblemNotice({ problem, title }: { problem: TargetProblem
       <ul>
         {problem.targets.map((target) => (
           <li key={target.targetId}>
-            {target.label}: the folder was not found at {target.location}.
+            {target.label}: {unavailableReason(target)}. {unavailableAdvice(target)}
           </li>
         ))}
       </ul>
-      <p>
-        Move the folder back to that path, or retire the target on the Targets tab and add the
-        folder again.
-      </p>
     </Alert>
   );
 }
