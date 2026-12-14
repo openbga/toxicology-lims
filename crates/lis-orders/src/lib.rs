@@ -79,7 +79,7 @@ pub use queues::{OrderQueueItem, orders_awaiting_decision, orders_with_open_hold
 pub use standing_authority::standing_collection_gate;
 pub use views::{
     AuthorityEvidenceView, BillingReviewItemView, CancellationView, ClarificationHoldView,
-    DiagnosisView, MedicationView, OrderAccessionRef, OrderComponentView, OrderDetail,
+    DiagnosisView, EvidenceAmendmentView, MedicationView, OrderAccessionRef, OrderComponentView, OrderDetail,
     OrderEvidenceView, OrderItemView, OrderSummary, OrderedTestRef, PointOfCareResultView,
     StandingOrderView, TriggerAssessmentView,
 };
@@ -120,6 +120,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 7,
         name: "client_order_index",
         sql: include_str!("../migrations/0007_client_order_index.sql"),
+    },
+    Migration {
+        version: 8,
+        name: "evidence_amendments",
+        sql: include_str!("../migrations/0008_evidence_amendments.sql"),
     },
 ];
 

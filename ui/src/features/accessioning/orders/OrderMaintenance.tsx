@@ -4,14 +4,18 @@ import { DataGrid } from "@/components/DataGrid";
 import { FieldSection } from "@/components/Form";
 import { CheckList, ChoiceInput, TextInput } from "@/components/FormFields";
 import { Section } from "@/components/Section";
+import { Timestamp } from "@/components/Timestamp";
 import type { AmendOrderEvidenceInput } from "@/generated/AmendOrderEvidenceInput";
 import type { DecideCancellationInput } from "@/generated/DecideCancellationInput";
 import type { OrderDetail } from "@/generated/OrderDetail";
 import type { RequestCancellationInput } from "@/generated/RequestCancellationInput";
 import { CommandDialog } from "@/lib/CommandDialog";
+import { labelOf } from "@/lib/choices";
 import { useHasCapability } from "@/lib/commands";
+import { usePersonText } from "@/lib/person";
 import { ORDER_QUERIES } from "./contract";
 import { EvidenceFields } from "./EvidenceFields";
+import { AUTHORITY_KINDS } from "./labels";
 import { EMPTY_ORDER, type OrderFormValues, toEvidence } from "./orderValues";
 import { orderedTestName } from "./references";
 
@@ -30,6 +34,7 @@ export function OrderMaintenance({ order }: { order: OrderDetail }) {
   const cancellable = order.items.filter(
     (row) => row.state === "accepted" && !pendingItems.has(row.itemId),
   );
+  const person = usePersonText();
   const deciding = reviewed.cancellations.find((row) => row.requestId === action);
   return (
     <Section
@@ -80,6 +85,21 @@ export function OrderMaintenance({ order }: { order: OrderDetail }) {
                 <Button onPress={() => setAction(row.requestId)}>Decide cancellation</Button>
               ) : null,
           },
+        ]}
+      />
+      <DataGrid
+        label="Evidence amendments"
+        rows={order.evidenceAmendments}
+        getRowId={(row) => String(row.version)}
+        columns={[
+          { id: "version", header: "Version", cell: (row) => row.version },
+          {
+            id: "by",
+            header: "Amended by",
+            cell: (row) => person(row.amendedBy, row.amendedByDisplay),
+          },
+          { id: "at", header: "When", cell: (row) => <Timestamp value={row.amendedAt} /> },
+          { id: "reason", header: "Reason and source", cell: (row) => row.reason },
         ]}
       />
       {action === "amend" && <AmendEvidence order={reviewed} onClose={close} />}
@@ -153,11 +173,17 @@ export function OrderMaintenance({ order }: { order: OrderDetail }) {
   );
 }
 
+/** An HL7 message's reference is a hash; the person sees where the evidence came from. */
+function documentText(ref: string | null): string {
+  if (ref === null) return "no reference";
+  return ref.startsWith("hl7-message:") ? "HL7 message" : ref;
+}
+
 function AmendEvidence({ order, onClose }: { order: OrderDetail; onClose: () => void }) {
   const options = [
     ...order.evidence.authority.map((r) => ({
       ...r,
-      label: `Authority: ${r.kind} · ${r.documentRef ?? "no reference"}`,
+      label: `Authority to test: ${labelOf(AUTHORITY_KINDS, r.kind)} · ${documentText(r.documentRef)}`,
     })),
     ...order.evidence.diagnoses.map((r) => ({
       ...r,
@@ -174,7 +200,8 @@ function AmendEvidence({ order, onClose }: { order: OrderDetail; onClose: () => 
   return (
     <CommandDialog<
       OrderFormValues & { removeEvidenceIds: string[]; reason: string },
-      AmendOrderEvidenceInput
+      AmendOrderEvidenceInput,
+      OrderDetail
     >
       title="Amend supplied evidence"
       submitLabel="Save evidence amendment"
@@ -190,7 +217,7 @@ function AmendEvidence({ order, onClose }: { order: OrderDetail; onClose: () => 
         removeEvidenceIds: v.removeEvidenceIds,
         reason: v.reason.trim(),
       })}
-      successTitle="Evidence amendment saved"
+      successTitle={(_, order) => `Evidence amended – version ${order.version}`}
       onClose={onClose}
       size="wide"
     >

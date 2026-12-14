@@ -47,8 +47,19 @@ pub fn amend_order_evidence(
             .record("order", input.order_id)
             .old_revision(revision)
             .new_revision(next_revision)
-            .reason(input.reason)
+            .reason(input.reason.clone())
             .detail("evidence_version", AuditDetail::integer(next_version)),
+    )?;
+    ctx.tx().execute(
+        "INSERT INTO ord_evidence_amendments (order_id, version, amended_by, amended_at, reason) \
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            input.order_id,
+            next_version,
+            ctx.principal().actor().id_text(),
+            ctx.now(),
+            input.reason
+        ],
     )?;
     ctx.tx().execute(
         "UPDATE ord_orders SET version = ?2, revision = ?3 WHERE id = ?1",

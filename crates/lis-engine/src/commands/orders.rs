@@ -13,6 +13,7 @@ use lis_orders::{
 };
 use lis_store::CommandContext;
 
+use crate::commands::people::{display_names, name_of};
 use crate::engine::Engine;
 use crate::pipeline::{access, domain_error};
 use crate::registry::{Access, CommandSpec, spec};
@@ -66,6 +67,16 @@ pub(crate) const LIST_STANDING_ORDERS: CommandSpec = spec(
 domain_error!(OrderError, |error: &OrderError| error
     .field_errors()
     .to_vec());
+
+/// Who amended each evidence version, by the account's current display name.
+fn name_amenders(conn: &rusqlite::Connection, order: &mut OrderDetail) -> Result<(), OrderError> {
+    let amenders = order.evidence_amendments.iter();
+    let names = display_names(conn, amenders.map(|a| a.amended_by.as_str()))?;
+    for amendment in &mut order.evidence_amendments {
+        amendment.amended_by_display = name_of(&names, &amendment.amended_by);
+    }
+    Ok(())
+}
 
 fn audit_order_response(
     ctx: &mut CommandContext<'_>,
@@ -151,7 +162,11 @@ impl Engine {
         self.run(&GET_ORDER, |call| async move {
             self.audited_read(
                 &call,
-                move |conn| lis_orders::get_order(conn, input.order_id),
+                move |conn| {
+                    let mut order = lis_orders::get_order(conn, input.order_id)?;
+                    name_amenders(conn, &mut order)?;
+                    Ok::<_, OrderError>(order)
+                },
                 |order| access(GET_ORDER.action).record("order", order.order_id),
             )
             .await

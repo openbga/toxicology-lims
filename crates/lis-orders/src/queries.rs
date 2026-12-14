@@ -13,7 +13,7 @@ use crate::error::OrderError;
 use crate::model::{OrderComponentId, OrderId, OrderItemId};
 use crate::query_detail::{
     all_holds, allowed_actions, billing_items, cancellations, empty_evidence, evidence,
-    order_items, trigger_assessments,
+    evidence_amendments, order_items, trigger_assessments,
 };
 use crate::views::{ClarificationHoldView, OrderDetail, StandingOrderView};
 
@@ -167,6 +167,7 @@ pub fn get_order(conn: &Connection, order_id: OrderId) -> Result<OrderDetail, Or
                     received_at: row.get(17)?,
                     items: Vec::new(),
                     evidence: empty_evidence(),
+                    evidence_amendments: Vec::new(),
                     holds: Vec::new(),
                     billing_review_items: Vec::new(),
                     cancellations: Vec::new(),
@@ -180,6 +181,7 @@ pub fn get_order(conn: &Connection, order_id: OrderId) -> Result<OrderDetail, Or
         .ok_or(OrderError::NotFound("order"))?;
     detail.items = order_items(conn, order_id)?;
     detail.evidence = evidence(conn, order_id)?;
+    detail.evidence_amendments = evidence_amendments(conn, order_id)?;
     detail.holds = all_holds(conn, order_id)?;
     detail.billing_review_items = billing_items(conn, order_id)?;
     detail.cancellations = cancellations(conn, order_id)?;
