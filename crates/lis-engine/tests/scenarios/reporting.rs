@@ -1164,7 +1164,11 @@ async fn an_open_recovery_reconciliation_blocks_the_queue_workspace_and_release_
             .iter()
             .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
     );
-    assert!(workspace.allowed_actions.contains(&"prepare_report_candidate".to_owned()));
+    assert!(
+        workspace
+            .allowed_actions
+            .contains(&"prepare_report_candidate".to_owned())
+    );
     let candidate = desk.prepare(None).await.unwrap();
     let shown = desk
         .engine()
@@ -1180,6 +1184,64 @@ async fn an_open_recovery_reconciliation_blocks_the_queue_workspace_and_release_
             .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
     );
     assert!(shown.allowed_actions.is_empty());
+}
+
+/// The audit trail names a delivery destination by its label and its client, finds it by
+/// that label, and shows the client's name in the event's recorded details (#5204).
+#[tokio::test]
+async fn the_audit_trail_names_delivery_destinations_and_their_client() {
+    let desk = Desk::start().await;
+    desk.lab.sign_in(Role::Admin).await;
+    desk.lab
+        .t()
+        .create_user("auditor-dest", &[RoleCode::Auditor])
+        .await;
+    desk.lab.t().first_sign_in("auditor-dest").await;
+    let client_name: String = desk
+        .lab
+        .t()
+        .conn()
+        .query_row(
+            "SELECT name FROM idn_client_organizations WHERE id = ?1",
+            [desk.client],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let expected = format!("Synthetic clinic fax 555-0101 ({client_name})");
+    let events = desk
+        .engine()
+        .list_audit_events(lis_engine::ListAuditEventsInput {
+            stream: Some(lis_engine::AuditStream::Clinical),
+            limit: 500,
+            record_type: Some("delivery_destination".to_owned()),
+            record_id: Some(desk.fax.to_string()),
+            ..lis_engine::ListAuditEventsInput::default()
+        })
+        .await
+        .unwrap();
+    assert!(!events.is_empty());
+    assert!(
+        events
+            .iter()
+            .all(|event| event.record_label.as_deref() == Some(expected.as_str()))
+    );
+    let found = desk
+        .engine()
+        .find_audit_records(lis_engine::FindAuditRecordsInput {
+            text: Phi::new("Synthetic clinic fax".to_owned()),
+            record_type: Some("delivery_destination".to_owned()),
+            stream: None,
+            day: None,
+        })
+        .await
+        .unwrap()
+        .records;
+    assert!(
+        found
+            .iter()
+            .any(|record| record.record_id == desk.fax.to_string()
+                && record.label.as_deref() == Some(expected.as_str()))
+    );
 }
 
 /// A restore record without a closure: the recovery reconciliation is open.

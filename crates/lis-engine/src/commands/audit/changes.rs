@@ -193,13 +193,25 @@ fn readable_facts(
         .iter()
         .map(|(key, value)| -> Result<(String, String), AuditReadError> {
             let named = match value {
-                serde_json::Value::String(id) => lis_specimens::audit_detail_label(conn, key, id)?,
+                serde_json::Value::String(id) => named_detail(conn, key, id)?,
                 _ => None,
             };
             let text = named.unwrap_or_else(|| lis_audit::detail_text(value));
             Ok((lis_audit::detail_label(key), text))
         })
         .collect()
+}
+
+/// The name of the record a detail's ID names, from the module that owns it.
+fn named_detail(
+    conn: &rusqlite::Connection,
+    key: &str,
+    id: &str,
+) -> Result<Option<String>, AuditReadError> {
+    if let Some(name) = lis_specimens::audit_detail_label(conn, key, id)? {
+        return Ok(Some(name));
+    }
+    Ok(lis_identity::audit_detail_label(conn, key, id)?)
 }
 
 fn names_only(change: FieldChange) -> AuditFieldChange {

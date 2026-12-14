@@ -40,32 +40,34 @@ fn release_items(
 ) -> Result<Vec<WorkQueueItem>, WorkQueueError> {
     // Release waits for an open recovery reconciliation, so no report is ready until it closes.
     let recovery = crate::report_rendering::recovery_gate(conn)?;
-    Ok(lis_reporting::release_queue(conn, queue, limit, recovery.as_ref())?
-        .into_iter()
-        .map(|row| {
-            let state = match queue {
-                ReleaseQueue::Ready => "ready",
-                // Blocked by nothing else, the report waits only for the reconciliation.
-                ReleaseQueue::Blocked if only_recovery_gate(&row.gates) => RECOVERY_STATE,
-                ReleaseQueue::Blocked => "blocked",
-            }
-            .to_owned();
-            WorkQueueItem {
-                queue: definition.code.to_owned(),
-                item_kind: "specimen_report".to_owned(),
-                item_id: row.specimen_id.to_string(),
-                title: row.report_number.unwrap_or_else(|| {
-                    row.accession_number
-                        .unwrap_or_else(|| format!("Specimen {}", row.specimen_id))
-                }),
-                state_label: Some(super::catalog::state_label(&state)),
-                state,
-                since: row.since,
-                next_action: definition.next_action.to_owned(),
-                has_more: Some(false),
-            }
-        })
-        .collect())
+    Ok(
+        lis_reporting::release_queue(conn, queue, limit, recovery.as_ref())?
+            .into_iter()
+            .map(|row| {
+                let state = match queue {
+                    ReleaseQueue::Ready => "ready",
+                    // Blocked by nothing else, the report waits only for the reconciliation.
+                    ReleaseQueue::Blocked if only_recovery_gate(&row.gates) => RECOVERY_STATE,
+                    ReleaseQueue::Blocked => "blocked",
+                }
+                .to_owned();
+                WorkQueueItem {
+                    queue: definition.code.to_owned(),
+                    item_kind: "specimen_report".to_owned(),
+                    item_id: row.specimen_id.to_string(),
+                    title: row.report_number.unwrap_or_else(|| {
+                        row.accession_number
+                            .unwrap_or_else(|| format!("Specimen {}", row.specimen_id))
+                    }),
+                    state_label: Some(super::catalog::state_label(&state)),
+                    state,
+                    since: row.since,
+                    next_action: definition.next_action.to_owned(),
+                    has_more: Some(false),
+                }
+            })
+            .collect(),
+    )
 }
 
 /// The state of a report whose only gate is the open recovery reconciliation.

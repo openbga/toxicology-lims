@@ -156,17 +156,30 @@ pub fn audit_record_label(
             .query_row([record_id], |row| row.get::<_, i64>(0))
             .optional()?
             .map(|number| format!("Handoff {number}"))),
+        // The record type reads "Billing class mapping version", so the label is the number.
+        "billing_class_mapping_version" => Ok(conn
+            .prepare_cached("SELECT version FROM bil_class_mapping_versions WHERE id = ?1")?
+            .query_row([record_id], |row| row.get::<_, i64>(0))
+            .optional()?
+            .map(|version| version.to_string())),
         _ => Ok(None),
     }
 }
 
 /// Billing handoffs by the start of their number, or holding work for an accession whose
-/// number starts with the searched text (REQ-OPS-001).
+/// number starts with the searched text; class mapping versions by the start of their
+/// version number (REQ-OPS-001).
 pub fn audit_record_search(
     conn: &Connection,
     search: &RecordSearch<'_>,
 ) -> Result<Vec<RecordRef>, BillingError> {
-    Ok(search.records(
+    let mut records = search.records(
+        conn,
+        "billing_class_mapping_version",
+        "SELECT id FROM bil_class_mapping_versions \
+         WHERE CAST(version AS TEXT) LIKE ?1 ESCAPE '\\' ORDER BY version DESC LIMIT ?2",
+    )?;
+    records.extend(search.records(
         conn,
         "billing_handoff",
         "SELECT handoff.id FROM bil_handoffs handoff \
@@ -179,7 +192,8 @@ pub fn audit_record_search(
          WHERE item.handoff_id = handoff.id \
          AND accession.accession_number LIKE ?1 ESCAPE '\\') \
          ORDER BY handoff.handoff_no DESC LIMIT ?2",
-    )?)
+    )?);
+    Ok(records)
 }
 
 fn number_label(

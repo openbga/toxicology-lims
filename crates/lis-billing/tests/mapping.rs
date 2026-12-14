@@ -148,6 +148,30 @@ fn handoff_numbers_cannot_skip_the_next_sequence_value() -> TestResult {
 }
 
 #[test]
+fn a_mapping_version_is_named_by_its_number_in_the_audit_trail() -> TestResult {
+    let fixture = Fixture::open()?;
+    let draft = fixture.draft()?;
+    let id = draft.summary.version_id.to_string();
+    let number = draft.summary.version.to_string();
+    let label = fixture.database.db.read_blocking({
+        let id = id.clone();
+        move |conn| lis_billing::audit_record_label(conn, "billing_class_mapping_version", &id)
+    })?;
+    assert_eq!(label.as_deref(), Some(number.as_str()));
+    let text = number.clone();
+    let found = fixture.database.db.read_blocking(move |conn| {
+        let search = lis_audit::RecordSearch {
+            record_type: None,
+            text: &text,
+            limit: 10,
+        };
+        lis_billing::audit_record_search(conn, &search)
+    })?;
+    assert!(found.contains(&("billing_class_mapping_version", id)));
+    Ok(())
+}
+
+#[test]
 fn approval_by_non_author_then_lab_confirmation_makes_mapping_current() -> TestResult {
     let fixture = Fixture::open()?;
     let draft = fixture.draft()?;

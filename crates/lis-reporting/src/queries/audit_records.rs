@@ -29,6 +29,13 @@ pub fn audit_record_label(
              ON report.id = coalesce(revision.report_id, export.withdrawal_report_id) \
              WHERE export.id = ?1"
         }
+        // The destination's own label, then the client it delivers to.
+        "delivery_destination" => {
+            "SELECT destination.label || ' (' || client.name || ')' \
+             FROM rpt_destinations destination \
+             JOIN idn_client_organizations client ON client.id = destination.client_id \
+             WHERE destination.id = ?1"
+        }
         _ => return Ok(None),
     };
     Ok(conn
@@ -38,7 +45,8 @@ pub fn audit_record_label(
 }
 
 /// Reports, their released revisions and their exports by the start of the report number,
-/// which starts with the accession number.
+/// which starts with the accession number; delivery destinations by the start of their label
+/// or of their client's name.
 pub fn audit_record_search(
     conn: &Connection,
     search: &RecordSearch<'_>,
@@ -66,6 +74,14 @@ pub fn audit_record_search(
          ON report.id = coalesce(revision.report_id, export.withdrawal_report_id) \
          WHERE report.report_number LIKE ?1 ESCAPE '\\' \
          ORDER BY export.exported_at DESC LIMIT ?2",
+    )?);
+    records.extend(search.records(
+        conn,
+        "delivery_destination",
+        "SELECT destination.id FROM rpt_destinations destination \
+         JOIN idn_client_organizations client ON client.id = destination.client_id \
+         WHERE destination.label LIKE ?1 ESCAPE '\\' OR client.name LIKE ?1 ESCAPE '\\' \
+         ORDER BY destination.label LIMIT ?2",
     )?);
     Ok(records)
 }

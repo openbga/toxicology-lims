@@ -65,6 +65,19 @@ pub fn audit_record_label(
     }
 }
 
+/// The client an audit event's `client_id` detail names, by its name; no other detail key
+/// has a name here. Resolved at read time, never copied into audit storage.
+pub fn audit_detail_label(
+    conn: &Connection,
+    key: &str,
+    value: &str,
+) -> Result<Option<String>, IdentityError> {
+    if key == "client_id" {
+        return audit_record_label(conn, "client", value);
+    }
+    Ok(None)
+}
+
 /// Clients by the start of their name or code, and practitioners by the start of their
 /// family name, given names, "Family, Given" or NPI (REQ-OPS-001). Patients are found
 /// with [`crate::search_subjects`], by users who may read them.
