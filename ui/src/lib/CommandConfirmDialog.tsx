@@ -53,9 +53,11 @@ export function CommandConfirmDialog<Input, Result = unknown>(
   const run = useCommandMutation<Result, { input: Input }>(command.name, {
     invalidates: command.invalidates,
   });
+  // The flag counts only while its box is on screen: the author's, or the engine's question.
+  const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
   const confirm = () =>
     run.mutate(
-      { input: props.selfApprovalInput ? props.selfApprovalInput(selfApproval) : props.input },
+      { input: props.selfApprovalInput ? props.selfApprovalInput(confirmed) : props.input },
       {
         onSuccess: (result) => {
           toast.show({ tone: "success", title: successTitle });

@@ -73,7 +73,9 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       onDone?.(result);
       onClose();
     };
-    run.mutate({ input: toInput(values, selfApproval) }, { onSuccess });
+    // The flag counts only while its box is on screen: the author's, or the engine's question.
+    const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
+    run.mutate({ input: toInput(values, confirmed) }, { onSuccess });
   });
   return (
     <FormDialog
