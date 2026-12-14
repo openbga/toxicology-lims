@@ -81,9 +81,7 @@ fn link_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(PractitionerId, O
 }
 
 /// Every practitioner's links, sorted.
-pub(crate) fn all(
-    conn: &Connection,
-) -> rusqlite::Result<BTreeMap<PractitionerId, Vec<OrdersFor>>> {
+pub(crate) fn all(conn: &Connection) -> rusqlite::Result<BTreeMap<PractitionerId, Vec<OrdersFor>>> {
     let mut links: BTreeMap<PractitionerId, Vec<OrdersFor>> = BTreeMap::new();
     let mut statement = conn.prepare_cached(
         "SELECT practitioner_id, client_id, client_location_id FROM idn_practitioner_clients",

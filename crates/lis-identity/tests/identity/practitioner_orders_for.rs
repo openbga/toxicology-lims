@@ -140,7 +140,10 @@ fn unknown_clients_and_foreign_locations_are_refused_and_nothing_written() {
     let south = client(&t, "SOUTH");
     let annex = location(&t, south, "ANNEX");
     let before = counts(&t);
-    assert_code(register(&t, vec![whole(ClientId::generate())]), ErrorCode::Validation);
+    assert_code(
+        register(&t, vec![whole(ClientId::generate())]),
+        ErrorCode::Validation,
+    );
     assert_code(
         register(
             &t,
@@ -162,7 +165,10 @@ fn a_correction_replaces_the_links_and_counts_as_a_change() {
     let south = client(&t, "SOUTH");
     let id = register(&t, vec![whole(north)]).unwrap();
     // Same facts and same links: nothing to correct.
-    assert_code(correct(&t, id, 1, vec![whole(north)]), ErrorCode::Validation);
+    assert_code(
+        correct(&t, id, 1, vec![whole(north)]),
+        ErrorCode::Validation,
+    );
     // Same facts, other links: a correction with its own revision.
     let corrected = correct(&t, id, 1, vec![whole(south)]).unwrap();
     assert_eq!(corrected.revision, 2);
@@ -184,7 +190,10 @@ fn a_refused_correction_keeps_the_earlier_links() {
     let north = client(&t, "NORTH");
     let id = register(&t, vec![whole(north)]).unwrap();
     assert!(correct(&t, id, 5, vec![]).is_err());
-    assert_code(correct(&t, id, 1, vec![whole(ClientId::generate())]), ErrorCode::Validation);
+    assert_code(
+        correct(&t, id, 1, vec![whole(ClientId::generate())]),
+        ErrorCode::Validation,
+    );
     assert_eq!(
         read(&t, move |conn| get_practitioner(conn, id)).orders_for,
         vec![whole(north)]

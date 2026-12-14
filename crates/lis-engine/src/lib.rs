@@ -187,8 +187,8 @@ pub use lis_reporting::{
     RecordImpactAssessmentInput, RedirectDeliveryObligationInput, RejectReportLayoutInput,
     ReleaseReportInput, ReplaceDeliveryDestinationInput, ReportCounts, ReportDetail,
     ReportLayoutsView, ReportListFilter, ReportSummary, ReportWorkspace,
-    RetireDeliveryDestinationInput, RevisionDetail, RevisionSummary, VerifyDeliveryDestinationInput,
-    WithdrawReportInput,
+    RetireDeliveryDestinationInput, RevisionDetail, RevisionSummary,
+    VerifyDeliveryDestinationInput, WithdrawReportInput,
 };
 pub use report_rendering::ExportedReportFile;
 // reporting: end

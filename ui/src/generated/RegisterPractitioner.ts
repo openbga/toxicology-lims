@@ -24,4 +24,4 @@ phone: string,
 /**
  * The clients and locations the practitioner orders for; may be empty.
  */
-ordersFor?: Array<OrdersFor>, };
+ordersFor: Array<OrdersFor>, };

@@ -7,8 +7,8 @@ use ts_rs::TS;
 
 use crate::error::{IdentityError, invalid};
 use crate::model::{
-    ClientId, Identifier, IdentifierInput, MATCH_KEY_SEPARATOR, NAME_MAX, PractitionerId, SubjectId,
-    birth_date, name_key, optional_text,
+    ClientId, Identifier, IdentifierInput, MATCH_KEY_SEPARATOR, NAME_MAX, PractitionerId,
+    SubjectId, birth_date, name_key, optional_text,
 };
 use crate::queries::subject_summaries;
 use crate::repo::{search::PatientSearch, subjects};
