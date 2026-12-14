@@ -4,6 +4,8 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
+import { Section } from "@/components/Section";
+import { StatusBadge } from "@/components/StatusBadge";
 import type { ClientView } from "@/generated/ClientView";
 import type { PractitionerActivityView } from "@/generated/PractitionerActivityView";
 import type { PractitionerView } from "@/generated/PractitionerView";
@@ -26,7 +28,7 @@ interface PractitionerPanelProps {
   onNext: (() => void) | undefined;
 }
 
-/** The clients and locations as a list, with Change for people who can correct the record. */
+/** The clients and locations the practitioner orders for, with Change for people who can correct. */
 function OrdersFor({
   practitioner,
   clients,
@@ -38,9 +40,19 @@ function OrdersFor({
 }) {
   const labels = linkLabels(clients, practitioner.ordersFor);
   return (
-    <div className={styles.ordersFor}>
+    <Section
+      variant="plain"
+      title={`Orders for (${labels.length})`}
+      actions={
+        onChange && (
+          <Button variant="quiet" onPress={onChange}>
+            Change
+          </Button>
+        )
+      }
+    >
       {labels.length === 0 ? (
-        "None"
+        <StatusBadge tone="warning">No client</StatusBadge>
       ) : (
         <ul className={styles.list}>
           {labels.map((label) => (
@@ -48,12 +60,7 @@ function OrdersFor({
           ))}
         </ul>
       )}
-      {onChange && (
-        <Button variant="quiet" onPress={onChange}>
-          Change
-        </Button>
-      )}
-    </div>
+    </Section>
   );
 }
 
@@ -90,17 +97,20 @@ export function PractitionerPanel({
           { label: "NPI", value: practitioner.npi },
           { label: "Phone", value: practitioner.phone ?? NO_PHONE },
           { label: "Availability", value: <AvailabilityBadge active={practitioner.active} /> },
+          { label: "Revision", value: practitioner.revision },
+        ]}
+      />
+      <OrdersFor
+        practitioner={practitioner}
+        clients={clients}
+        onChange={canEdit ? onCorrect : null}
+      />
+      <Facts
+        items={[
           {
-            label: "Orders for",
-            value: (
-              <OrdersFor
-                practitioner={practitioner}
-                clients={clients}
-                onChange={canEdit ? onCorrect : null}
-              />
-            ),
+            label: "Last order",
+            value: activity?.lastOrderAt ? lastOrderText(activity, zone) : "—",
           },
-          { label: "Last order", value: lastOrderText(activity, zone) },
           {
             label: "Orders in the last 30 days",
             value: (
@@ -110,7 +120,6 @@ export function PractitionerPanel({
               </>
             ),
           },
-          { label: "Revision", value: practitioner.revision },
           ...(canAudit
             ? [
                 {

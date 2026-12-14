@@ -5,7 +5,6 @@ import type { PractitionerActivityView } from "@/generated/PractitionerActivityV
 import type { PractitionerView } from "@/generated/PractitionerView";
 import { AvailabilityBadge } from "../../accessioning/material-config/setupParts";
 import { LastOrderText } from "../clients/clientColumns";
-import styles from "../clients/clients.module.css";
 import { linkLabels } from "./ordersFor";
 
 /** A practitioner registered before the phone was required. */
@@ -22,7 +21,7 @@ export const indexPractitionerActivity = (
   rows: readonly PractitionerActivityView[],
 ): PractitionerActivity => new Map(rows.map((row) => [row.practitionerId, row]));
 
-/** The clients and locations the practitioner orders for, or None. */
+/** The clients and locations the practitioner orders for, or a warning badge when none. */
 function ClientsText({
   practitioner,
   clients,
@@ -30,7 +29,8 @@ function ClientsText({
   practitioner: PractitionerView;
   clients: readonly ClientView[];
 }) {
-  if (practitioner.ordersFor.length === 0) return <span className={styles.muted}>None</span>;
+  if (practitioner.ordersFor.length === 0)
+    return <StatusBadge tone="warning">No client</StatusBadge>;
   return <>{linkLabels(clients, practitioner.ordersFor).join(", ")}</>;
 }
 
@@ -57,7 +57,8 @@ export function practitionerColumns(
     {
       id: "lastOrder",
       header: "Last order",
-      cell: (row) => <LastOrderText activity={activity.get(row.id)} />,
+      cell: (row) =>
+        activity.get(row.id)?.lastOrderAt ? <LastOrderText activity={activity.get(row.id)} /> : "—",
       sortValue: (row) => activity.get(row.id)?.lastOrderAt ?? "",
       width: 150,
     },
