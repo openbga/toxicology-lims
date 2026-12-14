@@ -68,14 +68,17 @@ domain_error!(OrderError, |error: &OrderError| error
     .field_errors()
     .to_vec());
 
-/// Who amended each evidence version, by the account's current display name.
-fn name_amenders(conn: &rusqlite::Connection, order: &mut OrderDetail) -> Result<(), OrderError> {
+/// The order with who amended each evidence version, by the account's current display name.
+fn name_amenders(
+    conn: &rusqlite::Connection,
+    mut order: OrderDetail,
+) -> Result<OrderDetail, OrderError> {
     let amenders = order.evidence_amendments.iter();
     let names = display_names(conn, amenders.map(|a| a.amended_by.as_str()))?;
     for amendment in &mut order.evidence_amendments {
         amendment.amended_by_display = name_of(&names, &amendment.amended_by);
     }
-    Ok(())
+    Ok(order)
 }
 
 fn audit_order_response(
@@ -162,11 +165,7 @@ impl Engine {
         self.run(&GET_ORDER, |call| async move {
             self.audited_read(
                 &call,
-                move |conn| {
-                    let mut order = lis_orders::get_order(conn, input.order_id)?;
-                    name_amenders(conn, &mut order)?;
-                    Ok::<_, OrderError>(order)
-                },
+                move |conn| name_amenders(conn, lis_orders::get_order(conn, input.order_id)?),
                 |order| access(GET_ORDER.action).record("order", order.order_id),
             )
             .await
