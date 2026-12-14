@@ -125,9 +125,8 @@ pub(super) fn file_value(
         if analyte.unit != row.units_text {
             return Ok(Err(QuarantineReason::IncompatibleUnit));
         }
-        let value = match reading {
-            FileValueReading::Value(value) => value,
-            other => return Ok(Err(unreadable_reason(&other))),
+        let FileValueReading::Value(value) = reading else {
+            return Ok(Err(unreadable_reason(&reading)));
         };
         ResultValue {
             value: Some(value),
@@ -151,7 +150,9 @@ const fn unreadable_reason(reading: &FileValueReading) -> QuarantineReason {
         FileValueReading::Empty => QuarantineReason::EmptyValue,
         FileValueReading::UnmappedWord => QuarantineReason::UnmappedValueWord,
         FileValueReading::ZeroOrNegative => QuarantineReason::ZeroOrNegativeValue,
-        _ => QuarantineReason::MalformedValue,
+        FileValueReading::Value(_) | FileValueReading::Word(_) | FileValueReading::Malformed(_) => {
+            QuarantineReason::MalformedValue
+        }
     }
 }
 

@@ -24,7 +24,11 @@ file: ImportFileView | null, quarantine: Array<QuarantineItemView>, setAside: Ar
  * Every placed row and what happened to it, in received order; empty for
  * an attempt imported before rows were recorded.
  */
-rows: Array<ImportRowView>, importAttemptId: string, receiptId: string, attemptNo: number, instrumentId: string, outcome: ImportOutcome, failureCode: ImportFailureCode | null, rowsTotal: number, rowsNew: number, rowsDuplicate: number, rowsReprocessed: number, rowsQc: number, rowsQuarantined: number, 
+rows: Array<ImportRowView>, 
+/**
+ * The latest later attempt of this receipt (a retry), once it exists.
+ */
+retriedAs?: RetriedAsView, importAttemptId: string, receiptId: string, attemptNo: number, instrumentId: string, outcome: ImportOutcome, failureCode: ImportFailureCode | null, rowsTotal: number, rowsNew: number, rowsDuplicate: number, rowsReprocessed: number, rowsQc: number, rowsQuarantined: number, 
 /**
  * File rows whose analyte is on the not-a-result list (result files brief F10).
  */
@@ -50,8 +54,4 @@ receivedAt: string,
  * For a `duplicate` attempt, the latest attempt of the identical earlier
  * receipt, which holds its rows. Absent until that receipt is imported.
  */
-duplicateOfAttemptId?: string, 
-/**
- * The latest later attempt of this receipt (a retry), once it exists.
- */
-retriedAs?: RetriedAsView, };
+duplicateOfAttemptId?: string, };

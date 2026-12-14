@@ -124,7 +124,12 @@ fn a_qc_gate_names_the_run_whose_qc_review_resolves_it() {
     let record = gates[0].record.as_ref().expect("the QC gate names its run");
     assert_eq!(gates[0].code, "qc_pending");
     assert_eq!(record.kind, "run");
-    assert!(record.name.as_deref().is_some_and(|name| name.starts_with("Run of ")));
+    assert!(
+        record
+            .name
+            .as_deref()
+            .is_some_and(|name| name.starts_with("Run of "))
+    );
 }
 
 #[test]
