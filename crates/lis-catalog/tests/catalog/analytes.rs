@@ -186,7 +186,7 @@ fn corrections_are_refused_without_capability_reason_change_or_current_revision(
     let taken = correction(&c, id, |input| input.code = "SYN-B".to_owned());
     assert!(matches!(
         correct(&c, taken),
-        Err(CatalogError::Duplicate("analyte"))
+        Err(CatalogError::Invalid(error)) if error.field == "code" && error.code == "duplicate"
     ));
     assert_eq!(c.counts(), before);
 }

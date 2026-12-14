@@ -3,6 +3,8 @@
 export const runPath = (runId: string) => `/bench/runs/${runId}`;
 export const runQcPath = (runId: string) => `/bench/runs/${runId}/qc`;
 export const specimenResultsPath = (specimenId: string) => `/review/specimens/${specimenId}`;
+/** The specimen's report workspace in Reports, where its report is prepared and released. */
+export const specimenReportPath = (specimenId: string) => `/reports/specimens/${specimenId}`;
 export const importAttemptPath = (importAttemptId: string) => `/review/imports/${importAttemptId}`;
 
 /** Each list's `h1` and address: the breadcrumb of a record page not opened from a list. */

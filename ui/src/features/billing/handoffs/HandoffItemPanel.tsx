@@ -12,6 +12,9 @@ import styles from "@/styles/layout.module.css";
 import { ITEM_KINDS, itemStatus, OUTCOMES } from "../labels";
 import { derivationPath } from "../paths";
 
+/** The accessions the item's derivation covers; none when it names no specimen. */
+export const accessionsText = (item: HandoffItemView) => item.accessionNumbers.join(", ") || "None";
+
 /** How an item is named: by its derivation, which the handoff holds once. */
 export const derivationText = (item: HandoffItemView) => `Derivation ${item.derivationNo}`;
 
@@ -43,6 +46,8 @@ export function HandoffItemPanel({ item, actions, ...navigation }: HandoffItemPa
             label: "Derivation",
             value: <Link to={derivationPath(item.derivationId)}>{derivationText(item)}</Link>,
           },
+          { label: "Accessions", value: accessionsText(item) },
+          { label: "Patient", value: item.patient ?? "Not available" },
           { label: "Item", value: <span className={styles.code}>{item.itemId}</span> },
           { label: "Kind", value: labelOf(ITEM_KINDS, item.kind) },
           { label: "Adjusts item", value: item.adjustsItemId ?? "None" },

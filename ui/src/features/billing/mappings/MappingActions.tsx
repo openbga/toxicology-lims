@@ -73,6 +73,7 @@ export function MappingActions({ version }: { version: BillingClassMappingVersio
           variant="primary"
           command={{ name: "approve_class_mapping_version", invalidates: MAPPING_QUERIES }}
           selfApprovalInput={(selfApproval) => ({ ...input, selfApproval })}
+          authorId={version.createdBy}
           successTitle={`Version ${version.version} approved`}
           onClose={close}
         >

@@ -367,7 +367,7 @@ fn a_kept_row_that_fails_a_check_is_set_aside_with_the_reason() {
         reasons,
         [
             unusable(QuarantineReason::IncompatibleUnit),
-            unusable(QuarantineReason::MalformedValue),
+            unusable(QuarantineReason::EmptyValue),
             unusable(QuarantineReason::MalformedValue),
             unusable(QuarantineReason::DilutionMismatch),
         ]

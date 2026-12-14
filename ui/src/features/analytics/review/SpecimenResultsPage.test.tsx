@@ -416,6 +416,19 @@ describe("SpecimenResultsPage (REQ-RES-001, REQ-RES-005)", {
     });
   });
 
+  it("leads on to the specimen's report once every result is approved", async () => {
+    const approved: SpecimenResults = {
+      ...RESULTS,
+      lines: RESULTS.lines.map((line) => ({
+        ...line,
+        reviewStatus: { status: "current", review_id: "r-1" },
+      })),
+    };
+    renderPage({ get_specimen_results: () => approved }, ["review_results", "release_reports"]);
+    const link = await screen.findByRole("link", { name: "Prepare report" });
+    expect(link.getAttribute("href")).toBe(`/reports/specimens/${SPECIMEN_ID}`);
+  });
+
   it("offers withdrawal, not a repeat approval, once every result is approved", async () => {
     const submit = vi.fn(() => ({}));
     const approved: SpecimenResults = {

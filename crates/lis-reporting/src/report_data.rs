@@ -197,6 +197,7 @@ fn specimen(snapshot: &ReportSnapshot) -> Result<ToxSpecimen, ReportingError> {
             specimen.collected_at,
             specimen.utc_offset_minutes,
             specimen.collected_date.as_deref(),
+            &snapshot.laboratory.time_zone,
         )?,
         received: Some(display::lab_time(
             specimen.received_at,

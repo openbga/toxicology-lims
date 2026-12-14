@@ -20,3 +20,9 @@ export function usePersonText(unnamed?: string): (userId: string, display?: stri
     unnamed ??
     (ACCOUNT_ID.test(userId) ? `user ${userId}` : userId);
 }
+
+/** Whether `userId` is the signed-in person, such as the author of a record they approve. */
+export function useIsSignedInUser(userId: string | undefined): boolean {
+  const session = useCommandQuery<SessionInfo | null>(CURRENT_SESSION);
+  return userId !== undefined && userId === session.data?.userId;
+}

@@ -361,7 +361,7 @@
           "name": "Correct client / Correct location: Code, Name, Availability for new orders, Reason",
           "meaning": "Corrects the same organization or site using supplied evidence, or retires it from new ordering.",
           "values": "Current code/name prefilled; Active or Retired preselected to current state; initially blank explanation.",
-          "rules": "Code 1–64 characters, name 1–200, reason 1–1000; all required. Code remains unique among retained clients or within the original client for locations. A location cannot move to another client."
+          "rules": "Code 1–64 characters, name 1–200, reason 1–1000; all required. Code remains unique among retained clients or within the original client for locations, without regard to case. A location cannot move to another client."
         },
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",

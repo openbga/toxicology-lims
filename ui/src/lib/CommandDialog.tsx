@@ -7,6 +7,7 @@ import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
 import { useCommandMutation } from "@/lib/commands";
 import type { FieldPaths } from "@/lib/errors";
+import { useIsSignedInUser } from "@/lib/person";
 
 interface CommandDialogProps<Values extends FieldValues, Input, Result> {
   title: string;
@@ -34,6 +35,11 @@ interface CommandDialogProps<Values extends FieldValues, Input, Result> {
    * only some choices make the form long.
    */
   size?: DialogSize | ((values: Values) => DialogSize);
+  /**
+   * The account that wrote what the dialog approves. When it is the signed-in person, the
+   * self-approval confirmation shows from the start and submitting waits for it.
+   */
+  authorId?: string;
   /** Whether the values may be submitted, such as only once a correction changes something. */
   canSubmit?: (values: Values) => boolean;
   /** The fields, bound to the form by name. */
@@ -53,6 +59,7 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
     props;
   const toast = useToast();
   const [selfApproval, setSelfApproval] = useState(false);
+  const isAuthor = useIsSignedInUser(props.authorId);
   const run = useCommandMutation<Result, { input: Input }>(command.name, {
     invalidates: command.invalidates,
   });
@@ -66,7 +73,9 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       onDone?.(result);
       onClose();
     };
-    run.mutate({ input: toInput(values, selfApproval) }, { onSuccess });
+    // The flag counts only while its box is on screen: the author's, or the engine's question.
+    const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
+    run.mutate({ input: toInput(values, confirmed) }, { onSuccess });
   });
   return (
     <FormDialog
@@ -77,7 +86,9 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       fieldPaths={props.fieldPaths}
       isFieldErrorUserFixable={props.isFieldErrorUserFixable}
       size={size}
-      isSubmitDisabled={props.canSubmit ? !props.canSubmit(values) : false}
+      isSubmitDisabled={
+        (isAuthor && !selfApproval) || (props.canSubmit ? !props.canSubmit(values) : false)
+      }
       // A request to confirm a self-approval is a question, shown below the fields.
       command={{ error: asksSelfApproval(run.error) ? null : run.error, isPending: run.isPending }}
       onSubmit={submit}
@@ -86,6 +97,7 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       {props.children}
       <SelfApprovalConfirm
         error={run.error}
+        isExpected={isAuthor}
         isConfirmed={selfApproval}
         onChange={setSelfApproval}
       />

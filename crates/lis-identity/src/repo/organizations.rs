@@ -7,8 +7,10 @@ use crate::model::{ClientId, ClientLocationId, Npi, PractitionerId};
 use crate::views::{ClientLocationView, ClientView, PractitionerView};
 
 pub(crate) fn client_code_exists(conn: &Connection, code: &str) -> rusqlite::Result<bool> {
-    conn.prepare_cached("SELECT EXISTS (SELECT 1 FROM idn_client_organizations WHERE code = ?1)")?
-        .query_row([code], |row| row.get(0))
+    conn.prepare_cached(
+        "SELECT EXISTS (SELECT 1 FROM idn_client_organizations WHERE code = ?1 COLLATE NOCASE)",
+    )?
+    .query_row([code], |row| row.get(0))
 }
 
 pub(crate) fn client_exists(conn: &Connection, id: ClientId) -> rusqlite::Result<bool> {
@@ -37,7 +39,8 @@ pub(crate) fn location_code_exists(
     code: &str,
 ) -> rusqlite::Result<bool> {
     conn.prepare_cached(
-        "SELECT EXISTS (SELECT 1 FROM idn_client_locations WHERE client_id = ?1 AND code = ?2)",
+        "SELECT EXISTS (SELECT 1 FROM idn_client_locations \
+         WHERE client_id = ?1 AND code = ?2 COLLATE NOCASE)",
     )?
     .query_row(params![client_id, code], |row| row.get(0))
 }

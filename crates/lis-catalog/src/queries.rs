@@ -182,7 +182,6 @@ fn not_found_is_none(error: CatalogError) -> Result<Option<String>, CatalogError
         CatalogError::NotFound(_) => Ok(None),
         other @ (CatalogError::Invalid(_)
         | CatalogError::RevisionConflict
-        | CatalogError::Duplicate(_)
         | CatalogError::UserRequired
         | CatalogError::NotDraft
         | CatalogError::NotDraftAuthor

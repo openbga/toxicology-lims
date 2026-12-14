@@ -183,6 +183,16 @@ describe("Result imports (REQ-ANA-003)", { timeout: WALKTHROUGH_TIMEOUT_MS }, ()
     expect(screen.getByRole("tab", { name: "Rows (3)", selected: true })).toBeTruthy();
   });
 
+  it("links an attempt that was retried to the attempt the retry produced", async () => {
+    const retried: ImportAttemptDetail = {
+      ...DETAIL,
+      retriedAs: { importAttemptId: SECOND.importAttemptId, attemptNo: 2 },
+    };
+    renderPage(`/review/imports/${ATTEMPT_ID}`, { get_import_attempt: () => retried });
+    const link = await screen.findByRole("link", { name: "Import attempt 2" });
+    expect(link.getAttribute("href")).toBe(`/review/imports/${SECOND.importAttemptId}`);
+  });
+
   it("says the whole message was held when it was refused, not that no rows were", async () => {
     const refused: ImportAttemptDetail = {
       ...DETAIL,

@@ -2,7 +2,7 @@
   "id": "report-delivery",
   "title": "Delivery",
   "summary": "Work through report delivery obligations and record the evidence for each attempt.",
-  "reviewedOn": "2026-10-15",
+  "reviewedOn": "2026-12-14",
   "routes": ["/delivery"],
   "sections": [
     {
@@ -127,7 +127,7 @@
         {
           "name": "Redirect / Add destination: Destination",
           "meaning": "Chooses the new recipient endpoint for the ordering client.",
-          "values": "Verified destinations of that client, with address when available.",
+          "values": "Verified destinations of that client, with address when available. When the client has none, the dialog says so and links to Delivery destinations, where one is added and verified, and the action stays disabled.",
           "rules": "Required; must still be active, verified and not reported wrong. Redirect must select a different destination."
         },
         {
@@ -159,7 +159,7 @@
         {
           "name": "Redirect",
           "does": "Closes this obligation and creates one for another verified destination.",
-          "availableWhen": "Delivery authority and an actionable obligation; a different valid destination of the same ordering client is selected.",
+          "availableWhen": "Delivery authority and an actionable obligation; a different valid destination of the same ordering client is selected. Disabled while the client has no verified destination.",
           "result": "Retains earlier attempts and the reason; the new obligation carries future delivery work."
         },
         {
