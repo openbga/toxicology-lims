@@ -191,7 +191,11 @@ fn qc_positions_refuse_mismatched_or_unusable_lots() {
     let result = run(&f, STAFF, move |ctx| {
         lis_analytical::add_qc_position(ctx, input)
     });
-    assert_eq!(gate_codes(result), ["lot_expired"]);
+    let error = result.unwrap_err();
+    assert_eq!(error.code(), ErrorCode::GateBlocked);
+    // The refusal names the lot and its expiry date (#5178).
+    let message = &error.gate_reasons()[0].message;
+    assert!(message.starts_with("Lot ") && message.contains(" expired on "), "{message}");
     assert_eq!(counts(&f), before);
 }
 
