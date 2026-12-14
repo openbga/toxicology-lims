@@ -133,6 +133,7 @@ fn an_excursion_assessment_places_excursion_holds() {
         name: "Synthetic fridge".to_owned(),
         storage_condition: None,
         active: true,
+        ..Default::default()
     };
     let location_id = run(&f.t, &[Capability::ManageConfiguration], move |ctx| {
         lis_specimens::configure_location(ctx, location)

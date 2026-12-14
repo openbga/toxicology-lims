@@ -403,6 +403,7 @@ fn location_input(code: &str) -> ConfigureStorageLocationInput {
         name: "Synthetic fridge".to_owned(),
         storage_condition: None,
         active: true,
+        ..Default::default()
     }
 }
 

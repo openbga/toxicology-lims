@@ -3,6 +3,7 @@
 use lis_core::UtcTimestamp;
 use rusqlite::{Connection, OptionalExtension, params};
 
+use crate::location_tree::resolve_ranges;
 use crate::model::{LocationId, PrinterId, PrinterTransport};
 use crate::views::{LabelPrinterView, StorageLocationView};
 
@@ -24,10 +25,16 @@ pub(crate) fn save_location(
 ) -> rusqlite::Result<()> {
     conn.prepare_cached(
         "INSERT INTO spc_locations (id, code, name, storage_condition, active, created_at, \
-         revision) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) \
+         revision, parent_id, location_type, uses_parent_range, lowest_celsius, \
+         highest_celsius, capacity) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) \
          ON CONFLICT (id) DO UPDATE SET code = excluded.code, name = excluded.name, \
          storage_condition = excluded.storage_condition, active = excluded.active, \
-         revision = excluded.revision",
+         revision = excluded.revision, parent_id = excluded.parent_id, \
+         location_type = excluded.location_type, \
+         uses_parent_range = excluded.uses_parent_range, \
+         lowest_celsius = excluded.lowest_celsius, highest_celsius = excluded.highest_celsius, \
+         capacity = excluded.capacity",
     )?
     .execute(params![
         location.location_id,
@@ -36,13 +43,20 @@ pub(crate) fn save_location(
         location.storage_condition,
         location.active,
         now,
-        location.revision
+        location.revision,
+        location.parent_id,
+        location.location_type,
+        location.uses_parent_range,
+        location.lowest_celsius,
+        location.highest_celsius,
+        location.capacity
     ])?;
     Ok(())
 }
 
-const LOCATION_COLUMNS: &str =
-    "id, code, name, storage_condition, active, revision FROM spc_locations";
+const LOCATION_COLUMNS: &str = "id, code, name, storage_condition, active, revision, parent_id, \
+     location_type, uses_parent_range, lowest_celsius, highest_celsius, capacity \
+     FROM spc_locations";
 
 fn location_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<StorageLocationView> {
     Ok(StorageLocationView {
@@ -52,22 +66,35 @@ fn location_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<StorageLocationVie
         storage_condition: row.get(3)?,
         active: row.get(4)?,
         revision: row.get(5)?,
+        parent_id: row.get(6)?,
+        location_type: row.get(7)?,
+        uses_parent_range: row.get(8)?,
+        lowest_celsius: row.get(9)?,
+        highest_celsius: row.get(10)?,
+        effective_lowest_celsius: None,
+        effective_highest_celsius: None,
+        capacity: row.get(11)?,
     })
 }
 
+/// One location with its effective range.
 pub(crate) fn location(
     conn: &Connection,
     id: LocationId,
 ) -> rusqlite::Result<Option<StorageLocationView>> {
-    conn.prepare_cached(&format!("SELECT {LOCATION_COLUMNS} WHERE id = ?1"))?
-        .query_row([id], location_view)
-        .optional()
+    Ok(locations(conn)?
+        .into_iter()
+        .find(|location| location.location_id == id))
 }
 
+/// Every location by code, with effective ranges.
 pub(crate) fn locations(conn: &Connection) -> rusqlite::Result<Vec<StorageLocationView>> {
-    conn.prepare_cached(&format!("SELECT {LOCATION_COLUMNS} ORDER BY code"))?
+    let mut all = conn
+        .prepare_cached(&format!("SELECT {LOCATION_COLUMNS} ORDER BY code"))?
         .query_map([], location_view)?
-        .collect()
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    resolve_ranges(&mut all);
+    Ok(all)
 }
 
 /// Whether another printer than `except` uses `code`.

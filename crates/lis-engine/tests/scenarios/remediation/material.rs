@@ -117,6 +117,7 @@ async fn setup_storage(lab: &Lab) -> lis_specimens::LocationId {
             name: "Synthetic storage".into(),
             storage_condition: None,
             active: true,
+            ..Default::default()
         })
         .await
         .unwrap();

@@ -252,6 +252,7 @@ fn configuration_commands() -> Vec<(Capability, Command)> {
                         name: "Synthetic".to_owned(),
                         storage_condition: None,
                         active: true,
+                        ..Default::default()
                     },
                 )
                 .map(drop)

@@ -3,7 +3,7 @@
 use std::net::IpAddr;
 
 use lis_audit::{AuditDetail, AuditEvent};
-use lis_core::Capability;
+use lis_core::{Capability, DecimalText};
 use lis_labels::{DEFAULT_TCP_PORT, PrinterDestinations, QueueName};
 use lis_store::{CommandContext, StoreError};
 use serde::Deserialize;
@@ -13,7 +13,8 @@ use super::{clinical, require_user};
 use crate::actions;
 use crate::error::{SpecimenError, ensure_revision, invalid};
 use crate::input::{self, NAME_MAX, TEXT_MAX};
-use crate::model::{LocationId, PrinterId, PrinterTransport};
+use crate::location_tree;
+use crate::model::{LocationId, LocationType, PrinterId, PrinterTransport};
 use crate::repo::config as repo;
 use crate::views::{LabelPrinterView, StorageLocationView};
 
@@ -40,7 +41,7 @@ fn next_revision(
 }
 
 /// Input of [`configure_location`]. Without `locationId`, creates a location.
-#[derive(Debug, Clone, Deserialize, TS)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 #[ts(export)]
 pub struct ConfigureStorageLocationInput {
@@ -62,9 +63,37 @@ pub struct ConfigureStorageLocationInput {
     pub storage_condition: Option<String>,
     /// Whether containers may be moved here.
     pub active: bool,
+    /// The location this one is inside; absent for a top-level location.
+    #[serde(default)]
+    #[ts(optional)]
+    pub parent_id: Option<LocationId>,
+    /// Room, refrigerator, freezer, shelf, rack or box.
+    #[serde(default)]
+    #[ts(optional)]
+    pub location_type: Option<LocationType>,
+    /// Use the range of the location this one is inside instead of its own limits.
+    #[serde(default)]
+    pub uses_parent_range: bool,
+    /// The lowest allowed temperature in °C, as supplied by the laboratory.
+    #[serde(default)]
+    #[ts(optional)]
+    pub lowest_celsius: Option<DecimalText>,
+    /// The highest allowed temperature in °C, as supplied by the laboratory.
+    #[serde(default)]
+    #[ts(optional)]
+    pub highest_celsius: Option<DecimalText>,
+    /// Positions for containers, 1 to 100,000.
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub capacity: Option<i64>,
 }
 
-/// Creates or updates a storage location.
+/// The largest capacity accepted, in positions.
+const CAPACITY_MAX: i64 = 100_000;
+
+/// Creates or updates a storage location, nested inside another with an optional type,
+/// allowed temperature range and capacity (#5234). A location cannot be inside itself or
+/// what it contains, and nesting is limited in depth.
 pub fn configure_location(
     ctx: &mut CommandContext<'_>,
     input: ConfigureStorageLocationInput,
@@ -90,21 +119,64 @@ pub fn configure_location(
     if repo::location_code_taken(ctx.tx(), &code, id)? {
         return Err(SpecimenError::Duplicate("location"));
     }
-    let location = StorageLocationView {
+    if input
+        .capacity
+        .is_some_and(|capacity| !(1..=CAPACITY_MAX).contains(&capacity))
+    {
+        return Err(invalid(
+            "capacity",
+            "out_of_range",
+            "Enter a number of positions from 1 to 100,000.",
+        ));
+    }
+    let all = repo::locations(ctx.tx())?;
+    location_tree::check_parent(&all, id, input.parent_id)?;
+    let parent = all
+        .iter()
+        .find(|candidate| Some(candidate.location_id) == input.parent_id);
+    let (lowest_celsius, highest_celsius) = location_tree::own_range(
+        input.uses_parent_range,
+        input.lowest_celsius,
+        input.highest_celsius,
+        parent,
+    )?;
+    let mut location = StorageLocationView {
         location_id: id,
         code,
         name,
         storage_condition,
         active: input.active,
+        parent_id: input.parent_id,
+        location_type: input.location_type,
+        uses_parent_range: input.uses_parent_range,
+        lowest_celsius,
+        highest_celsius,
+        effective_lowest_celsius: None,
+        effective_highest_celsius: None,
+        capacity: input.capacity,
         revision,
     };
     repo::save_location(ctx.tx(), &location, ctx.now())?;
-    ctx.audit(
-        configuration_event(actions::CONFIGURE_LOCATION, current, revision)
-            .record("location", id)
-            .detail("active", AuditDetail::boolean(input.active)),
-    )?;
+    if let Some(saved) = repo::location(ctx.tx(), id)? {
+        location = saved;
+    }
+    ctx.audit(location_event(current, &location))?;
     Ok(location)
+}
+
+/// The audit event of a location change: its type, whether it is nested and its capacity.
+fn location_event(current: Option<i64>, location: &StorageLocationView) -> AuditEvent {
+    let mut event = configuration_event(actions::CONFIGURE_LOCATION, current, location.revision)
+        .record("location", location.location_id)
+        .detail("active", AuditDetail::boolean(location.active))
+        .detail("nested", AuditDetail::boolean(location.parent_id.is_some()));
+    if let Some(location_type) = location.location_type {
+        event = event.detail("location_type", AuditDetail::code(location_type.as_str()));
+    }
+    if let Some(capacity) = location.capacity {
+        event = event.detail("capacity", AuditDetail::integer(capacity));
+    }
+    event
 }
 
 /// Input of [`configure_printer`]. Without `printerId`, creates a printer.

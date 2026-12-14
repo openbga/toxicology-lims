@@ -67,6 +67,7 @@ mod error;
 mod input;
 mod label_delivery;
 mod label_view;
+mod location_tree;
 mod material;
 mod material_history;
 mod model;
@@ -136,8 +137,8 @@ pub use material_history::{
 pub use model::{
     AccessionId, CollectionId, CollectionObservationId, CollectionPrecision, ContainerHoldKind,
     ContainerHoldState, ContainerId, ContainerKind, ContainerState, ExcursionId, ExcursionOutcome,
-    ExcursionState, HoldId, LabelJobId, LabelJobKind, LabelOutcome, LocationId, PrinterId,
-    PrinterTransport, ReceiptDecision, ReceiptDecisionId, ReceiptDiscrepancyCode,
+    ExcursionState, HoldId, LabelJobId, LabelJobKind, LabelOutcome, LocationId, LocationType,
+    PrinterId, PrinterTransport, ReceiptDecision, ReceiptDecisionId, ReceiptDiscrepancyCode,
     SpecimenAcceptance, SpecimenId, VolumeKind,
 };
 pub use order_accession_context::{
@@ -185,6 +186,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 5,
         name: "order_accessions_index",
         sql: include_str!("../migrations/0005_order_accessions_index.sql"),
+    },
+    Migration {
+        version: 6,
+        name: "location_tree",
+        sql: include_str!("../migrations/0006_location_tree.sql"),
     },
 ];
 

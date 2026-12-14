@@ -15,6 +15,7 @@ fn incident_snapshot_excludes_new_rows_until_refresh() {
                 name: "Synthetic storage".into(),
                 storage_condition: None,
                 active: true,
+                ..Default::default()
             },
         )
     })

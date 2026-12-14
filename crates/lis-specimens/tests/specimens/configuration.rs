@@ -2,8 +2,10 @@
 
 use lis_core::{Capability, ErrorCode};
 use lis_labels::PrinterDestinations;
+use lis_core::DecimalText;
 use lis_specimens::{
-    ConfigureLabelPrinterInput, ConfigureStorageLocationInput, PrinterTransport, SpecimenError,
+    ConfigureLabelPrinterInput, ConfigureStorageLocationInput, LocationId, LocationType,
+    PrinterTransport, SpecimenError, StorageLocationView,
 };
 
 use crate::{code_of, counts, fixture, last_event, read, run};
@@ -189,6 +191,7 @@ fn location_codes_are_unique() {
         name: "Synthetic freezer".to_owned(),
         storage_condition: Some("-20 C".to_owned()),
         active: true,
+        ..Default::default()
     };
     let again = input.clone();
     run(&f.t, CONFIGURATION, move |ctx| {
@@ -203,4 +206,101 @@ fn location_codes_are_unique() {
     );
     let locations = read(&f.t, lis_specimens::list_locations);
     assert_eq!(locations[0].code, "freezer-1");
+}
+
+fn nested(f: &crate::Fixture, input: ConfigureStorageLocationInput) -> StorageLocationView {
+    run(&f.t, CONFIGURATION, move |ctx| {
+        lis_specimens::configure_location(ctx, input)
+    })
+    .unwrap()
+}
+
+fn tree_input(code: &str, parent: Option<LocationId>) -> ConfigureStorageLocationInput {
+    ConfigureStorageLocationInput {
+        code: code.to_owned(),
+        name: format!("Synthetic {code}"),
+        active: true,
+        parent_id: parent,
+        ..Default::default()
+    }
+}
+
+fn degrees(text: &str) -> Option<DecimalText> {
+    Some(DecimalText::parse(text).unwrap())
+}
+
+#[test]
+fn locations_nest_with_a_type_a_range_and_a_capacity() {
+    let f = fixture();
+    let fridge = nested(
+        &f,
+        ConfigureStorageLocationInput {
+            location_type: Some(LocationType::Refrigerator),
+            lowest_celsius: degrees("2"),
+            highest_celsius: degrees("8.0"),
+            capacity: Some(80),
+            ..tree_input("fridge-1", None)
+        },
+    );
+    let shelf = nested(
+        &f,
+        ConfigureStorageLocationInput {
+            location_type: Some(LocationType::Shelf),
+            uses_parent_range: true,
+            ..tree_input("fridge-1.shelf-a", Some(fridge.location_id))
+        },
+    );
+    assert_eq!(shelf.parent_id, Some(fridge.location_id));
+    assert_eq!(shelf.lowest_celsius, None);
+    assert_eq!(shelf.effective_lowest_celsius, degrees("2"));
+    assert_eq!(shelf.effective_highest_celsius, degrees("8.0"));
+    assert_eq!(
+        shelf
+            .effective_highest_celsius
+            .as_ref()
+            .map(DecimalText::as_str),
+        Some("8.0")
+    );
+    let listed = read(&f.t, lis_specimens::list_locations);
+    assert_eq!(listed[0].capacity, Some(80));
+    assert_eq!(last_event(&f.t).0, "specimen.configure_location");
+}
+
+#[test]
+fn a_location_cannot_be_moved_inside_itself_or_given_a_bad_range() {
+    let f = fixture();
+    let room = nested(&f, tree_input("lab-main", None));
+    let fridge = nested(&f, tree_input("fridge-1", Some(room.location_id)));
+    let mut cycle = tree_input("lab-main", Some(fridge.location_id));
+    cycle.location_id = Some(room.location_id);
+    cycle.expected_revision = Some(room.revision);
+    let result = run(&f.t, CONFIGURATION, move |ctx| {
+        lis_specimens::configure_location(ctx, cycle)
+    });
+    assert_eq!(code_of(result), ErrorCode::Validation);
+    for bad in [
+        ConfigureStorageLocationInput {
+            lowest_celsius: degrees("8"),
+            highest_celsius: degrees("2"),
+            ..tree_input("bad-1", None)
+        },
+        ConfigureStorageLocationInput {
+            lowest_celsius: degrees("2"),
+            ..tree_input("bad-2", None)
+        },
+        ConfigureStorageLocationInput {
+            uses_parent_range: true,
+            ..tree_input("bad-3", Some(fridge.location_id))
+        },
+        ConfigureStorageLocationInput {
+            capacity: Some(0),
+            ..tree_input("bad-4", None)
+        },
+        tree_input("bad-5", Some(LocationId::generate())),
+    ] {
+        let result = run(&f.t, CONFIGURATION, move |ctx| {
+            lis_specimens::configure_location(ctx, bad)
+        });
+        assert_eq!(code_of(result), ErrorCode::Validation);
+    }
 }
