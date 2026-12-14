@@ -114,9 +114,42 @@ fn subtree_height(all: &[StorageLocationView], id: LocationId) -> usize {
     height
 }
 
+/// Refuses a change that takes away the range of locations inside `changed` that use their
+/// parent's: each location that has an effective range now must still have one after `changed`
+/// is saved.
+pub(crate) fn check_inheritors(
+    all: &[StorageLocationView],
+    changed: &StorageLocationView,
+) -> Result<(), SpecimenError> {
+    let mut after: Vec<StorageLocationView> = all
+        .iter()
+        .filter(|location| location.location_id != changed.location_id)
+        .cloned()
+        .collect();
+    after.push(changed.clone());
+    resolve_ranges(&mut after);
+    let loses_range = after.iter().any(|location| {
+        location.location_id != changed.location_id
+            && location.effective_lowest_celsius.is_none()
+            && all.iter().any(|before| {
+                before.location_id == location.location_id
+                    && before.effective_lowest_celsius.is_some()
+            })
+    });
+    if loses_range {
+        return Err(invalid(
+            "lowestCelsius",
+            "used_by_children",
+            "Locations inside it use this range; give them their own range first.",
+        ));
+    }
+    Ok(())
+}
+
 /// The own range to store, given the parent as the locations and the parent's ID. With
-/// `uses_parent_range` the parent must have a range and no own range is entered; otherwise both limits are entered or neither, the lowest not above the
-/// highest. The limits are recorded as supplied.
+/// `uses_parent_range` the parent must have a range and no own range is entered; otherwise
+/// both limits are entered or neither, the lowest not above the highest. The limits are
+/// recorded as supplied.
 pub(crate) fn own_range(
     uses_parent_range: bool,
     lowest: Option<DecimalText>,
@@ -226,6 +259,24 @@ mod tests {
         assert_eq!(all[0].effective_lowest_celsius, degrees("2"));
         assert_eq!(all[0].effective_highest_celsius, degrees("8"));
         assert_eq!(all[2].effective_lowest_celsius, degrees("2"));
+    }
+
+    #[test]
+    fn a_range_cannot_be_taken_from_locations_that_use_it() {
+        let mut fridge = location(None);
+        fridge.lowest_celsius = degrees("2");
+        fridge.highest_celsius = degrees("8");
+        let mut shelf = location(Some(fridge.location_id));
+        shelf.uses_parent_range = true;
+        let mut all = vec![fridge.clone(), shelf];
+        resolve_ranges(&mut all);
+        let mut cleared = fridge.clone();
+        cleared.lowest_celsius = None;
+        cleared.highest_celsius = None;
+        assert!(check_inheritors(&all, &cleared).is_err());
+        let mut changed = fridge;
+        changed.lowest_celsius = degrees("4");
+        assert!(check_inheritors(&all, &changed).is_ok());
     }
 
     #[test]

@@ -151,8 +151,9 @@ pub fn configure_location(
         capacity: input.capacity,
         revision,
     };
+    location_tree::check_inheritors(&all, &location)?;
     repo::save_location(ctx.tx(), &location, ctx.now())?;
-    if let Some(saved) = repo::location(ctx.tx(), id)? {
+    if let Some(saved) = repo::location_with_range(ctx.tx(), id)? {
         location = saved;
     }
     ctx.audit(location_event(current, &location))?;

@@ -77,8 +77,18 @@ fn location_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<StorageLocationVie
     })
 }
 
-/// One location with its effective range.
+/// One location by ID, without its effective range (use [`location_with_range`] for that).
 pub(crate) fn location(
+    conn: &Connection,
+    id: LocationId,
+) -> rusqlite::Result<Option<StorageLocationView>> {
+    conn.prepare_cached(&format!("SELECT {LOCATION_COLUMNS} WHERE id = ?1"))?
+        .query_row([id], location_view)
+        .optional()
+}
+
+/// One location with its effective range, which needs the locations it is inside.
+pub(crate) fn location_with_range(
     conn: &Connection,
     id: LocationId,
 ) -> rusqlite::Result<Option<StorageLocationView>> {
