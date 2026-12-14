@@ -3,12 +3,16 @@ import type { GateReason } from "@/generated/GateReason";
 import type { GateRecord } from "@/generated/GateRecord";
 import { containerLookupPath } from "@/lib/containerPath";
 import { gateLabel } from "@/lib/errors";
+import { orderablePath } from "@/lib/orderablePath";
 import styles from "./ErrorState.module.css";
 
 /**
- * The engine's message, with the barcode of a held container linked to its Container lookup.
+ * The engine's message, with the barcode of a held container linked to its Container lookup
+ * and a test or panel linked to its page.
  */
 function GateMessage({ gate }: { gate: GateReason }) {
+  // A test or panel gate's message is its code, name and version: link all of it.
+  if (gate.orderable) return <Link to={orderablePath(gate.orderable.id)}>{gate.message}</Link>;
   const barcode = gate.container?.barcode;
   // The engine words it "Container <barcode> has …"; link that barcode, not an earlier match.
   const lead = barcode ? `Container ${barcode}` : "";

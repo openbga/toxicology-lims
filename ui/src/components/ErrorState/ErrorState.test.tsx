@@ -120,6 +120,32 @@ describe("ErrorState", () => {
     );
   });
 
+  it("names a test or panel that blocks a method change and links it (#5154)", () => {
+    const error = engineError("gate_blocked", "This method version is used by a current panel.", {
+      gateReasons: [
+        {
+          code: "method_in_use",
+          message: "PANELCODE01 Amphetamines Panel (version 2)",
+          orderable: {
+            id: "00000000-0000-0000-0000-000000000001",
+            code: "PANELCODE01",
+            name: "Amphetamines Panel",
+            version: 2,
+          },
+        },
+      ],
+    });
+    renderRoutes([{ path: "/", element: <ErrorState error={error} /> }], "/");
+    expect(screen.getByRole("listitem").textContent).toBe(
+      "Used by: PANELCODE01 Amphetamines Panel (version 2)",
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "PANELCODE01 Amphetamines Panel (version 2)" })
+        .getAttribute("href"),
+    ).toBe("/configuration/orderables/00000000-0000-0000-0000-000000000001");
+  });
+
   it("omits an empty support reference", () => {
     renderWithProviders(
       <ErrorState error={engineError("unavailable", "Not available.", { correlationId: "" })} />,

@@ -182,7 +182,13 @@ describe("MethodPage (REQ-ANA-002, REQ-ANA-009)", { timeout: WALKTHROUGH_TIMEOUT
     await user.clear(cutoff);
     await user.type(cutoff, "1e3");
     await user.click(within(dialog).getByRole("button", { name: "Save draft" }));
-    expect(await within(dialog).findByText("Enter a decimal number, such as 0.50.")).toBeTruthy();
+    const refusal = "Enter 0 or more, such as 0.50; a limit cannot be negative.";
+    expect(await within(dialog).findByText(refusal)).toBeTruthy();
+    expect(draft).not.toHaveBeenCalled();
+    await user.clear(cutoff);
+    await user.type(cutoff, "-50");
+    await user.click(within(dialog).getByRole("button", { name: "Save draft" }));
+    expect(await within(dialog).findByText(refusal)).toBeTruthy();
     expect(draft).not.toHaveBeenCalled();
     await user.clear(cutoff);
     await user.type(cutoff, "0.50");
