@@ -213,7 +213,7 @@ describe("AU400/AU640 connection configuration", { timeout: WALKTHROUGH_TIMEOUT_
     await type(user, "Next block timeout (ms)", "3000");
     await user.click(screen.getByRole("button", { name: "Save connection" }));
     expect(await screen.findByText("Check the sample ID width.")).toBeTruthy();
-    expect(screen.getByText(/corr-test-0001/)).toBeTruthy();
+    expect(screen.queryByText(/corr-test-0001/)).toBeNull();
     await waitFor(() =>
       expect(screen.getByRole("textbox", { name: "Sample ID width" })).toHaveProperty(
         "ariaInvalid",

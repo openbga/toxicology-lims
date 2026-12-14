@@ -86,6 +86,25 @@ describe("Printers and storage", () => {
     });
   });
 
+  it("names the wrong character of a printer Code before saving, with no Support reference (#5231)", async () => {
+    const save = vi.fn(() => ({}));
+    const { user } = renderPage(["manage_configuration"], {
+      list_printers: () => [],
+      configure_printer: save,
+    });
+    const [add] = await screen.findAllByRole("button", { name: "Add label printer" });
+    if (!add) throw new Error("no Add label printer button");
+    await user.click(add);
+    await user.type(screen.getByRole("textbox", { name: "Code" }), "Zebra-1");
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Front desk Zebra");
+    await user.type(screen.getByRole("textbox", { name: "Printer IP address" }), "10.0.0.5");
+    await user.click(screen.getByRole("button", { name: "Save printer" }));
+    expect(await screen.findByText("Use lowercase letters only: Z is uppercase.")).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    expect(screen.queryByText("Not recorded")).toBeNull();
+    expect(screen.queryByText(/Support reference/)).toBeNull();
+  });
+
   it("keeps configuration actions unavailable to receiving staff", async () => {
     renderPage(["accession"], { list_locations: () => [] }, "/setup/material?tab=locations");
     expect(await screen.findByText("No storage locations yet")).toBeTruthy();

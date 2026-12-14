@@ -131,6 +131,7 @@ const GATE_LABELS: Record<string, string> = {
   review_stale: "Technical review out of date",
   self_release: "You reviewed results on this report",
   limit_missing: "Cutoff or limit missing",
+  method_in_use: "Used by",
   laboratory_profile_missing: "Laboratory profile not set",
   nothing_changed: "Nothing changed since the current revision",
   report_withdrawn: "Report withdrawn",

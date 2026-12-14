@@ -111,6 +111,10 @@ pub fn testing_gate(
     if row.2 != "accepted" {
         gates.push(gate("item_not_accepted", "The order item is not accepted."));
     }
+    let order_id = row.0.order_id;
+    for each in &mut gates {
+        *each = std::mem::take(each).on_record("order", order_id, None);
+    }
     if gates.is_empty() {
         Ok(Ok(row.0))
     } else {

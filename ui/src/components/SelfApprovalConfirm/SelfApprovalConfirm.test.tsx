@@ -53,6 +53,22 @@ describe("SelfApprovalConfirm (ADR 0015)", () => {
     expect(screen.getByText(MESSAGE)).toBeTruthy();
   });
 
+  it("shows from the start, unfocused, when the person is the author", () => {
+    renderWithProviders(
+      <SelfApprovalConfirm
+        error={null}
+        isExpected
+        isConfirmed={false}
+        onChange={() => undefined}
+      />,
+    );
+    const checkbox = screen.getByRole("checkbox", {
+      name: "I confirm that no second person reviewed this",
+    });
+    expect(screen.getByRole("alert").textContent).toContain("Confirm self-approval");
+    expect(document.activeElement).not.toBe(checkbox);
+  });
+
   it("tells a request for confirmation from other answers", () => {
     expect(asksSelfApproval(ASK)).toBe(true);
     expect(asksSelfApproval(WRONG_PASSWORD)).toBe(false);

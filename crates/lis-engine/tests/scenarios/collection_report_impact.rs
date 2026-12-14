@@ -150,7 +150,8 @@ async fn collection_change_after_release_retains_impact_after_quality_review_and
     {
         let conn = bench.lab().t().conn();
         let ready =
-            lis_reporting::release_queue(&conn, lis_reporting::ReleaseQueue::Ready, 100).unwrap();
+            lis_reporting::release_queue(&conn, lis_reporting::ReleaseQueue::Ready, 100, None)
+                .unwrap();
         assert!(
             ready
                 .iter()

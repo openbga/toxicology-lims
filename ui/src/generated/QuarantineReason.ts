@@ -3,4 +3,4 @@
 /**
  * Why one row needs human attention.
  */
-export type QuarantineReason = "unknown_sample" | "ambiguous_sample" | "run_closed" | "execution_failed" | "unknown_analyte" | "not_in_ordered_scope" | "incompatible_unit" | "malformed_value" | "scale_mismatch" | "conflicting_duplicate" | "dilution_not_supported" | "malformed_row" | "role_mismatch" | "dilution_mismatch";
+export type QuarantineReason = "unknown_sample" | "ambiguous_sample" | "run_closed" | "execution_failed" | "unknown_analyte" | "not_in_ordered_scope" | "incompatible_unit" | "malformed_value" | "scale_mismatch" | "conflicting_duplicate" | "dilution_not_supported" | "malformed_row" | "role_mismatch" | "dilution_mismatch" | "zero_or_negative_value" | "unmapped_value_word" | "empty_value";

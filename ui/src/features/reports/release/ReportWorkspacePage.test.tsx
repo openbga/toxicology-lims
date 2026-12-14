@@ -212,6 +212,32 @@ describe("ReportWorkspacePage (REQ-RPT-001, REQ-RPT-005)", () => {
     expect(screen.queryByRole("button", { name: "Prepare candidate" })).toBeNull();
   });
 
+  it("shows the open recovery reconciliation with a link, before Prepare candidate (#5210)", async () => {
+    renderPage({
+      get_report_workspace: (): ReportWorkspace => ({
+        ...WORKSPACE,
+        preview: {
+          ...WORKSPACE.preview,
+          gates: [
+            {
+              code: "recovery_reconciliation_open",
+              message: "Restored from a backup: release waits for the reconciliation.",
+            },
+          ],
+        },
+      }),
+    });
+    const alert = await screen.findByRole("alert");
+    const gates = within(alert).getByRole("list", { name: "Blocking release" });
+    expect(gates.textContent).toContain("Restored from a backup");
+    expect(
+      within(gates)
+        .getByRole("link", { name: "Open the recovery reconciliation" })
+        .getAttribute("href"),
+    ).toBe("/operations/recovery");
+    expect(screen.getByRole("button", { name: "Prepare candidate" })).toBeTruthy();
+  });
+
   it("shows an up-to-date report as current, not blocked, with links to the issued revision", async () => {
     mockCommands({
       current_session: () => sessionWith(["release_reports", "deliver_reports"]),

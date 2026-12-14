@@ -3,7 +3,7 @@
 //! capability before calling them. Catalog content holds no PHI.
 
 use lis_audit::{RecordRef, RecordSearch};
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::error::CatalogError;
 use crate::lifecycle::VersionSummary;
@@ -124,12 +124,20 @@ pub fn audit_record_label(
                 .or_else(not_found_is_none),
             Err(_) => Ok(None),
         },
+        // A preview has no name: it is known by when it was generated (UTC).
+        "catalog_preview" => Ok(conn
+            .prepare_cached(
+                "SELECT 'generated ' || substr(replace(generated_at, 'T', ' '), 1, 16) \
+                 FROM cat_catalog_previews WHERE id = ?1",
+            )?
+            .query_row([record_id], |row| row.get(0))
+            .optional()?),
         _ => Ok(None),
     }
 }
 
-/// Specimen types, analytes, methods and orderables by the start of their code or name
-/// (REQ-OPS-001).
+/// Specimen types, analytes, methods and orderables by the start of their code or name, and
+/// catalog previews by the start of the date they were generated (REQ-OPS-001).
 pub fn audit_record_search(
     conn: &Connection,
     search: &RecordSearch<'_>,
@@ -156,6 +164,13 @@ pub fn audit_record_search(
             "SELECT id FROM cat_orderables WHERE code LIKE ?1 ESCAPE '\\' \
              OR name LIKE ?1 ESCAPE '\\' ORDER BY name LIMIT ?2",
         ),
+        (
+            "catalog_preview",
+            "SELECT id FROM cat_catalog_previews \
+             WHERE replace(generated_at, 'T', ' ') LIKE ?1 ESCAPE '\\' \
+             OR 'generated ' || replace(generated_at, 'T', ' ') LIKE ?1 ESCAPE '\\' \
+             ORDER BY generated_at DESC LIMIT ?2",
+        ),
     ] {
         records.extend(search.records(conn, record_type, sql)?);
     }
@@ -167,7 +182,6 @@ fn not_found_is_none(error: CatalogError) -> Result<Option<String>, CatalogError
         CatalogError::NotFound(_) => Ok(None),
         other @ (CatalogError::Invalid(_)
         | CatalogError::RevisionConflict
-        | CatalogError::Duplicate(_)
         | CatalogError::UserRequired
         | CatalogError::NotDraft
         | CatalogError::NotDraftAuthor

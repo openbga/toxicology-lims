@@ -6,6 +6,7 @@ import type { ClientView } from "@/generated/ClientView";
 import type { CreateClient } from "@/generated/CreateClient";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { useCommandQuery } from "@/lib/commands";
+import { validateDirectoryCode } from "@/lib/form";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
 import { CodedNameFields, trimCodedName } from "../CodedNameFields";
@@ -107,6 +108,7 @@ export function ClientsPage() {
               onClose={onClose}
             >
               <CodedNameFields
+                validateCode={validateDirectoryCode}
                 codeDescription="A short code used in orders and messages, such as TESTCLIENT01. Letters, digits, dot, underscore or hyphen. It can't be changed later."
                 nameDescription="The clinic's name as printed on reports, such as Demo Clinic."
               />

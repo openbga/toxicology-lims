@@ -2,7 +2,7 @@
   "id": "billing-mappings",
   "title": "Billing class mappings",
   "summary": "Manage the versioned association between analytes and billing classes.",
-  "reviewedOn": "2026-10-22",
+  "reviewedOn": "2026-12-14",
   "routes": ["/billing/class-mappings", "/billing/class-mappings/:versionId"],
   "sections": [
     {
@@ -98,8 +98,8 @@
         {
           "name": "I confirm that no second person reviewed this",
           "meaning": "Explicit acknowledgement for a permitted self-approval.",
-          "values": "Unchecked or checked checkbox shown only when the application requests it.",
-          "rules": "Applies only if laboratory separation-of-duties policy permits author approval. Otherwise another authorized billing user must approve."
+          "values": "Unchecked or checked checkbox. It shows as soon as the Approve dialog opens when you drafted the version yourself, and is also shown if the application requests it later.",
+          "rules": "Applies only if laboratory separation-of-duties policy permits author approval. Otherwise another authorized billing user must approve. Approve version stays unavailable until it is checked."
         },
         {
           "name": "Reason — retirement",
@@ -137,7 +137,7 @@
           "name": "Approve version",
           "does": "Records billing-owner approval and locks the entries.",
           "availableWhen": "Draft state, billing authority and applicable separation-of-duties policy.",
-          "result": "The version awaits laboratory confirmation. If permitted self-approval is requested, read and check its acknowledgement before confirming again."
+          "result": "The version awaits laboratory confirmation. If you drafted the version, the dialog shows the self-approval acknowledgement when it opens: check it to enable Approve version."
         },
         {
           "name": "Confirm analyte identities",

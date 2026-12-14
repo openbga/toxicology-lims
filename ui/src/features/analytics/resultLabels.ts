@@ -157,6 +157,10 @@ const QUARANTINE_REASONS: Record<QuarantineReason, string> = {
   malformed_row: "The row has a different number of fields than the file's header",
   role_mismatch: "The sample type in the file differs from the run position's role",
   dilution_mismatch: "The dilution factor in the file differs from the one recorded for the test",
+  // The same cases and names as "Check with a file" in the file template.
+  zero_or_negative_value: "Zero or negative value \u2013 map it to an approved value word",
+  unmapped_value_word: "Unmapped value word \u2013 add it to the approved value words",
+  empty_value: "Empty value \u2013 empty values are always quarantined",
 };
 
 export function quarantineReasonText(reason: QuarantineReason): string {

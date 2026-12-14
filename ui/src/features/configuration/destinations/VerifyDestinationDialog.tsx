@@ -27,6 +27,7 @@ export function VerifyDestinationDialog({
       submitLabel="Verify destination"
       command={{ name: VERIFY_DELIVERY_DESTINATION, invalidates: DESTINATION_QUERIES }}
       defaultValues={{ method: "" }}
+      authorId={destination.createdBy.userId}
       toInput={(values, selfApproval) => ({
         destinationId: destination.destinationId,
         expectedRevision: destination.revision,

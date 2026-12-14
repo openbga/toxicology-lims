@@ -18,7 +18,7 @@ reportNumber: string | null,
  */
 since: string, 
 /**
- * Gates that block preparing a candidate now; empty when ready.
+ * Gates that block preparing or releasing a report now; empty when ready.
  */
 gates: Array<GateReason>, 
 /**

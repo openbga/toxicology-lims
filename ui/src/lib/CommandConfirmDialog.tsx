@@ -5,6 +5,7 @@ import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApproval
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
 import { useCommandMutation } from "@/lib/commands";
+import { useIsSignedInUser } from "@/lib/person";
 import styles from "@/styles/layout.module.css";
 
 /** The command's input, or how to build it from a self-approval confirmation. */
@@ -26,6 +27,11 @@ type CommandConfirmDialogProps<Input, Result> = InputSource<Input> & {
   variant: "primary" | "danger";
   command: { name: CommandName; invalidates: readonly CommandName[] };
   successTitle: string;
+  /**
+   * The account that wrote what is approved. When it is the signed-in person, the
+   * self-approval confirmation shows from the start and confirming waits for it.
+   */
+  authorId?: string;
   onDone?: (result: Result) => void;
   onClose: () => void;
   /** What will happen, in laboratory terms. */
@@ -43,12 +49,15 @@ export function CommandConfirmDialog<Input, Result = unknown>(
   const { title, confirmLabel, variant, command, successTitle, onDone, onClose, children } = props;
   const toast = useToast();
   const [selfApproval, setSelfApproval] = useState(false);
+  const isAuthor = useIsSignedInUser(props.authorId);
   const run = useCommandMutation<Result, { input: Input }>(command.name, {
     invalidates: command.invalidates,
   });
+  // The flag counts only while its box is on screen: the author's, or the engine's question.
+  const confirmed = selfApproval && (isAuthor || asksSelfApproval(run.error));
   const confirm = () =>
     run.mutate(
-      { input: props.selfApprovalInput ? props.selfApprovalInput(selfApproval) : props.input },
+      { input: props.selfApprovalInput ? props.selfApprovalInput(confirmed) : props.input },
       {
         onSuccess: (result) => {
           toast.show({ tone: "success", title: successTitle });
@@ -67,12 +76,14 @@ export function CommandConfirmDialog<Input, Result = unknown>(
       confirmLabel={confirmLabel}
       onConfirm={confirm}
       isPending={run.isPending}
+      isConfirmDisabled={isAuthor && !selfApproval}
       variant={variant}
     >
       <div className={styles.stack}>
         {children}
         <SelfApprovalConfirm
           error={run.error}
+          isExpected={isAuthor}
           isConfirmed={selfApproval}
           onChange={setSelfApproval}
         />

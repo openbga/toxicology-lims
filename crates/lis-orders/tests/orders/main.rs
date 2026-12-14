@@ -1957,7 +1957,14 @@ fn assert_testing_gate(
         .read_blocking(move |conn| testing_gate(conn, component_id))
         .unwrap()
         .unwrap_err();
-    assert!(gates.iter().any(|gate| gate.code == expected_code));
+    let gate = gates
+        .iter()
+        .find(|gate| gate.code == expected_code)
+        .expect("the expected gate");
+    // Every order-side gate points at the order where it is resolved.
+    let record = gate.record.as_ref().expect("the gate names its order");
+    assert_eq!(record.kind, "order");
+    assert!(!record.id.is_empty());
 }
 
 fn audit_count(fixture: &Fixture) -> i64 {
