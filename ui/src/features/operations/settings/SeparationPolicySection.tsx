@@ -11,6 +11,7 @@ import { APPROVE_CONFIGURATION, GET_SEPARATION_POLICY } from "../contract";
 import { Person } from "../Person";
 import { SeparationPolicyDialog } from "./SeparationPolicyDialog";
 import { DUTIES } from "./separationDuties";
+import { SYSTEM_AUTHOR } from "./settingFields";
 
 /**
  * The separation-of-duties policy in force (ADR 0018), editable by the administrator
@@ -73,7 +74,11 @@ function PolicyFacts({ view }: { view: SeparationPolicyView }) {
           value: (
             <>
               {view.setAt ? <Timestamp value={view.setAt} /> : "Unknown time"} by{" "}
-              {view.setBy ? <Person id={view.setBy} display={view.setByDisplay} /> : "unknown"}
+              {view.setBy ? (
+                <Person id={view.setBy} display={view.setByDisplay} system={SYSTEM_AUTHOR} />
+              ) : (
+                "unknown"
+              )}
             </>
           ),
         },

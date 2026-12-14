@@ -2,7 +2,7 @@ import type { SessionInfo } from "@/generated/SessionInfo";
 import { CURRENT_SESSION, useCommandQuery } from "@/lib/commands";
 
 /** Account IDs are UUIDs; system components such as `result-import` act under their own name. */
-const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Who did something, by the account's display name, the signed-in person included. The engine

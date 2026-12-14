@@ -1,13 +1,12 @@
 import { type ReactNode, useState } from "react";
 import { type DefaultValues, type FieldValues, useForm, useWatch } from "react-hook-form";
+import type { DialogSize } from "@/components/Dialog";
 import { FormDialog } from "@/components/FormDialog";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
 import { useCommandMutation } from "@/lib/commands";
 import type { FieldPaths } from "@/lib/errors";
-
-type DialogSize = "default" | "wide";
 
 interface CommandDialogProps<Values extends FieldValues, Input, Result> {
   title: string;
