@@ -303,7 +303,7 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
     const panel = within(await screen.findByRole("region", { name: "Doctor, Test" }));
     expect(panel.getByText("Synthetic Clinic › North Office")).toBeTruthy();
     expect(panel.getByText("2 Jan 2020 · ORD-1006")).toBeTruthy();
-    expect(panel.getByRole("link", { name: "Open in Orders" }).getAttribute("href")).toBe(
+    expect(panel.getByRole("link", { name: /Open in Orders/ }).getAttribute("href")).toBe(
       "/orders?q=Doctor",
     );
     expect(panel.getByRole("link", { name: "View in audit trail" }).getAttribute("href")).toBe(

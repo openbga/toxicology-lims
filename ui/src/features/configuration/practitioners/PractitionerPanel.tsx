@@ -4,8 +4,6 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
-import { Section } from "@/components/Section";
-import { StatusBadge } from "@/components/StatusBadge";
 import type { ClientView } from "@/generated/ClientView";
 import type { PractitionerActivityView } from "@/generated/PractitionerActivityView";
 import type { PractitionerView } from "@/generated/PractitionerView";
@@ -40,19 +38,19 @@ function OrdersFor({
 }) {
   const labels = linkLabels(clients, practitioner.ordersFor);
   return (
-    <Section
-      variant="plain"
-      title={`Orders for (${labels.length})`}
-      actions={
-        onChange && (
-          <Button variant="quiet" onPress={onChange}>
+    <section aria-labelledby="orders-for" className={styles.ordersFor}>
+      <div className={styles.ordersForHeader}>
+        <h3 id="orders-for" className={styles.ordersForTitle}>
+          Orders for ({labels.length})
+        </h3>
+        {onChange && (
+          <Button variant="link" onPress={onChange}>
             Change
           </Button>
-        )
-      }
-    >
+        )}
+      </div>
       {labels.length === 0 ? (
-        <StatusBadge tone="warning">No client</StatusBadge>
+        <p className={styles.noClient}>No client</p>
       ) : (
         <ul className={styles.list}>
           {labels.map((label) => (
@@ -60,7 +58,7 @@ function OrdersFor({
           ))}
         </ul>
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -112,12 +110,11 @@ export function PractitionerPanel({
             value: activity?.lastOrderAt ? lastOrderText(activity, zone) : "—",
           },
           {
-            label: "Orders in the last 30 days",
+            label: "Orders, 30 days",
             value: (
-              <>
-                {activity?.ordersLast30Days ?? "—"}{" "}
-                <Link to={`/orders?${find}`}>Open in Orders</Link>
-              </>
+              <Link to={`/orders?${find}`}>
+                {activity ? `${activity.ordersLast30Days} · ` : ""}Open in Orders
+              </Link>
             ),
           },
           ...(canAudit

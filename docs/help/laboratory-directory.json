@@ -494,13 +494,13 @@
         {
           "name": "Orders for / Clients column",
           "meaning": "The clients and locations this practitioner orders for. It answers “which doctors work for this client” and tells practitioners of the same name at different clinics apart. It is configuration only: it never fills in, limits or infers an order, and New order only lists the linked practitioners first.",
-          "values": "In Register practitioner and Correct practitioner, one or more clients or locations chosen by typing part of a name or code. Choosing a client covers all its locations; choosing a location (shown as Client › Location) covers that location only. At most 50. The Clients column of the list shows them separated by commas, or None; the panel lists one per line under Orders for, with a Change link for people who can manage configuration. Retired clients and locations are not offered, but a retired one already chosen stays visible so it can be removed.",
+          "values": "In Register practitioner and Correct practitioner, one or more clients or locations chosen by typing part of a name or code. Choosing a client covers all its locations; choosing a location (shown as Client › Location) covers that location only. At most 50. The Clients column of the list shows them separated by commas, or None; the panel shows them under Orders for (n), one per boxed line, or a large NO CLIENT when there are none, with a Change link on the right of the heading for people who can manage configuration. Retired clients and locations are not offered, but a retired one already chosen stays visible so it can be removed.",
           "rules": "Optional: a practitioner may order for no client, and practitioners registered before this existed start with none (No client in Show). Saving refuses a client or location that does not exist or a location that does not belong to its client. A correction that changes only Orders for is saved as a correction with its own revision and reason, and the audit trail records that Orders for changed."
         },
         {
-          "name": "Last order / Orders in the last 30 days",
+          "name": "Last order / Orders, 30 days",
           "meaning": "The practitioner's activity as an ordering source: when their latest order was received, and how many orders they ordered in the 30 days before now.",
-          "values": "Last order in the list is a short day (today, 20 Nov) with the full time on hover, or None; in the panel it adds the clinic's order number, such as 2 Jan 2020 · ORD-1006. Orders in the last 30 days is a count (— while loading) with the link Open in Orders.",
+          "values": "Last order in the list is a short day (today, 20 Nov) with the full time on hover, or a dash; in the panel it adds the clinic's order number, such as 2 Jan 2020 · ORD-1006. Orders, 30 days is one link, such as 4 · Open in Orders, that finds the practitioner's orders by family name.",
           "rules": "Read-only counts of orders in any state; no patient data. Open in Orders opens the Orders list found by the practitioner's family name, which also matches patients and clients with that name. People with View audit also see View in audit trail in the panel."
         },
         {
