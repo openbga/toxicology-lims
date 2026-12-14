@@ -11,6 +11,7 @@ import { useCommandQuery } from "@/lib/commands";
 import { instrumentStatus } from "@/lib/instrumentStatus";
 import { LIST_INSTRUMENT_READINESS, LIST_LOTS, RUN_QUERIES } from "../contract";
 import { expiresIn, lotText, MATERIAL_KINDS } from "../labels";
+import { ExpiredLotsNote } from "./ExpiredLotsNote";
 
 interface CreateRunDialogProps {
   methodVersionId: string;
@@ -31,7 +32,8 @@ export function CreateRunDialog({ methodVersionId, onCreated, onClose }: CreateR
     id: instrument.instrumentId,
     label: `${instrument.name}: ${instrumentStatus(instrument.status).label.toLowerCase()}`,
   }));
-  const lotOptions = (lots.data ?? []).map((lot) => ({
+  const usableLots = (lots.data ?? []).filter((lot) => !lot.expired);
+  const lotOptions = usableLots.map((lot) => ({
     id: lot.lotId,
     label: `${labelOf(MATERIAL_KINDS, lot.materialKind)}: ${lotText(lot)}`,
     details: [
@@ -55,8 +57,12 @@ export function CreateRunDialog({ methodVersionId, onCreated, onClose }: CreateR
       onClose={onClose}
     >
       <ChoiceInput name="instrumentId" label="Instrument" options={instrumentOptions} isRequired />
-      <CheckList name="lotIds" legend="Lots used on this run" options={lotOptions} />
-      <ExpiringLotsWarning lots={lots.data ?? []} />
+      {/* Lots are optional: with none to offer, an empty list would only be a box with a title. */}
+      {lotOptions.length > 0 && (
+        <CheckList name="lotIds" legend="Lots used on this run" options={lotOptions} />
+      )}
+      <ExpiredLotsNote lots={(lots.data ?? []).filter((lot) => lot.expired)} />
+      <ExpiringLotsWarning lots={usableLots} />
     </CommandDialog>
   );
 }

@@ -10,7 +10,19 @@ use lis_orders::OrderComponentId;
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::model::{MeasurementForm, MeasurementId, QuarantineReason, SetAsideKind, SetAsideRowId};
+use crate::model::{
+    ImportAttemptId, MeasurementForm, MeasurementId, QuarantineReason, SetAsideKind, SetAsideRowId,
+};
+
+/// The attempt a retry produced.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct RetriedAsView {
+    pub import_attempt_id: ImportAttemptId,
+    #[ts(type = "number")]
+    pub attempt_no: i64,
+}
 
 /// A file row an import attempt lists without quarantining it (result files
 /// brief F9, F17). Its clinical text is returned only by the audited detail query.

@@ -146,6 +146,19 @@ describe("RunPage (REQ-ANA-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () => {
     });
   });
 
+  it("leaves an expired control lot out of the lot choice and names it (#5178)", async () => {
+    const expired = { ...CONTROL_LOT, expired: true, daysLeft: null, expiresOn: "2026-11-26" };
+    const { user } = renderPage(RUN, { list_lots: () => [expired] });
+    await user.click(
+      await screen.findByRole("button", { name: "Add control, calibrator or blank" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await chooseWithKeyboard(user, /Role$/, "Control");
+    expect(
+      await within(dialog).findByText("Synthetic control, lot CTL-001 expired on 2026-11-26."),
+    ).toBeTruthy();
+  });
+
   it("opens a position in its panel, and Escape closes it with focus back on the row", async () => {
     const { user, router } = renderPage(RUN);
     await openRow(user, "Q01");

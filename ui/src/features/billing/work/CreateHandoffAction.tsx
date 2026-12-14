@@ -13,14 +13,22 @@ import { handoffPath } from "../paths";
  * (REQ-BIL-002), then the new handoff opens.
  */
 export function CreateHandoffAction({ selected }: { selected: readonly BillingWorkItem[] }) {
-  const navigate = useNavigate();
-  const [isConfirming, setConfirming] = useState(false);
   const derivationIds = selected.flatMap((row) =>
     row.derivationId && row.allowedActions.includes("create_billing_handoff")
       ? [row.derivationId]
       : [],
   );
   if (derivationIds.length === 0) return <span>None of these is approved for handoff.</span>;
+  return <CreateHandoffButton derivationIds={derivationIds} />;
+}
+
+/**
+ * Creates a handoff file of the approved derivations `derivationIds`, then opens it: from
+ * Billing work for the selection, and from an approved derivation's own page.
+ */
+export function CreateHandoffButton({ derivationIds }: { derivationIds: string[] }) {
+  const navigate = useNavigate();
+  const [isConfirming, setConfirming] = useState(false);
   const count = derivationIds.length;
   return (
     <>

@@ -241,6 +241,14 @@ fn assert_accepted_history(fixture: &Fixture) -> TestResult {
         .db
         .read_blocking(move |conn| lis_billing::get_billing_handoff(conn, handoff))?;
     assert_eq!(view.items[0].outcome_revision, Some(2));
+    assert!(view.items[0].accession_numbers.is_empty());
+    assert_eq!(
+        view.items[0]
+            .patient
+            .as_ref()
+            .map(|name| name.expose().as_str()),
+        Some("Synthetic")
+    );
     assert!(view.items[0].allowed_actions.is_empty());
     let history = view.items[0].outcome_history.as_ref().unwrap();
     assert_eq!(history.len(), 2);

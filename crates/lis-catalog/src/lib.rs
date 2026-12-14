@@ -115,7 +115,7 @@ pub use content::{
     ComponentInput, MethodAnalyte, MethodVersionContent, OrderableVersionContent, ValidityCategory,
     ValidityPolicyContent,
 };
-pub use error::CatalogError;
+pub use error::{BlockingOrderable, CatalogError};
 pub use lifecycle::{VersionLifecycle, VersionRef, VersionSummary};
 pub use model::{
     Analyte, AnalyteId, CatalogDraft, CatalogPreview, CatalogPreviewId, CatalogReview,

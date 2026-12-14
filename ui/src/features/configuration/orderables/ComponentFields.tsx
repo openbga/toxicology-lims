@@ -79,14 +79,14 @@ function MethodVersionChoice({ index, options, onChange }: MethodVersionChoicePr
       name={`components.${index}.methodVersionId`}
       label="Method version"
       options={options}
-      description="Choose the current approved version."
+      description="Choose the current approved version or an open draft of the method. Approving this test or panel needs the current approved version."
       onChange={onChange}
       isRequired
     />
   );
 }
 
-/** Every version of the chosen method with its status; the engine accepts only the current one. */
+/** Every version of the chosen method with its status; the engine accepts the current approved one or an open draft. */
 function MethodVersions({
   methodId,
   ...choice

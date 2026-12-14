@@ -155,6 +155,7 @@ fn hold_gate(barcode: &str, kind: ContainerHoldKind) -> GateReason {
             barcode: barcode.to_owned(),
             hold_kind: kind_code.to_owned(),
         }),
+        ..Default::default()
     }
 }
 

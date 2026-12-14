@@ -274,6 +274,21 @@ describe("WorklistPage (REQ-ANA-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =
     expect(create).toHaveBeenCalledOnce();
   });
 
+  it("does not offer an expired lot and names it with its expiry date (#5178)", async () => {
+    const expired = { ...CONTROL_LOT, expired: true, daysLeft: null, expiresOn: "2026-11-26" };
+    const { user } = renderPage(
+      `/bench/worklist?method=${METHOD.id}&version=${METHOD_VERSION_ID}`,
+      { list_lots: () => [expired] },
+    );
+    await user.click(await screen.findByRole("button", { name: "Create run" }));
+    const dialog = await screen.findByRole("dialog", { name: "Create run" });
+    expect(within(dialog).getByText("Expired lots are not offered")).toBeTruthy();
+    expect(
+      within(dialog).getByText("Synthetic control, lot CTL-001 expired on 2026-11-26."),
+    ).toBeTruthy();
+    expect(within(dialog).queryByRole("checkbox", { name: /CTL-001/ })).toBeNull();
+  });
+
   it("lists why the engine refuses a run", async () => {
     const { user } = renderPage(
       `/bench/worklist?method=${METHOD.id}&version=${METHOD_VERSION_ID}`,

@@ -40,13 +40,16 @@ describe("HandoffPage (REQ-BIL-002)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =>
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
     expect(within(crumbs).getByRole("link", { name: "Billing handoffs" })).toBeTruthy();
     expect(screen.getByText("bil-handoff-v1")).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "A26000002" })).toBeTruthy();
+    expect(screen.getByRole("gridcell", { name: "A26000003, A26000004" })).toBeTruthy();
+    expect(screen.getAllByRole("gridcell", { name: "Patient, Synthetic" })).toHaveLength(2);
     expect(screen.getByRole("gridcell", { name: "Awaiting outcome" })).toBeTruthy();
     expect(screen.getByRole("gridcell", { name: "Rejected" })).toBeTruthy();
     expect(screen.getByText("Synthetic partner rejection,", { exact: false })).toBeTruthy();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByText(/Select /)).toBeNull();
     await expectNoA11yViolations(container, { wholePage: true });
-    await openRow(user, REJECTED_ITEM);
+    await openRow(user, "A26000003, A26000004");
     const panel = await screen.findByRole("region", { name: "Derivation 3" });
     expect(router.state.location.search).toBe(`?open=${REJECTED_ITEM}`);
     expect(
@@ -76,7 +79,7 @@ describe("HandoffPage (REQ-BIL-002)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =>
   it("records an outcome from the item's panel", async () => {
     const record = vi.fn(() => ({}));
     const { user } = renderPage({ record_handoff_outcome: record });
-    await openRow(user, OUTSTANDING_ITEM);
+    await openRow(user, "A26000002");
     const panel = await screen.findByRole("region", { name: "Derivation 2" });
     await user.click(within(panel).getByRole("button", { name: "Record outcome" }));
     const dialog = await screen.findByRole("dialog", { name: "Record outcome" });
@@ -128,7 +131,7 @@ describe("HandoffPage (REQ-BIL-002)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =>
     const record = vi.fn(() => ({}));
     const { user } = renderPage({ record_handoff_outcome: record });
     // An item with its outcome recorded has no action.
-    await screen.findByRole("gridcell", { name: REJECTED_ITEM });
+    await screen.findByRole("gridcell", { name: "A26000003, A26000004" });
     expect(screen.queryByRole("button", { name: "Actions for Derivation 3" })).toBeNull();
     const menu = await openRowActions(user, "Derivation 2");
     await user.click(within(menu).getByRole("menuitem", { name: "Record outcome" }));

@@ -9,6 +9,7 @@ import { checked, choiceOf, labelOf, omittedIfBlank } from "@/lib/choices";
 import { useCommandQuery } from "@/lib/commands";
 import { LIST_LOTS, RUN_QUERIES } from "../contract";
 import { lotText, MATERIAL_KINDS, QC_ROLES } from "../labels";
+import { ExpiredLotsNote } from "./ExpiredLotsNote";
 
 interface QcValues {
   positionLabel: string;
@@ -67,18 +68,23 @@ function MaterialField() {
 function LotChoice({ role }: { role: Exclude<QcRole, "blank"> }) {
   const lots = useCommandQuery<LotView[]>(LIST_LOTS, { input: { activeOnly: true } });
   // Lots of the role's material only; the engine checks the match again.
-  const options = (lots.data ?? [])
-    .filter((lot) => lot.materialKind === role)
+  const ofRole = (lots.data ?? []).filter((lot) => lot.materialKind === role);
+  // An expired lot cannot be used, so it is left out and named below (#5178).
+  const options = ofRole
+    .filter((lot) => !lot.expired)
     .map((lot) => ({
       id: lot.lotId,
       label: `${lotText(lot)}${lot.levelText ? `, ${lot.levelText}` : ""} (${lot.sampleLabel ?? "no sample label"})`,
     }));
   return (
-    <ChoiceInput
-      name="lotId"
-      label={`${labelOf(MATERIAL_KINDS, role)} lot`}
-      options={options}
-      isRequired
-    />
+    <>
+      <ChoiceInput
+        name="lotId"
+        label={`${labelOf(MATERIAL_KINDS, role)} lot`}
+        options={options}
+        isRequired
+      />
+      <ExpiredLotsNote lots={ofRole.filter((lot) => lot.expired)} />
+    </>
   );
 }
