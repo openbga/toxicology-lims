@@ -190,7 +190,7 @@ describe("MethodPage (REQ-ANA-002, REQ-ANA-009)", { timeout: WALKTHROUGH_TIMEOUT
     expect(
       await within(dialog).findByText("This limit is below its lower counterpart."),
     ).toBeTruthy();
-    expect(within(dialog).getByText("corr-test-0001")).toBeTruthy();
+    expect(within(dialog).queryByText("corr-test-0001")).toBeNull();
   });
 
   it("approves a draft for someone with approve_configuration", async () => {

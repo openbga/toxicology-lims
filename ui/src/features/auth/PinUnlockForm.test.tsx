@@ -80,7 +80,7 @@ describe("Personal PIN session unlock", () => {
     await user.type(pin, `${PIN}{Enter}`);
     expect(await screen.findByText(/4 attempts remaining/)).toBeTruthy();
     expect(screen.getByText("Enter your own unlock PIN.")).toBeTruthy();
-    expect(screen.getByText(/corr-test-0001/)).toBeTruthy();
+    expect(screen.queryByText(/corr-test-0001/)).toBeNull();
     expect(pin.value).toBe("");
     expect(screen.queryByText("Workspace")).toBeNull();
   });
