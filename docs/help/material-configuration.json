@@ -2,7 +2,7 @@
   "id": "material-configuration",
   "title": "Printers, storage and excursions",
   "summary": "Configure local label printers and storage locations, then record and assess observed storage incidents.",
-  "reviewedOn": "2026-12-03",
+  "reviewedOn": "2026-12-14",
   "routes": ["/setup/material", "/specimens/storage"],
   "sections": [
     {
@@ -83,7 +83,7 @@
           "name": "Code / Name",
           "meaning": "Stable configuration code and operator-facing label.",
           "values": "Code 1–64 lowercase letters/digits/dot/dash/underscore; Name up to 200 characters.",
-          "rules": "Both required; code unique. In a storage location, the Code error names what is wrong with the value (an uppercase letter, a space, a character that is not allowed, or more than 64 characters) and appears when you leave the field, before Save location; the engine checks the code again on save."
+          "rules": "Both required; code unique. In a label printer or a storage location, the Code error names what is wrong with the value (an uppercase letter, a space, a character that is not allowed, or more than 64 characters) and appears when you leave the field, before Save printer or Save location, without a Support reference; the engine checks the code again on save."
         },
         {
           "name": "Transport",
