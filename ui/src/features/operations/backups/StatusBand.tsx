@@ -2,12 +2,18 @@ import { Facts } from "@/components/Facts";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Timestamp } from "@/components/Timestamp";
 import type { BackupStatus } from "@/generated/BackupStatus";
+import type { TargetView } from "@/generated/TargetView";
+import { useCommandQuery } from "@/lib/commands";
+import { LIST_BACKUP_TARGETS } from "../contract";
 import { backupKind, jobState } from "../labels";
 import { LatestRestoreTest, LatestRun } from "./LatestRows";
+import { newestUnreachableCopy, targetProblem } from "./targetProblem";
 
 /** Current protection state and the latest outcomes before the backup history tabs. */
 export function StatusBand({ status }: { status: BackupStatus }) {
   const { newestVerified, running, nextDueAt } = status;
+  const targets = useCommandQuery<TargetView[]>(LIST_BACKUP_TARGETS).data;
+  const unreachable = newestUnreachableCopy(targets);
   return (
     <Facts
       layout="compact"
@@ -26,6 +32,10 @@ export function StatusBand({ status }: { status: BackupStatus }) {
             <>
               <Timestamp value={newestVerified.at} /> on {newestVerified.targetLabel}
             </>
+          ) : unreachable ? (
+            <>
+              <Timestamp value={unreachable.at} /> on {unreachable.label}, target not reachable
+            </>
           ) : (
             "None yet"
           ),
@@ -43,7 +53,13 @@ export function StatusBand({ status }: { status: BackupStatus }) {
         },
         {
           label: "Next backup due",
-          value: nextDueAt ? <Timestamp value={nextDueAt} /> : "Not scheduled",
+          value: nextDueAt ? (
+            <Timestamp value={nextDueAt} />
+          ) : targetProblem(targets) ? (
+            "No available target"
+          ) : (
+            "Not scheduled"
+          ),
         },
         { label: "Latest run", value: <LatestRun /> },
         { label: "Latest restore test", value: <LatestRestoreTest /> },

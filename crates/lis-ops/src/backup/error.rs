@@ -37,9 +37,14 @@ pub enum BackupError {
     /// The folder holds backups written under another installation key.
     #[error("The chosen folder holds backups written under another installation key.")]
     TargetKeyMismatch,
-    /// The folder is already an active target.
-    #[error("The chosen folder is already a backup target.")]
-    TargetAlreadyAdded,
+    /// The folder is already an active target, named by its label.
+    #[error(
+        "The chosen folder is already the backup target \u{201c}{label}\u201d. Retire that target first, then add the folder again."
+    )]
+    TargetAlreadyAdded {
+        /// The label of the active target that owns the folder.
+        label: String,
+    },
     /// The target is retired.
     #[error("This backup target is retired.")]
     TargetRetired,
@@ -149,7 +154,7 @@ impl BackupError {
             | Self::TargetNotWritable
             | Self::TargetOfAnotherInstallation
             | Self::TargetKeyMismatch
-            | Self::TargetAlreadyAdded
+            | Self::TargetAlreadyAdded { .. }
             | Self::TargetRetired
             | Self::NoBackupTarget
             | Self::RequestQueued

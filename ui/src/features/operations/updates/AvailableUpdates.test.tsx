@@ -271,6 +271,21 @@ describe("Available updates (ADR 0020, REQ-OPS-006)", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
+  it("names a backup folder that cannot be reached instead of saying there is none", async () => {
+    const download = vi.fn();
+    const { user } = renderTab({
+      list_backup_targets: () => [target({ available: false, location: "D:\\Synthetic\\Backups" })],
+      download_update: download,
+    });
+    const dialog = await confirmUpdate(user, /^Update to/);
+    expect(await within(dialog).findByText(/no backup folder can be reached/)).toBeTruthy();
+    expect(
+      within(dialog).getByText(/Synthetic network share: the folder was not found at/),
+    ).toBeTruthy();
+    expect(within(dialog).queryByText("Choose where backups are saved")).toBeNull();
+    expect(download).not.toHaveBeenCalled();
+  });
+
   it("shows only the newest version, with its first eight changes until asked", async () => {
     const changes = Array.from({ length: 15 }, (_, index) => `Synthetic change ${index + 1}`);
     const NEWEST = { ...NEWER, version: "0.1.2-nightly.20261029.21", changes };

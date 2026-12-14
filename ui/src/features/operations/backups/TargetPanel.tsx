@@ -1,3 +1,4 @@
+import { Alert } from "@/components/Alert";
 import { DetailPanel } from "@/components/DetailPanel";
 import { Facts } from "@/components/Facts";
 import { RecordActions } from "@/components/RowActions";
@@ -9,6 +10,7 @@ import { TARGET_KINDS, TARGET_PURPOSES } from "../labels";
 import { SetsSection } from "./SetsSection";
 import { TARGET_ACTIONS, type TargetDialog } from "./targetActions";
 import { TargetBadge } from "./targetColumns";
+import { unavailableState } from "./targetProblem";
 
 interface TargetPanelProps {
   target: TargetView;
@@ -29,6 +31,12 @@ export function TargetPanel({ target, onAction, ...navigation }: TargetPanelProp
       actions={items.length > 0 && <RecordActions items={items} />}
       {...navigation}
     >
+      {!target.retired && !target.available && (
+        <Alert tone="warning" title={unavailableState(target)}>
+          The folder was not found at {target.location}. Move it back to that path, or retire this
+          target and add the folder again.
+        </Alert>
+      )}
       <Facts
         items={[
           { label: "Kind", value: labelOf(TARGET_KINDS, target.kind) },
