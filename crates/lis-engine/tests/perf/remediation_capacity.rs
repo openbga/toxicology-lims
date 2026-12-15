@@ -147,6 +147,7 @@ async fn directory(engine: &Engine, existing: usize) {
             .unwrap();
         engine
             .register_practitioner(RegisterPractitioner {
+                orders_for: Vec::new(),
                 npi,
                 family_name: format!("SYN-PRACTITIONER-{index:05}"),
                 given_names: Some("Capacity fixture".to_owned()),

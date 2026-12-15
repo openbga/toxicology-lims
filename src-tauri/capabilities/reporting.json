@@ -22,6 +22,7 @@
     "allow-redirect-delivery-obligation",
     "allow-list-delivery-destinations",
     "allow-list-client-activity",
+    "allow-list-practitioner-activity",
     "allow-create-delivery-destination",
     "allow-verify-delivery-destination",
     "allow-replace-delivery-destination",

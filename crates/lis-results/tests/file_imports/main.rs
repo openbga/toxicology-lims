@@ -217,6 +217,7 @@ pub(crate) fn fixture_with_au_profile(protocol: Option<lis_au::AuConfig>) -> Fix
             lis_identity::register_practitioner(
                 ctx,
                 RegisterPractitioner {
+                    orders_for: Vec::new(),
                     npi: "1234567893".to_owned(),
                     family_name: "Synthetic".to_owned(),
                     given_names: None,

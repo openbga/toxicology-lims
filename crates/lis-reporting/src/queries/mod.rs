@@ -12,6 +12,7 @@ pub(crate) mod incidents;
 pub(crate) mod layouts;
 pub(crate) mod outbound;
 pub(crate) mod overview;
+pub(crate) mod practitioner_activity;
 pub(crate) mod queues;
 pub(crate) mod report;
 mod report_filters;

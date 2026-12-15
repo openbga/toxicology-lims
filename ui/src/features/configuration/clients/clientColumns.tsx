@@ -48,7 +48,11 @@ function DestinationsText({ summary }: { summary: DestinationSummary }) {
 }
 
 /** When the latest order came in, as a short day (`today`, `20 Nov`), or None. */
-function LastOrderText({ activity }: { activity: ClientActivityView | undefined }) {
+export function LastOrderText({
+  activity,
+}: {
+  activity: Pick<ClientActivityView, "lastOrderAt"> | undefined;
+}) {
   const zone = useContext(LabTimeZoneContext);
   const formatTime = useFormatTime();
   if (!activity?.lastOrderAt) return <span className={styles.muted}>None</span>;

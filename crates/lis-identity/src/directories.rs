@@ -4,8 +4,9 @@ use crate::model::{
     ActorRef, CODE_MAX, ClientId, ClientLocationId, NAME_MAX, Npi, PractitionerId, REASON_MAX,
     optional_text, required_text,
 };
+use crate::practitioner_links::{self, OrdersFor};
 use crate::views::{ClientLocationView, ClientView, PractitionerView};
-use lis_audit::{AuditEvent, Outcome, Stream};
+use lis_audit::{AuditDetail, AuditEvent, Outcome, Stream};
 use lis_core::Capability;
 use lis_store::CommandContext;
 use rusqlite::{Connection, OptionalExtension, params};
@@ -26,7 +27,16 @@ pub(crate) fn record_registration(
     let actor = ActorRef::user(ctx.principal())?;
     let (kind, id) = record.key();
     let (code, name, given, active, revision, phone) = current_values(ctx.tx(), record)?;
-    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,origin,phone) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,'registered',?10)",params![kind,id,revision,code,name,given,active,ctx.now(),actor.id,phone])?;
+    let orders_for = match record {
+        DirectoryRecord::Practitioner(practitioner) => {
+            let links = practitioner_links::of(ctx.tx(), practitioner)?;
+            Some(practitioner_links::to_json(
+                &practitioner_links::split(links).0,
+            ))
+        }
+        DirectoryRecord::Client(_) | DirectoryRecord::Location(_) => None,
+    };
+    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,origin,phone,orders_for) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,'registered',?10,?11)",params![kind,id,revision,code,name,given,active,ctx.now(),actor.id,phone,orders_for])?;
     Ok(())
 }
 
@@ -66,6 +76,10 @@ struct Correction<'a> {
     given: Option<&'a str>,
     active: bool,
     phone: Option<&'a str>,
+    /// The practitioner's "orders for" links change with this correction.
+    orders_for_changed: bool,
+    /// The practitioner's links after this correction, saved with the revision.
+    orders_for: Option<&'a [OrdersFor]>,
     reason: &'a str,
 }
 fn append_correction(
@@ -86,24 +100,28 @@ fn append_correction(
         value.given,
         value.active,
         value.phone,
-    ) {
+    ) && !value.orders_for_changed
+    {
         return Err(IdentityError::NothingChanged);
     }
     let reason = required_text("reason", value.reason, REASON_MAX)?;
     let (kind, id) = value.record.key();
-    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'corrected',?11)",params![kind,id,value.revision+1,value.code,value.name,value.given,value.active,ctx.now(),actor.id,reason,value.phone])?;
+    let orders_for = value.orders_for.map(practitioner_links::to_json);
+    ctx.tx().execute("INSERT INTO idn_directory_history(record_kind,record_id,revision,code,name,given_names,active,recorded_at,recorded_by,reason,origin,phone,orders_for) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,'corrected',?11,?12)",params![kind,id,value.revision+1,value.code,value.name,value.given,value.active,ctx.now(),actor.id,reason,value.phone,orders_for])?;
     let action = match value.record {
         DirectoryRecord::Client(_) => "identity.update_client",
         DirectoryRecord::Location(_) => "identity.update_client_location",
         DirectoryRecord::Practitioner(_) => "identity.update_practitioner",
     };
-    ctx.audit(
-        AuditEvent::new(Stream::Clinical, action, Outcome::Succeeded)
-            .record(kind, id)
-            .old_revision(value.revision)
-            .new_revision(value.revision + 1)
-            .reason(reason),
-    )?;
+    let mut event = AuditEvent::new(Stream::Clinical, action, Outcome::Succeeded)
+        .record(kind, id)
+        .old_revision(value.revision)
+        .new_revision(value.revision + 1)
+        .reason(reason);
+    if value.orders_for_changed {
+        event = event.detail("orders_for_changed", AuditDetail::boolean(true));
+    }
+    ctx.audit(event)?;
     Ok(())
 }
 
@@ -153,6 +171,8 @@ pub fn update_client(
             given: None,
             active: input.active,
             phone: None,
+            orders_for_changed: false,
+            orders_for: None,
             reason: &input.reason,
         },
     )?;
@@ -208,6 +228,8 @@ pub fn update_client_location(
             given: None,
             active: input.active,
             phone: None,
+            orders_for_changed: false,
+            orders_for: None,
             reason: &input.reason,
         },
     )?;
@@ -244,6 +266,9 @@ pub struct UpdatePractitioner {
     pub active: bool,
     /// Telephone number; required, so a practitioner without one gets it at the next correction.
     pub phone: String,
+    /// The clients and locations the practitioner orders for, as the whole set after this
+    /// correction; may be empty.
+    pub orders_for: Vec<OrdersFor>,
     /// Required explanation of the factual correction or retirement.
     pub reason: String,
 }
@@ -259,6 +284,8 @@ pub fn update_practitioner(
     let name = required_text("familyName", &input.family_name, NAME_MAX)?;
     let given = optional_text("givenNames", input.given_names.as_deref(), NAME_MAX)?;
     let phone = crate::model::parse_phone("phone", &input.phone)?;
+    let orders_for = practitioner_links::normalize(ctx.tx(), &input.orders_for)?;
+    let orders_for_changed = orders_for != old.orders_for;
     if ctx.tx().query_row(
         "SELECT EXISTS(SELECT 1 FROM idn_practitioners WHERE npi=?1 AND id<>?2)",
         params![npi.as_str(), input.practitioner_id],
@@ -276,9 +303,14 @@ pub fn update_practitioner(
             given: given.as_deref(),
             active: input.active,
             phone: Some(&phone),
+            orders_for_changed,
+            orders_for: Some(&orders_for),
             reason: &input.reason,
         },
     )?;
+    if orders_for_changed {
+        practitioner_links::replace(ctx.tx(), input.practitioner_id, &orders_for, ctx.now())?;
+    }
     ctx.tx().execute("UPDATE idn_practitioners SET npi=?1,family_name=?2,given_names=?3,active=?4,phone=?5,revision=revision+1 WHERE id=?6",params![npi.as_str(),name,given,input.active,phone,input.practitioner_id])?;
     crate::get_practitioner(ctx.tx(), input.practitioner_id)
 }

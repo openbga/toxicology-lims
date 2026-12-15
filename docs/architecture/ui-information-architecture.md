@@ -45,7 +45,7 @@ A **panel** opens beside its directory or workspace; a **page** has its own reco
 | Analyte | Test catalog › Analytes → panel | Code, name, LOINC and supplied drug class |
 | Client | Laboratory setup › Clients → panel; Open client page → page | Factual corrections, active state, locations and delivery destinations |
 | Client location | Client page | Add or correct location with attributable history |
-| Practitioner | Laboratory setup › Practitioners → panel | Name, NPI, phone, factual correction and active state; local Find field |
+| Practitioner | Laboratory setup › Practitioners → panel | Name, NPI, phone, the clients and locations the practitioner orders for, last order and orders of the last 30 days, factual correction and active state; local Find and Show filter |
 | Delivery destination | Laboratory setup › Delivery destinations or client page → panel | Verification, replacement and retirement; available verification evidence |
 | Instrument | Laboratory setup › Instruments → panel | Connection, listener configuration and outcome of the last change; service status and approved source read from Bench setup, linked to the same instrument there |
 | User | Laboratory setup › Users → panel | Roles, active state and permitted sign-in recovery actions |
@@ -108,7 +108,7 @@ The component contracts and presentation rules are maintained in [UI standards](
 
 | Question | Current boundary and evidence |
 | --- | --- |
-| Practitioner-to-client relationships | Order entry offers practitioners independently of client. A maintained relationship and laboratory workflow are needed before narrowing by client. FHIR's practitioner-role model is supporting prior art, not an implemented feature ([DOM-102](../research/sources-domain.md#ui-information-architecture-sources-2026-10-13)). |
+| Practitioner-to-client relationships | A practitioner records the clients and locations they order for (many-to-many, optional; a client link covers its locations). New order lists the linked practitioners first and keeps everyone choosable; the links never choose a practitioner or limit an order. Whether a link should be required before ordering, and whether a practitioner's change of clinic needs its own history entry, are open. FHIR's practitioner-role model is supporting prior art ([DOM-102](../research/sources-domain.md#ui-information-architecture-sources-2026-10-13)). |
 | Practitioner search at scale | The current engine lists practitioners and the UI filters them locally. A bounded engine query with explicit continuation needs design and workload evidence if that list approaches the NFR-33 capacity target. |
 | NPI registry prefill | Outside current scope. A future NPPES lookup would require an explicit network/data-flow decision and staff confirmation of imported values ([DOM-103](../research/sources-domain.md#ui-information-architecture-sources-2026-10-13)). |
 | Instruments in two areas | Connection administration and bench readiness have different permissions. Combining them needs a read-model and visibility decision; current navigation keeps both homes, each panel linking to the same instrument in the other, and a new analyzer's confirmation offering Set in service and Register source there. |

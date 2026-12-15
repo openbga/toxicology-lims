@@ -54,6 +54,44 @@ export function practitionerOption(practitioner: PractitionerView): RecordOption
   };
 }
 
+/**
+ * Whether the practitioner is linked to the chosen client, or to the chosen location (or to
+ * its whole client). With only a client chosen, a link to any of its locations counts.
+ */
+function ordersFor(practitioner: PractitionerView, clientId: string, locationId: string | null) {
+  return practitioner.ordersFor.some(
+    (link) =>
+      link.clientId === clientId &&
+      (locationId === null || !link.clientLocationId || link.clientLocationId === locationId),
+  );
+}
+
+/**
+ * The practitioners to pick from, those who order for the chosen client or location first and
+ * marked as such; everyone stays choosable. The links only order the choices: they never
+ * choose a practitioner or limit the order.
+ */
+export function practitionerOptions(
+  practitioners: readonly PractitionerView[],
+  clientId: string | null,
+  locationId: string | null,
+): RecordOption[] {
+  if (clientId === null) return practitioners.map(practitionerOption);
+  const linked: PractitionerView[] = [];
+  const others: PractitionerView[] = [];
+  for (const each of practitioners) {
+    (ordersFor(each, clientId, locationId) ? linked : others).push(each);
+  }
+  const place = locationId === null ? "client" : "location";
+  return [
+    ...linked.map((each) => ({
+      ...practitionerOption(each),
+      description: `NPI ${each.npi} · Orders for this ${place}`,
+    })),
+    ...others.map(practitionerOption),
+  ];
+}
+
 export function practitionerById(references: OrderReferences, practitionerId: string): string {
   const practitioner = references.practitioners.find((each) => each.id === practitionerId);
   return practitioner ? practitionerName(practitioner) : "Unknown practitioner";

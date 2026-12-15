@@ -1,124 +1,131 @@
-import { useState } from "react";
-import { Alert } from "@/components/Alert";
-import { Button } from "@/components/Button";
-import type { DataGridColumn } from "@/components/DataGrid";
-import { DetailPanel } from "@/components/DetailPanel";
-import { Facts } from "@/components/Facts";
-import { StatusBadge } from "@/components/StatusBadge";
+import { useMemo, useState } from "react";
+import { ErrorState } from "@/components/ErrorState";
+import type { ClientView } from "@/generated/ClientView";
+import type { PractitionerActivityView } from "@/generated/PractitionerActivityView";
 import type { PractitionerView } from "@/generated/PractitionerView";
-import { useCommandQuery, useHasCapability } from "@/lib/commands";
+import { useCommandQuery } from "@/lib/commands";
 import { useOpenRecord } from "@/lib/openRecord";
 import { openRecordPanel } from "@/lib/openRecordPanel";
-import { AvailabilityBadge } from "../../accessioning/material-config/setupParts";
-import { DirectoryHistory } from "../clients/DirectoryHistory";
-import { LIST_PRACTITIONERS } from "../contract";
+import { useSetupRowActions } from "../../accessioning/material-config/setupParts";
+import { LIST_CLIENTS, LIST_PRACTITIONER_ACTIVITY, LIST_PRACTITIONERS } from "../contract";
 import { byId, Directory } from "../Directory";
 import { CorrectPractitionerDialog } from "./CorrectPractitionerDialog";
-import styles from "./practitioners.module.css";
+import { PractitionerPanel } from "./PractitionerPanel";
+import {
+  indexPractitionerActivity,
+  practitionerColumns,
+  practitionerName,
+} from "./practitionerColumns";
+import { usePractitionerFilters } from "./practitionerFilters";
 import { RegisterPractitionerDialog } from "./RegisterPractitionerDialog";
 
-/** A practitioner registered before the phone was required. */
-const NO_PHONE = "Not recorded";
-
-function practitionerName({ familyName, givenNames }: PractitionerView): string {
-  return givenNames ? `${familyName}, ${givenNames}` : familyName;
-}
-
-const COLUMNS: readonly DataGridColumn<PractitionerView>[] = [
-  {
-    id: "name",
-    header: "Name",
-    identifier: true,
-    cell: practitionerName,
-    sortValue: practitionerName,
-  },
-  {
-    id: "state",
-    header: "Availability",
-    cell: (row) => <AvailabilityBadge active={row.active !== false} />,
-    sortValue: (row) => (row.active === false ? "Retired" : "Active"),
-    width: 110,
-  },
-  { id: "npi", header: "NPI", cell: (row) => row.npi, sortValue: (row) => row.npi, width: 110 },
-  {
-    id: "phone",
-    header: "Phone",
-    cell: (row) => row.phone ?? <StatusBadge tone="warning">{NO_PHONE}</StatusBadge>,
-    width: 180,
-  },
-];
-
+const NO_CLIENTS: readonly ClientView[] = [];
+const NO_ACTIVITY: readonly PractitionerActivityView[] = [];
 const FIND_FIELDS = (row: PractitionerView) => [practitionerName(row), row.npi];
 
 /**
  * The practitioners who order tests (REQ-ORD-001 references), for people with
- * `manage_configuration`. `list_practitioners` returns every practitioner and has no search
- * yet, so the find runs here; the worst case, 10,000, stays within NFR-33.
+ * `manage_configuration`. A row opens the practitioner in a side panel with the clients and
+ * locations they order for and their latest orders. `list_practitioners` returns every
+ * practitioner and has no search yet, so the find, the filter and the clients' names run
+ * here; the worst case, 10,000, stays within NFR-33.
  */
 export function PractitionersPage() {
   const query = useCommandQuery<PractitionerView[]>(LIST_PRACTITIONERS);
+  const clientsQuery = useCommandQuery<ClientView[]>(LIST_CLIENTS);
+  const activityQuery = useCommandQuery<PractitionerActivityView[]>(LIST_PRACTITIONER_ACTIVITY);
   const record = useOpenRecord();
-  const [editing, setEditing] = useState(false);
-  const canEdit = useHasCapability("manage_configuration");
+  const [correcting, setCorrecting] = useState<string | null>(null);
+  const [changingClients, setChangingClients] = useState<string | null>(null);
+  const clients = clientsQuery.data ?? NO_CLIENTS;
+  const activity = useMemo(
+    () => indexPractitionerActivity(activityQuery.data ?? NO_ACTIVITY),
+    [activityQuery.data],
+  );
+  const columns = useMemo(() => practitionerColumns(clients, activity), [clients, activity]);
+  const filters = usePractitionerFilters(query.data ?? []);
+  const rowActions = useSetupRowActions<PractitionerView>({
+    label: practitionerName,
+    open: (row) => record.open(row.id),
+    configure: { label: "Correct practitioner", run: (row) => setCorrecting(row.id) },
+    recordType: "practitioner",
+    recordId: byId,
+  });
+  const corrected = query.data?.find((each) => each.id === correcting);
+  const changing = query.data?.find((each) => each.id === changingClients);
   return (
-    <Directory
-      title="Practitioners"
-      noun={{ many: "practitioners", one: "practitioner" }}
-      query={query}
-      columns={COLUMNS}
-      getRowId={byId}
-      findFields={FIND_FIELDS}
-      findPlaceholder="Name or NPI"
-      onRowAction={(row, order) => record.open(row.id, order)}
-      openRowId={record.openId}
-      onOrderChange={record.followOrder}
-      panel={openRecordPanel(record, query.data, byId, (open) => (
-        <DetailPanel
-          identifier={practitionerName(open)}
-          actions={
-            canEdit && <Button onPress={() => setEditing(true)}>Correct practitioner</Button>
-          }
-          onClose={record.close}
-          onPrevious={record.previous}
-          onNext={record.next}
-        >
-          {!open.phone && (
-            <div className={styles.phoneAlert}>
-              <Alert tone="warning" title="Phone not recorded">
-                The patient portal shows the practitioner's phone with each result. Add it with a
-                correction. {canEdit && <Button onPress={() => setEditing(true)}>Add phone</Button>}
-              </Alert>
-            </div>
-          )}
-          <Facts
-            items={[
-              { label: "Family name", value: open.familyName },
-              { label: "Given names", value: open.givenNames ?? "Not provided" },
-              { label: "NPI", value: open.npi },
-              { label: "Phone", value: open.phone ?? NO_PHONE },
-              {
-                label: "Availability",
-                value: <AvailabilityBadge active={open.active !== false} />,
-              },
-              { label: "Revision", value: open.revision },
-            ]}
+    <>
+      <Directory
+        title="Practitioners"
+        description="The doctors who order tests, the clients they order for, and the phone shown with their patients' results."
+        noun={{ many: "practitioners", one: "practitioner" }}
+        query={query}
+        columns={columns}
+        getRowId={byId}
+        findFields={FIND_FIELDS}
+        findPlaceholder="Name or NPI"
+        filters={filters}
+        onRowAction={(row, order) => record.open(row.id, order)}
+        rowActions={rowActions}
+        openRowId={record.openId}
+        onOrderChange={record.followOrder}
+        notice={
+          <>
+            {clientsQuery.isError && (
+              <ErrorState
+                title="The clients could not be loaded"
+                error={clientsQuery.error}
+                onRetry={() => void clientsQuery.refetch()}
+              />
+            )}
+            {activityQuery.isError && (
+              <ErrorState
+                title="The latest orders could not be loaded"
+                error={activityQuery.error}
+                onRetry={() => void activityQuery.refetch()}
+              />
+            )}
+          </>
+        }
+        panel={openRecordPanel(record, query.data, byId, (open) => (
+          <PractitionerPanel
+            practitioner={open}
+            clients={clients}
+            activity={activity.get(open.id)}
+            onCorrect={() => setCorrecting(open.id)}
+            onChangeClients={() => setChangingClients(open.id)}
+            onClose={record.close}
+            onPrevious={record.previous}
+            onNext={record.next}
           />
-          <DirectoryHistory key={open.id} record={{ kind: "practitioner", id: open.id }} />
-          {editing && (
-            <CorrectPractitionerDialog practitioner={open} onClose={() => setEditing(false)} />
-          )}
-        </DetailPanel>
-      ))}
-      add={{
-        label: "Register practitioner",
-        emptyText: "Register the practitioners who order tests.",
-        dialog: (onClose) => (
-          <RegisterPractitionerDialog
-            onSaved={(practitionerId) => record.open(practitionerId)}
-            onClose={onClose}
-          />
-        ),
-      }}
-    />
+        ))}
+        add={{
+          label: "Register practitioner",
+          emptyText: "Register the practitioners who order tests.",
+          dialog: (onClose) => (
+            <RegisterPractitionerDialog
+              clients={clients}
+              onSaved={(practitionerId) => record.open(practitionerId)}
+              onClose={onClose}
+            />
+          ),
+        }}
+      />
+      {corrected && (
+        <CorrectPractitionerDialog
+          practitioner={corrected}
+          clients={clients}
+          onClose={() => setCorrecting(null)}
+        />
+      )}
+      {changing && (
+        <CorrectPractitionerDialog
+          ordersForOnly
+          practitioner={changing}
+          clients={clients}
+          onClose={() => setChangingClients(null)}
+        />
+      )}
+    </>
   );
 }

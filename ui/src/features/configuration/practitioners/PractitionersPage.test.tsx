@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ClientView } from "@/generated/ClientView";
+import type { PractitionerActivityView } from "@/generated/PractitionerActivityView";
 import type { PractitionerView } from "@/generated/PractitionerView";
 import { expectNoA11yViolations } from "@/lib/test/a11y";
 import { openRow, openRowWithEnter } from "@/lib/test/grid";
@@ -10,6 +12,23 @@ import { renderRoutes } from "@/lib/test/router";
 import { MANAGER, sessionWith } from "../testConfiguration";
 import { PractitionersPage } from "./PractitionersPage";
 
+const CLINIC: ClientView = {
+  active: true,
+  revision: 1,
+  id: "00000000-0000-7000-8000-000000000601",
+  code: "syn-clinic",
+  name: "Synthetic Clinic",
+  locations: [
+    {
+      active: true,
+      revision: 1,
+      id: "00000000-0000-7000-8000-000000000602",
+      code: "north",
+      name: "North Office",
+    },
+  ],
+};
+
 const DOCTOR: PractitionerView = {
   active: true,
   revision: 1,
@@ -18,6 +37,14 @@ const DOCTOR: PractitionerView = {
   familyName: "Doctor",
   givenNames: "Test",
   phone: "(555) 555-0100",
+  ordersFor: [{ clientId: CLINIC.id, clientLocationId: CLINIC.locations[0]?.id ?? null }],
+  linkedSince: [
+    {
+      clientId: CLINIC.id,
+      clientLocationId: CLINIC.locations[0]?.id ?? null,
+      linkedAt: "2020-01-02T10:00:00Z",
+    },
+  ],
 };
 
 const EXAMPLE: PractitionerView = {
@@ -28,12 +55,23 @@ const EXAMPLE: PractitionerView = {
   familyName: "Example",
   givenNames: null,
   phone: null,
+  ordersFor: [],
+  linkedSince: [],
+};
+
+const ACTIVITY: PractitionerActivityView = {
+  practitionerId: DOCTOR.id,
+  lastOrderAt: "2020-01-02T10:00:00Z",
+  lastOrderRef: "ORD-1006",
+  ordersLast30Days: 3,
 };
 
 function renderPage(commands: Record<string, (args: unknown) => unknown> = {}, path = "") {
   mockCommands({
     current_session: () => sessionWith(MANAGER),
     list_practitioners: () => [DOCTOR, EXAMPLE],
+    list_clients: () => [CLINIC],
+    list_practitioner_activity: () => [ACTIVITY],
     ...commands,
   });
   return renderRoutes(
@@ -102,6 +140,8 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
       familyName: "Newcomer",
       givenNames: null,
       phone: "(555) 555-0101",
+      ordersFor: [],
+      linkedSince: [],
     };
     const register = vi
       .fn()
@@ -147,6 +187,7 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
         familyName: "Newcomer",
         givenNames: null,
         phone: "(555) 555-0101",
+        ordersFor: [],
       },
     });
     expect(await screen.findByRole("region", { name: "Newcomer" })).toBeTruthy();
@@ -226,9 +267,81 @@ describe("PractitionersPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TI
         familyName: "Corrected Doctor",
         givenNames: DOCTOR.givenNames,
         phone: "(555) 555-0100",
+        ordersFor: DOCTOR.ordersFor,
         active: false,
         reason: "Supplied retirement evidence",
       },
+    });
+  });
+  it("shows who each practitioner orders for and their last order, and filters by Show with counts", async () => {
+    const { user } = renderPage();
+    await screen.findByRole("gridcell", { name: "Doctor, Test" });
+    expect(screen.getByRole("gridcell", { name: "Synthetic Clinic › North Office" })).toBeTruthy();
+    expect(screen.getByText("2 Jan 2020")).toBeTruthy();
+    expect(
+      screen.getByText("Active (2) · Retired (0) · No client (1) · No phone (1)"),
+    ).toBeTruthy();
+    await chooseWithKeyboard(user, /Show$/, "No client (1)");
+    expect(await screen.findByText("1 of 2 practitioners")).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: "Doctor, Test" })).toBeNull();
+  });
+
+  it("describes the page under its title and has a row menu", async () => {
+    const { user } = renderPage({
+      current_session: () => sessionWith([...MANAGER, "view_audit"]),
+    });
+    await screen.findByRole("gridcell", { name: "Doctor, Test" });
+    expect(
+      screen.getByText(
+        "The doctors who order tests, the clients they order for, and the phone shown with their patients' results.",
+      ),
+    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Actions for Doctor, Test" }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Open",
+      "Correct practitioner",
+      "View in audit trail",
+    ]);
+  });
+
+  it("shows in the panel who they order for with Change, their orders and the audit link", async () => {
+    const { user } = renderPage(
+      { current_session: () => sessionWith([...MANAGER, "view_audit"]) },
+      `?open=${DOCTOR.id}`,
+    );
+    const panel = within(await screen.findByRole("region", { name: "Doctor, Test" }));
+    expect(panel.getByText("Synthetic Clinic › North Office")).toBeTruthy();
+    expect(panel.getByText("since 2 Jan 2020")).toBeTruthy();
+    expect(panel.getByText("2 Jan 2020 · ORD-1006")).toBeTruthy();
+    expect(panel.getByRole("link", { name: /Open in Orders/ }).getAttribute("href")).toBe(
+      "/orders?q=Doctor",
+    );
+    expect(panel.getByRole("link", { name: "View in audit trail" }).getAttribute("href")).toBe(
+      `/audit?recordType=practitioner&recordId=${DOCTOR.id}`,
+    );
+    await user.click(panel.getByRole("button", { name: "Change" }));
+    const dialog = await screen.findByRole("dialog", { name: "Change who they order for" });
+    expect(within(dialog).getByRole("combobox", { name: "Orders for" })).toBeTruthy();
+    expect(within(dialog).queryByRole("textbox", { name: /^NPI/ })).toBeNull();
+  });
+
+  it("registers a practitioner for a chosen client", async () => {
+    const register = vi.fn(() => "00000000-0000-7000-8000-000000000703");
+    const { user } = renderPage({ register_practitioner: register });
+    await screen.findByRole("gridcell", { name: "Doctor, Test" });
+    await user.click(screen.getByRole("button", { name: "Register practitioner" }));
+    const dialog = await screen.findByRole("dialog", { name: "Register practitioner" });
+    await user.type(within(dialog).getByRole("textbox", { name: /^NPI/ }), "1234567893");
+    await user.type(within(dialog).getByRole("textbox", { name: /^Family name/ }), "Newcomer");
+    await user.type(within(dialog).getByRole("textbox", { name: /^Phone/ }), "5555550101");
+    await user.type(within(dialog).getByRole("combobox", { name: "Orders for" }), "north");
+    await user.keyboard("{ArrowDown}{Enter}{Escape}");
+    await user.click(within(dialog).getByRole("button", { name: "Register practitioner" }));
+    expect(await screen.findByText("Newcomer registered")).toBeTruthy();
+    expect(register).toHaveBeenCalledWith({
+      input: expect.objectContaining({
+        ordersFor: [{ clientId: CLINIC.id, clientLocationId: CLINIC.locations[0]?.id }],
+      }),
     });
   });
 });

@@ -6,7 +6,7 @@ use std::collections::btree_map::Entry;
 
 use lis_catalog::OrderableVersionId;
 use lis_core::{Phi, UtcTimestamp};
-use lis_identity::{ClientId, SubjectId, SubjectSummary};
+use lis_identity::{ClientId, PractitionerId, SubjectId, SubjectSummary};
 use rusqlite::{Connection, params};
 
 use crate::error::OrderError;
@@ -19,12 +19,14 @@ use crate::views::{OrderSummary, OrderedTestRef};
 const SEARCH_MAX: usize = 200;
 
 /// What the find text names in other modules, resolved by the engine through their
-/// published queries: patients by name or identifier, clients by name, and orders by
-/// accession number or sample barcode. Empty when there is no find text.
+/// published queries: patients by name or identifier, clients by name, ordering
+/// practitioners by family name or NPI, and orders by accession number or sample barcode.
+/// Empty when there is no find text.
 #[derive(Debug, Default)]
 pub struct OrderMatches {
     pub subject_ids: Vec<SubjectId>,
     pub client_ids: Vec<ClientId>,
+    pub practitioner_ids: Vec<PractitionerId>,
     pub order_ids: Vec<OrderId>,
 }
 
@@ -68,6 +70,7 @@ pub fn list_orders(
                 id_array(&matches.order_ids),
                 id_array(&matches.subject_ids),
                 id_array(&matches.client_ids),
+                id_array(&matches.practitioner_ids),
             ],
             |row| {
                 Ok(OrderRow {
@@ -156,7 +159,8 @@ fn page_sql(input: &ListOrdersInput) -> String {
     let found = "(?5 IS NULL OR lower(substr(o.placer_order_id, 1, length(?5))) = lower(?5) \
          OR o.id IN (SELECT value FROM json_each(?6)) \
          OR o.subject_id IN (SELECT value FROM json_each(?7)) \
-         OR o.client_id IN (SELECT value FROM json_each(?8)))";
+         OR o.client_id IN (SELECT value FROM json_each(?8)) \
+         OR o.practitioner_id IN (SELECT value FROM json_each(?9)))";
     format!(
         "WITH page AS MATERIALIZED (SELECT o.id, o.subject_id, o.client_id, o.placer_order_id, \
          o.status, o.received_at, o.version, o.revision FROM ord_orders o \

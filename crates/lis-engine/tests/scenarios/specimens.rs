@@ -615,6 +615,7 @@ async fn accepted_order(
         .unwrap();
     let practitioner_id = e
         .register_practitioner(RegisterPractitioner {
+            orders_for: Vec::new(),
             npi: "1234567893".to_owned(),
             family_name: "Synthetic".to_owned(),
             given_names: None,

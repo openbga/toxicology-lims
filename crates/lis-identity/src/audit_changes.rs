@@ -14,6 +14,7 @@ use crate::billing::get_patient_billing_profile;
 use crate::directories::{DirectoryHistoryInput, DirectoryRecord, DirectorySnapshot};
 use crate::error::IdentityError;
 use crate::model::SubjectId;
+use crate::practitioner_links;
 use crate::repo;
 use crate::views::LaboratoryProfileView;
 
@@ -305,8 +306,17 @@ fn directory(
         return Ok(None);
     };
     let old = snapshot(query.old_revision);
+    let orders_for = |snapshot: Option<&DirectorySnapshot>| match snapshot {
+        Some(DirectorySnapshot::Practitioner {
+            orders_for: Some(links),
+            ..
+        }) => practitioner_links::names(conn, links).map(Some),
+        _ => Ok(None),
+    };
+    let links = ("Orders for", orders_for(old)?, orders_for(Some(new))?);
     let rows = directory_values(new, old)
         .into_iter()
+        .chain([links])
         .map(|(label, old, new)| (label.to_owned(), old, new));
     Ok(Some(RecordChanges::configuration(differing(rows))))
 }
@@ -328,6 +338,7 @@ fn directory_values(
             given_names,
             active,
             phone,
+            ..
         } => vec![
             ("NPI", Some(npi.clone())),
             ("Family name", Some(family_name.clone())),

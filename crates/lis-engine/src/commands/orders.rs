@@ -111,10 +111,9 @@ fn order_progress(
     }
 }
 
-/// The order worklist with each order's accessions and sample barcodes from the
-/// specimens module, and how far testing and reporting have gone from the analytical and
-/// reporting modules. Find text is resolved through each owner's published query:
-/// patients and clients by identity, accession numbers and barcodes by specimens.
+/// The order worklist with each order's accessions and sample barcodes (specimens), and how far
+/// testing and reporting have gone (analytical, reporting). Find text is resolved by each owner's
+/// query: patients, clients and practitioners by identity, accessions and barcodes by specimens.
 fn orders_with_receipts(
     conn: &rusqlite::Connection,
     input: &ListOrdersInput,
@@ -123,6 +122,7 @@ fn orders_with_receipts(
         Some(text) => lis_orders::OrderMatches {
             subject_ids: lis_identity::subjects_matching(conn, &text)?,
             client_ids: lis_identity::clients_matching(conn, text.expose())?,
+            practitioner_ids: lis_identity::practitioners_matching(conn, text.expose())?,
             order_ids: lis_specimens::orders_with_code(conn, text.expose())?,
         },
         None => lis_orders::OrderMatches::default(),

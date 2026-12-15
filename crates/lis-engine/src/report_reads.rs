@@ -6,8 +6,8 @@ use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
     ClientActivityView, CountReportsInput, DeliveryQueuePage, DestinationView,
-    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportsInput, ReportCounts,
-    ReportId, ReportSummary, ReportingError,
+    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportsInput,
+    PractitionerActivityView, ReportCounts, ReportId, ReportSummary, ReportingError,
 };
 use rusqlite::Connection;
 
@@ -22,6 +22,13 @@ use crate::registry::{Access, CommandSpec, spec};
 pub(crate) const LIST_CLIENT_ACTIVITY: CommandSpec = spec(
     "list_client_activity",
     "report.list_client_activity",
+    Access::Capability(Capability::ManageConfiguration),
+);
+
+/// The Practitioners list and panel read each practitioner's activity with `manage_configuration`.
+pub(crate) const LIST_PRACTITIONER_ACTIVITY: CommandSpec = spec(
+    "list_practitioner_activity",
+    "report.list_practitioner_activity",
     Access::Capability(Capability::ManageConfiguration),
 );
 
@@ -145,6 +152,26 @@ impl Engine {
                 move |conn| lis_reporting::client_activity(conn, now),
                 move |rows| {
                     access(LIST_CLIENT_ACTIVITY.action)
+                        .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
+            .await
+        })
+        .await
+    }
+
+    /// `list_practitioner_activity`: each practitioner's latest order and orders of the last
+    /// 30 days, for the Practitioners list and panel. Counts only; one audited access.
+    pub async fn list_practitioner_activity(
+        &self,
+    ) -> Result<Vec<PractitionerActivityView>, CommandError> {
+        self.run(&LIST_PRACTITIONER_ACTIVITY, |call| async move {
+            let now = self.clock.now();
+            self.audited_read(
+                &call,
+                move |conn| lis_reporting::practitioner_activity(conn, now),
+                move |rows| {
+                    access(LIST_PRACTITIONER_ACTIVITY.action)
                         .detail("returned", AuditDetail::count(rows.len()))
                 },
             )

@@ -11,6 +11,7 @@ use crate::model::{
     ClientId, ClientLocationId, NAME_MAX, Npi, PractitionerId, directory_code, optional_text,
     required_text,
 };
+use crate::practitioner_links::{self, OrdersFor};
 use crate::repo::organizations::{self as repo, NewPractitioner};
 
 /// Input of [`create_client`].
@@ -109,6 +110,9 @@ pub struct RegisterPractitioner {
     pub given_names: Option<String>,
     /// Telephone number, which the patient portal shows with each result.
     pub phone: String,
+    /// The clients and locations the practitioner orders for; may be empty.
+    #[serde(default)]
+    pub orders_for: Vec<OrdersFor>,
 }
 
 /// Registers an ordering practitioner identified by NPI.
@@ -121,6 +125,7 @@ pub fn register_practitioner(
     let family_name = required_text("familyName", &input.family_name, NAME_MAX)?;
     let given_names = optional_text("givenNames", input.given_names.as_deref(), NAME_MAX)?;
     let phone = crate::model::parse_phone("phone", &input.phone)?;
+    let orders_for = practitioner_links::normalize(ctx.tx(), &input.orders_for)?;
     if repo::npi_exists(ctx.tx(), &npi)? {
         return Err(IdentityError::Duplicate("practitioner"));
     }
@@ -136,6 +141,7 @@ pub fn register_practitioner(
             created_at: ctx.now(),
         },
     )?;
+    practitioner_links::replace(ctx.tx(), id, &orders_for, ctx.now())?;
     crate::directories::record_registration(
         ctx,
         crate::directories::DirectoryRecord::Practitioner(id),
@@ -146,7 +152,8 @@ pub fn register_practitioner(
             "identity.register_practitioner",
             Outcome::Succeeded,
         )
-        .record("practitioner", id),
+        .record("practitioner", id)
+        .detail("orders_for_count", AuditDetail::count(orders_for.len())),
     )?;
     Ok(id)
 }

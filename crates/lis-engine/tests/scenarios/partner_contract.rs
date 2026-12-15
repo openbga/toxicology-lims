@@ -158,6 +158,7 @@ async fn order_tests_pass_where_their_synthetic_provider_is_not_registered() {
     let practitioner = engine.list_practitioners().await.unwrap().remove(0);
     engine
         .update_practitioner(UpdatePractitioner {
+            orders_for: Vec::new(),
             practitioner_id: practitioner.id,
             expected_revision: practitioner.revision,
             npi: "1000000004".to_owned(),

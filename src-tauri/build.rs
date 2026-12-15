@@ -276,6 +276,7 @@ const APP_COMMANDS: &[&str] = &[
     "redirect_delivery_obligation",
     "list_delivery_destinations",
     "list_client_activity",
+    "list_practitioner_activity",
     "create_delivery_destination",
     "verify_delivery_destination",
     "replace_delivery_destination",

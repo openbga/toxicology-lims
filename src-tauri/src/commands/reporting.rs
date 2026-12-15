@@ -8,11 +8,12 @@ use lis_engine::{
     CountReportsInput, CreateDeliveryDestinationInput, DestinationView, Engine,
     ExportReportPdfInput, ExportedReportFile, GetReportCandidateInput, GetReportInput,
     GetReportRevisionInput, GetReportWorkspaceInput, ImpactView, ListDeliveryDestinationsInput,
-    ListDeliveryObligationsInput, ListReportsInput, ObligationView, PrepareReportCandidateInput,
-    PreservationIncidentView, RecordDeliveryAttemptInput, RecordImpactAssessmentInput,
-    RedirectDeliveryObligationInput, ReleaseReportInput, ReplaceDeliveryDestinationInput,
-    ReportCounts, ReportDetail, ReportSummary, ReportWorkspace, RetireDeliveryDestinationInput,
-    RevisionDetail, RevisionSummary, VerifyDeliveryDestinationInput, WithdrawReportInput,
+    ListDeliveryObligationsInput, ListReportsInput, ObligationView, PractitionerActivityView,
+    PrepareReportCandidateInput, PreservationIncidentView, RecordDeliveryAttemptInput,
+    RecordImpactAssessmentInput, RedirectDeliveryObligationInput, ReleaseReportInput,
+    ReplaceDeliveryDestinationInput, ReportCounts, ReportDetail, ReportSummary, ReportWorkspace,
+    RetireDeliveryDestinationInput, RevisionDetail, RevisionSummary,
+    VerifyDeliveryDestinationInput, WithdrawReportInput,
 };
 use tauri::{AppHandle, Manager, Runtime, State};
 
@@ -151,6 +152,13 @@ pub(crate) async fn list_client_activity(
     engine: State<'_, Engine>,
 ) -> Result<Vec<ClientActivityView>, CommandError> {
     engine.list_client_activity().await
+}
+
+#[tauri::command]
+pub(crate) async fn list_practitioner_activity(
+    engine: State<'_, Engine>,
+) -> Result<Vec<PractitionerActivityView>, CommandError> {
+    engine.list_practitioner_activity().await
 }
 
 #[tauri::command]

@@ -170,6 +170,7 @@ const CASES: [(&str, Capability, Case); 10] = [
             register_practitioner(
                 ctx,
                 RegisterPractitioner {
+                    orders_for: Vec::new(),
                     npi: "1000000004".to_owned(),
                     family_name: "Doctorperson".to_owned(),
                     given_names: None,

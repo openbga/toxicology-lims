@@ -52,6 +52,7 @@ fn practitioner(
         register_practitioner(
             ctx,
             RegisterPractitioner {
+                orders_for: Vec::new(),
                 npi,
                 family_name: "Doctorperson".to_owned(),
                 given_names: Some("Delta".to_owned()),
@@ -327,6 +328,7 @@ fn retired_locations_and_practitioners_are_readable_but_refused_for_new_order_so
         lis_identity::update_practitioner(
             ctx,
             UpdatePractitioner {
+                orders_for: Vec::new(),
                 practitioner_id,
                 expected_revision: 1,
                 npi: "1234567893".into(),
@@ -443,6 +445,7 @@ fn directory_correction_refuses_a_correction_that_changes_nothing() {
             lis_identity::update_practitioner(
                 ctx,
                 UpdatePractitioner {
+                    orders_for: Vec::new(),
                     practitioner_id,
                     expected_revision: 1,
                     npi: " 1234567893 ".into(),
