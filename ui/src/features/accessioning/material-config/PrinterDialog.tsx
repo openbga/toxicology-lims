@@ -4,6 +4,7 @@ import type { ConfigureLabelPrinterInput } from "@/generated/ConfigureLabelPrint
 import type { LabelPrinterView } from "@/generated/LabelPrinterView";
 import { CommandDialog } from "@/lib/CommandDialog";
 import { checked, omittedIfBlank } from "@/lib/choices";
+import { validateCode } from "@/lib/form";
 
 interface Values {
   code: string;
@@ -46,13 +47,17 @@ export function PrinterDialog({
         queue: v.transport === "cups" ? omittedIfBlank(v.queue) : undefined,
         active: v.active === "yes",
       })}
+      isFieldErrorUserFixable
       successTitle="Label printer saved"
+      errorTitle="Not saved"
       onClose={onClose}
     >
       <TextInput
         name="code"
         label="Code"
         isRequired
+        validate={validateCode}
+        checkOnBlur
         description="Unique; 1–64 lowercase letters, digits, dots, dashes or underscores."
       />
       <TextInput

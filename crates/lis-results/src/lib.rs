@@ -85,7 +85,7 @@ pub use views::{
     AddOnComponentView, CurrentValidity, ImportAttemptDetail, ImportAttemptSummary, ImportFileView,
     ImportRowView, MatchingRunView, MeasuredNotOrderedView, MeasurementView, OutOfScopeDetection,
     ReleaseLine, ReleaseReviewStatus, ReleaseRevision, ResultLineView, ResultRevisionView,
-    ReviewQueueEntry, ReviewStatus, ReviewView, SetAsideRowView, SpecimenResults,
+    RetriedAsView, ReviewQueueEntry, ReviewStatus, ReviewView, SetAsideRowView, SpecimenResults,
     ValidityAssessmentView,
 };
 
@@ -140,6 +140,11 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 10,
         name: "import_rows",
         sql: include_str!("../migrations/0010_import_rows.sql"),
+    },
+    Migration {
+        version: 11,
+        name: "value_reading_reasons",
+        sql: include_str!("../migrations/0011_value_reading_reasons.sql"),
     },
 ];
 

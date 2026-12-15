@@ -280,6 +280,7 @@ export const ORDER: OrderDetail = {
     ],
     pointOfCareResults: [],
   },
+  evidenceAmendments: [],
   holds: [],
   billingReviewItems: [],
   cancellations: [],

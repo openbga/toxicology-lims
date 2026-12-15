@@ -530,7 +530,7 @@
           "name": "Supersede these existing entries",
           "meaning": "Active evidence selected for retirement in this amendment.",
           "values": "Optional checkboxes identifying each exact existing authority/diagnosis/medication/point-of-care row; none checked initially.",
-          "rules": "Rows remain visible with their removed-in-version number; issued report content remains immutable."
+          "rules": "Each entry is named in words: the kind of evidence and, for authority, the label and the document (an order received by HL7 shows HL7 message, not its internal hash). Rows remain visible with their removed-in-version number; issued report content remains immutable."
         },
         {
           "name": "Reason and source for amendment",
@@ -549,6 +549,12 @@
           "meaning": "Explicit acceptance or decline of a pending cancellation.",
           "values": "No decision preselected. Accept cancellation or Decline cancellation; required reason.",
           "rules": "Current request revision required. Acceptance cancels the item/components, preserving executions, observations and issued copies."
+        },
+        {
+          "name": "Evidence amendments",
+          "meaning": "Each amendment of the supplied evidence under Order changes: version, who amended it, when and the reason entered.",
+          "values": "Version number, account name, date and time, reason text; empty for an order never amended. The version is the order\u2019s version after the amendment, which other changes to the order (a billing review, for example) also raise, so the numbers listed can skip. Amendments made before this list existed appear only in the audit trail.",
+          "rules": "Read-only; the entries themselves stay in Evidence as supplied with their added-in and removed-in versions."
         },
         {
           "name": "Cancellation history",
@@ -664,7 +670,7 @@
           "name": "Amend supplied evidence / Save evidence amendment",
           "does": "Append supplied evidence and retire only explicitly selected prior rows.",
           "availableWhen": "Order-entry authority and an amendable received or accepted order.",
-          "result": "Verify the next evidence version and holds; rejected orders cannot be amended."
+          "result": "A notice confirms Evidence amended – version N and the amendment is listed under Evidence amendments; verify the next evidence version and holds. Rejected orders cannot be amended."
         },
         {
           "name": "Request cancellation / Record cancellation request",

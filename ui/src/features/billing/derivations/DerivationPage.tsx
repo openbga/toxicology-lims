@@ -18,6 +18,7 @@ import { DERIVATION_QUERIES, GET_SERVICE_DERIVATION } from "../contract";
 import { DeriveDialog } from "../DeriveDialog";
 import { COMPLETENESS, DOS_RULES, derivationState } from "../labels";
 import { classMappingPath, derivationPath } from "../paths";
+import { CreateHandoffButton } from "../work/CreateHandoffAction";
 import { ContextResolutionDialog } from "./ContextResolutionDialog";
 import { FlagsSection } from "./FlagsSection";
 import { SpecimenSection } from "./SpecimenSection";
@@ -131,6 +132,9 @@ function DerivationActions({ derivation }: { derivation: DerivationView }) {
         <Button variant="primary" onPress={() => setDialog("approve")}>
           Approve derivation
         </Button>
+      )}
+      {allowed("create_billing_handoff") && (
+        <CreateHandoffButton derivationIds={[derivation.derivationId]} />
       )}
       {allowed("derive_services") && (
         <Button onPress={() => setDialog("derive")}>Derive again</Button>

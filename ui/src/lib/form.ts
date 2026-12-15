@@ -41,3 +41,17 @@ export function validateCode(value: string): true | string {
   const length = [...code].length;
   return length > CODE_MAX ? `Use at most ${CODE_MAX} characters (now ${length}).` : true;
 }
+
+/**
+ * Says which characters of a client or location code are not allowed (letters, digits, dot,
+ * underscore or hyphen), before Save. The engine checks the code again and stays the authority.
+ */
+export function validateDirectoryCode(value: string): true | string {
+  const length = [...value.trim()].length;
+  if (length > CODE_MAX) return `Use at most ${CODE_MAX} characters (now ${length}).`;
+  const wrong = [...new Set([...value.trim()].filter((char) => !/[A-Za-z0-9._-]/.test(char)))];
+  if (wrong.length === 0) return true;
+  const named = wrong.map((char) => (char === " " ? "a space" : `'${char}'`));
+  const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
+  return `Use letters, digits, dot, underscore or hyphen: ${list} ${wrong.length > 1 ? "are" : "is"} not allowed.`;
+}

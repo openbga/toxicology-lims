@@ -17,6 +17,8 @@ use lis_specimens::SpecimenId;
 use serde::Deserialize;
 use ts_rs::TS;
 
+mod recovery_gate;
+
 use crate::engine::Engine;
 use crate::pipeline::{Failure, access, domain_error};
 use crate::registry::{Access, CommandSpec, spec};
@@ -159,9 +161,7 @@ impl Engine {
                 .audited_report_read(
                     &call,
                     Capability::ReleaseReports,
-                    move |conn| {
-                        lis_reporting::report_workspace(conn, input.specimen_id, viewer, now)
-                    },
+                    move |conn| recovery_gate::workspace(conn, input.specimen_id, viewer, now),
                     move |_| {
                         access(GET_REPORT_WORKSPACE.action).record("specimen", input.specimen_id)
                     },
@@ -184,7 +184,7 @@ impl Engine {
             self.audited_report_read(
                 &call,
                 Capability::ReleaseReports,
-                move |conn| lis_reporting::get_candidate(conn, input.candidate_id, now),
+                move |conn| recovery_gate::candidate(conn, input.candidate_id, now),
                 move |_| {
                     access(GET_REPORT_CANDIDATE.action)
                         .record("report_candidate", input.candidate_id)

@@ -2,7 +2,7 @@
   "id": "backups",
   "title": "Backups and the recovery kit",
   "summary": "Track verified backup copies, test readability and maintain the installation’s recovery key.",
-  "reviewedOn": "2026-12-08",
+  "reviewedOn": "2026-12-14",
   "routes": ["/operations/backups/:tab?", "/operations/recovery-kit"],
   "sections": [
     {
@@ -48,13 +48,13 @@
         {
           "name": "Newest verified copy",
           "meaning": "Most recent successfully verified backup and where it resides.",
-          "values": "Date and time (long format with the zone) and target, or None yet.",
-          "rules": "Read-only; a queued or failed run does not qualify."
+          "values": "Date and time (long format with the zone) and target, or None yet. When verified copies exist only on targets that cannot be reached, it reads the time and target followed by target not reachable instead of None yet.",
+          "rules": "Read-only; a queued or failed run does not qualify, and a copy on a target that cannot be reached is not counted as current."
         },
         {
           "name": "Running now / Next backup due",
           "meaning": "Current job and scheduled due time.",
-          "values": "Backup kind/state/time or Nothing; the due date and time or Not scheduled.",
+          "values": "Backup kind/state/time or Nothing; the due date and time; No available target when no backup target can be reached, otherwise Not scheduled.",
           "rules": "Read-only; scheduled work runs while the app is open."
         },
         {
@@ -85,13 +85,13 @@
           "name": "Location / Choose folder",
           "meaning": "Actual target folder selected in the native operating-system dialog.",
           "values": "Existing writable folder outside the live data directory.",
-          "rules": "Required to add a target. The app writes a marker identifying this installation; a different installation/key or already-active target is refused."
+          "rules": "Required to add a target. The app writes a marker identifying this installation; a different installation/key or already-active target is refused. A folder that already belongs to an active target, such as one that was moved or renamed, is refused naming that target: retire it first, then add the folder again."
         },
         {
           "name": "State / Last verified copy / Last failure",
           "meaning": "Availability and most recent success/failure for the target.",
-          "values": "Available; Not connected; Retired (gray badge; Available is green and Not connected amber), plus last copy time and failure code/time where present. In the list the Last verified copy time uses the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone in the column header and the full time on hover; the target panel shows it in the long format.",
-          "rules": "Read-only. Available means the marked target is reachable, not that its latest backup succeeded."
+          "values": "Available; Not connected (a removable drive that cannot be reached) or Folder not found (any other target whose folder is missing at its path or no longer holds the target’s marker); Retired (gray badge; Available is green, the other two amber), plus last copy time and failure code/time where present. In the list the Last verified copy time uses the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone in the column header and the full time on hover; the target panel shows it in the long format.",
+          "rules": "Read-only. Available means the marked target is reachable, not that its latest backup succeeded. For a target that cannot be reached the list and the panel say what to do: move the folder back to the path shown, or retire the target and add the folder again."
         },
         {
           "name": "Show retired",
@@ -152,7 +152,7 @@
         {
           "name": "Back up now",
           "does": "Queue a manual encrypted backup.",
-          "availableWhen": "Backup and restore authority and a usable backup configuration.",
+          "availableWhen": "Backup and restore authority and at least one active target that takes backups and can be reached. Otherwise the button is disabled and a notice above the page says why: no target was added, or which targets’ folders were not found and the two ways forward.",
           "result": "A request appears in Runs; protection advances only after a copy is verified."
         },
         {
@@ -212,8 +212,8 @@
       ],
       "troubleshooting": [
         {
-          "problem": "Target is Not connected or cannot be added",
-          "recovery": "Connect the intended medium/share, confirm access and its installation marker, and choose a writable location outside the data directory. Do not repurpose another installation’s marked folder."
+          "problem": "Target is Not connected or Folder not found, or cannot be added",
+          "recovery": "If the folder was moved or renamed, move it back to the path the target shows, or retire the target and add the moved folder again (adding it first is refused with the target’s name). Otherwise connect the intended medium/share, confirm access and its installation marker, and choose a writable location outside the data directory. Do not repurpose another installation’s marked folder."
         },
         {
           "problem": "Backup fails or reports stored-file problems",

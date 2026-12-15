@@ -76,7 +76,35 @@ impl<'conn> DependencyRead<'conn> {
             qc_conflict: self.conflict(position.run_id, analyte_id)?,
             run_rejected: run.is_some_and(|value| value.outcome == QcOutcome::Rejected),
         };
-        Ok(decide(&facts))
+        Ok(decide(&facts).map_err(|gates| self.with_run_record(gates, &position)))
+    }
+
+    /// Points each QC gate at its run's QC review, named by method version
+    /// and instrument.
+    fn with_run_record(&self, gates: Vec<GateReason>, position: &PositionRow) -> Vec<GateReason> {
+        if !gates.iter().any(|gate| gate.code.starts_with("qc_")) {
+            return gates;
+        }
+        let name = self.run_name(position).ok();
+        gates
+            .into_iter()
+            .map(|gate| {
+                if gate.code.starts_with("qc_") {
+                    gate.on_record("run", position.run_id, name.clone())
+                } else {
+                    gate
+                }
+            })
+            .collect()
+    }
+
+    fn run_name(&self, position: &PositionRow) -> Result<String, AnalyticalError> {
+        let method = lis_catalog::get_method_version(self.conn, position.method_version_id)?;
+        let instrument = crate::queries::instrument_name(self.conn, position.instrument_id)?;
+        Ok(format!(
+            "Run of {} version {} on {instrument}",
+            method.method_code, method.version
+        ))
     }
 
     /// Every original causal assessment/deviation record, including cleared conditions.

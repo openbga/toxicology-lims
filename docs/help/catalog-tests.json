@@ -2,7 +2,7 @@
   "id": "catalog-tests",
   "title": "Tests and panels",
   "summary": "Manage the versioned tests and panels available for order entry.",
-  "reviewedOn": "2026-12-03",
+  "reviewedOn": "2026-12-14",
   "routes": ["/configuration/orderables", "/configuration/orderables/:orderableId"],
   "sections": [
     {
@@ -43,7 +43,7 @@
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique for this record type. Choose carefully: this screen does not rename codes."
+          "rules": "Required; at most 64 characters; unique for this record type, without regard to case (a code that matches an existing one in another case is refused under the Code field and names the record that holds it). Choose carefully: this screen does not rename codes."
         },
         {
           "name": "Name",
@@ -149,7 +149,7 @@
           "name": "Method version",
           "meaning": "Exact method definition the component references.",
           "values": "Versions of the chosen method, with their status.",
-          "rules": "Required. A draft may reference an open method draft or current approved version; approval requires every dependency to be current and approved. Retired or replaced versions are refused."
+          "rules": "Required. The hint under the field says the same: choose the current approved version or an open draft of the method. A draft may reference an open method draft or the current approved version; approval requires every dependency to be current and approved, so approve the method draft first. Retired or replaced versions are refused."
         },
         {
           "name": "Purpose",

@@ -2,8 +2,8 @@
 //! exactly as stored: lexical decimals are never reformatted, rounded or
 //! converted, and no wording says "Positive" or "Negative" (REQ-RPT-008).
 
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
+use jiff::{Timestamp, Zoned};
 use lis_catalog::{ComponentPurpose, MethodCertainty, ValidityAction};
 use lis_core::{Comparator, DecimalText, UtcTimestamp};
 use lis_orders::{MedicationSource, SequenceRole};
@@ -125,29 +125,89 @@ pub fn comparison_code(classification: &str) -> Option<ToxComparisonCode> {
     }
 }
 
-/// An instant in the laboratory's zone, for example `2026-10-12 09:30 CDT`.
-pub fn lab_time(at: UtcTimestamp, time_zone: &str) -> Result<String, ReportingError> {
-    let zone = TimeZone::get(time_zone).map_err(|_| ReportingError::LaboratoryTimeZone)?;
-    Ok(instant(at)?
-        .to_zoned(zone)
-        .strftime("%Y-%m-%d %H:%M %Z")
-        .to_string())
+/// The zone names the app's screens also spell as abbreviations; every other zone is written as
+/// its offset from GMT, such as `GMT+2`, so the report and the screens name one zone one way.
+const NAMED_ZONES: [&str; 14] = [
+    "UTC", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST", "PDT", "AKST", "AKDT", "HST", "AST",
+    "ADT",
+];
+
+/// Whether the zone is one of the American zones whose abbreviation the screens use. A zone
+/// elsewhere can share an abbreviation (`CST` in China), so the abbreviation alone is not enough.
+fn abbreviates_like_the_screens(at: &Zoned) -> bool {
+    at.time_zone().iana_name().is_some_and(|name| {
+        matches!(name, "UTC" | "Etc/UTC" | "Pacific/Honolulu")
+            || name.starts_with("America/")
+            || name.starts_with("US/")
+    })
 }
 
-/// The collection time as recorded: date and time at the source's offset,
+/// The short name of the zone an instant is shown in: `CDT`, `UTC`, `GMT`, `GMT+2`, `GMT+5:30`.
+fn zone_name(at: &Zoned) -> String {
+    let abbreviation = at.strftime("%Z").to_string();
+    if abbreviates_like_the_screens(at) && NAMED_ZONES.contains(&abbreviation.as_str()) {
+        return abbreviation;
+    }
+    let minutes = at.offset().seconds() / 60;
+    let (sign, minutes) = if minutes < 0 {
+        ('-', -minutes)
+    } else {
+        ('+', minutes)
+    };
+    match (minutes / 60, minutes % 60) {
+        (0, 0) => "GMT".to_owned(),
+        (hours, 0) => format!("GMT{sign}{hours}"),
+        (hours, rest) => format!("GMT{sign}{hours}:{rest:02}"),
+    }
+}
+
+/// An instant as `2026-10-12 09:30 CDT`, in the zone it was converted to.
+fn zoned_text(at: &Zoned) -> String {
+    format!("{} {}", at.strftime("%Y-%m-%d %H:%M"), zone_name(at))
+}
+
+/// An instant to the second in the laboratory's zone, such as `2026-10-12 09:30:15 CDT`, named
+/// like every other time on a report; the audit export writes its times this way.
+pub fn lab_time_seconds(at: UtcTimestamp, time_zone: &str) -> Result<String, ReportingError> {
+    let zone = TimeZone::get(time_zone).map_err(|_| ReportingError::LaboratoryTimeZone)?;
+    let zoned = instant(at)?.to_zoned(zone);
+    Ok(format!(
+        "{} {}",
+        zoned.strftime("%Y-%m-%d %H:%M:%S"),
+        zone_name(&zoned)
+    ))
+}
+
+/// An instant in the laboratory's zone, for example `2026-10-12 09:30 CDT` or
+/// `2026-12-02 14:30 GMT+2`.
+pub fn lab_time(at: UtcTimestamp, time_zone: &str) -> Result<String, ReportingError> {
+    let zone = TimeZone::get(time_zone).map_err(|_| ReportingError::LaboratoryTimeZone)?;
+    Ok(zoned_text(&instant(at)?.to_zoned(zone)))
+}
+
+/// The collection time as recorded: date and time at the source's offset, named like every
+/// other time (the laboratory's own zone name when the source is at the laboratory's offset),
 /// a date only, or `None` when unknown.
 pub fn collected_text(
     precision: CollectionPrecision,
     collected_at: Option<UtcTimestamp>,
     utc_offset_minutes: Option<i32>,
     collected_date: Option<&str>,
+    lab_time_zone: &str,
 ) -> Result<Option<String>, ReportingError> {
     Ok(match (precision, collected_at, utc_offset_minutes) {
         (CollectionPrecision::Datetime, Some(at), Some(minutes)) => {
             let offset = jiff::tz::Offset::from_seconds(minutes.saturating_mul(60))
                 .map_err(|_| ReportingError::Inconsistent("collection offset"))?;
-            let local = instant(at)?.to_zoned(TimeZone::fixed(offset));
-            Some(local.strftime("%Y-%m-%d %H:%M (UTC%:z)").to_string())
+            let lab_zone =
+                TimeZone::get(lab_time_zone).map_err(|_| ReportingError::LaboratoryTimeZone)?;
+            let at = instant(at)?;
+            let in_lab = at.to_zoned(lab_zone);
+            Some(zoned_text(&if in_lab.offset() == offset {
+                in_lab
+            } else {
+                at.to_zoned(TimeZone::fixed(offset))
+            }))
         }
         (CollectionPrecision::Date, _, _) => {
             collected_date.map(|date| format!("{date} (time not recorded)"))
@@ -261,6 +321,23 @@ pub fn validity_text(
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_zone_outside_america_is_not_named_by_a_shared_abbreviation() {
+        let at: UtcTimestamp = "2026-12-02T12:30:00.000000000Z".parse().unwrap();
+        assert_eq!(
+            lab_time(at, "Asia/Shanghai").unwrap(),
+            "2026-12-02 20:30 GMT+8"
+        );
+        assert_eq!(
+            lab_time(at, "America/Puerto_Rico").unwrap(),
+            "2026-12-02 08:30 AST"
+        );
+        assert_eq!(
+            lab_time_seconds(at, "America/Chicago").unwrap(),
+            "2026-12-02 06:30:00 CST"
+        );
+    }
+
     fn dec(text: &str) -> DecimalText {
         DecimalText::parse(text).unwrap()
     }
@@ -345,12 +422,56 @@ mod tests {
             lab_time(at, "America/Chicago").unwrap(),
             "2026-10-12 09:30 CDT"
         );
-        let collected =
-            collected_text(CollectionPrecision::Datetime, Some(at), Some(-240), None).unwrap();
-        assert_eq!(collected.as_deref(), Some("2026-10-12 10:30 (UTC-04:00)"));
-        let date_only =
-            collected_text(CollectionPrecision::Date, None, None, Some("2026-10-11")).unwrap();
+        let collected = collected_text(
+            CollectionPrecision::Datetime,
+            Some(at),
+            Some(-240),
+            None,
+            "America/Chicago",
+        )
+        .unwrap();
+        assert_eq!(collected.as_deref(), Some("2026-10-12 10:30 GMT-4"));
+        let at_lab_offset = collected_text(
+            CollectionPrecision::Datetime,
+            Some(at),
+            Some(-300),
+            None,
+            "America/Chicago",
+        )
+        .unwrap();
+        assert_eq!(at_lab_offset.as_deref(), Some("2026-10-12 09:30 CDT"));
+        let date_only = collected_text(
+            CollectionPrecision::Date,
+            None,
+            None,
+            Some("2026-10-11"),
+            "America/Chicago",
+        )
+        .unwrap();
         assert_eq!(date_only.as_deref(), Some("2026-10-11 (time not recorded)"));
         assert!(lab_time(at, "Not/AZone").is_err());
+    }
+
+    #[test]
+    fn a_zone_the_screens_name_by_offset_is_named_by_offset_here_too() {
+        let winter = UtcTimestamp::parse("2026-12-02T12:30:00.000000000Z").unwrap();
+        assert_eq!(
+            lab_time(winter, "Europe/Bucharest").unwrap(),
+            "2026-12-02 14:30 GMT+2"
+        );
+        assert_eq!(
+            lab_time(winter, "Asia/Kolkata").unwrap(),
+            "2026-12-02 18:00 GMT+5:30"
+        );
+        assert_eq!(lab_time(winter, "UTC").unwrap(), "2026-12-02 12:30 UTC");
+        let collected = collected_text(
+            CollectionPrecision::Datetime,
+            Some(winter),
+            Some(120),
+            None,
+            "Europe/Bucharest",
+        )
+        .unwrap();
+        assert_eq!(collected.as_deref(), Some("2026-12-02 14:30 GMT+2"));
     }
 }

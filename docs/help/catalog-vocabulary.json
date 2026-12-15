@@ -2,7 +2,7 @@
   "id": "catalog-vocabulary",
   "title": "Analytes and specimen types",
   "summary": "Maintain named catalog items and the versioned validity policies attached to specimen types.",
-  "reviewedOn": "2026-12-03",
+  "reviewedOn": "2026-12-14",
   "routes": [
     "/configuration/analytes",
     "/configuration/specimen-types",
@@ -53,7 +53,7 @@
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique among analytes, including retired ones. Correct analyte can change it only while nothing uses the analyte: no method version, source test-code map, billing class mapping, result, QC record or report line refers to it. Once used, the code is permanent: Correct analyte shows it in a disabled Code field and says why in its information box; fix a wrong code by retiring the analyte and adding a new one."
+          "rules": "Required; at most 64 characters; unique among analytes, including retired ones, without regard to case (a code that differs only in case is refused under the Code field and names the analyte that holds it). Correct analyte can change it only while nothing uses the analyte: no method version, source test-code map, billing class mapping, result, QC record or report line refers to it. Once used, the code is permanent: Correct analyte shows it in a disabled Code field and says why in its information box; fix a wrong code by retiring the analyte and adding a new one."
         },
         {
           "name": "Name",
@@ -163,7 +163,7 @@
           "name": "Code",
           "meaning": "Stable laboratory identifier used to recognize and reference the record.",
           "values": "Laboratory-assigned letters, digits, period, underscore or hyphen.",
-          "rules": "Required; at most 64 characters; unique for this record type. The code can be corrected with Correct specimen type only while nothing uses the specimen type."
+          "rules": "Required; at most 64 characters; unique for this record type, without regard to case (a code that differs only in case is refused under the Code field and names the specimen type that holds it). The code can be corrected with Correct specimen type only while nothing uses the specimen type."
         },
         {
           "name": "Name",

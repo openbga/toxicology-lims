@@ -31,7 +31,8 @@ interface FormProps {
   stickyActions?: boolean;
   /**
    * Leaves the support reference out when every field error shows on its own field: the user
-   * fixes those, and a reference is for failures they cannot.
+   * fixes those, and a reference is for failures they cannot. On by default; pass `false` to
+   * keep the reference.
    */
   isFieldErrorUserFixable?: boolean;
   "aria-label"?: string;
@@ -72,7 +73,7 @@ export function Form({
   errorTitle,
   fieldPaths,
   stickyActions = false,
-  isFieldErrorUserFixable = false,
+  isFieldErrorUserFixable = true,
   ...rest
 }: FormProps) {
   const formRef = useRef<HTMLFormElement>(null);

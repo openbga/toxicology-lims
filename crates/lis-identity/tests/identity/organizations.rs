@@ -94,6 +94,53 @@ fn clients_locations_and_practitioners_are_created_and_listed() {
 }
 
 #[test]
+fn codes_that_differ_only_in_case_are_duplicates() {
+    use lis_identity::UpdateClient;
+    let t = open();
+    let id = client(&t, "CLI-1").unwrap();
+    location(&t, id, "NORTH").unwrap();
+    client(&t, "OTHER").unwrap();
+    let before = counts(&t);
+    assert!(matches!(
+        client(&t, "cli-1"),
+        Err(IdentityError::Duplicate("client"))
+    ));
+    assert!(matches!(
+        location(&t, id, "north"),
+        Err(IdentityError::Duplicate("client location"))
+    ));
+    assert_eq!(counts(&t), before);
+    // A correction cannot take another client's code in other letters...
+    let clash = UpdateClient {
+        client_id: id,
+        expected_revision: 1,
+        code: "other".into(),
+        name: "Synthetic corrected".into(),
+        active: true,
+        reason: "Supplied correction".into(),
+    };
+    assert_code(
+        run(&t, CONFIGURE, move |ctx| {
+            lis_identity::update_client(ctx, clash)
+        }),
+        ErrorCode::Conflict,
+    );
+    // ...but may change only the letters of its own code.
+    let own = UpdateClient {
+        client_id: id,
+        expected_revision: 1,
+        code: "cli-1".into(),
+        name: "Synthetic corrected".into(),
+        active: true,
+        reason: "Supplied correction".into(),
+    };
+    run(&t, CONFIGURE, move |ctx| {
+        lis_identity::update_client(ctx, own)
+    })
+    .unwrap();
+}
+
+#[test]
 fn duplicate_codes_and_npis_are_refused() {
     let t = open();
     let client_id = client(&t, "CLI-1").unwrap();
@@ -113,6 +160,19 @@ fn duplicate_codes_and_npis_are_refused() {
         Err(IdentityError::Duplicate("practitioner"))
     ));
     assert_eq!(counts(&t), before);
+}
+
+#[test]
+fn client_and_location_codes_allow_only_letters_digits_dot_underscore_hyphen() {
+    let t = open();
+    let client_id = client(&t, "QA-1.a_b").unwrap();
+    let before = counts(&t);
+    for code in ["bad code!", "QA|CL^2", "a/b"] {
+        assert_code(client(&t, code), ErrorCode::Validation);
+        assert_code(location(&t, client_id, code), ErrorCode::Validation);
+    }
+    assert_eq!(counts(&t), before);
+    location(&t, client_id, "loc-1.a_b").unwrap();
 }
 
 #[test]

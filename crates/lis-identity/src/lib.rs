@@ -113,11 +113,11 @@ pub use model::{
 pub use portal_contacts::{current_subject_email, practitioner_phone};
 pub use practitioner_links::{LinkedSince, OrdersFor};
 pub use queries::{
-    SubjectMatchQuery, audit_record_label, audit_record_search, current_laboratory_profile,
-    find_subject_matches, get_client, get_laboratory_profile_by_id, get_practitioner, get_subject,
-    identity_holds_touching, list_all_open_identity_holds, list_clients, list_laboratory_profiles,
-    list_open_identity_holds, list_practitioners, match_subjects, subject_summaries,
-    subject_summary,
+    SubjectMatchQuery, audit_detail_label, audit_record_label, audit_record_search,
+    current_laboratory_profile, find_subject_matches, get_client, get_laboratory_profile_by_id,
+    get_practitioner, get_subject, identity_holds_touching, list_all_open_identity_holds,
+    list_clients, list_laboratory_profiles, list_open_identity_holds, list_practitioners,
+    match_subjects, subject_summaries, subject_summary,
 };
 pub use search::{
     SubjectSearch, clients_matching, practitioners_matching, search_subjects, subjects_matching,
