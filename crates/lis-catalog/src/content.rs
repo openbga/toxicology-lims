@@ -141,6 +141,15 @@ impl MethodAnalyte {
                 "Use a display scale from 0 to 28.",
             ));
         }
+        for (name, limit) in [
+            ("cutoff", &self.cutoff),
+            ("limitOfDetection", &self.limit_of_detection),
+            ("limitOfQuantitation", &self.limit_of_quantitation),
+            ("reportableLow", &self.reportable_low),
+            ("reportableHigh", &self.reportable_high),
+        ] {
+            not_negative(&format!("{field}.{name}"), limit.as_ref())?;
+        }
         ordered(
             &format!("{field}.reportableHigh"),
             self.reportable_low.as_ref(),
@@ -163,6 +172,20 @@ pub(crate) fn unit(field: &str, value: Option<&str>) -> Result<Option<String>, C
             Err(invalid(field, "invalid_unit", "Check the unit."))
         }
         Some(unit) => Ok(Some(unit.to_owned())),
+    }
+}
+
+/// Refuses a limit below zero: a drug concentration limit cannot be negative.
+fn not_negative(field: &str, limit: Option<&DecimalText>) -> Result<(), CatalogError> {
+    match limit {
+        Some(limit) if limit.to_decimal().is_sign_negative() && !limit.to_decimal().is_zero() => {
+            Err(invalid(
+                field,
+                "negative_limit",
+                "Enter 0 or more; a limit cannot be negative.",
+            ))
+        }
+        _ => Ok(()),
     }
 }
 
@@ -432,6 +455,38 @@ mod tests {
         a.limit_of_quantitation = dec("2.999");
         let error = content(vec![a]).validate().unwrap_err();
         assert_eq!(field_of(error), "analytes[0].limitOfQuantitation");
+    }
+
+    #[test]
+    fn negative_limits_are_refused_but_zero_is_not() {
+        for name in [
+            "cutoff",
+            "limitOfDetection",
+            "limitOfQuantitation",
+            "reportableLow",
+            "reportableHigh",
+        ] {
+            let mut a = analyte();
+            a.cutoff = None;
+            a.limit_of_detection = None;
+            a.limit_of_quantitation = None;
+            a.reportable_low = None;
+            a.reportable_high = None;
+            match name {
+                "cutoff" => a.cutoff = dec("-50"),
+                "limitOfDetection" => a.limit_of_detection = dec("-1"),
+                "limitOfQuantitation" => a.limit_of_quantitation = dec("-0.5"),
+                "reportableLow" => a.reportable_low = dec("-10"),
+                _ => a.reportable_high = dec("-0.1"),
+            }
+            let error = content(vec![a]).validate().unwrap_err();
+            assert_eq!(field_of(error), format!("analytes[0].{name}"));
+        }
+        let mut a = analyte();
+        a.cutoff = dec("0");
+        a.limit_of_detection = dec("-0");
+        a.limit_of_quantitation = dec("0.0");
+        assert!(content(vec![a]).validate().is_ok());
     }
 
     #[test]

@@ -5,6 +5,7 @@ import type { ImportOutcome } from "./ImportOutcome";
 import type { ImportRowView } from "./ImportRowView";
 import type { QuarantineItemView } from "./QuarantineItemView";
 import type { ResultFileOrigin } from "./ResultFileOrigin";
+import type { RetriedAsView } from "./RetriedAsView";
 import type { SetAsideRowView } from "./SetAsideRowView";
 
 /**
@@ -23,7 +24,11 @@ file: ImportFileView | null, quarantine: Array<QuarantineItemView>, setAside: Ar
  * Every placed row and what happened to it, in received order; empty for
  * an attempt imported before rows were recorded.
  */
-rows: Array<ImportRowView>, importAttemptId: string, receiptId: string, attemptNo: number, instrumentId: string, outcome: ImportOutcome, failureCode: ImportFailureCode | null, rowsTotal: number, rowsNew: number, rowsDuplicate: number, rowsReprocessed: number, rowsQc: number, rowsQuarantined: number, 
+rows: Array<ImportRowView>, 
+/**
+ * The latest later attempt of this receipt (a retry), once it exists.
+ */
+retriedAs?: RetriedAsView, importAttemptId: string, receiptId: string, attemptNo: number, instrumentId: string, outcome: ImportOutcome, failureCode: ImportFailureCode | null, rowsTotal: number, rowsNew: number, rowsDuplicate: number, rowsReprocessed: number, rowsQc: number, rowsQuarantined: number, 
 /**
  * File rows whose analyte is on the not-a-result list (result files brief F10).
  */

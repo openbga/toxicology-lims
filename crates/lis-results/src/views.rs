@@ -21,7 +21,9 @@ use crate::model::{
 mod files;
 mod import_rows;
 
-pub use files::{AddOnComponentView, ImportFileView, MeasuredNotOrderedView, SetAsideRowView};
+pub use files::{
+    AddOnComponentView, ImportFileView, MeasuredNotOrderedView, RetriedAsView, SetAsideRowView,
+};
 pub use import_rows::ImportRowView;
 
 /// Counts and outcome of one semantic import attempt.
@@ -121,6 +123,10 @@ pub struct ImportAttemptDetail {
     /// Every placed row and what happened to it, in received order; empty for
     /// an attempt imported before rows were recorded.
     pub rows: Vec<ImportRowView>,
+    /// The latest later attempt of this receipt (a retry), once it exists.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub retried_as: Option<RetriedAsView>,
 }
 
 /// One immutable patient measurement.

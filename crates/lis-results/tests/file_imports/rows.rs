@@ -263,10 +263,23 @@ fn empty_unmapped_zero_and_negative_values_are_quarantined_unless_mapped() {
     ));
     let attempt = f.import(&rows);
     assert_eq!(attempt.rows_quarantined, 8);
-    assert!(
-        quarantined(&f.detail(&attempt))
-            .iter()
-            .all(|(reason, _)| *reason == QuarantineReason::MalformedValue)
+    // The reasons are the cases the template check names.
+    let reasons: Vec<_> = quarantined(&f.detail(&attempt))
+        .into_iter()
+        .map(|(reason, _)| reason)
+        .collect();
+    assert_eq!(
+        reasons,
+        [
+            QuarantineReason::EmptyValue,
+            QuarantineReason::UnmappedValueWord,
+            QuarantineReason::ZeroOrNegativeValue,
+            QuarantineReason::ZeroOrNegativeValue,
+            QuarantineReason::ZeroOrNegativeValue,
+            QuarantineReason::ZeroOrNegativeValue,
+            QuarantineReason::MalformedValue,
+            QuarantineReason::MalformedValue,
+        ]
     );
     assert!(f.measurements(&s, f.analytes.mor).is_empty());
     let results = f.results(&mapped);

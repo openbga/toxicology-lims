@@ -99,7 +99,7 @@ describe("First-run demo setup (REQ-OPS-016)", () => {
     );
   });
 
-  it("keeps credentials and the data choice on refusal, with the engine support reference", async () => {
+  it("keeps credentials and the data choice on refusal; a field error carries no support reference", async () => {
     const create = vi.fn(() =>
       Promise.reject(
         engineError("validation", "Choose another username.", {
@@ -113,7 +113,8 @@ describe("First-run demo setup (REQ-OPS-016)", () => {
     await screen.findByRole("checkbox");
     await fillAccount(user);
     await user.click(screen.getByRole("button", { name: "Create demo account" }));
-    await screen.findByText(/corr-test-0001/);
+    expect((await screen.findAllByText("Choose another username.")).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/corr-test-0001/)).toBeNull();
     expect(screen.getByRole("textbox", { name: /Username/ }).getAttribute("value")).toBe(
       ACCOUNT.username,
     );

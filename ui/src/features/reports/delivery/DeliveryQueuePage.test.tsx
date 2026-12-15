@@ -315,6 +315,31 @@ describe("DeliveryQueuePage (REQ-RPT-003, REQ-RPT-011)", () => {
     });
   });
 
+  it("says so, links to the destinations and disables Redirect when none is verified", async () => {
+    const redirect = vi.fn();
+    const { user } = renderPage(`/delivery?open=${OBLIGATION.obligationId}`, {
+      redirect_delivery_obligation: redirect,
+      list_delivery_destinations: () => [],
+    });
+    await user.click(
+      await within(await screen.findByRole("region", { name: NAME })).findByRole("button", {
+        name: "Redirect",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Redirect delivery" });
+    const status = await within(dialog).findByRole("status");
+    expect(status.textContent).toBe(
+      "The ordering client has no verified delivery destination. Add or verify one in Delivery destinations.",
+    );
+    expect(
+      within(status).getByRole("link", { name: "Delivery destinations" }).getAttribute("href"),
+    ).toBe(`/configuration/destinations?client=${OBLIGATION.clientId}`);
+    expect(within(dialog).getByRole("button", { name: "Redirect" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
   it("offers only the actions the engine allows, in the panel and the row menu", async () => {
     const blocked: ObligationView = {
       ...OBLIGATION,

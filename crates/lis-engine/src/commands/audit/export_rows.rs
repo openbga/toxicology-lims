@@ -2,7 +2,6 @@
 //! section says, as CSV or as the `audit-export` PDF document. The screen and
 //! the file read the same engine values, so they agree.
 
-use jiff::tz::TimeZone;
 use lis_core::UtcTimestamp;
 use lis_report::audit_export_v1 as doc;
 
@@ -38,18 +37,11 @@ pub(super) struct Provenance {
     pub(super) filters: Vec<(String, String)>,
 }
 
-/// An instant to the second in the laboratory's time zone.
+/// An instant to the second in the laboratory's time zone, named like every other time on a
+/// report (`CDT`, `GMT+2`).
 pub(super) fn lab_time(at: UtcTimestamp, time_zone: &str) -> Result<String, Failure> {
-    let zone = TimeZone::get(time_zone)
-        .map_err(|_| Failure::Internal("laboratory time zone".to_owned()))?;
-    let instant: jiff::Timestamp = at
-        .to_string()
-        .parse()
-        .map_err(|_| Failure::Internal("audit timestamp".to_owned()))?;
-    Ok(instant
-        .to_zoned(zone)
-        .strftime("%Y-%m-%d %H:%M:%S %Z")
-        .to_string())
+    lis_reporting::display::lab_time_seconds(at, time_zone)
+        .map_err(|_| Failure::Internal("laboratory time zone".to_owned()))
 }
 
 /// The rows as CSV: lab-time and UTC times, labels beside codes, formula-safe cells.

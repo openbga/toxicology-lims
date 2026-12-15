@@ -9,7 +9,7 @@ use lis_store::CommandContext;
 use serde::Deserialize;
 use ts_rs::TS;
 
-use crate::error::CatalogError;
+use crate::error::{CatalogError, invalid};
 use crate::model::{
     AnalyteId, MethodId, NAME_MAX, OrderableId, OrderableKind, SpecimenTypeId, code, optional_code,
     text,
@@ -28,20 +28,35 @@ pub struct CodedName {
     pub name: String,
 }
 
+/// Refuses a code that another record of the table already uses, without regard to case.
+/// Every catalog code check goes through here, so the rule is the same for each record type.
+pub(crate) fn ensure_code_free(
+    conn: &rusqlite::Connection,
+    table: CodeTable,
+    code: &str,
+    except: Option<&dyn rusqlite::ToSql>,
+) -> Result<(), CatalogError> {
+    match repo::code_holder(conn, table, code, except)? {
+        Some(holder) => Err(invalid(
+            "code",
+            "duplicate",
+            &format!("This code is already used by {holder}."),
+        )),
+        None => Ok(()),
+    }
+}
+
 /// Checks capability, code, name and uniqueness; returns the code and name.
 fn begin_create(
     ctx: &mut CommandContext<'_>,
     table: CodeTable,
-    record: &'static str,
     code_input: &str,
     name_input: &str,
 ) -> Result<(String, String), CatalogError> {
     ctx.require(Capability::ManageConfiguration)?;
     let code = code("code", code_input)?;
     let name = text("name", name_input, NAME_MAX)?;
-    if repo::code_exists(ctx.tx(), table, &code)? {
-        return Err(CatalogError::Duplicate(record));
-    }
+    ensure_code_free(ctx.tx(), table, &code, None)?;
     Ok((code, name))
 }
 
@@ -60,13 +75,7 @@ pub fn create_specimen_type(
     ctx: &mut CommandContext<'_>,
     input: CodedName,
 ) -> Result<SpecimenTypeId, CatalogError> {
-    let (code, name) = begin_create(
-        ctx,
-        CodeTable::SpecimenTypes,
-        "specimen type",
-        &input.code,
-        &input.name,
-    )?;
+    let (code, name) = begin_create(ctx, CodeTable::SpecimenTypes, &input.code, &input.name)?;
     let id = SpecimenTypeId::generate();
     repo::insert_specimen_type(ctx.tx(), id, &code, &name, ctx.now())?;
     super::specimen_types::record_registration(
@@ -87,7 +96,7 @@ pub fn create_method(
     ctx: &mut CommandContext<'_>,
     input: CodedName,
 ) -> Result<MethodId, CatalogError> {
-    let (code, name) = begin_create(ctx, CodeTable::Methods, "method", &input.code, &input.name)?;
+    let (code, name) = begin_create(ctx, CodeTable::Methods, &input.code, &input.name)?;
     let id = MethodId::generate();
     repo::insert_method(ctx.tx(), id, &code, &name, ctx.now())?;
     audit_created(ctx, "catalog.create_method", "method", id)?;
@@ -118,13 +127,7 @@ pub fn create_analyte(
     ctx: &mut CommandContext<'_>,
     input: CreateAnalyte,
 ) -> Result<AnalyteId, CatalogError> {
-    let (code, name) = begin_create(
-        ctx,
-        CodeTable::Analytes,
-        "analyte",
-        &input.code,
-        &input.name,
-    )?;
+    let (code, name) = begin_create(ctx, CodeTable::Analytes, &input.code, &input.name)?;
     let loinc_code = optional_code("loincCode", input.loinc_code.as_deref())?;
     let drug_class_code = optional_code("drugClassCode", input.drug_class_code.as_deref())?;
     let id = AnalyteId::generate();
@@ -159,13 +162,7 @@ pub fn create_orderable(
     ctx: &mut CommandContext<'_>,
     input: CreateOrderable,
 ) -> Result<OrderableId, CatalogError> {
-    let (code, name) = begin_create(
-        ctx,
-        CodeTable::Orderables,
-        "orderable",
-        &input.code,
-        &input.name,
-    )?;
+    let (code, name) = begin_create(ctx, CodeTable::Orderables, &input.code, &input.name)?;
     let id = OrderableId::generate();
     repo::insert_orderable(ctx.tx(), id, &code, &name, input.kind, ctx.now())?;
     audit_created(ctx, "catalog.create_orderable", "orderable", id)?;

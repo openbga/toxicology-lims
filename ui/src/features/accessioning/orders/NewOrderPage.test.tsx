@@ -317,7 +317,7 @@ describe("NewOrderPage (REQ-ORD-001, REQ-ORD-005, REQ-ORD-007)", {
     // The refused field is on the first step: it opens there, with the field's error.
     expect(await screen.findByText("This placer order exists.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: /step 1 of 2/ })).toBeTruthy();
-    expect(screen.getByText("corr-test-0001")).toBeTruthy();
+    expect(screen.queryByText("corr-test-0001")).toBeNull();
     expect(screen.getByRole("textbox", { name: /^Clinic order number$/ })).toHaveProperty(
       "value",
       "PO-0001",

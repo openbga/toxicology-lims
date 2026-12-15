@@ -73,10 +73,12 @@ fn approved_method(
 fn lot_gates(lot: &LotRow, now: UtcTimestamp) -> Result<Vec<GateReason>, AnalyticalError> {
     let mut gates = Vec::new();
     if lot.state == LotState::Withdrawn {
-        gates.push(gate("lot_withdrawn", "A lot was withdrawn from use."));
+        let message = format!("Lot {} was withdrawn from use.", lot.lot_number);
+        gates.push(gate("lot_withdrawn", &message));
     }
     if is_expired(CivilDate::parse("expiresOn", &lot.expires_on)?, now) {
-        gates.push(gate("lot_expired", "A lot is past its expiry date."));
+        let message = format!("Lot {} expired on {}.", lot.lot_number, lot.expires_on);
+        gates.push(gate("lot_expired", &message));
     }
     Ok(gates)
 }
