@@ -11,14 +11,15 @@
         "Administrators with Manage configuration add and configure records in the Label printers and Storage locations tabs; each tab has its own Find, More filters (Show retired), count and Refresh. Anyone who can open the page can open a row in the side panel; only Manage configuration shows Configure printer / Configure location. Retired records stay out of the list and its count until Show retired is chosen, and remain available for historical reference. Cancelling a dialog discards unsaved edits.",
         "Printer Code is unique without regard to case, 1–64 lowercase letters, digits, dots, dashes or underscores. Name is operator-facing, up to 200 characters. Transport defaults to TCP: supply a numeric private or link-local IP address and TCP port 1–65535 (default 9100). CUPS instead requires an existing raw queue name using letters, digits, dots, dashes or underscores, without a leading dash. Only fields for the selected transport are sent. Active defaults to yes; inactive printers cannot receive new label requests.",
         "Saving records the destination and acting administrator; it does not certify physical output. Return to an accession and print a synthetic label to qualify the printer, barcode scanner, media and physical layout. Failed/unavailable destinations retain typed errors and label jobs. Check queued or handed-off jobs and physical output before a reasoned reprint; never assume a delivery acknowledgement proves printing.",
-        "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves is Active or Retired and defaults to Active. Retired locations remain in material history and are not offered for moves or excursions; changing a location record does not move containers or assess an excursion. No temperature threshold is invented."
+        "Storage Code and Name use the same limits as printer records. Storage condition is optional laboratory-defined text up to 1,000 characters. Available for moves is Active or Retired and defaults to Active. Retired locations remain in material history and are not offered for moves or excursions; changing a location record does not move containers or assess an excursion. The allowed temperature range, type, capacity and the location a location is inside are described under Storage locations in the field list; a range is recorded as entered and is never inferred, and the application does not assess a reading against it."
       ]
     },
     {
       "title": "Record a storage excursion",
       "paragraphs": [
         "Open Storage excursions from configuration or a container. The list retains open and assessed incidents and offers Previous excursions and Next excursions in 50-record pages. Opening a row preserves its incident ID in the address, so a refresh or restart reopens the same record. The detail panel has its own Refresh and shows observed and recorded times separately. The Storage locations setup link is shown only with Manage configuration; quality-only empty pages describe review availability without offering incident registration.",
-        "Receiving staff can Record excursion. Select an active storage location; enter Observed start as an ISO date/time with seconds and explicit UTC offset or Z, for example 2026-10-14T09:30:00-04:00. No time is assumed. Observed end is optional: leave it empty for an excursion still going on (end unknown). It cannot precede start. Neither start nor end can be in the future; the engine refuses them under the field with “The excursion start is later than now.” or “The excursion end is later than now.” Observed condition describes what happened, up to 1,000 characters. Fractional seconds and explicit offsets are preserved as an equivalent UTC instant. Saving creates an open incident."
+        "Receiving staff can Record excursion. Select an active storage location; enter Observed start as an ISO date/time with seconds and explicit UTC offset or Z, for example 2026-10-14T09:30:00-04:00. No time is assumed. Observed end is optional: leave it empty for an excursion still going on (end unknown). It cannot precede start. Neither start nor end can be in the future; the engine refuses them under the field with “The excursion start is later than now.” or “The excursion end is later than now.” Observed condition describes what happened, up to 1,000 characters. Fractional seconds and explicit offsets are preserved as an equivalent UTC instant. Saving creates an open incident.",
+        "The Storage excursions list has an Allowed range column and the excursion detail shows the allowed range of its location, so the reading can be compared with it. The range is a reference: it does not assess the excursion. A location that has no range shows Not recorded."
       ]
     },
     {
@@ -52,7 +53,10 @@
     "ui/src/features/configuration/Directory.tsx",
     "ui/src/features/accessioning/material-config/activity.tsx",
     "crates/lis-engine/src/commands/specimens/activity.rs",
-    "ui/src/components/Timestamp/Timestamp.tsx"
+    "ui/src/components/Timestamp/Timestamp.tsx",
+    "ui/src/features/accessioning/material-config/LocationColumns.tsx",
+    "ui/src/features/accessioning/material-config/locationTree.ts",
+    "crates/lis-specimens/src/location_tree.rs"
   ],
   "pages": [
     {
@@ -110,16 +114,40 @@
           "rules": "Retired records are retained in history. A retired storage location is not offered for moves or excursions."
         },
         {
+          "name": "Inside",
+          "meaning": "The location this one is in, such as a shelf in a refrigerator in a room.",
+          "values": "Optional; any other location that is not inside this one. Empty means top level. Choosing one suggests a code that starts with its code when Code is empty.",
+          "rules": "A location cannot be inside itself or a location it contains, and nesting is limited to 6 levels; the engine refuses both. Existing locations stay at the top level."
+        },
+        {
+          "name": "Type",
+          "meaning": "What the location is.",
+          "values": "Optional: Room, Refrigerator, Freezer, Shelf, Rack or Box.",
+          "rules": "Descriptive only; it changes no rule."
+        },
+        {
+          "name": "Allowed range, Lowest allowed (°C), Highest allowed (°C)",
+          "meaning": "The temperature limits of the location, as the laboratory sets them.",
+          "values": "Optional decimal numbers such as 2 and 8 or -20 and -10; enter both or neither, the lowest not above the highest. When the location is inside one that has a range, Allowed range offers Use the range of that location, which follows later changes to its range.",
+          "rules": "Recorded exactly as typed. No limit is inferred or checked against readings; Storage excursions shows the range beside each incident."
+        },
+        {
+          "name": "Capacity (positions)",
+          "meaning": "How many containers the location holds.",
+          "values": "Optional whole number from 1 to 100,000.",
+          "rules": "Used and Full markers count containers moved to the location and to the locations inside it. Moving a container is never blocked: the move dialog marks locations that are full or nearly full (90% or more) in its list."
+        },
+        {
           "name": "Storage condition",
           "meaning": "Laboratory-defined description.",
           "values": "Optional text up to 1,000 characters.",
-          "rules": "No threshold or monitoring policy inferred."
+          "rules": "Free text; it is not checked against the allowed range."
         },
         {
           "name": "Directory columns",
           "meaning": "Current configuration evidence.",
-          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge as wide as its text: Active (green) or Retired (gray). Label printers also show Last print and Failed today; storage locations also show Containers here and Open excursions.",
-          "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog. The counts are read again every minute."
+          "values": "Code (opens the side panel), name, destination or storage condition, and Availability as a badge as wide as its text: Active (green) or Retired (gray). Label printers also show Last print and Failed today; storage locations are listed as a tree (expand or collapse a location with its arrow) with Type, Temperature range, Containers (used of capacity) and Open excursions. Containers is the number stored in the location and in the locations inside it, shown as 12 of 80 when a capacity is set, with a Full badge at the capacity and Nearly full from 90%.",
+          "rules": "Read-only until an authorized edit; no physical printer proof. Retired is the same word as in the rest of the catalog. The counts are read again every minute. While Find has text, every match is shown regardless of collapsed locations."
         },
         {
           "name": "Side panel",

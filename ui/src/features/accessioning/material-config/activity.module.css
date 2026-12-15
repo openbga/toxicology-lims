@@ -128,3 +128,25 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+
+/* A location's code in the tree: indented by its depth, after a button that opens or closes
+   the locations inside it. */
+.treeCode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline-start: calc(var(--depth) * var(--space-4));
+}
+
+.treeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

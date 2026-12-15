@@ -181,6 +181,24 @@ text_enum! {
 }
 
 text_enum! {
+    /// What a storage location is; locations nest from a room down to a box (#5234).
+    LocationType {
+        /// A room.
+        Room = "room",
+        /// A refrigerator.
+        Refrigerator = "refrigerator",
+        /// A freezer.
+        Freezer = "freezer",
+        /// A shelf.
+        Shelf = "shelf",
+        /// A rack.
+        Rack = "rack",
+        /// A box.
+        Box = "box",
+    }
+}
+
+text_enum! {
     /// How label bytes reach a printer.
     PrinterTransport {
         /// Raw TCP to an IP address.

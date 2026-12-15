@@ -11,7 +11,6 @@ import type { LocationActivity } from "@/generated/LocationActivity";
 import type { OpenExcursion } from "@/generated/OpenExcursion";
 import type { PrinterActivity } from "@/generated/PrinterActivity";
 import type { PrinterJob } from "@/generated/PrinterJob";
-import type { StorageLocationView } from "@/generated/StorageLocationView";
 import type { StoredContainer } from "@/generated/StoredContainer";
 import type { TestLabelResult } from "@/generated/TestLabelResult";
 import { useCommandMutation, useCommandQuery } from "@/lib/commands";
@@ -143,57 +142,6 @@ export function activityColumns(
       header: "Failed today",
       cell: (row) => <FailedToday activity={activity.get(row.printerId)} />,
       sortValue: (row) => activity.get(row.printerId)?.failedToday ?? 0,
-    },
-  ];
-}
-
-/**
- * The two location columns: containers stored now, a link that opens the location's panel with
- * its contents, and open excursions, a yellow "N open" link to Storage excursions, or a dash.
- */
-export function locationActivityColumns(
-  activity: Map<string, LocationActivity>,
-  open: (row: StorageLocationView) => void,
-): DataGridColumn<StorageLocationView>[] {
-  return [
-    {
-      id: "containersHere",
-      header: "Containers here",
-      cell: (row) => {
-        const here = activity.get(row.locationId)?.containersHere;
-        if (here === undefined) return null;
-        return here > 0 ? (
-          <button
-            type="button"
-            className={styles.countLink}
-            onClick={(event) => {
-              event.stopPropagation();
-              open(row);
-            }}
-          >
-            {here}
-          </button>
-        ) : (
-          "—"
-        );
-      },
-      sortValue: (row) => activity.get(row.locationId)?.containersHere ?? 0,
-    },
-    {
-      id: "openExcursions",
-      header: "Open excursions",
-      cell: (row) => {
-        const count = activity.get(row.locationId)?.openExcursions;
-        if (count === undefined) return null;
-        return count > 0 ? (
-          <Link to={EXCURSIONS_PATH}>
-            <StatusBadge tone="warning">{`${count} open`}</StatusBadge>
-          </Link>
-        ) : (
-          "—"
-        );
-      },
-      sortValue: (row) => activity.get(row.locationId)?.openExcursions ?? 0,
     },
   ];
 }

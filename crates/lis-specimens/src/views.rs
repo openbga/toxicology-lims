@@ -10,7 +10,7 @@ use ts_rs::TS;
 use crate::model::{
     AccessionId, CollectionId, CollectionObservationId, CollectionPrecision, ContainerHoldKind,
     ContainerHoldState, ContainerId, ContainerKind, ContainerState, ExcursionId, ExcursionOutcome,
-    ExcursionState, HoldId, LocationId, PrinterId, PrinterTransport, ReceiptDecision,
+    ExcursionState, HoldId, LocationId, LocationType, PrinterId, PrinterTransport, ReceiptDecision,
     ReceiptDecisionId, ReceiptDiscrepancyCode, SpecimenAcceptance, SpecimenId, VolumeKind,
 };
 
@@ -249,6 +249,25 @@ pub struct StorageLocationView {
     pub storage_condition: Option<String>,
     /// Whether containers may be moved here.
     pub active: bool,
+    /// The location this one is inside; none for a top-level location.
+    pub parent_id: Option<LocationId>,
+    /// Room, refrigerator, freezer, shelf, rack or box; none when not recorded.
+    pub location_type: Option<LocationType>,
+    /// Whether the allowed range is the parent's range instead of its own.
+    pub uses_parent_range: bool,
+    /// The lowest allowed temperature in °C, as entered; none when the range is inherited
+    /// or not recorded.
+    pub lowest_celsius: Option<DecimalText>,
+    /// The highest allowed temperature in °C, as entered.
+    pub highest_celsius: Option<DecimalText>,
+    /// The lowest allowed temperature in °C that applies here: own, or the nearest
+    /// ancestor's when the range is inherited.
+    pub effective_lowest_celsius: Option<DecimalText>,
+    /// The highest allowed temperature in °C that applies here.
+    pub effective_highest_celsius: Option<DecimalText>,
+    /// Positions for containers; none when not recorded.
+    #[ts(type = "number | null")]
+    pub capacity: Option<i64>,
     /// Optimistic-concurrency revision.
     #[ts(type = "number")]
     pub revision: i64,

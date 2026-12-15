@@ -186,6 +186,7 @@ fn location(f: &Fixture, code: &str, active: bool) -> LocationId {
         name: format!("Synthetic {code}"),
         storage_condition: Some("2-8 C".to_owned()),
         active,
+        ..Default::default()
     };
     run(&f.t, &[Capability::ManageConfiguration], move |ctx| {
         lis_specimens::configure_location(ctx, input)
