@@ -6,8 +6,8 @@ use crate::OrderId;
 use crate::error::OrderError;
 use crate::views::{
     AuthorityEvidenceView, BillingReviewItemView, CancellationView, ClarificationHoldView,
-    DiagnosisView, MedicationView, OrderComponentView, OrderDetail, OrderEvidenceView,
-    OrderItemView, PointOfCareResultView, TriggerAssessmentView,
+    DiagnosisView, EvidenceAmendmentView, MedicationView, OrderComponentView, OrderDetail,
+    OrderEvidenceView, OrderItemView, PointOfCareResultView, TriggerAssessmentView,
 };
 
 pub(super) fn order_items(
@@ -89,6 +89,27 @@ pub(super) fn evidence(
         medications,
         point_of_care_results,
     })
+}
+
+pub(super) fn evidence_amendments(
+    conn: &Connection,
+    order_id: OrderId,
+) -> Result<Vec<EvidenceAmendmentView>, OrderError> {
+    Ok(conn
+        .prepare_cached(
+            "SELECT version, amended_by, amended_at, reason FROM ord_evidence_amendments \
+             WHERE order_id = ?1 ORDER BY version",
+        )?
+        .query_map([order_id], |r| {
+            Ok(EvidenceAmendmentView {
+                version: r.get(0)?,
+                amended_by: r.get(1)?,
+                amended_by_display: None,
+                amended_at: r.get(2)?,
+                reason: r.get(3)?,
+            })
+        })?
+        .collect::<Result<_, _>>()?)
 }
 
 pub(super) fn all_holds(

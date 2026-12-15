@@ -197,6 +197,23 @@ pub struct TriggerAssessmentView {
     pub decided_at: UtcTimestamp,
 }
 
+/// One amendment of an order's supplied evidence: who made the new evidence version, when
+/// and why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct EvidenceAmendmentView {
+    /// The evidence version the amendment created.
+    #[ts(type = "number")]
+    pub version: i64,
+    pub amended_by: String,
+    /// Current display name resolved by the engine from the account owner.
+    #[ts(optional)]
+    pub amended_by_display: Option<String>,
+    pub amended_at: UtcTimestamp,
+    pub reason: String,
+}
+
 /// Complete order-entry record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -224,6 +241,8 @@ pub struct OrderDetail {
     pub received_at: UtcTimestamp,
     pub items: Vec<OrderItemView>,
     pub evidence: OrderEvidenceView,
+    /// Amendments of the evidence, oldest first; empty for an order never amended.
+    pub evidence_amendments: Vec<EvidenceAmendmentView>,
     pub holds: Vec<ClarificationHoldView>,
     pub billing_review_items: Vec<BillingReviewItemView>,
     pub cancellations: Vec<CancellationView>,

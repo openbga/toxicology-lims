@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { Page, PageHeader } from "@/components/Page";
@@ -7,15 +8,23 @@ import { useToast } from "@/components/Toast";
 import type { BackupRunView } from "@/generated/BackupRunView";
 import type { BackupStatus } from "@/generated/BackupStatus";
 import type { RequestBackupInput } from "@/generated/RequestBackupInput";
-import { useCommandMutation } from "@/lib/commands";
+import type { TargetView } from "@/generated/TargetView";
+import { useCommandMutation, useCommandQuery } from "@/lib/commands";
 import { useRouteTabs } from "@/lib/routeTabs";
-import { BACKUP_QUERIES, GET_BACKUP_STATUS, REQUEST_BACKUP } from "../contract";
+import {
+  BACKUP_QUERIES,
+  GET_BACKUP_STATUS,
+  LIST_BACKUP_TARGETS,
+  REQUEST_BACKUP,
+} from "../contract";
 import { useJobQuery } from "../useJobQuery";
 import { RestoreTestsSection } from "./RestoreTestsSection";
 import { RunsSection } from "./RunsSection";
 import { StatusBand } from "./StatusBand";
+import { TargetProblemNotice } from "./TargetProblemNotice";
 import { TargetsSection } from "./TargetsSection";
 import { TAB_PATH } from "./tabPath";
+import { targetProblem } from "./targetProblem";
 
 const TABS = [
   { id: "targets", label: "Targets" },
@@ -36,6 +45,15 @@ export function BackupsPage() {
     undefined,
     (data) => data.running !== null,
   );
+  const targets = useCommandQuery<TargetView[]>(LIST_BACKUP_TARGETS);
+  const problem = targetProblem(targets.data);
+  // The status band depends on which targets can be reached, so it is read again whenever the
+  // targets are (Refresh on the Targets tab, or a change made there).
+  const { refetch: refetchStatus } = status;
+  const targetsReadAt = targets.dataUpdatedAt;
+  useEffect(() => {
+    if (targetsReadAt > 0) void refetchStatus();
+  }, [targetsReadAt, refetchStatus]);
   const request = useCommandMutation<BackupRunView, { input: RequestBackupInput }>(REQUEST_BACKUP, {
     invalidates: BACKUP_QUERIES,
   });
@@ -57,12 +75,18 @@ export function BackupsPage() {
       <PageHeader
         title="Backups"
         actions={
-          <Button variant="primary" isPending={request.isPending} onPress={backUpNow}>
+          <Button
+            variant="primary"
+            isPending={request.isPending}
+            isDisabled={problem !== null}
+            onPress={backUpNow}
+          >
             Back up now
           </Button>
         }
         description="Encrypted copies of the laboratory's data in the folders you choose, and restore tests that prove a copy can be read back."
       />
+      {problem && <TargetProblemNotice problem={problem} title="Back up now is not available" />}
       <QueryContent query={status} what="backup status">
         {(data) => <StatusBand status={data} />}
       </QueryContent>

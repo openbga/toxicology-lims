@@ -239,7 +239,7 @@ fn a_folder_of_another_key_is_refused_and_an_active_folder_is_not_added_twice() 
     let target = f.add(&folder).unwrap();
     assert!(matches!(
         f.add(&folder),
-        Err(BackupError::TargetAlreadyAdded)
+        Err(BackupError::TargetAlreadyAdded { label }) if label == "Second disk"
     ));
     f.retire(target.id, 1, "Drive replaced").unwrap();
     assert!(matches!(
@@ -249,6 +249,21 @@ fn a_folder_of_another_key_is_refused_and_an_active_folder_is_not_added_twice() 
     let readded = f.add(&folder).unwrap();
     assert_ne!(readded.id, target.id);
     assert_eq!(marker(&folder)["targetId"], readded.id.to_string());
+}
+
+#[test]
+fn a_moved_folder_is_refused_naming_the_target_that_owns_it() {
+    let f = fixture();
+    let folder = f.folder("drive");
+    let target = f.add(&folder).unwrap();
+    let moved = f.folders.path().join("moved");
+    fs::rename(&folder, &moved).unwrap();
+    assert!(matches!(
+        f.add(&moved),
+        Err(BackupError::TargetAlreadyAdded { label }) if label == "Second disk"
+    ));
+    f.retire(target.id, 1, "Folder moved").unwrap();
+    assert!(f.add(&moved).is_ok());
 }
 
 #[test]

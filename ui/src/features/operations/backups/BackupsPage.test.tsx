@@ -158,6 +158,27 @@ describe("BackupsPage (REQ-OPS-007)", () => {
     await expectNoA11yViolations(container, { wholePage: true });
   });
 
+  it("explains a target whose folder was moved and does not offer Back up now", async () => {
+    const request = vi.fn();
+    const { user } = renderPage({
+      request_backup: request,
+      list_backup_targets: () => [
+        target({ kind: "local_disk", location: "D:\\Synthetic\\Backups", available: false }),
+      ],
+      get_backup_status: () => ({ ...BACKUP_STATUS, newestVerified: null, nextDueAt: null }),
+    });
+    const notice = await screen.findByText("Back up now is not available");
+    expect(notice).toBeTruthy();
+    expect(screen.getByText(/the folder was not found at D:\\Synthetic\\Backups/)).toBeTruthy();
+    expect(screen.getAllByText("Folder not found").length).toBeGreaterThan(0);
+    expect(screen.getByText("No available target")).toBeTruthy();
+    expect(screen.getByText(/target not reachable/)).toBeTruthy();
+    expect(screen.queryByText("None yet")).toBeNull();
+    const button = screen.getByRole("button", { name: "Back up now" });
+    await user.click(button);
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("shows the engine's error, loading and header", async () => {
     renderPage({
       list_backup_targets: () =>
@@ -253,6 +274,21 @@ describe("BackupsPage (REQ-OPS-007)", () => {
     expect(await screen.findByRole("dialog", { name: /Test a restore/ })).toBeTruthy();
   });
 
+  it("tells the user to connect an unplugged drive again, not to retire its target", async () => {
+    renderPage({
+      list_backup_targets: () => [
+        target({ kind: "removable", location: "E:\\", available: false }),
+      ],
+      get_backup_status: () => ({ ...BACKUP_STATUS, newestVerified: null, nextDueAt: null }),
+    });
+    await screen.findByText("Back up now is not available");
+    expect(screen.getAllByText(/the drive is not connected \(expected at E:\\\)/)).toBeTruthy();
+    expect(screen.getAllByText(/Connect the drive again, then refresh\./).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText(/retire the target/)).toBeNull();
+  });
+
   it("hides target actions the engine does not allow and lists the target's sets", async () => {
     const { user } = renderPage({
       list_backup_targets: () => [target({ allowedActions: [], available: false })],
@@ -261,7 +297,7 @@ describe("BackupsPage (REQ-OPS-007)", () => {
     expect(
       await screen.findByRole("list", { name: "Sets on Synthetic network share" }),
     ).toBeTruthy();
-    expect(screen.getAllByText("Not connected").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Folder not found").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Retire target" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Request restore test" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Actions for/ })).toBeNull();

@@ -40,7 +40,9 @@ make it safe for clinical use.
 To install a newer build with configuration and backup authority:
 
 1. Choose **Update to version N**. If the installation has no backup folder yet, the dialog
-   says so and offers **Add backup folder**.
+   says so and offers **Add backup folder**. If the folder of the backup target was moved or
+   renamed, the dialog names the target and its path instead: move the folder back, or retire
+   the target on **System › Backups** and add the folder again.
 2. Confirm that you reviewed the changes. The risk class and approval notes are prefilled;
    change them if the publisher gave a risk class or other checks were made. Confirm your
    identity and choose **Update now**.

@@ -6,11 +6,22 @@ import { gateLabel } from "@/lib/errors";
 import { orderablePath } from "@/lib/orderablePath";
 import styles from "./ErrorState.module.css";
 
+/** The gate while a restore's recovery reconciliation is open, and the page that closes it. */
+const RECOVERY_GATE = "recovery_reconciliation_open";
+const RECOVERY_PATH = "/operations/recovery";
+
 /**
  * The engine's message, with the barcode of a held container linked to its Container lookup
  * and a test or panel linked to its page.
  */
 function GateMessage({ gate }: { gate: GateReason }) {
+  if (gate.code === RECOVERY_GATE) {
+    return (
+      <>
+        {gate.message} <Link to={RECOVERY_PATH}>Open the recovery reconciliation</Link>
+      </>
+    );
+  }
   // A test or panel gate's message is its code, name and version: link all of it.
   if (gate.orderable) return <Link to={orderablePath(gate.orderable.id)}>{gate.message}</Link>;
   const barcode = gate.container?.barcode;

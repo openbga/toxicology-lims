@@ -88,6 +88,20 @@ describe("ReleaseQueuePage (REQ-OPS-004)", () => {
     expect(await screen.findByText(`Navigated to /reports/specimens/${SPECIMEN_ID}`)).toBeTruthy();
   });
 
+  it("links a report that waits only for the recovery reconciliation (#5210)", async () => {
+    const waiting: WorkQueueItem = {
+      ...ITEM,
+      queue: "release_blocked",
+      state: "recovery_reconciliation_open",
+      stateLabel: "Waiting for the recovery reconciliation",
+    };
+    renderPage("/reports/release?queue=release_blocked", () => [waiting]);
+    expect(await screen.findByText(/Waiting for the recovery reconciliation/)).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Open the recovery reconciliation" }).getAttribute("href"),
+    ).toBe("/operations/recovery");
+  });
+
   it("opens a workspace with the queue in its breadcrumb, and Previous and Next", async () => {
     const second = { ...ITEM, itemId: "00000000-0000-7000-8000-000000006002", title: "A26000002" };
     mockCommands({

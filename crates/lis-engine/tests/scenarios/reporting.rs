@@ -887,7 +887,7 @@ async fn the_release_queues_filter_before_the_limit() {
         (ReleaseQueue::Ready, 1, true),
         (ReleaseQueue::Blocked, 0, false),
     ] {
-        let owner = lis_reporting::release_queue(&conn, queue, 1).unwrap();
+        let owner = lis_reporting::release_queue(&conn, queue, 1, None).unwrap();
         assert_eq!(owner.len(), 1, "{queue:?}");
         assert_eq!(owner[0].specimen_id, specimen(index), "{queue:?}");
         assert!(owner[0].report_number.is_none());
@@ -1124,6 +1124,124 @@ async fn a_delivery_export_writes_no_file_while_recovery_is_open() {
     assert_eq!(
         desk.count("SELECT count(*) FROM audit_events WHERE record_type = 'export_intent'"),
         0
+    );
+}
+
+/// While the recovery reconciliation is open the release queue lists a report as blocked by
+/// it, not ready, and the workspace and the candidate show the reason and offer no release.
+#[tokio::test]
+async fn an_open_recovery_reconciliation_blocks_the_queue_workspace_and_release_action() {
+    let desk = Desk::start().await;
+    open_recovery_reconciliation(&desk);
+    desk.as_releaser().await;
+    let specimen_id = desk.lab.samples[0].specimen_id;
+    for (queue, expected) in [("release_ready", 0), ("release_blocked", 1)] {
+        let items = desk
+            .engine()
+            .list_work_queue_items(ListWorkQueueItemsInput {
+                after: None,
+                queue: queue.to_owned(),
+                limit: 10,
+            })
+            .await
+            .unwrap()
+            .items;
+        assert_eq!(items.len(), expected, "{queue}");
+        if let Some(item) = items.first() {
+            assert_eq!(item.item_id, specimen_id.to_string());
+            assert_eq!(item.state, lis_ops::recovery::GATE_CODE);
+        }
+    }
+    let workspace = desk
+        .engine()
+        .get_report_workspace(GetReportWorkspaceInput { specimen_id })
+        .await
+        .unwrap();
+    assert!(
+        workspace
+            .preview
+            .gates
+            .iter()
+            .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
+    );
+    assert!(
+        workspace
+            .allowed_actions
+            .contains(&"prepare_report_candidate".to_owned())
+    );
+    let candidate = desk.prepare(None).await.unwrap();
+    desk.as_releaser().await;
+    let shown = desk
+        .engine()
+        .get_report_candidate(GetReportCandidateInput {
+            candidate_id: candidate.candidate_id,
+        })
+        .await
+        .unwrap();
+    assert!(
+        shown
+            .gates
+            .iter()
+            .any(|gate| gate.code == lis_ops::recovery::GATE_CODE)
+    );
+    assert!(shown.allowed_actions.is_empty());
+}
+
+/// The audit trail names a delivery destination by its label and its client, finds it by
+/// that label, and shows the client's name in the event's recorded details (#5204).
+#[tokio::test]
+async fn the_audit_trail_names_delivery_destinations_and_their_client() {
+    let desk = Desk::start().await;
+    desk.lab.sign_in(Role::Admin).await;
+    desk.lab
+        .t()
+        .create_user("auditor-dest", &[RoleCode::Auditor])
+        .await;
+    desk.lab.t().first_sign_in("auditor-dest").await;
+    let client_name: String = desk
+        .lab
+        .t()
+        .conn()
+        .query_row(
+            "SELECT name FROM idn_client_organizations WHERE id = ?1",
+            [desk.client],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let expected = format!("Synthetic clinic fax 555-0101 ({client_name})");
+    let events = desk
+        .engine()
+        .list_audit_events(lis_engine::ListAuditEventsInput {
+            stream: Some(lis_engine::AuditStream::Clinical),
+            limit: 500,
+            record_type: Some("delivery_destination".to_owned()),
+            record_id: Some(desk.fax.to_string()),
+            ..lis_engine::ListAuditEventsInput::default()
+        })
+        .await
+        .unwrap();
+    assert!(!events.is_empty());
+    assert!(
+        events
+            .iter()
+            .all(|event| event.record_label.as_deref() == Some(expected.as_str()))
+    );
+    let found = desk
+        .engine()
+        .find_audit_records(lis_engine::FindAuditRecordsInput {
+            text: Phi::new("Synthetic clinic fax".to_owned()),
+            record_type: Some("delivery_destination".to_owned()),
+            stream: None,
+            day: None,
+        })
+        .await
+        .unwrap()
+        .records;
+    assert!(
+        found
+            .iter()
+            .any(|record| record.record_id == desk.fax.to_string()
+                && record.label.as_deref() == Some(expected.as_str()))
     );
 }
 
