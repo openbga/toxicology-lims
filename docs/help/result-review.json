@@ -2,7 +2,7 @@
   "id": "result-review",
   "title": "Result review",
   "summary": "Inspect specimen results, their evidence and the reasons review may be blocked.",
-  "reviewedOn": "2026-11-30",
+  "reviewedOn": "2026-12-13",
   "routes": ["/review/queue", "/review/specimens/:specimenId"],
   "sections": [
     {
@@ -234,7 +234,7 @@
         {
           "name": "Review / Blocking / Why review is out of date",
           "meaning": "Shows current approval coverage and unresolved dependencies.",
-          "values": "Reviewed, Not reviewed, Review out of date; gate count and explanatory reasons. A container of the specimen with an open excursion or quality hold is listed as Container on hold: Container C00000001 has an open excursion hold., with the barcode linking to Container lookup for that container; there is one line for each held container and kind.",
+          "values": "Reviewed, Not reviewed, Review out of date; gate count and explanatory reasons. A container of the specimen with an open excursion or quality hold is listed as Container on hold: Container C00000001 has an open excursion hold., with the barcode linking to Container lookup for that container; there is one line for each held container and kind. A reason that is resolved on another record carries a link after its message: QC not assessed (also rejected, changed after assessment, or a changed QC row awaiting a decision) opens the QC review of the run, named by its method version and instrument; Order not accepted, Ordered test not accepted, Test cancelled and Order clarification hold open open the order. Reasons without a link are resolved in the specimen or identity workflow named in their text.",
           "rules": "Read-only; changes to evidence or dependencies may invalidate previous review."
         },
         {
@@ -398,7 +398,7 @@
         {
           "name": "Approve results",
           "does": "Confirms approval of the exact current revisions displayed that do not already have a current approval.",
-          "availableWhen": "Review authority and at least one current revision that is not yet approved, was rejected or whose approval is out of date; all applicable gates must pass. When every current revision is approved, the button is replaced by the note All current results are approved. Nothing new to review.",
+          "availableWhen": "Review authority and at least one current revision that is not yet approved, was rejected or whose approval is out of date; all applicable gates must pass. When every current revision is approved, the button is replaced by the note All current results are approved. Nothing new to review., followed, for people who may release reports, by the link Prepare report to this specimen\u2019s report workspace in Reports.",
           "result": "Records technical approval; it does not issue a report. A repeat approval of already-approved revisions is refused and records nothing."
         },
         {

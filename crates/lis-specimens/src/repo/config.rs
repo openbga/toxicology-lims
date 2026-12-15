@@ -13,8 +13,10 @@ pub(crate) fn location_code_taken(
     code: &str,
     except: LocationId,
 ) -> rusqlite::Result<bool> {
-    conn.prepare_cached("SELECT EXISTS (SELECT 1 FROM spc_locations WHERE code = ?1 AND id <> ?2)")?
-        .query_row(params![code, except], |row| row.get(0))
+    conn.prepare_cached(
+        "SELECT EXISTS (SELECT 1 FROM spc_locations WHERE code = ?1 COLLATE NOCASE AND id <> ?2)",
+    )?
+    .query_row(params![code, except], |row| row.get(0))
 }
 
 /// Inserts a location at revision 1, or updates it to `location.revision`.
@@ -113,8 +115,10 @@ pub(crate) fn printer_code_taken(
     code: &str,
     except: PrinterId,
 ) -> rusqlite::Result<bool> {
-    conn.prepare_cached("SELECT EXISTS (SELECT 1 FROM spc_printers WHERE code = ?1 AND id <> ?2)")?
-        .query_row(params![code, except], |row| row.get(0))
+    conn.prepare_cached(
+        "SELECT EXISTS (SELECT 1 FROM spc_printers WHERE code = ?1 COLLATE NOCASE AND id <> ?2)",
+    )?
+    .query_row(params![code, except], |row| row.get(0))
 }
 
 /// Inserts a printer at revision 1, or updates it to `printer.revision`.

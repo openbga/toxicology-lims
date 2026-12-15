@@ -4,6 +4,7 @@ import type { BillingResponsibility } from "./BillingResponsibility";
 import type { BillingReviewItemView } from "./BillingReviewItemView";
 import type { CancellationView } from "./CancellationView";
 import type { ClarificationHoldView } from "./ClarificationHoldView";
+import type { EvidenceAmendmentView } from "./EvidenceAmendmentView";
 import type { OrderEvidenceView } from "./OrderEvidenceView";
 import type { OrderItemView } from "./OrderItemView";
 import type { OrderStatus } from "./OrderStatus";
@@ -13,7 +14,11 @@ import type { TriggerAssessmentView } from "./TriggerAssessmentView";
 /**
  * Complete order-entry record.
  */
-export type OrderDetail = { orderId: string, version: number, revision: number, status: OrderStatus, subjectId: string, practitionerId: string, clientId: string, clientLocationId: string | null, placerOrderId: string | null, placerAuthority: string | null, sourceKind: SourceKind, sourceDocumentRef: string | null, billingResponsibility: BillingResponsibility, facilitySetting: string | null, standingOrderId: string | null, templateName: string | null, templateConfirmedPerPatient: boolean | null, receivedAt: string, items: Array<OrderItemView>, evidence: OrderEvidenceView, holds: Array<ClarificationHoldView>, billingReviewItems: Array<BillingReviewItemView>, cancellations: Array<CancellationView>, triggerAssessments: Array<TriggerAssessmentView>, allowedActions: Array<string>, 
+export type OrderDetail = { orderId: string, version: number, revision: number, status: OrderStatus, subjectId: string, practitionerId: string, clientId: string, clientLocationId: string | null, placerOrderId: string | null, placerAuthority: string | null, sourceKind: SourceKind, sourceDocumentRef: string | null, billingResponsibility: BillingResponsibility, facilitySetting: string | null, standingOrderId: string | null, templateName: string | null, templateConfirmedPerPatient: boolean | null, receivedAt: string, items: Array<OrderItemView>, evidence: OrderEvidenceView, 
+/**
+ * Amendments of the evidence, oldest first; empty for an order never amended.
+ */
+evidenceAmendments: Array<EvidenceAmendmentView>, holds: Array<ClarificationHoldView>, billingReviewItems: Array<BillingReviewItemView>, cancellations: Array<CancellationView>, triggerAssessments: Array<TriggerAssessmentView>, allowedActions: Array<string>, 
 /**
  * What acceptance would refuse or turn into a hold now; empty unless received.
  */

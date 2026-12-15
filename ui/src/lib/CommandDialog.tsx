@@ -1,12 +1,12 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { type DefaultValues, type FieldValues, useForm, useWatch } from "react-hook-form";
 import type { DialogSize } from "@/components/Dialog";
 import { FormDialog } from "@/components/FormDialog";
 import { asksSelfApproval, SelfApprovalConfirm } from "@/components/SelfApprovalConfirm";
 import { useToast } from "@/components/Toast";
 import type { CommandName } from "@/generated/CommandName";
-import { useCommandMutation } from "@/lib/commands";
 import type { FieldPaths } from "@/lib/errors";
+import { useDialogCommand } from "@/lib/useDialogCommand";
 
 interface CommandDialogProps<Values extends FieldValues, Input, Result> {
   title: string;
@@ -34,6 +34,11 @@ interface CommandDialogProps<Values extends FieldValues, Input, Result> {
    * only some choices make the form long.
    */
   size?: DialogSize | ((values: Values) => DialogSize);
+  /**
+   * The account that wrote what the dialog approves. When it is the signed-in person, the
+   * self-approval confirmation shows from the start and submitting waits for it.
+   */
+  authorId?: string;
   /** Whether the values may be submitted, such as only once a correction changes something. */
   canSubmit?: (values: Values) => boolean;
   /** The fields, bound to the form by name. */
@@ -52,10 +57,10 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
   const { title, submitLabel, command, defaultValues, toInput, successTitle, onDone, onClose } =
     props;
   const toast = useToast();
-  const [selfApproval, setSelfApproval] = useState(false);
-  const run = useCommandMutation<Result, { input: Input }>(command.name, {
-    invalidates: command.invalidates,
-  });
+  const { run, isAuthor, selfApproval, setSelfApproval, confirmed } = useDialogCommand<
+    Result,
+    Input
+  >(command, props.authorId);
   const form = useForm<Values>({ defaultValues });
   const values = useWatch({ control: form.control }) as Values;
   const size = typeof props.size === "function" ? props.size(values) : props.size;
@@ -66,7 +71,7 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       onDone?.(result);
       onClose();
     };
-    run.mutate({ input: toInput(values, selfApproval) }, { onSuccess });
+    run.mutate({ input: toInput(values, confirmed) }, { onSuccess });
   });
   return (
     <FormDialog
@@ -77,7 +82,9 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       fieldPaths={props.fieldPaths}
       isFieldErrorUserFixable={props.isFieldErrorUserFixable}
       size={size}
-      isSubmitDisabled={props.canSubmit ? !props.canSubmit(values) : false}
+      isSubmitDisabled={
+        (isAuthor && !selfApproval) || (props.canSubmit ? !props.canSubmit(values) : false)
+      }
       // A request to confirm a self-approval is a question, shown below the fields.
       command={{ error: asksSelfApproval(run.error) ? null : run.error, isPending: run.isPending }}
       onSubmit={submit}
@@ -86,6 +93,7 @@ export function CommandDialog<Values extends FieldValues, Input, Result = unknow
       {props.children}
       <SelfApprovalConfirm
         error={run.error}
+        isExpected={isAuthor}
         isConfirmed={selfApproval}
         onChange={setSelfApproval}
       />

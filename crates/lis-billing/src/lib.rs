@@ -64,8 +64,8 @@ pub use handoff_list::{
 };
 pub use handoff_parties::handoff_parties;
 pub use handoff_view::{
-    HandoffItemView, HandoffOutcomeView, HandoffView, audit_record_label, audit_record_search,
-    get_billing_handoff,
+    HandoffItemView, HandoffOutcomeView, HandoffView, audit_mapping_search, audit_record_label,
+    audit_record_search, get_billing_handoff,
 };
 pub use handoffs::{
     CreateBillingHandoff, HandoffExportSource, HandoffPlan, RecordHandoffOutcome,

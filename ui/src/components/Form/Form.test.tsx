@@ -50,12 +50,12 @@ describe("Form", () => {
     // Focus moves to the first invalid field.
     expect(document.activeElement).toBe(field);
     expect(screen.getByText("This accession is already received.")).toBeTruthy();
-    // The support reference stays unless the form says the user fixes these errors.
-    expect(screen.getByRole("alert").textContent).toContain("Support reference");
+    // Every error shows on its field, so the user fixes it and there is no support reference.
+    expect(screen.getByRole("alert").textContent).not.toContain("Support reference");
     await expectNoA11yViolations(container);
   });
 
-  it("leaves out the support reference for field errors the user fixes, when asked", () => {
+  it("keeps the support reference for field errors when the form asks for it", () => {
     const error = engineError("validation", "Check the highlighted fields.", {
       fieldErrors: [
         { field: "accession", code: "duplicate", message: "This accession is already received." },
@@ -66,14 +66,14 @@ describe("Form", () => {
         aria-label="Receive"
         onSubmit={() => undefined}
         error={error}
-        isFieldErrorUserFixable
+        isFieldErrorUserFixable={false}
         actions={<Button type="submit">Receive</Button>}
       >
         <TextField label="Accession" name="accession" value="SYN-1" onChange={() => undefined} />
       </Form>,
     );
     expect(screen.getByRole("alert").textContent).toContain("Check the highlighted fields.");
-    expect(screen.getByRole("alert").textContent).not.toContain("Support reference");
+    expect(screen.getByRole("alert").textContent).toContain("Support reference");
   });
 
   it("shows a field error that no field on the form shows in place of the generic message", () => {

@@ -73,7 +73,6 @@ export function LocationDialog({
           active: v.active === "yes",
         };
       }}
-      isFieldErrorUserFixable
       successTitle="Storage location saved"
       onClose={onClose}
     >

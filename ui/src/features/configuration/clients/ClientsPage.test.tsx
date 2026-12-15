@@ -198,6 +198,23 @@ describe("ClientsPage (REQ-ORD-001 references)", { timeout: WALKTHROUGH_TIMEOUT_
     expect(router.state.location.pathname).toBe(`/configuration/clients/${added.id}`);
   });
 
+  it("refuses a client Code with other characters and names them (#5230)", async () => {
+    const create = vi.fn(() => "id");
+    const { user } = renderPage({ create_client: create, list_clients: () => [NORTH] });
+    await screen.findByRole("gridcell", { name: /Synthetic Clinic/ });
+    await user.click(screen.getByRole("button", { name: "Add client" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add client" });
+    await user.type(within(dialog).getByRole("textbox", { name: /^Code/ }), "bad code!");
+    await user.type(within(dialog).getByRole("textbox", { name: /^Name/ }), "QA client x");
+    await user.click(within(dialog).getByRole("button", { name: "Add client" }));
+    expect(
+      await within(dialog).findByText(
+        "Use letters, digits, dot, underscore or hyphen: a space and '!' are not allowed.",
+      ),
+    ).toBeTruthy();
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("shows the empty state with the first action", async () => {
     renderPage({ list_clients: () => [] });
     expect(screen.getByRole("heading", { level: 1, name: "Clients" })).toBeTruthy();

@@ -27,7 +27,7 @@ pub struct ReleaseQueueItem {
     pub report_number: Option<String>,
     /// The oldest review not yet released.
     pub since: UtcTimestamp,
-    /// Gates that block preparing a candidate now; empty when ready.
+    /// Gates that block preparing or releasing a report now; empty when ready.
     pub gates: Vec<GateReason>,
     /// Another matching row exists beyond the requested limit.
     #[ts(optional)]
@@ -37,9 +37,9 @@ pub struct ReleaseQueueItem {
 /// Which release queue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReleaseQueue {
-    /// No gate blocks preparing a candidate.
+    /// No gate blocks preparing or releasing a candidate.
     Ready,
-    /// A gate blocks preparing a candidate.
+    /// A gate blocks preparing or releasing a candidate.
     Blocked,
 }
 
@@ -54,7 +54,12 @@ pub fn release_queue(
     conn: &Connection,
     queue: ReleaseQueue,
     limit: u32,
+    outbound_gate: Option<&GateReason>,
 ) -> Result<Vec<ReleaseQueueItem>, ReportingError> {
+    // A gate on every release leaves nothing ready: skip the snapshot of each specimen.
+    if matches!(queue, ReleaseQueue::Ready) && outbound_gate.is_some() {
+        return Ok(Vec::new());
+    }
     let rows: Vec<(SpecimenId, UtcTimestamp)> = conn
         .prepare_cached(
             "SELECT l.specimen_id, min(l.reviewed_at) FROM res_v_reviewed_lines l \
@@ -74,7 +79,10 @@ pub fn release_queue(
         if items.len() >= query_limit {
             break;
         }
-        let gates = preparation_gates(conn, specimen_id)?;
+        let mut gates = preparation_gates(conn, specimen_id)?;
+        // A gate on every release, such as the open recovery reconciliation, which release
+        // checks at the end: the queue lists the report as blocked, not ready.
+        gates.extend(outbound_gate.cloned());
         let wanted = match queue {
             ReleaseQueue::Ready => gates.is_empty(),
             ReleaseQueue::Blocked => !gates.is_empty(),

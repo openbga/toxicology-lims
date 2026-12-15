@@ -20,6 +20,8 @@ import { useCommandMutation, useCommandQuery, useHasCapability } from "@/lib/com
 import { AuthenticationField } from "@/lib/securityKeyAuthenticationField";
 import layout from "@/styles/layout.module.css";
 import { AddTargetDialog } from "../backups/AddTargetDialog";
+import { TargetProblemNotice } from "../backups/TargetProblemNotice";
+import { targetProblem } from "../backups/targetProblem";
 import { useExactJob } from "../backups/useExactJob";
 import {
   APPROVE_DOWNLOADED_UPDATE,
@@ -106,9 +108,8 @@ export function UpdateDialog({ build, onClose, onInstalling }: UpdateDialogProps
       password: "",
     },
   });
-  const hasTarget = targets.data?.some(
-    (target) => !target.retired && target.available && target.purpose === "backup_and_anchors",
-  );
+  const problem = targetProblem(targets.data);
+  const hasTarget = targets.data !== undefined && problem === null;
   const stop = (error: CommandError) => {
     setFailure(error);
     setStep(null);
@@ -217,7 +218,13 @@ export function UpdateDialog({ build, onClose, onInstalling }: UpdateDialogProps
               to update, or to give your account that authority.
             </Alert>
           )}
-          {canBackUp && targets.isSuccess && !hasTarget && (
+          {canBackUp && problem?.kind === "unreachable" && (
+            <TargetProblemNotice
+              problem={problem}
+              title="An update needs a verified backup, and no backup folder can be reached"
+            />
+          )}
+          {canBackUp && problem?.kind === "none" && (
             <Alert tone="warning" title="Choose where backups are saved">
               This installation has no backup folder yet, and an update needs a verified backup
               first. <Button onPress={() => setAddingTarget(true)}>Add backup folder</Button>

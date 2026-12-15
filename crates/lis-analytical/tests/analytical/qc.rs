@@ -114,6 +114,25 @@ impl Setup {
 }
 
 #[test]
+fn a_qc_gate_names_the_run_whose_qc_review_resolves_it() {
+    let s = setup();
+    let (patient, analyte) = (s.patient, s.analyte);
+    let gates = read(&s.f, move |conn| {
+        lis_analytical::dependency_status(conn, patient, analyte)
+    })
+    .unwrap_err();
+    let record = gates[0].record.as_ref().expect("the QC gate names its run");
+    assert_eq!(gates[0].code, "qc_pending");
+    assert_eq!(record.kind, "run");
+    assert!(
+        record
+            .name
+            .as_deref()
+            .is_some_and(|name| name.starts_with("Run of "))
+    );
+}
+
+#[test]
 fn qc_is_pending_until_assessed_and_the_snapshot_names_the_assessment() {
     let s = setup();
     assert_eq!(s.gates(s.patient), ["qc_pending"]);

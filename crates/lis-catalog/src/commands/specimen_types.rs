@@ -11,9 +11,10 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::commands::lifecycle::acting_user;
+use crate::commands::reference::ensure_code_free;
 use crate::error::{CatalogError, invalid};
 use crate::model::{NAME_MAX, REASON_MAX, SpecimenTypeId, VersionStatus, code, text};
-use crate::repo::reference::{self as reference, CodeTable};
+use crate::repo::reference::CodeTable;
 use crate::repo::specimen_types::{self as repo, HistoryRow, SpecimenTypeFacts};
 use crate::views::SpecimenTypeView;
 use lis_store::CommandContext;
@@ -99,9 +100,7 @@ pub fn update_specimen_type(
                 "The code is permanent because records use this specimen type. Retire it and add a new specimen type instead.",
             ));
         }
-        if reference::code_exists(ctx.tx(), CodeTable::SpecimenTypes, &code)? {
-            return Err(CatalogError::Duplicate("specimen type"));
-        }
+        ensure_code_free(ctx.tx(), CodeTable::SpecimenTypes, &code, Some(&old.id))?;
     }
     if old.active && !input.active {
         check_retirable(ctx.tx(), old.id)?;

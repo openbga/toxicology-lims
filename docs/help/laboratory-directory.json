@@ -2,7 +2,7 @@
   "id": "laboratory-directory",
   "title": "Laboratory and ordering directories",
   "summary": "Set the laboratory profile and register the clients and practitioners referenced by orders.",
-  "reviewedOn": "2026-12-04",
+  "reviewedOn": "2026-12-14",
   "routes": [
     "/configuration/laboratory",
     "/configuration/clients",
@@ -168,8 +168,8 @@
         {
           "name": "Code",
           "meaning": "Stable laboratory identifier for the ordering client.",
-          "values": "Laboratory-assigned code; use the displayed letters/digits/period/underscore/hyphen convention.",
-          "rules": "Required; up to 64 characters and unique among retained clients. Correct factual mistakes from the client detail page; records are never deleted."
+          "values": "Laboratory-assigned code: letters, digits, dot, underscore or hyphen.",
+          "rules": "Required; up to 64 characters and unique among retained clients. In Add client the Code error names each character that is not allowed (for example a space or an exclamation mark) and appears when you leave the field, before Add client; the engine checks the same rule when a code arrives another way. Correct client does not apply this rule, so an older code with a space can still be corrected. Correct factual mistakes from the client detail page; records are never deleted."
         },
         {
           "name": "Name",
@@ -288,8 +288,8 @@
         {
           "name": "Location Code",
           "meaning": "Site identifier within this client.",
-          "values": "Laboratory-assigned code, up to 64 characters.",
-          "rules": "Required in Add location; unique within the client."
+          "values": "Laboratory-assigned code, up to 64 letters, digits, dots, underscores or hyphens.",
+          "rules": "Required in Add location; unique within the client. The error names each character that is not allowed and appears when you leave the field; the engine checks the same rule."
         },
         {
           "name": "Location Name",
@@ -361,7 +361,7 @@
           "name": "Correct client / Correct location: Code, Name, Availability for new orders, Reason",
           "meaning": "Corrects the same organization or site using supplied evidence, or retires it from new ordering.",
           "values": "Current code/name prefilled; Active or Retired preselected to current state; initially blank explanation.",
-          "rules": "Code 1–64 characters, name 1–200, reason 1–1000; all required. Code remains unique among retained clients or within the original client for locations. A location cannot move to another client."
+          "rules": "Code 1–64 characters, name 1–200, reason 1–1000; all required. Code remains unique among retained clients or within the original client for locations, without regard to case. A location cannot move to another client."
         },
         {
           "name": "Correction history: Revision / Saved facts / Recorded / Recorded by / Reason",

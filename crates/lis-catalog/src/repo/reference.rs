@@ -3,7 +3,7 @@
 //! directories carry each record's version state.
 
 use lis_core::{Id, UtcTimestamp};
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, ToSql, params};
 
 use crate::lifecycle::Versioned;
 use crate::model::{
@@ -33,17 +33,22 @@ impl CodeTable {
     }
 }
 
-pub(crate) fn code_exists(
+/// The record whose code equals `code` without regard to case (`code name`), other than the
+/// row `except`. Codes are ASCII, so SQLite's `NOCASE` collation is the case-insensitive rule.
+pub(crate) fn code_holder(
     conn: &Connection,
     table: CodeTable,
     code: &str,
-) -> rusqlite::Result<bool> {
+    except: Option<&dyn ToSql>,
+) -> rusqlite::Result<Option<String>> {
     let sql = format!(
-        "SELECT EXISTS (SELECT 1 FROM {} WHERE code = ?1)",
+        "SELECT code || ' ' || name FROM {} \
+         WHERE code = ?1 COLLATE NOCASE AND (?2 IS NULL OR id <> ?2) LIMIT 1",
         table.name()
     );
     conn.prepare_cached(&sql)?
-        .query_row([code], |row| row.get(0))
+        .query_row(params![code, except], |row| row.get(0))
+        .optional()
 }
 
 pub(crate) fn specimen_type_exists(

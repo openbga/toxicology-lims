@@ -70,7 +70,7 @@ describe("Own unlock PIN settings", () => {
     await user.type(screen.getByLabelText(/^Your password/), "synthetic-password");
     await user.click(screen.getByRole("button", { name: "Enable PIN" }));
     expect(await screen.findByText("This PIN pattern is not allowed.")).toBeTruthy();
-    expect(screen.getByText(/corr-test-0001/)).toBeTruthy();
+    expect(screen.queryByText(/corr-test-0001/)).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>(/^New unlock PIN/).value).toBe("");
     expect(screen.getByRole("dialog", { name: "Enable unlock PIN" })).toBeTruthy();
   });

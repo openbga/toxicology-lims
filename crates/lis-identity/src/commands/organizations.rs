@@ -8,7 +8,7 @@ use ts_rs::TS;
 
 use crate::error::IdentityError;
 use crate::model::{
-    CODE_MAX, ClientId, ClientLocationId, NAME_MAX, Npi, PractitionerId, optional_text,
+    ClientId, ClientLocationId, NAME_MAX, Npi, PractitionerId, directory_code, optional_text,
     required_text,
 };
 use crate::repo::organizations::{self as repo, NewPractitioner};
@@ -30,7 +30,7 @@ pub fn create_client(
     input: CreateClient,
 ) -> Result<ClientId, IdentityError> {
     ctx.require(Capability::ManageConfiguration)?;
-    let code = required_text("code", &input.code, CODE_MAX)?;
+    let code = directory_code("code", &input.code)?;
     let name = required_text("name", &input.name, NAME_MAX)?;
     if repo::client_code_exists(ctx.tx(), &code)? {
         return Err(IdentityError::Duplicate("client"));
@@ -68,7 +68,7 @@ pub fn add_client_location(
     input: AddClientLocation,
 ) -> Result<ClientLocationId, IdentityError> {
     ctx.require(Capability::ManageConfiguration)?;
-    let code = required_text("code", &input.code, CODE_MAX)?;
+    let code = directory_code("code", &input.code)?;
     let name = required_text("name", &input.name, NAME_MAX)?;
     if !repo::client_exists(ctx.tx(), input.client_id)? {
         return Err(IdentityError::NotFound("client"));

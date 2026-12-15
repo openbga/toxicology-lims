@@ -15,13 +15,13 @@ pub(crate) mod standard;
 pub(crate) mod versions;
 
 use lis_catalog::{
-    AnalyteId, AnalyteView, ApproveValidityPolicyVersion, CatalogError, CodedName, CreateAnalyte,
-    CreateOrderable, DraftValidityPolicyVersion, MethodId, MethodView, OrderableId,
-    OrderableVersionView, OrderableView, RetireValidityPolicyVersion, SpecimenTypeId,
+    AnalyteId, AnalyteView, ApproveValidityPolicyVersion, BlockingOrderable, CatalogError,
+    CodedName, CreateAnalyte, CreateOrderable, DraftValidityPolicyVersion, MethodId, MethodView,
+    OrderableId, OrderableVersionView, OrderableView, RetireValidityPolicyVersion, SpecimenTypeId,
     SpecimenTypeView, UpdateValidityPolicyDraft, ValidityPolicyVersion, ValidityPolicyVersionId,
     ValidityPolicyView, VersionRef, VersionSummary,
 };
-use lis_core::{Capability, CommandError};
+use lis_core::{Capability, CommandError, GateOrderable, GateReason};
 use serde::Deserialize;
 use ts_rs::TS;
 
@@ -101,10 +101,34 @@ pub struct GetValidityPolicyInput {
     pub policy_version_id: ValidityPolicyVersionId,
 }
 
-domain_error!(CatalogError, |error: &CatalogError| match error {
-    CatalogError::Invalid(field) => vec![field.clone()],
-    _ => Vec::new(),
-});
+domain_error!(
+    CatalogError,
+    |error: &CatalogError| match error {
+        CatalogError::Invalid(field) => vec![field.clone()],
+        _ => Vec::new(),
+    },
+    |error: &CatalogError| match error {
+        CatalogError::MethodInUse {
+            blocking_orderables,
+        } => blocking_orderables.iter().map(method_in_use_gate).collect(),
+        _ => Vec::new(),
+    }
+);
+
+/// One gate per test or panel that uses the method version, so the UI can link each.
+fn method_in_use_gate(blocking: &BlockingOrderable) -> GateReason {
+    GateReason {
+        code: "method_in_use".to_owned(),
+        message: blocking.label(),
+        orderable: Some(GateOrderable {
+            id: blocking.id.to_string(),
+            code: blocking.code.clone(),
+            name: blocking.name.clone(),
+            version: blocking.version,
+        }),
+        ..Default::default()
+    }
+}
 
 impl Engine {
     /// `list_specimen_types`.

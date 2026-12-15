@@ -304,3 +304,23 @@ fn a_location_cannot_be_moved_inside_itself_or_given_a_bad_range() {
         assert_eq!(code_of(result), ErrorCode::Validation);
     }
 }
+
+#[test]
+fn location_and_printer_codes_are_lowercase_so_case_variants_never_reach_the_unique_check() {
+    let f = fixture();
+    let mut printer = printer_input();
+    printer.code = "BENCH-1".to_owned();
+    assert_eq!(code_of(configure(&f, printer)), ErrorCode::Validation);
+    let location = ConfigureStorageLocationInput {
+        code: "FREEZER-1".to_owned(),
+        name: "Synthetic freezer".to_owned(),
+        active: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        code_of(run(&f.t, CONFIGURATION, move |ctx| {
+            lis_specimens::configure_location(ctx, location)
+        })),
+        ErrorCode::Validation
+    );
+}
