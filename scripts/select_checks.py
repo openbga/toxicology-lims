@@ -4,6 +4,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import tomllib
 
@@ -147,8 +148,46 @@ def classify(path, before=None, after=None):
     return set(CHECKS), "unclassified input; conservative full checks"
 
 
+def rust_scope(root, paths, base, head):
+    """Return Linux package names, or an empty list for the full platform matrix."""
+    affected = set()
+    for path in paths:
+        parts = path.split("/")
+        if len(parts) < 3 or parts[0] != "crates" or "migrations" in parts:
+            return []
+        crate = parts[1]
+        if crate in {
+            "lis-core", "lis-audit", "lis-auth", "lis-store", "lis-security-key",
+            "lis-ops", "lis-interfaces", "lis-labels", "lis-reporting",
+        }:
+            return []
+        if path.endswith(".rs"):
+            platform = r"\b(windows|unix|target_os|target_family|target_arch|target_env|target_vendor)\b"
+            old = read_version(root, path, base) or ""
+            new = read_version(root, path, head)
+            if new is None or re.search(platform, old) or re.search(platform, new):
+                return []
+        affected.add(crate)
+
+    # The locked graph includes build and test dependencies. Walk reverse edges
+    # to the engine and desktop shell without downloading crates for selection.
+    lock = read_version(root, "Cargo.lock", head)
+    if not lock:
+        return []
+    graph = {
+        p["name"]: {dep.split()[0] for dep in p.get("dependencies", [])}
+        for p in tomllib.loads(lock)["package"] if "source" not in p
+    }
+    if not affected.issubset(graph) or not all(re.fullmatch(r"lis-[a-z0-9-]+", p) for p in graph):
+        return []
+    while callers := {p for p, deps in graph.items() if deps & affected} - affected:
+        affected.update(callers)
+    return sorted(affected)
+
+
 def select(root, base="HEAD", head=None, full=False):
     checks = dict.fromkeys(CHECKS, False)
+    rust_paths = []
     reasons = {name: [] for name in CHECKS}
     fallback = "explicit full verification" if full else None
     try:
@@ -171,12 +210,15 @@ def select(root, base="HEAD", head=None, full=False):
                 before = read_version(root, path, base)
                 after = read_version(root, path, head)
             selected, why = classify(path, before, after)
+            if "rust" in selected:
+                rust_paths.append(path)
             for name in selected:
                 checks[name] = True
                 reasons[name].append(f"{path}: {why}")
     return {
         "checks": checks, "reasons": reasons, "changed_files": paths,
         "base": base, "head": head, "full": all(checks.values()),
+        "rust_packages": rust_scope(root, rust_paths, base, head) if rust_paths and not all(checks.values()) else [],
     }
 
 
@@ -195,6 +237,9 @@ def main():
         with args.github_output.open("a") as output:
             for name, enabled in {**plan["checks"], "full": plan["full"]}.items():
                 output.write(f"{name}={str(enabled).lower()}\n")
+            packages = plan["rust_packages"]
+            rust_args = " ".join(f"-p {p}" for p in packages) or "--workspace"
+            output.write(f"rust_args={rust_args}\n")
             for name in ("base", "head"):
                 output.write(f"{name}={plan[name] or ''}\n")
     if args.github_summary:
