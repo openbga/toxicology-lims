@@ -53,6 +53,12 @@ function renderFrame(commands: Record<string, () => unknown>) {
   return { ...result, cache };
 }
 
+/** The number in the count tile with this label (the first match: "Alerts" also heads the list). */
+function tileCount(panel: HTMLElement, label: string): string | undefined {
+  const tile = within(panel).getAllByText(label)[0]?.closest("div");
+  return tile?.querySelector("strong")?.textContent ?? undefined;
+}
+
 describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
   it("shows the engine's overall health and both banners, with links", async () => {
     const { user, container } = renderFrame({
@@ -195,16 +201,18 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     await user.click(icon);
     const panel = await screen.findByRole("dialog", { name: "Health" });
     expect(within(panel).getByRole("heading", { name: "Health: Alert" })).toBeTruthy();
-    expect(within(panel).getByText("1 Alert")).toBeTruthy();
-    expect(within(panel).getByText("2 Warnings")).toBeTruthy();
-    expect(within(panel).getByText("2 OK")).toBeTruthy();
+    expect(within(panel).getByText("1 alert")).toBeTruthy();
+    expect(tileCount(panel, "Alerts")).toBe("1");
+    expect(tileCount(panel, "Warnings")).toBe("2");
+    expect(within(panel).getByText("incl. 1 Unknown")).toBeTruthy();
+    expect(tileCount(panel, "OK")).toBe("2");
     const alerts = within(panel).getAllByRole("listitem");
     expect(alerts.map((item) => item.textContent)).toEqual([
       "Restore testNo restore test has passed yet.",
     ]);
-    expect(within(panel).queryByText(/Last checked/)).toBeNull();
+    expect(within(panel).getByText(/Checked/)).toBeTruthy();
     await expectNoA11yViolations(container, { wholePage: true });
-    await user.click(within(panel).getByRole("link", { name: "Open Host health" }));
+    await user.click(within(panel).getByRole("button", { name: "Open Host health" }));
     expect(await screen.findByText("Navigated to /operations/health")).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Health" })).toBeNull();
   });
@@ -234,7 +242,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     const panel = await screen.findByRole("dialog", { name: "Health" });
     expect(within(panel).getByRole("heading", { name: "Health: unavailable" })).toBeTruthy();
     expect(within(panel).queryByText("Old alert.")).toBeNull();
-    expect(within(panel).queryByText("1 Alert")).toBeNull();
+    expect(within(panel).queryByText("Alerts")).toBeNull();
   });
 
   it("shows warnings only in yellow, and an all-OK state in green with the time of the last check (#5051)", async () => {
@@ -250,10 +258,10 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     await user.click(await screen.findByRole("button", { name: "Health: Warning" }));
     let panel = await screen.findByRole("dialog", { name: "Health" });
     expect(
-      within(panel).getByText("0 Alerts").closest("[data-tone]")?.getAttribute("data-tone"),
+      within(panel).getByText("Alerts").closest("[data-tone]")?.getAttribute("data-tone"),
     ).toBe("neutral");
     expect(within(panel).queryByRole("listitem")).toBeNull();
-    expect(within(panel).queryByText(/Last checked/)).toBeNull();
+    expect(within(panel).getByText("1 warning")).toBeTruthy();
     await user.keyboard("{Escape}");
     overall = "ok";
     await act(async () => {
@@ -263,6 +271,7 @@ describe("Operations frame (REQ-OPS-002, REQ-OPS-006, REQ-OPS-008)", () => {
     expect(ok.querySelector('[data-tone="success"]')).toBeTruthy();
     await user.click(ok);
     panel = await screen.findByRole("dialog", { name: "Health" });
-    expect(within(panel).getByText(/Last checked/).textContent).toMatch(/Last checked .*14:05/);
+    expect(within(panel).getByText("All OK")).toBeTruthy();
+    expect(within(panel).getByText(/Checked/).textContent).toMatch(/Checked .*14:05/);
   });
 });

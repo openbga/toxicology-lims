@@ -1,6 +1,14 @@
-import { CircleX, HeartPulse } from "lucide-react";
+import {
+  ArrowRight,
+  CircleCheck,
+  CircleX,
+  HeartPulse,
+  type LucideIcon,
+  RefreshCw,
+  TriangleAlert,
+} from "lucide-react";
 import { Dialog, DialogTrigger, Popover } from "react-aria-components";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import { NameTip } from "@/components/NameTip";
 import { RecentTime } from "@/components/RecentTime";
@@ -10,7 +18,8 @@ import type { Tone } from "@/components/tones";
 import type { HostHealthView } from "@/generated/HostHealthView";
 import { useCommandQuery } from "@/lib/commands";
 import { GET_HOST_HEALTH } from "../contract";
-import { countByState } from "../health/stateFilter";
+import { countByState, countUnknown } from "../health/stateFilter";
+import { useRefreshHealth } from "../health/useRefreshHealth";
 import { healthState } from "../labels";
 import styles from "./frame.module.css";
 
@@ -39,7 +48,9 @@ export function HealthIndicator() {
         </Button>
         <Popover placement="bottom end" className={styles.healthPopover}>
           <Dialog aria-label="Health" className={styles.healthPanel}>
-            {({ close }) => <HealthPanel health={health} title={label} onClose={close} />}
+            {({ close }) => (
+              <HealthPanel health={health} title={label} tone={tone} onClose={close} />
+            )}
           </Dialog>
         </Popover>
       </DialogTrigger>
@@ -57,16 +68,21 @@ function describe(health: HealthQuery): { label: string; tone: Tone | null } {
 function HealthPanel({
   health,
   title,
+  tone,
   onClose,
 }: {
   health: HealthQuery;
   title: string;
+  tone: Tone | null;
   onClose: () => void;
 }) {
+  const navigate = useNavigate();
+  const { refresh, checkNow } = useRefreshHealth(true);
   // A failed read shows no state, never the last one that was read.
   const data = health.isSuccess ? health.data : undefined;
   const checks = data?.checks ?? [];
   const counts = countByState(checks);
+  const unknown = countUnknown(checks);
   const alerts = checks.filter((check) => check.state === "alert");
   const lastChecked = checks
     .map((check) => check.observedAt)
@@ -74,52 +90,119 @@ function HealthPanel({
     .at(-1);
   return (
     <>
-      <h2 className={styles.healthTitle}>{title}</h2>
+      <div className={styles.healthHead}>
+        <span className={styles.healthMark} data-tone={tone ?? "neutral"}>
+          <HeartPulse aria-hidden="true" />
+        </span>
+        <div className={styles.healthHeading}>
+          <h2 className={styles.healthTitle}>{title}</h2>
+          {lastChecked && (
+            <p className={styles.healthChecked}>
+              Checked <RecentTime value={lastChecked} />
+            </p>
+          )}
+        </div>
+        {data && <OverallBadge counts={counts} />}
+      </div>
       {data && (
-        <p className={styles.healthCounts}>
-          <CountBadge count={counts.alert} one="Alert" many="Alerts" tone="danger" />
-          <CountBadge count={counts.warning} one="Warning" many="Warnings" tone="warning" />
-          <CountBadge count={counts.ok} one="OK" many="OK" tone="success" />
-        </p>
+        <div className={styles.healthTiles}>
+          <CountTile
+            count={counts.alert}
+            label="Alerts"
+            note="need action now"
+            tone="danger"
+            icon={CircleX}
+          />
+          <CountTile
+            count={counts.warning}
+            label="Warnings"
+            note={unknown > 0 ? `incl. ${unknown} Unknown` : "need a look"}
+            tone="warning"
+            icon={TriangleAlert}
+          />
+          <CountTile count={counts.ok} label="OK" note="checks" tone="success" icon={CircleCheck} />
+        </div>
       )}
       {alerts.length > 0 && (
-        <ul className={styles.healthAlerts}>
-          {alerts.map((check) => (
-            <li key={check.check}>
-              <CircleX aria-hidden="true" className={styles.healthAlertIcon} />
-              <strong>{check.label}</strong>
-              <span>{check.summary}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3 className={styles.healthSection}>Alerts</h3>
+          <ul className={styles.healthAlerts}>
+            {alerts.map((check) => (
+              <li key={check.check}>
+                <CircleX aria-hidden="true" className={styles.healthAlertIcon} />
+                <strong>{check.label}</strong>
+                <span>{check.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      {data?.overall === "ok" && lastChecked && (
-        <p className={styles.healthChecked}>
-          Last checked <RecentTime value={lastChecked} />
+      <div className={styles.healthActions}>
+        <Button
+          variant="primary"
+          onPress={() => {
+            onClose();
+            navigate("/operations/health");
+          }}
+        >
+          <ArrowRight aria-hidden="true" />
+          Open Host health
+        </Button>
+        <Button isPending={refresh.isPending} onPress={checkNow}>
+          <RefreshCw aria-hidden="true" />
+          Check now
+        </Button>
+      </div>
+      {counts.warning > 0 && (
+        <p className={styles.healthNote}>
+          {counts.warning === 1
+            ? "The warning is listed in Host health."
+            : `The ${counts.warning} warnings are listed in Host health.`}
         </p>
       )}
-      <Link to="/operations/health" className={styles.healthLink} onClick={onClose}>
-        Open Host health
-      </Link>
     </>
   );
 }
 
-/** A count in its state's tone; a zero is gray, so the eye goes to what is not zero. */
-function CountBadge({
+/** The overall state in words, as the count that decides it: alerts, else warnings, else OK. */
+function OverallBadge({ counts }: { counts: ReturnType<typeof countByState> }) {
+  if (counts.alert > 0) {
+    return (
+      <StatusBadge tone="danger">{`${counts.alert} ${counts.alert === 1 ? "alert" : "alerts"}`}</StatusBadge>
+    );
+  }
+  if (counts.warning > 0) {
+    return (
+      <StatusBadge tone="warning">
+        {`${counts.warning} ${counts.warning === 1 ? "warning" : "warnings"}`}
+      </StatusBadge>
+    );
+  }
+  return <StatusBadge tone="success">All OK</StatusBadge>;
+}
+
+/** A count in its state's tone with what it means; a zero is gray, so the eye goes to the rest. */
+function CountTile({
   count,
-  one,
-  many,
+  label,
+  note,
   tone,
+  icon: Icon,
 }: {
   count: number;
-  one: string;
-  many: string;
+  label: string;
+  note: string;
   tone: Tone;
+  icon: LucideIcon;
 }) {
   return (
-    <StatusBadge tone={count === 0 ? "neutral" : tone}>
-      {`${count} ${count === 1 ? one : many}`}
-    </StatusBadge>
+    <div className={styles.healthTile} data-tone={count === 0 ? "neutral" : tone}>
+      <span className={styles.healthTileLabel}>
+        <Icon aria-hidden="true" />
+        {label}
+      </span>
+      <strong className={styles.healthTileCount}>{count}</strong>
+      <span className={styles.healthTileNote}>{note}</span>
+    </div>
   );
 }

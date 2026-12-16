@@ -1,8 +1,8 @@
 .healthPopover {
-  min-width: 18rem;
-  max-width: 26rem;
+  min-width: 22rem;
+  max-width: 28rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-overlay);
 }
@@ -15,23 +15,99 @@
   outline: none;
 }
 
-.healthTitle {
-  margin: 0;
-  font-size: var(--font-size-md);
+.healthHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.healthCounts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
+/* The panel's mark, in the tone of the overall state. */
+.healthMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-tile);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.healthMark svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.healthHeading {
+  flex: 1;
+  min-width: 0;
+}
+
+.healthTitle {
   margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.healthChecked {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.healthTiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.healthTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--radius-control);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.healthTileLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.healthTileLabel svg {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+}
+
+.healthTileCount {
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+}
+
+.healthTileNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.healthSection {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* Each alert by name, with its summary under it, in the alert's color. */
 .healthAlerts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,6 +119,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .healthAlertIcon {
@@ -54,6 +132,7 @@
 
 .healthAlerts span {
   grid-column: 2;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
@@ -61,13 +140,16 @@
   grid-column: 2;
 }
 
-.healthChecked {
+.healthActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.healthNote {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.healthLink {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
 }
