@@ -19,7 +19,7 @@ import { type PanelWidth, PanelWidthContext } from "./usePanelWidth";
 interface DetailPanelProps {
   /** The record's identifier: the panel's `h2` and the region's name. */
   identifier: string;
-  /** The record's status beside the identifier, such as a `StatusBadge`. */
+  /** The record's status above the identifier, such as a `StatusBadge`. */
   status?: ReactNode;
   /** A line under the identifier, such as the record's code. */
   subtitle?: ReactNode;
@@ -78,10 +78,7 @@ export function DetailPanel(props: DetailPanelProps) {
             Back to list
           </Button>
         )}
-        <div className={styles.titleRow}>
-          <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.title}>
-            {identifier}
-          </h2>
+        <div className={styles.topRow}>
           {props.status}
           <PanelTools
             pageHref={props.pageHref}
@@ -90,6 +87,9 @@ export function DetailPanel(props: DetailPanelProps) {
             onClose={narrow ? undefined : onClose}
           />
         </div>
+        <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.title}>
+          {identifier}
+        </h2>
         {props.subtitle && <p className={styles.subtitle}>{props.subtitle}</p>}
         {props.actions && <div className={styles.actions}>{props.actions}</div>}
       </header>
@@ -126,7 +126,7 @@ interface PanelToolsProps {
   onClose: (() => void) | undefined;
 }
 
-/** "Open page", Previous, Next and Close, at the end of the heading row. */
+/** "Open page", Previous, Next and Close, at the end of the top row. */
 function PanelTools({ pageHref, onPrevious, onNext, onClose }: PanelToolsProps) {
   return (
     <div className={styles.tools}>
