@@ -134,7 +134,7 @@ Sources: ENG-161 to ENG-163, ENG-165 to ENG-167.
 ### Side panel
 
 - Docked on the right and nonmodal: the list stays usable.
-- The header holds the identifier, status, Close, Previous and Next, plus "Open page" when the record also has a page.
+- It is a card (`--radius-card`, `--shadow-card`) with a 3px primary line along its top edge. The header's first row holds the status, then "Open page" when the record also has a page, Previous, Next and Close; below it come the identifier (the `h2`, `--font-size-xl`), the subtitle and the actions.
 - The open row stays highlighted.
 - The open record is in the URL (`?open=<id>`).
 - Escape closes the panel when focus is in it and no menu or dialog is open, and focus returns to the row.
