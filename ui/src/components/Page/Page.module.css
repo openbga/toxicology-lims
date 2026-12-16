@@ -7,12 +7,17 @@
   padding: var(--space-7);
 }
 
-/* The toolbar and the main grid are one card: the toolbar is its top, the grid the rest. */
-.page[data-layout="collection"] {
+/*
+ * The toolbar and the main grid are one card: the toolbar is its top, the grid the rest. Beside
+ * a side panel they sit in the layout's list (`data-list`, DetailLayout) and join the same way.
+ */
+.page[data-layout="collection"],
+.page[data-layout="collection"] [data-list] {
   gap: 0;
 }
 
-.page[data-layout="collection"] > [data-variant="collection"] {
+.page[data-layout="collection"] > [data-variant="collection"],
+.page[data-layout="collection"] [data-list] > [data-variant="collection"] {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
   border-bottom: 0;
@@ -20,7 +25,8 @@
   background: var(--color-surface);
 }
 
-.page[data-layout="collection"] > [data-variant="collection"] + [data-fill] {
+.page[data-layout="collection"] > [data-variant="collection"] + [data-fill],
+.page[data-layout="collection"] [data-list] > [data-variant="collection"] + [data-fill] {
   border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 

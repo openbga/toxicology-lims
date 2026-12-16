@@ -43,7 +43,7 @@ export function DetailLayout({ panel, children }: DetailLayoutProps) {
   const panelWidth = usePanelWidth(width, rem, LIST_MIN_REM + GAP_REM);
   return (
     <div ref={ref} className={styles.layout}>
-      <div className={styles.list} hidden={narrow && Boolean(panel)}>
+      <div className={styles.list} data-list hidden={narrow && Boolean(panel)}>
         {children}
       </div>
       <NarrowLayoutContext value={narrow}>
