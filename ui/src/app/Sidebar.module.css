@@ -5,7 +5,8 @@
   flex-direction: column;
   min-height: 0;
   border-right: 1px solid var(--color-border);
-  background: var(--color-surface);
+  /* The same tone as the page; only the border tells them apart. */
+  background: var(--color-page);
 }
 
 .controls {
