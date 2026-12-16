@@ -58,7 +58,8 @@ describe("UserMenu", () => {
   it("shows who is signed in", async () => {
     mockCommands({ current_session: () => TEST_SESSION });
     const { container } = renderMenu();
-    expect((await screen.findByText("Test Analyst")).textContent).toBe("Signed in as Test Analyst");
+    // The initials beside the name are decorative, so the button's name is unchanged.
+    expect(await screen.findByRole("button", { name: "Signed in as Test Analyst" })).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 
