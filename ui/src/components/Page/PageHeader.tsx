@@ -1,8 +1,9 @@
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, use } from "react";
 import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
 import { useRecordSwitching } from "@/lib/recordQuery";
 import styles from "./Page.module.css";
+import { PageIconContext } from "./PageIcon";
 import { type SequenceLinks, SequenceNav } from "./SequenceNav";
 
 /** One step of a breadcrumb. */
@@ -39,6 +40,7 @@ export function PageHeader({
   sequence,
 }: PageHeaderProps) {
   const switching = useRecordSwitching();
+  const Icon = use(PageIconContext);
   const hasEnd = Boolean(actions) || Boolean(sequence);
   return (
     <header className={styles.header}>
@@ -61,13 +63,20 @@ export function PageHeader({
         </nav>
       )}
       <div className={styles.titleRow}>
-        <div className={styles.heading}>
-          <div className={styles.titleLine}>
-            <h1 className={styles.title}>{title}</h1>
-            {status}
+        <div className={styles.identity}>
+          {Icon && !breadcrumbs?.length && (
+            <span className={styles.tile}>
+              <Icon aria-hidden="true" className={styles.tileIcon} />
+            </span>
+          )}
+          <div className={styles.heading}>
+            <div className={styles.titleLine}>
+              <h1 className={styles.title}>{title}</h1>
+              {status}
+            </div>
+            {chips && <div className={styles.chips}>{chips}</div>}
+            {description && <p className={styles.description}>{description}</p>}
           </div>
-          {chips && <div className={styles.chips}>{chips}</div>}
-          {description && <p className={styles.description}>{description}</p>}
         </div>
         {hasEnd && (
           <div className={styles.actions}>

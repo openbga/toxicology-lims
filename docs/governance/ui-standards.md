@@ -229,7 +229,8 @@ Each screen design and each feature test names which of these states apply, and 
 - a `StatusBadge` as wide as its text in every cell, whatever the column width, aligned to the cell's start like other text (counts aligned to the end keep their own width);
 - a date-and-time column in the short list format (`<Timestamp short>`) with `zoned: true`, so the grid names the zone once in the header (`Occurred (GMT+2)`) and the full time and zone are the hover text (a time whose offset differs from today's, from before a clock change, names its own: `22 Oct 17:32 GMT+3`, ticket #5131); no seconds in a list column (the long format's `seconds` stays for a detail panel, such as the Audit trail event panel);
 - numbers aligned right with tabular digits;
-- virtualization above 100 rows.
+- virtualization above 100 rows;
+- fixed sizes: a header row 39px and a body row 51px, set once in `DataGrid.tsx` (the virtualizer needs the numbers) and read by the stylesheet through `--row-height` and `--header-height`; cells have 16px of padding at each side, the header is muted 12px semibold text on the sunken background, and the open or selected row has the accent tint with a 3px primary bar on its left edge.
 
 It must stay smooth at 10,000 rows in WebView2, WKWebView and WebKitGTK (NFR-33).
 
@@ -240,6 +241,8 @@ It must stay smooth at 10,000 rows in WebView2, WKWebView and WebKitGTK (NFR-33)
 - The count appears once, as the [page layout standard](page-layout-standard.md#counts-filtering-and-data-contracts) defines.
 
 ## Visual design
+
+- **Cards.** A panel (`Section`) and a list page's main grid are cards: surface background, 1px `--color-border`, `--radius-card` (12px) and `--shadow-card`. On a list page (`Page layout="collection"`) the collection toolbar is the top of the same card as the main grid. A page header draws the screen's navigation icon in a 40px tile (`--tile-size`) beside the title; record pages, which have a breadcrumb, have no tile.
 
 - **Conservative, dense and high-contrast**, suited to bench work:
   - Inter, bundled with the application so it looks the same offline and on every operating system (`styles/fonts.css`), at a 14px base; the system font stack is the fallback while the font loads or when a character is outside its Latin ranges;

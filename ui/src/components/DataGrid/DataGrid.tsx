@@ -35,10 +35,16 @@ const features = tableFeatures({
 });
 
 /**
- * Row height, so long lists scroll without measuring each row (NFR-33). Rows of grids with a
- * wrapping column are at least this tall and are measured.
+ * Row and header height, so long lists scroll without measuring each row (NFR-33). Rows of
+ * grids with a wrapping column are at least this tall and are measured. The stylesheet reads
+ * them from the custom properties below, so the two never disagree.
  */
-const ROW_HEIGHT = 32;
+const ROW_HEIGHT = 51;
+const HEADER_HEIGHT = 39;
+const GRID_SIZES = {
+  "--row-height": `${ROW_HEIGHT}px`,
+  "--header-height": `${HEADER_HEIGHT}px`,
+} as CSSProperties;
 /** Narrowest width of a column without a fixed `width`, in rem. */
 const FLEX_COLUMN_REM = 8;
 /**
@@ -168,6 +174,7 @@ function ZonedDataGrid<Row extends RowData>(props: DataGridProps<Row>) {
         data-fill={props.fill || undefined}
         data-opens={props.onRowAction ? true : undefined}
         className={styles.grid}
+        style={GRID_SIZES}
       >
         <DataGridHeader
           columns={props.columns}
@@ -274,7 +281,7 @@ function renderRow<Row extends RowData>(
       row={row.original}
       rowId={row.id}
       index={item.index}
-      top={item.start - ROW_HEIGHT}
+      top={item.start - HEADER_HEIGHT}
       columns={columns}
       layout={grid.shape.layout}
       isSelected={grid.selection ? grid.select.isSelected(row.id) : undefined}
@@ -326,8 +333,8 @@ function useRowVirtualizer(rowIds: readonly string[], scrollRef: RefObject<HTMLD
     getItemKey,
     overscan: count <= VIRTUALIZE_ABOVE ? VIRTUALIZE_ABOVE : OVERSCAN,
     // The body starts below the sticky header row, which also covers the top of the view.
-    scrollMargin: ROW_HEIGHT,
-    scrollPaddingStart: ROW_HEIGHT,
+    scrollMargin: HEADER_HEIGHT,
+    scrollPaddingStart: HEADER_HEIGHT,
   });
 }
 
