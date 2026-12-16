@@ -2,7 +2,7 @@
   "id": "host-health",
   "title": "Host health and history",
   "summary": "Inspect the host’s current checks and investigate changes, stops and listening gaps.",
-  "reviewedOn": "2026-12-04",
+  "reviewedOn": "2026-12-24",
   "routes": ["/operations/health", "/operations/health/history/:tab?"],
   "sections": [
     {
@@ -43,7 +43,7 @@
         {
           "name": "Health indicator (application header)",
           "meaning": "Summarize the current overall health on every signed-in screen and link to these details.",
-          "values": "Health: checking while loading; Health: OK, Warning or Alert after a successful read; Health: unavailable when the read fails. In the top bar this is the heart icon: its name, read by screen readers, carries these words, and its dot is green, yellow or red for OK, Warning or Alert (no dot while checking or unavailable).",
+          "values": "Health: checking while loading; Health: OK, Warning or Alert after a successful read; Health: unavailable when the read fails. In the top bar this is the heart icon: its name, read by screen readers, carries these words, and its dot is green, yellow or red for OK, Warning or Alert (no dot while checking or unavailable). Pressing it opens a panel with the time of the last check, the overall state in words, tiles counting Alerts, Warnings (with how many are Unknown) and OK checks, each alert with its summary, Open Host health and Check now. Check now in the panel runs the same probe as on this page and says the outcome in a message, including that the previous check is still recent.",
           "rules": "Read-only; checked again every minute while the signed-in frame is open. Dismissing an App version notice does not hide this indicator or change the engine’s assessment."
         },
         {
@@ -477,6 +477,8 @@
   ],
   "reviewSources": [
     "ui/src/app/TopBar.tsx",
+    "ui/src/features/operations/frame/HealthIndicator.tsx",
+    "ui/src/features/operations/health/useRefreshHealth.ts",
     "ui/src/features/operations/health/HealthPage.tsx",
     "ui/src/features/operations/health/HostSection.tsx",
     "ui/src/features/operations/health/ChecksSection.tsx",
@@ -503,7 +505,6 @@
     "ui/src/features/operations/health/checkColumns.tsx",
     "ui/src/features/operations/health/runColumns.tsx",
     "ui/src/features/operations/health/healthLabels.tsx",
-    "ui/src/features/operations/frame/HealthIndicator.tsx",
     "ui/src/features/operations/frame/OperationsBanners.tsx",
     "ui/src/features/operations/frame/VersionNotice.tsx",
     "ui/src/features/operations/frame/OperationsFrame.test.tsx",

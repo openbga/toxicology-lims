@@ -4,19 +4,14 @@ import { Button } from "@/components/Button";
 import { ErrorState } from "@/components/ErrorState";
 import { Page, PageHeader } from "@/components/Page";
 import { QueryContent } from "@/components/QueryContent";
-import { useToast } from "@/components/Toast";
 import type { CommandError } from "@/generated/CommandError";
 import type { HostHealthView } from "@/generated/HostHealthView";
-import { useCommandMutation, useCommandQuery } from "@/lib/commands";
+import { useCommandQuery } from "@/lib/commands";
 import { toUserMessage } from "@/lib/errors";
-import {
-  GET_HOST_HEALTH,
-  HEALTH_QUERIES,
-  REFRESH_HOST_HEALTH,
-  REFRESH_RATE_LIMITED,
-} from "../contract";
+import { GET_HOST_HEALTH, REFRESH_RATE_LIMITED } from "../contract";
 import { ChecksSection } from "./ChecksSection";
 import { HostSection } from "./HostSection";
+import { useRefreshHealth } from "./useRefreshHealth";
 
 /**
  * Host health (REQ-OPS-008, REQ-OPS-013), for any session: each check as the engine evaluated
@@ -24,17 +19,9 @@ import { HostSection } from "./HostSection";
  * allows that once a minute and says so when asked sooner.
  */
 export function HealthPage() {
-  const toast = useToast();
   const navigate = useNavigate();
   const health = useCommandQuery<HostHealthView>(GET_HOST_HEALTH);
-  const refresh = useCommandMutation<HostHealthView>(REFRESH_HOST_HEALTH, {
-    invalidates: HEALTH_QUERIES,
-  });
-  const checkNow = () =>
-    refresh.mutate(
-      {},
-      { onSuccess: () => toast.show({ tone: "info", title: "Checks run again" }) },
-    );
+  const { refresh, checkNow } = useRefreshHealth();
   return (
     <Page>
       <PageHeader
