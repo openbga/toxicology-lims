@@ -22,9 +22,9 @@ between diffs. It reports. It does not fix, refactor, open tickets or comment on
 
 ## Scope and method
 
-Do not repeat what CI already runs on every change (format, lint, types, tests, the
-duplication and file-length limits). Read the **latest result** of the `ci` workflow on `develop`
-(`gh run list --workflow ci.yml --branch develop`) and report its state instead of rerunning it.
+Read the latest full gate from a release PR or a published nightly build
+(`gh run list --workflow package.yml --branch develop`). Record its tested SHA.
+If the snapshot differs, report the gap. Do not start a new run.
 
 | Area | What to look at | Evidence |
 | --- | --- | --- |

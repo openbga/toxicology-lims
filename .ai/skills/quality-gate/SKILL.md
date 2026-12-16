@@ -6,14 +6,14 @@ description: Select and run verification for the actual changes and their depend
 # Quality gate
 
 This is the canonical change-sensitive verification policy, accepted by user
-instruction on 2026-10-14. It applies locally and in CI. A change is done when
-checks for its actual impact pass ([definition of done](../../../docs/governance/coding-standards.md#definition-of-done)).
+instruction on 2026-10-14. Select and run the affected checks locally. A change
+is done when checks for its actual impact pass ([definition of done](../../../docs/governance/coding-standards.md#definition-of-done)).
 Fix causes rather than suppressing findings. Do not run unrelated application
 tests or builds for documentation, license or static website copy changes.
 
 ## Select the checks
 
-Run the shared selector from the repository root before verification:
+Run the local selector from the repository root before verification:
 
 ```bash
 python3 scripts/select_checks.py
@@ -25,10 +25,10 @@ The default compares the working tree with `HEAD`, including tracked and untrack
 changes. `--base` chooses another baseline; explicit `--head` compares committed
 revisions. The JSON output is a plan with reasons, not evidence that checks ran.
 For a selected Rust change, `rust_packages` lists affected crates and their
-transitive callers on Linux. An empty package list with `rust` selected means
-the full workspace on all platforms. Include impacted scenarios and journeys
-locally, record results with the tested SHA and start independent review during
-CI. Leave full dispatches for integration or release. See the
+transitive callers. An empty package list with `rust` selected means the full workspace.
+Include affected scenarios and journeys locally. Record the commands and tested SHA
+for review. GitHub runs security checks on `develop` and full CI on ready PRs into
+`main`, deliberate dispatches and nightly or versioned package gates. See the
 [developer guide](../../../docs/development/README.md#quality-gate) for execution.
 
 Inspect the diff as well as the selected paths. For mixed changes, take the union

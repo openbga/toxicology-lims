@@ -13,11 +13,11 @@ Use [GitHub issues](https://github.com/openbga/toxicology-lims/issues) for bugs,
 
 Describe the problem, evidence, affected requirement or decision IDs, proposed change, and remaining uncertainties. Prefer focused changes that update the canonical document rather than creating another competing summary. Include direct primary-source links and the date checked for claims that may change. Keep examples synthetic and avoid copying restricted standards or proprietary interface manuals.
 
-Every change that people using, installing or connecting the application can observe adds one entry file in `changelog.d/`; check it with `python3 scripts/changelog.py --check`. Do not edit or commit [CHANGELOG.md](CHANGELOG.md) or the in-app What's new list: the first is regenerated when a release is cut, the second at every build, so pull requests never conflict on them. The [changelog-entry skill](.ai/skills/changelog-entry/SKILL.md) explains when an entry is needed, how to rate and word it, and how to move hand edits of CHANGELOG.md into entries. If nothing in your pull request is observable, say so in its description; a maintainer adds the `no-changelog` label.
+Every change that people using, installing or connecting the application can observe adds one entry file in `changelog.d/`; check it with `python3 scripts/changelog.py --check`. Do not edit or commit [CHANGELOG.md](CHANGELOG.md) or the in-app What's new list: the first is regenerated when a release is cut, the second at every build, so pull requests never conflict on them. The [changelog-entry skill](.ai/skills/changelog-entry/SKILL.md) explains when an entry is needed, how to rate and word it, and how to move hand edits of CHANGELOG.md into entries. If nothing in your pull request is observable, explain why in its description.
 
 Run affected checks locally and report the tested revision, commands and results on
-the PR. Start review while CI runs. Mark a draft ready to run the selected checks.
-Reserve full dispatches for integrated candidates or a maintainer's investigation.
+the PR. GitHub scans for secrets on `develop` and reviews dependencies when their inputs
+change. Full CI runs for ready PRs into `main`, publishing builds and deliberate dispatches.
 
 Before submitting a change, check local links and requirement references, distinguish research from approved decisions, and explain any conflicting evidence. A lab workflow or regulatory change should identify the qualified human role needed to review it. Ordinary wording corrections do not require a new architecture decision record.
 

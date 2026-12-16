@@ -17,8 +17,8 @@ Minisign-signed update packages are accepted in
 | `develop` | Default branch and integration line. Its newest commit becomes the `nightly` prerelease. | Day-to-day pushes and pull requests |
 | `main` | Release line. Every new version on `main` becomes a `vX.Y.Z` release. | `develop` when a version is ready, and hotfixes |
 
-Ready pull requests run [CI](README.md#ci-selection-and-the-required-check).
-A pull request into `main` requires the full suite before merging. The
+Development checks run locally with [security scans on GitHub](README.md#github-checks).
+A ready pull request into `main` requires the full suite before merging. The
 [Pages workflow](public-website.md#publication) publishes `website/` from `main`, so
 presentation changes go live with the next merge to `main`.
 
@@ -58,16 +58,16 @@ also checks that CHANGELOG.md is current.
 An entry learns its release when the release is cut: `python3 scripts/changelog.py --release
 X.Y.Z` adds `release: X.Y.Z` to every entry that has no release yet, then regenerates
 CHANGELOG.md and the list. Entries without a release are listed under Unreleased, which is what nightly builds
-show. A pull request into `main` fails the `changelog` workflow while any entry lacks a
+show. A pull request into `main` fails the repository checks while any entry lacks a
 release. Because the list ships inside each build, the application shows the changes of the
 version that is installed, including right after an in-app update.
 
 ## Cut a release
 
 1. On `develop`, run `python3 scripts/release_version.py set X.Y.Z` and
-   `python3 scripts/changelog.py --release X.Y.Z`, then commit and push. The manifest
-   change selects the full CI gate. If more changes reach `develop` before the merge
-   below, stamp them the same way.
+   `python3 scripts/changelog.py --release X.Y.Z`. Verify the changes locally and
+   submit the version and release entries together. If more changes reach `develop`
+   before promotion, stamp them the same way.
 2. Merge `develop` into `main` through a pull request.
 3. The scheduled release agent publishes it that night. To publish immediately, run
    `gh workflow run package.yml --ref main -f channel=release`.
@@ -92,8 +92,7 @@ The packages are not code-signed for Windows or macOS (see below). When the
 [updater signing key](#in-app-updates) is configured, the `nightly` and `release` channels
 also sign the update packages with Minisign.
 
-The gate calls the [`ci` workflow](../../.github/workflows/ci.yml), which selects
-every check for a dispatched run. Bundles build in parallel on the
+The gate calls the [`ci` workflow](../../.github/workflows/ci.yml) for the full suite. Bundles build in parallel on the
 [packaging](packaging.md) matrix. The publish job runs only after the gate and every
 build pass. It names the four installers `toxicology-lims_<version>_<os>-<arch>.<ext>`,
 adds `SHA256SUMS.txt`, and writes notes with the development-build warning, the

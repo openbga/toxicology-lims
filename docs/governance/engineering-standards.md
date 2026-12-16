@@ -59,7 +59,7 @@ NIST SP 800-218A profiles secure development for producers of AI models and AI s
 
 ## Meaningful automated verification
 
-The [quality-gate matrix](../../.ai/skills/quality-gate/SKILL.md#verification-matrix) is the canonical policy for verification scope, check selection, reuse of results and handoff evidence; local work and CI share its selector.
+The [quality-gate matrix](../../.ai/skills/quality-gate/SKILL.md#verification-matrix) is the canonical policy for verification scope, check selection, reuse of results and handoff evidence. Use its local selector for development and full CI for releases.
 
 Applicable code checks include formatting/linting/types, risk-relevant unit/integration/contract/UI tests, migration checks, dependency/secret/license scans and reproducible build artifacts. Prioritize adverse cases and invariants over a blanket coverage percentage. Avoid tests that merely restate the implementation or inspect documentation wording. For relational integrity and concurrency, use SQLite with the application settings and realistic transaction boundaries. Any separately authorized service needs its own database and isolation verification. Installer, listener, serial, printing, sleep and power-loss tests run on real hosts of each supported OS from the [OS test matrix](#os-test-matrix).
 

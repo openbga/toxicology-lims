@@ -3,6 +3,7 @@ name: ci
 
 on:
   pull_request:
+    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
   workflow_dispatch:
   # The package workflow calls this file as its full release gate.
@@ -22,52 +23,40 @@ env:
   OPENSSL_NO_VENDOR: "0"
 
 jobs:
-  select:
-    name: select checks
+  checks:
+    name: repository checks
     if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base))
     runs-on: ubuntu-24.04
-    outputs:
-      base: ${{ steps.select.outputs.base }}
-      full: ${{ steps.select.outputs.full }}
-      rust: ${{ steps.select.outputs.rust }}
-      rust_args: ${{ steps.select.outputs.rust_args }}
-      ui: ${{ steps.select.outputs.ui }}
-      help: ${{ steps.select.outputs.help }}
-      policy: ${{ steps.select.outputs.policy }}
-      licenses: ${{ steps.select.outputs.licenses }}
-      website: ${{ steps.select.outputs.website }}
-      tooling: ${{ steps.select.outputs.tooling }}
-      docs: ${{ steps.select.outputs.docs }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Select checks for the tested revision
-        id: select
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: Repository metadata and local documentation links
+        run: python3 scripts/check_repository_metadata.py --full
+      - name: Validate entries and require release stamps on main PRs
         run: |
-          args=(--head "$GITHUB_SHA" --github-output "$GITHUB_OUTPUT" --github-summary "$GITHUB_STEP_SUMMARY")
-          if [[ "$EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" != main && -n "$PR_BASE_SHA" ]]; then
-            args+=(--base "$PR_BASE_SHA")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            python3 scripts/changelog.py --check --require-release
           else
-            args+=(--full)
+            python3 scripts/changelog.py --check
           fi
-          python3 scripts/select_checks.py "${args[@]}"
+      - name: Check selection and metadata regression tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: GitHub Actions workflow syntax and expressions
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
 
   rust:
     name: rust (${{ matrix.os }})
-    needs: select
-    if: needs.select.outputs.rust == 'true'
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.select.outputs.rust_args == '--workspace' && '["ubuntu-24.04","macos-latest","windows-latest"]' || '["ubuntu-24.04"]') }}
+        os: [ubuntu-24.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -99,21 +88,18 @@ jobs:
         run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: cargo fmt --all -- --check
-      - name: Clippy and tests for selected packages
+      - name: Workspace Clippy and tests
         shell: bash
-        env:
-          RUST_ARGS: ${{ needs.select.outputs.rust_args }}
         run: |
-          read -ra packages <<< "${RUST_ARGS:?missing Rust scope}"
-          cargo clippy "${packages[@]}" --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --locked -- -D warnings
           # Windows rustdoc links a stub msvcrt.lib from Tauri (LNK4003).
           targets=()
           if [[ "$RUNNER_OS" == Windows ]]; then targets=(--lib --bins --tests); fi
-          cargo test "${packages[@]}" --locked --no-fail-fast "${targets[@]}"
+          cargo test --workspace --locked --no-fail-fast "${targets[@]}"
       # NFR-12: an exit export produced by the scenario test reads with the independent
       # standard-library verifier (scripts/verify_exit_export.py).
       - name: Exit export passes the independent verifier
-        if: runner.os == 'Linux' && needs.select.outputs.rust_args == '--workspace'
+        if: runner.os == 'Linux'
         env:
           VIBE_TOX_RUN_PY_VERIFIER: "1"
         run: cargo test -p lis-engine --locked --test scenarios m4_anchors::an_exit_export_passes_the_independent_verifier
@@ -126,15 +112,9 @@ jobs:
           # 0.10.1 needs a newer Rust than rust-toolchain.toml pins (unstable `Path::is_empty`).
           cargo install cargo-machete --version 0.9.2 --locked
           cargo machete
-      - name: Rust duplication and file-length limits
-        if: runner.os == 'Linux' && needs.select.outputs.ui != 'true'
-        run: |
-          npm run dup
-          npm run lines
 
   policy:
-    needs: select
-    if: needs.select.outputs.policy == 'true'
+    needs: checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -143,8 +123,7 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
 
   ui:
-    needs: select
-    if: needs.select.outputs.ui == 'true' || needs.select.outputs.help == 'true'
+    needs: checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -156,103 +135,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-        if: needs.select.outputs.ui == 'true'
-      - name: Bundled help coverage and metadata
-        if: needs.select.outputs.help == 'true' && needs.select.outputs.ui != 'true'
-        run: npx vitest run ui/src/app/help/articles.test.ts
       - run: npm run build
 
-  website:
-    needs: select
-    if: needs.select.outputs.website == 'true' && needs.select.outputs.ui != 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx biome check website
-
-  checks:
-    name: repository checks
-    needs: select
-    if: needs.select.outputs.docs == 'true' || needs.select.outputs.licenses == 'true' || needs.select.outputs.tooling == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-      - name: Repository metadata and local documentation links
-        env:
-          CHECK_BASE: ${{ needs.select.outputs.base }}
-          CHECK_FULL: ${{ needs.select.outputs.full }}
-        run: |
-          if [[ "$CHECK_FULL" != "true" && -n "$CHECK_BASE" ]]; then
-            python3 scripts/check_repository_metadata.py --base "$CHECK_BASE" --head "$GITHUB_SHA"
-          else
-            python3 scripts/check_repository_metadata.py --full
-          fi
-      # Entries are Markdown, so they select these checks; see .ai/skills/changelog-entry/SKILL.md.
-      - name: Changelog entries are valid
-        run: python3 scripts/changelog.py --check
-      - name: Check selection and metadata regression tests
-        if: needs.select.outputs.tooling == 'true'
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - name: GitHub Actions workflow syntax and expressions
-        if: needs.select.outputs.tooling == 'true'
-        uses: docker://rhysd/actionlint:1.7.12
-        with:
-          args: -color
-      - name: Dependency license policy
-        if: needs.select.outputs.licenses == 'true' && needs.select.outputs.policy != 'true'
-        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
-        with:
-          command: check
-          command-arguments: licenses
-
   quality-gate:
-    name: ${{ needs.select.result == 'skipped' && 'deferred checks' || 'quality-gate' }}
-    needs: [select, rust, policy, ui, website, checks]
-    if: always() && needs.select.result != 'skipped'
+    name: ${{ needs.checks.result == 'skipped' && 'deferred checks' || 'quality-gate' }}
+    needs: [checks, rust, policy, ui]
+    if: always() && needs.checks.result != 'skipped'
     runs-on: ubuntu-24.04
     steps:
-      - name: Require every selected check to succeed
+      - name: Require every release check to pass
         env:
-          CHECK_RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-
-          results = json.loads(os.environ["CHECK_RESULTS"])
-          if results["select"]["result"] != "success":
-              raise SystemExit("Check selection did not succeed")
-          flags = results["select"]["outputs"]
-          names = ("rust", "ui", "help", "policy", "licenses", "website", "tooling", "docs", "full")
-          if any(flags.get(name) not in ("true", "false") for name in names):
-              raise SystemExit("Check selection returned incomplete or invalid flags")
-          required = {
-              "rust": flags["rust"] == "true",
-              "policy": flags["policy"] == "true",
-              "ui": flags["ui"] == "true" or flags["help"] == "true",
-              "website": flags["website"] == "true" and flags["ui"] != "true",
-              "checks": any(flags[name] == "true" for name in ("docs", "licenses", "tooling")),
-          }
-          failed = []
-          for job, selected in required.items():
-              result = results[job]["result"]
-              print(f"{job}: {result} (selected={selected})")
-              allowed = ("success",) if selected else ("success", "skipped")
-              if result not in allowed:
-                  failed.append(job)
-          if failed:
-              raise SystemExit("Required checks did not succeed: " + ", ".join(failed))
-          PY
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

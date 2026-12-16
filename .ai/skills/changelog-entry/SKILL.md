@@ -26,7 +26,7 @@ Add an entry when someone outside the code can observe the change:
 No entry for refactors, tests, CI, agent instructions, internal documentation, or changes
 only to the presentation website or roadmap. Bundled help (`docs/help/`) that only follows
 a change shares that change's entry. When a pull request has nothing observable, say so in
-its description and add the `no-changelog` label; the `changelog` workflow then passes.
+its description.
 
 One entry per observable change. A pull request with several unrelated changes gets one
 entry each; a follow-up to an unreleased entry updates that entry instead of adding one.
@@ -98,8 +98,8 @@ npm run changelog                      # write the What's new list (done before 
 ```
 
 An invalid entry stops both with a message naming the file and the key. Commit the entry
-only. CI runs the check, and the `changelog` workflow fails a pull request that changes
-application source without adding an entry.
+only. Check the entry locally and in review. Release CI validates entries and requires
+release stamps on pull requests into `main`.
 
 ## 6. Hand edits to CHANGELOG.md
 

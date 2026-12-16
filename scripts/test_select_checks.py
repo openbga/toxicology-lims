@@ -38,6 +38,8 @@ class ClassificationTests(unittest.TestCase):
             ".github/workflows/ci.yml": {"tooling"},
             ".github/workflows/package.yml": {"tooling"},
             ".github/workflows/security.yml": {"tooling"},
+            ".github/workflows/pages.yml": {"tooling"},
+            ".github/workflows/secrets.yml": {"tooling"},
             "scripts/release_version.py": {"tooling"},
             ".github/ISSUE_TEMPLATE/bug-report.yml": {"docs"},
             "scripts/select_checks.py": {"tooling"},
@@ -202,19 +204,13 @@ name = "lis-ops"
                 self.assertEqual(plan["rust_packages"], [])
                 (self.root / path).unlink()
 
-    def test_cli_outputs_explicit_flags_for_ci(self):
+    def test_cli_reports_the_local_plan(self):
         self.write("README.md", "# Changed\n")
-        with tempfile.TemporaryDirectory() as output_dir:
-            output = Path(output_dir) / "output"
-            script = Path(__file__).with_name("select_checks.py").resolve()
-            result = subprocess.check_output([
-                sys.executable, str(script), "--github-output", str(output),
-            ], cwd=self.root)
-            self.assertTrue(json.loads(result)["checks"]["docs"])
-            fields = dict(line.split("=", 1) for line in output.read_text().splitlines())
-            self.assertEqual(fields["rust"], "false")
-            self.assertEqual(fields["docs"], "true")
-            self.assertEqual(fields["base"], self.base)
+        script = Path(__file__).with_name("select_checks.py").resolve()
+        plan = json.loads(subprocess.check_output([sys.executable, str(script)], cwd=self.root))
+        self.assertEqual(plan["base"], self.base)
+        self.assertTrue(plan["checks"]["docs"])
+        self.assertFalse(plan["checks"]["rust"])
 
 
 if __name__ == "__main__":
