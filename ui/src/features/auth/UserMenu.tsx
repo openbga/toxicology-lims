@@ -9,7 +9,6 @@ import {
   Pencil,
   RectangleEllipsis,
   Usb,
-  UserRound,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -23,6 +22,7 @@ import {
   VisuallyHidden,
 } from "react-aria-components";
 import { useNavigate } from "react-router";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -76,7 +76,7 @@ export function UserMenu({ session }: { session: SessionInfo }) {
     <>
       <MenuTrigger>
         <Button variant="quiet" isPending={lock.isPending || signOut.isPending}>
-          <UserRound aria-hidden="true" />
+          <Avatar name={session.displayName} />
           <VisuallyHidden>Signed in as </VisuallyHidden>
           {session.displayName}
           <ChevronDown aria-hidden="true" />
@@ -217,7 +217,7 @@ function SessionItems({ onLock, onSignOut }: { onLock: () => void; onSignOut: ()
         <Lock aria-hidden="true" className={styles.icon} />
         Lock now
       </MenuItem>
-      <MenuItem className={styles.item} textValue="Sign out" onAction={onSignOut}>
+      <MenuItem className={styles.signOut} textValue="Sign out" onAction={onSignOut}>
         <LogOut aria-hidden="true" className={styles.icon} />
         Sign out
       </MenuItem>
@@ -283,12 +283,15 @@ function rolesText(session: SessionInfo): string {
 function SignedInAs({ id, session }: { id: string; session: SessionInfo }) {
   return (
     <div className={styles.signedIn}>
-      <span id={`${id}-name`} className={styles.signedInName}>
-        {session.displayName}
-      </span>
-      <span id={`${id}-roles`} className={styles.signedInRoles}>
-        {rolesText(session)}
-      </span>
+      <Avatar name={session.displayName} size="large" />
+      <div className={styles.signedInText}>
+        <span id={`${id}-name`} className={styles.signedInName}>
+          {session.displayName}
+        </span>
+        <span id={`${id}-roles`} className={styles.signedInRoles}>
+          {rolesText(session)}
+        </span>
+      </div>
     </div>
   );
 }

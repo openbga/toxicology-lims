@@ -26,10 +26,18 @@
 }
 
 .header {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Destructive actions are red text; red fill is for status only. */
+.signOut {
+  composes: item;
+  composes: danger from "../../components/RowActions/RowActions.module.css";
 }
 
 /* The running version, the menu's last row: the copy icon and "Copied" are part of the version
@@ -57,11 +65,17 @@
 /* Who is signed in, above the menu's items: information only, not an item (ticket #4869). */
 .signedIn {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-3);
   max-width: 20rem;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border-bottom: 1px solid var(--color-border);
+}
+
+.signedInText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .signedInName {
