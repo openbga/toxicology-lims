@@ -16,7 +16,7 @@ const accessionNumbers = (order: OrderSummary) =>
  * specimens received, in testing (a specimen has been tested, and not every tested specimen
  * is reported yet), reported (every tested specimen has a report in effect), or rejected.
  */
-function listStatus(order: OrderSummary): { label: string; tone: Tone } {
+export function listStatus(order: OrderSummary): { label: string; tone: Tone } {
   if (order.status === "received") return { label: "Received – not yet accepted", tone: "warning" };
   if (order.status === "rejected") return orderStatus("rejected");
   if (order.progress === "reported") return { label: "Reported", tone: "success" };

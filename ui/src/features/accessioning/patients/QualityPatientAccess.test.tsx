@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { openRow } from "@/lib/test/grid";
+import { openRowActions } from "@/lib/test/grid";
 import { mockCommands } from "@/lib/test/ipc";
 import { WALKTHROUGH_TIMEOUT_MS } from "@/lib/test/keyboard";
 import { mockGridLayout } from "@/lib/test/layout";
@@ -25,6 +25,14 @@ function renderQuality(commands: Record<string, (args: unknown) => unknown> = {}
   );
 }
 
+/** The row's menu offers the patient's page, and no ordering without order entry. */
+async function openPatientPage(user: Parameters<typeof openRowActions>[0]) {
+  await screen.findByRole("gridcell", { name: "Patient, Test" });
+  const menu = await openRowActions(user, "Patient, Test");
+  expect(within(menu).queryByRole("menuitem", { name: "New order" })).toBeNull();
+  await user.click(within(menu).getByRole("menuitem", { name: "Patient details" }));
+}
+
 describe("Pure quality authority patient pages, mocked IPC", {
   timeout: WALKTHROUGH_TIMEOUT_MS,
 }, () => {
@@ -38,8 +46,7 @@ describe("Pure quality authority patient pages, mocked IPC", {
     });
     await screen.findByRole("gridcell", { name: "Patient, Test" });
     expect(screen.queryByRole("button", { name: "Register patient" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Actions for Patient/ })).toBeNull();
-    await openRow(user, "Patient, Test");
+    await openPatientPage(user);
     expect(await screen.findByRole("button", { name: "Correct demographics" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Confirm different people" })).toBeTruthy();
     for (const name of ["Orders", "New order", "Add identifier", "Open patient billing profile"]) {
@@ -59,7 +66,7 @@ describe("Pure quality authority patient pages, mocked IPC", {
     const match = vi.fn(() => ({ identifierMatches: [], candidates: [] }));
     const save = vi.fn(() => HELD_SUBJECT_VIEW);
     const { user } = renderQuality({ match_subject_candidates: match, assert_demographics: save });
-    await openRow(user, "Patient, Test");
+    await openPatientPage(user);
     await user.click(await screen.findByRole("button", { name: "Correct demographics" }));
     const form = within(screen.getByRole("form", { name: "Correct demographics" }));
     await user.type(

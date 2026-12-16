@@ -4,6 +4,7 @@ import { FindField } from "@/components/FindField";
 import { Toolbar } from "@/components/Toolbar";
 import type { SubjectSearch } from "@/generated/SubjectSearch";
 import type { SubjectSummary } from "@/generated/SubjectSummary";
+import type { OpenRecord } from "@/lib/openRecord";
 import { PatientSearch, SEARCH_LIMIT } from "./PatientSearch";
 import { SearchResults } from "./SearchResults";
 
@@ -16,9 +17,11 @@ const ALL_PATIENTS: SubjectSearch = { limit: SEARCH_LIMIT, offset: 0 };
 interface PatientDirectoryProps {
   onChoose?: (subject: SubjectSummary) => void;
   registrationPath?: string;
+  /** The page's side panel; without it, a row opens the patient's page. */
+  record?: OpenRecord;
 }
 
-export function PatientDirectory({ onChoose, registrationPath }: PatientDirectoryProps) {
+export function PatientDirectory({ onChoose, registrationPath, record }: PatientDirectoryProps) {
   const [criteria, setCriteria] = useState<SubjectSearch>(ALL_PATIENTS);
   const [formVersion, setFormVersion] = useState(0);
   const [findVersion, setFindVersion] = useState(0);
@@ -33,6 +36,7 @@ export function PatientDirectory({ onChoose, registrationPath }: PatientDirector
     <SearchResults
       onChoose={onChoose}
       registrationPath={registrationPath}
+      record={record}
       toolbar={(count) => (
         <Toolbar
           variant="collection"

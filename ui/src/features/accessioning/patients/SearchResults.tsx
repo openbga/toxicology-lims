@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/Button";
 import type { GridRowActions } from "@/components/DataGrid";
+import { DetailLayout } from "@/components/DetailPanel";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -9,9 +10,12 @@ import { Toolbar } from "@/components/Toolbar";
 import type { SubjectSearch } from "@/generated/SubjectSearch";
 import type { SubjectSummary } from "@/generated/SubjectSummary";
 import { useCommandQuery, useHasCapability } from "@/lib/commands";
+import type { OpenRecord } from "@/lib/openRecord";
+import { openRecordPanel } from "@/lib/openRecordPanel";
 import { SubjectPicker } from "../SubjectPicker";
-import { newOrderPath, subjectName } from "../subjects";
+import { newOrderPath, patientPath, subjectName } from "../subjects";
 import { SEARCH_SUBJECTS } from "./contract";
+import { PatientPanel } from "./PatientPanel";
 import { SEARCH_LIMIT } from "./PatientSearch";
 import styles from "./PatientsPage.module.css";
 
@@ -25,6 +29,8 @@ interface SearchResultsProps {
   onPage: (offset: number) => void;
   onChoose?: (subject: SubjectSummary) => void;
   registrationPath?: string;
+  /** The screen's side panel; without it, a row opens the patient's page. */
+  record?: OpenRecord;
 }
 
 /** One audited page, with a lookahead row so Next only appears when more patients exist. */
@@ -36,6 +42,7 @@ export function SearchResults({
   toolbar,
   onChoose,
   registrationPath,
+  record,
 }: SearchResultsProps) {
   const rowActions = usePatientOrderActions(Boolean(onChoose));
   const results = useCommandQuery<SubjectSummary[]>(
@@ -47,7 +54,7 @@ export function SearchResults({
   const subjects = results.data?.slice(0, PAGE_SIZE) ?? [];
   const hasNextPage = (results.data?.length ?? 0) > PAGE_SIZE;
   const count = resultCount(results, offset, filtered);
-  return (
+  const content = (
     <>
       {toolbar(count)}
       <div className={styles.results} aria-busy={results.isFetching}>
@@ -68,6 +75,7 @@ export function SearchResults({
                 subjects={subjects}
                 rowActions={rowActions}
                 onChoose={onChoose}
+                record={record}
                 paged
               />
             ) : (
@@ -79,47 +87,82 @@ export function SearchResults({
               />
             )}
             {(offset > 0 || hasNextPage) && (
-              <div className={styles.pagination}>
-                <Toolbar>
-                  <Button
-                    isDisabled={offset === 0 || results.isFetching}
-                    onPress={() => onPage(Math.max(0, offset - PAGE_SIZE))}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    isDisabled={!hasNextPage || results.isFetching}
-                    onPress={() => onPage(offset + PAGE_SIZE)}
-                  >
-                    Next
-                  </Button>
-                </Toolbar>
-              </div>
+              <Pagination
+                offset={offset}
+                hasNextPage={hasNextPage}
+                isFetching={results.isFetching}
+                onPage={onPage}
+              />
             )}
           </>
         )}
       </div>
     </>
   );
+  if (!record) return content;
+  const panel = openRecordPanel(
+    record,
+    results.data === undefined ? undefined : subjects,
+    (subject) => subject.subjectId,
+    (subject) => <PatientPanel subject={subject} record={record} />,
+  );
+  return <DetailLayout panel={panel}>{content}</DetailLayout>;
 }
 
-/** Patient selection stays within its current task; directory ordering needs its own authority. */
+interface PaginationProps {
+  offset: number;
+  hasNextPage: boolean;
+  isFetching: boolean;
+  onPage: (offset: number) => void;
+}
+
+function Pagination({ offset, hasNextPage, isFetching, onPage }: PaginationProps) {
+  return (
+    <div className={styles.pagination}>
+      <Toolbar>
+        <Button
+          isDisabled={offset === 0 || isFetching}
+          onPress={() => onPage(Math.max(0, offset - PAGE_SIZE))}
+        >
+          Previous
+        </Button>
+        <Button isDisabled={!hasNextPage || isFetching} onPress={() => onPage(offset + PAGE_SIZE)}>
+          Next
+        </Button>
+      </Toolbar>
+    </div>
+  );
+}
+
+/**
+ * The row's menu: the patient's page for everyone who can read patients, and ordering for people
+ * with `enter_orders`. Patient selection stays within its current task.
+ */
 function usePatientOrderActions(
   selectingPatient: boolean,
 ): GridRowActions<SubjectSummary> | undefined {
   const navigate = useNavigate();
   const canEnterOrders = useHasCapability("enter_orders");
-  if (selectingPatient || !canEnterOrders) return undefined;
+  if (selectingPatient) return undefined;
   // Navigation mirrors the distinct order-entry capability; the engine rechecks every command.
   return {
     label: subjectName,
     hasItems: () => true,
     items: (subject) => [
       {
-        id: "new_order",
-        label: "New order",
-        onAction: () => navigate(newOrderPath(subject.subjectId)),
+        id: "patient_details",
+        label: "Patient details",
+        onAction: () => navigate(patientPath(subject.subjectId)),
       },
+      ...(canEnterOrders
+        ? [
+            {
+              id: "new_order",
+              label: "New order",
+              onAction: () => navigate(newOrderPath(subject.subjectId)),
+            },
+          ]
+        : []),
     ],
   };
 }
