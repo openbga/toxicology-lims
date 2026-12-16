@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { DataGrid, type DataGridColumn, type GridRowActions } from "@/components/DataGrid";
 import type { SubjectSummary } from "@/generated/SubjectSummary";
 import { useFormatBirthDate } from "@/lib/format";
+import type { OpenRecord } from "@/lib/openRecord";
 import { useOpenRecordPage } from "@/lib/recordSequence";
 import { IdentityHoldBadge } from "./IdentityHoldBadge";
 import { identifierText, orNotRecorded, patientPath, subjectName } from "./subjects";
@@ -54,9 +55,14 @@ interface SubjectPickerProps {
   paged?: boolean;
   /** Task selection keeps the patient in the current order or registration flow. */
   onChoose?: (subject: SubjectSummary) => void;
+  /** Opens a row in the screen's side panel instead of the patient's page. */
+  record?: OpenRecord;
 }
 
-/** Patients in a grid; a click or Enter on a row opens the patient's record, an audited read. */
+/**
+ * Patients in a grid; a click or Enter on a row opens the patient's record, an audited read,
+ * in the side panel when the screen has one (`record`) and on the patient's page otherwise.
+ */
 export function SubjectPicker({
   label,
   listLabel,
@@ -64,6 +70,7 @@ export function SubjectPicker({
   rowActions,
   paged,
   onChoose,
+  record,
 }: SubjectPickerProps) {
   const formatBirthDate = useFormatBirthDate();
   const columns = useMemo(() => {
@@ -77,10 +84,14 @@ export function SubjectPicker({
       columns={columns}
       rows={subjects}
       getRowId={getRowId}
-      onRowAction={(subject, order) =>
-        onChoose ? onChoose(subject) : open(subject.subjectId, order)
-      }
+      onRowAction={(subject, order) => {
+        if (onChoose) onChoose(subject);
+        else if (record) record.open(subject.subjectId, order);
+        else open(subject.subjectId, order);
+      }}
       rowActions={rowActions}
+      openRowId={record?.openId}
+      onOrderChange={record?.followOrder}
       fill={paged}
     />
   );

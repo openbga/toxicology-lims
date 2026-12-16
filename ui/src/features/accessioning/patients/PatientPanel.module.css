@@ -1,0 +1,58 @@
+/* The latest orders, set off from the facts above by a line. */
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.ordersHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ordersTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.orderList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The order and what it was for on the left, where it stands on the right. */
+.order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.order:last-child {
+  border-bottom: 0;
+}
+
+.orderText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.orderDetail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

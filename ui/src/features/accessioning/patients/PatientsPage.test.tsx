@@ -7,12 +7,14 @@ import { engineError, mockCommands } from "@/lib/test/ipc";
 import { tabTo, typeInto, WALKTHROUGH_TIMEOUT_MS } from "@/lib/test/keyboard";
 import { mockGridLayout } from "@/lib/test/layout";
 import { renderRoutes } from "@/lib/test/router";
-import { OTHER_SUMMARY, SUBJECT_ID, SUMMARY, sessionWith } from "../testData";
+import { OTHER_SUMMARY, SUBJECT_ID, SUBJECT_VIEW, SUMMARY, sessionWith } from "../testData";
 import { PatientsPage } from "./PatientsPage";
 
 function renderPage(searchSubjects: (args: unknown) => unknown) {
   mockCommands({
     search_subjects: searchSubjects,
+    get_subject: () => SUBJECT_VIEW,
+    list_orders: () => [],
     current_session: () => sessionWith(["enter_orders"]),
   });
   return renderRoutes([{ path: "/patients", element: <PatientsPage /> }], "/patients");
@@ -26,7 +28,7 @@ describe("PatientsPage (REQ-IDN-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =
 
   it("shows patients on arrival, with identity details and keyboard opening", async () => {
     const search = vi.fn(() => [SUMMARY]);
-    const { user, container } = renderPage(search);
+    const { user, container, router } = renderPage(search);
     expect(await screen.findByRole("gridcell", { name: "Patient, Test" })).toBeTruthy();
     expect(search).toHaveBeenCalledWith({ input: { limit: 26, offset: 0 } });
     expect(screen.getByRole("gridcell", { name: /^Jan 1, 1970 \(\d+ y\)$/ })).toBeTruthy();
@@ -38,7 +40,8 @@ describe("PatientsPage (REQ-IDN-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =
     await expectNoA11yViolations(container, { wholePage: true });
     await tabTo(user, screen.getByRole("columnheader", { name: /^Name/ }));
     await user.keyboard("{ArrowDown}{Enter}");
-    expect(await screen.findByText(`Navigated to /patients/${SUBJECT_ID}`)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Patient, Test" })).toBeTruthy();
+    expect(router.state.location.search).toBe(`?open=${SUBJECT_ID}`);
   });
 
   it("searches from one field and clears back to all patients without putting names in the URL", async () => {
@@ -246,10 +249,12 @@ describe("PatientsPage (REQ-IDN-001)", { timeout: WALKTHROUGH_TIMEOUT_MS }, () =
     );
   });
 
-  it("opens a patient with a single click on any cell", async () => {
-    const { user } = renderPage(() => [SUMMARY]);
+  it("opens a patient in the side panel with a single click on any cell", async () => {
+    const { user, router } = renderPage(() => [SUMMARY]);
     await screen.findByRole("gridcell", { name: "Patient, Test" });
     await openRow(user, "MRN-00001 (SYN-CLINIC MR)");
-    expect(await screen.findByText(`Navigated to /patients/${SUBJECT_ID}`)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Patient, Test" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/patients");
+    expect(router.state.location.search).toBe(`?open=${SUBJECT_ID}`);
   });
 });

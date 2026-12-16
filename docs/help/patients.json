@@ -2,13 +2,13 @@
   "id": "patients",
   "title": "Patients and registration",
   "summary": "Find a patient, review identifying details and check possible matches before registration.",
-  "reviewedOn": "2026-12-04",
+  "reviewedOn": "2026-12-16",
   "routes": ["/patients", "/patients/register", "/patients/:subjectId"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Use Patients to find an existing record before starting an order. Open the patient to review identifiers, identity holds, identity history and demographic history. Orders opens that patient’s orders; New order starts a request for the displayed patient. Quality-only users can find and correct identity or resolve holds; order-entry actions are shown only to accounts with that separate permission.",
+        "Use Patients to find an existing record before starting an order. Click a patient to see, beside the list, their identity-hold status, identifiers, portal email, when the record was made and their latest orders. Open page (in the panel) or Patient details (in the row's ⋯ menu) opens the full record, where you review identity history and demographic history, correct demographics and add identifiers. Orders opens that patient’s orders; New order starts a request for the displayed patient. Quality-only users can find patients and open their records to correct identity or resolve holds; order-entry actions are shown only to accounts with that separate permission.",
         "Register patient first collects the supplied details, then shows possible existing matches before saving. If you started registration from New order, choosing or registering the patient returns you to order entry."
       ]
     },
@@ -79,14 +79,16 @@
     "crates/lis-specimens/src/standing_authority.rs",
     "ui/src/features/accessioning/patients/PatientsPage.tsx",
     "ui/src/features/accessioning/patients/QualityPatientAccess.test.tsx",
-    "ui/src/components/Timestamp/Timestamp.tsx"
+    "ui/src/components/Timestamp/Timestamp.tsx",
+    "ui/src/features/accessioning/patients/PatientPanel.tsx",
+    "ui/src/features/accessioning/patients/PatientOrders.tsx"
   ],
   "pages": [
     {
       "title": "Patients",
       "routes": ["/patients"],
-      "purpose": "Find an existing person before creating an order or registering another record.",
-      "access": "Order-entry or quality-management authority permits audited patient browsing, matching and identity reads. Quality-management authority permits demographic correction, identifier deactivation and identity-hold resolution. Register patient, Add identifier, Orders, New order and standing-order actions require order-entry authority. Patient billing is available only with order-entry or billing authority. The engine checks each action separately.",
+      "purpose": "Find an existing person before creating an order or registering another record, and see who they are and their latest orders without leaving the list.",
+      "access": "Order-entry or quality-management authority permits audited patient browsing, matching and identity reads. Quality-management authority permits demographic correction, identifier deactivation and identity-hold resolution. Register patient, Add identifier, Orders, New order, the side panel's Orders list and standing-order actions require order-entry authority. Patient billing is available only with order-entry or billing authority. The engine checks each action separately.",
       "fields": [
         {
           "name": "Find by name, birth date or identifier",
@@ -117,6 +119,12 @@
           "meaning": "Number of records in the current result page.",
           "values": "Up to 25 visible patients per page.",
           "rules": "The displayed range is a page count, not a claim that all matching records are shown."
+        },
+        {
+          "name": "Side panel: Identity hold / Identifiers / Patient portal / Recorded / Orders",
+          "meaning": "A summary of the open patient: whether an identity hold is open, the active identifiers, the portal email, when the record was first made and the latest orders.",
+          "values": "Identity hold: No identity hold, Identity hold open or the number open. Identifiers: value with authority and type, or None recorded. Patient portal: the email, or a note that nothing is sent to the portal. Recorded: the first identity record, in the laboratory time zone. Orders: up to five, newest first, each with its accession number (or the clinic's order number), first tests, received time and status; View all orders appears when there are more.",
+          "rules": "Read-only. Orders appear only with order-entry authority. Each order opens its order page."
         }
       ],
       "actions": [
@@ -139,10 +147,16 @@
           "result": "Shows the preceding or following 25 patients."
         },
         {
-          "name": "Open or select a patient row",
-          "does": "Opens the patient record, or chooses the patient when this directory is in New order.",
-          "availableWhen": "A patient row is present; click or press Enter.",
-          "result": "The chosen patient is shown with an identity banner before further work."
+          "name": "Open a patient row",
+          "does": "Opens the patient in the side panel next to the list, or chooses the patient when this directory is in New order.",
+          "availableWhen": "A patient row is present; click any cell or press Enter.",
+          "result": "The panel shows the patient (the address holds ?open=). Escape or Close closes it and Previous and Next move to the neighbouring patients in the list's order. Opening the panel is an audited read of the patient."
+        },
+        {
+          "name": "Patient details / Open page",
+          "does": "Opens the patient's full record page, with identity holds, identity history, portal email, identity maintenance, standing orders, billing and demographic history.",
+          "availableWhen": "Patient details is in every row's ⋯ menu; Open page is in the side panel header. Outside New order.",
+          "result": "The patient page opens with a link back to Patients. Corrections such as Correct demographics are made there, not in the panel."
         },
         {
           "name": "Register patient",
@@ -153,7 +167,7 @@
         {
           "name": "New order",
           "does": "Starts order entry for the selected patient.",
-          "availableWhen": "Patient row action or patient record header.",
+          "availableWhen": "Side panel, row's ⋯ menu or patient record header; order-entry authority.",
           "result": "Opens an unsaved order with that patient selected."
         }
       ],
@@ -178,6 +192,10 @@
         {
           "problem": "Patients could not be loaded.",
           "recovery": "Use Retry in the error state; do not assume an unavailable directory means the patient is new."
+        },
+        {
+          "problem": "The side panel says Record not found.",
+          "recovery": "The patient is not on the page of results now shown, for example after a new search. Show all patients, or search again, and open the patient from the list."
         }
       ]
     },
