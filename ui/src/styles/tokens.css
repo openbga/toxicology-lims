@@ -42,6 +42,9 @@
   --color-accent: #2f4be0;
   --color-accent-hover: #2339c4;
   --color-accent-subtle: #f0f4ff;
+  /* The tint of the active item: the icon tile of a page and, later, the active navigation entry. */
+  --color-active: #e5e8f9;
+  --color-active-border: #bcc8fa;
   /* A solid blue fill with white text: the current step and a chosen segmented option. */
   --color-selected: var(--color-primary);
   --color-on-selected: #ffffff;
@@ -76,6 +79,7 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
@@ -98,10 +102,14 @@
   --control-height: 35px;
   --badge-height: 24px;
   --icon-size: 16px;
+  --tile-size: 40px;
+  --tile-icon-size: 20px;
 
   /* Radii */
   --radius-sm: 2px;
   --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-tile: 11px;
   --radius-md: 4px;
   --radius-lg: 8px;
   --radius-full: 999px;
@@ -113,6 +121,7 @@
   /* Elevation and layering */
   --shadow-overlay: 0 8px 24px rgb(26 31 38 / 20%);
   --shadow-primary: 0 1px 6px rgb(59 91 253 / 35%);
+  --shadow-card: 0 4px 16px rgb(20 27 38 / 6%);
   --z-sticky: 10;
   --z-overlay: 100;
   --z-toast: 200;
@@ -146,6 +155,8 @@
     --color-accent: #93b4ff;
     --color-accent-hover: #b5caff;
     --color-accent-subtle: #182134;
+    --color-active: #151f33;
+    --color-active-border: #2a3a5e;
     --color-selected: var(--color-primary);
     --color-backdrop: rgb(0 0 0 / 60%);
 
@@ -170,5 +181,6 @@
 
     --shadow-overlay: 0 8px 24px rgb(0 0 0 / 50%);
     --shadow-primary: 0 1px 6px rgb(44 107 255 / 35%);
+    --shadow-card: 0 4px 16px rgb(0 0 0 / 30%);
   }
 }

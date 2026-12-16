@@ -24,12 +24,14 @@
 
 .hint {
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
 
 .count {
   margin-inline-start: auto;
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 
