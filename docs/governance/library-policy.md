@@ -139,6 +139,16 @@ Companion registry checks on 2026-10-15 confirmed: [`url` 2.5.8](https://crates.
 
 Admitted by the user for ticket #4555, step 3 (SFTP connections in Interfaces). **Need:** SSH transport, key exchange and SFTP are far beyond 100 lines and the standard library has none. **Alternatives:** `ssh2` (bindings to the C library libssh2, slow releases) and `openssh` (drives the system `ssh` program; no connection multiplexing on Windows) were rejected. **Identity:** [`russh` 0.65.1](https://crates.io/api/v1/crates/russh) published by Eugeny on 2026-11-03 from `warp-tech/russh`, Apache-2.0, minimum Rust 1.89; [`russh-sftp` 3.0.1](https://crates.io/api/v1/crates/russh-sftp) published by AspectUnk on 2026-09-28, Apache-2.0; checked 2026-11-04. **Health:** both release monthly; the one `russh` advisory, [RUSTSEC-2026-0154](https://rustsec.org/advisories/RUSTSEC-2026-0154.html) (unbounded allocation), is fixed from 0.60.3. **Footprint:** about 54 new packages on Linux, almost all RustCrypto (Apache-2.0/MIT, `curve25519-dalek` and `ed25519-dalek` BSD-3-Clause), plus `dashmap` (MIT) and, on Windows, `pageant`. The `ring` backend reuses the crate the updater already brings, instead of the default `aws-lc-rs` and its C build. The `rsa` feature stays off: it brings the `rsa` crate with the unfixed RUSTSEC-2023-0071, so RSA keys are not supported. `russh` requires the pre-release `ssh-key` 0.7.0-rc.11 exactly; revisit when a stable release replaces it. `cargo deny check` runs in CI.
 
+### Bundled assets
+
+Files copied into the repository rather than installed as dependencies. Each one is checked against the admission rule, keeps its own license text next to it and is listed in [NOTICE](../../NOTICE).
+
+| Asset | Version | License | Purpose | Location |
+| --- | --- | --- | --- | --- |
+| Inter variable font, Latin and Latin Extended ranges (`inter-latin-wght-normal.woff2`, `inter-latin-ext-wght-normal.woff2`) | 5.3.2 | SIL Open Font License 1.1 (Copyright 2016 The Inter Project Authors) | The interface font, bundled so the application looks the same offline and on every operating system; served from the app itself (CSP `font-src 'self'`) | `ui/src/styles/fonts/` with `LICENSE-Inter.txt`; declared in `ui/src/styles/fonts.css` |
+
+**Identity:** copied from the `@fontsource-variable/inter` 5.3.2 package on registry.npmjs.org (tarball 1,885,828 bytes, SHA-1 `645bd03c4122c3aec900498e842283d3bd9c45de`, equal to the registry's `dist.shasum`); only the two woff2 files, `wght.css`'s declarations and the package `LICENSE` were taken. The 4.5 KB license file is the package's, unmodified. The package itself is not a dependency, so nothing in `package.json` or the lockfile changes. To update the font, repeat the copy from a newer package version and update this row.
+
 ## Tools
 
 | Tool | Purpose |

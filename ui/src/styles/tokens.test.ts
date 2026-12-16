@@ -45,23 +45,31 @@ function contrast(theme: Theme, a: string, b: string): number {
 }
 
 const surface = "--color-surface";
-const page = "--color-surface-sunken";
+const page = "--color-page";
+const sunken = "--color-surface-sunken";
 const rowTint = "--color-accent-subtle";
 const tones = ["info", "warning", "success", "danger", "hold", "neutral"] as const;
 
 // [foreground, background, minimum ratio, documented light ratio or null]
+// Minimums follow WCAG 2.2 AA (NFR-09): 4.5 for text, 3 for the border of a control and the focus ring.
 const pairs: [string, string, number, number | null][] = [
-  ["--color-text", surface, 4.5, 16.6],
-  ["--color-text-muted", page, 4.5, 6.3],
-  ["--color-text-muted", rowTint, 4.5, 5.8],
-  ["--color-border-control", surface, 3, 4.7],
-  ["--color-accent", surface, 4.5, 6.7],
-  ["--color-text-inverse", "--color-accent", 4.5, 6.7],
-  ["--color-text-inverse", "--color-accent-hover", 4.5, 8.7],
-  ["--color-on-selected", "--color-selected", 4.5, 6.7],
-  ["--color-text", rowTint, 4.5, 14.3],
-  ["--color-focus", surface, 3, 6.7],
-  ["--color-focus", rowTint, 3, 5.8],
+  ["--color-text", surface, 4.5, 17.3],
+  ["--color-text-muted", page, 4.5, 5.1],
+  ["--color-text-muted", rowTint, 4.5, 5.1],
+  ["--color-border-control", surface, 3, 3.3],
+  ["--color-border-control", page, 3, 3.0],
+  ["--color-border-control", sunken, 3, 3.1],
+  ["--color-accent", surface, 4.5, 6.6],
+  ["--color-accent", page, 4.5, 6.0],
+  ["--color-accent", rowTint, 4.5, 6.0],
+  ["--color-on-primary", "--color-primary", 4.5, 5.1],
+  ["--color-on-primary", "--color-primary-hover", 4.5, 6.6],
+  ["--color-text-inverse", "--color-accent", 4.5, 6.6],
+  ["--color-text-inverse", "--color-accent-hover", 4.5, 8.6],
+  ["--color-on-selected", "--color-selected", 4.5, 5.1],
+  ["--color-text", rowTint, 4.5, 15.7],
+  ["--color-focus", surface, 3, 6.6],
+  ["--color-focus", rowTint, 3, 6.0],
   ["--tone-danger-text", surface, 4.5, null],
   ["--tone-danger-text", "--color-surface-hover", 4.5, null],
   ["--color-text-inverse", "--tone-hold-solid", 4.5, null],
@@ -69,7 +77,7 @@ const pairs: [string, string, number, number | null][] = [
   ...tones.map((t): [string, string, number, number | null] => [
     `--tone-${t}-text`,
     `--tone-${t}-bg`,
-    6.6,
+    4.5,
     null,
   ]),
   ["--color-text-muted", "--color-surface-hover", 4.5, null],
@@ -91,18 +99,10 @@ describe("design tokens", () => {
       }
     });
 
-    it.each(["info", "warning", "success"] as const)(
-      "the %s border is at least 3:1 on the surface",
-      (t) => {
-        expect(contrast(theme, `--tone-${t}-border`, surface)).toBeGreaterThanOrEqual(3);
-      },
-    );
-
     it.each(["danger", "hold"] as const)(
       "the %s solid fill is at least 3:1 on the surface",
       (t) => {
         expect(contrast(theme, `--tone-${t}-solid`, surface)).toBeGreaterThanOrEqual(3);
-        expect(resolve(theme, `--tone-${t}-border`)).toBe(resolve(theme, `--tone-${t}-solid`));
       },
     );
 

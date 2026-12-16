@@ -109,7 +109,7 @@
           "name": "Acceptance badge",
           "meaning": "The specimen\u2019s receipt decision state, beside the barcode in the container card\u2019s title.",
           "values": "Received, not yet decided; Accepted; Accepted conditionally; Held; Rejected.",
-          "rules": "Read-only current state; completion of a receipt decision is not proof that all testing gates are clear. Accepted shows green; Received, not yet decided and Accepted conditionally show yellow; Held shows raspberry and Rejected red. Each badge is as wide as its text."
+          "rules": "Read-only current state; completion of a receipt decision is not proof that all testing gates are clear. Accepted shows green; Received, not yet decided and Accepted conditionally show yellow; Held shows violet and Rejected red. Each badge is as wide as its text."
         },
         {
           "name": "This specimen waits for a receipt decision",
