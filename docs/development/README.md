@@ -69,8 +69,7 @@ repository's fixtures and examples must be synthetic and non-identifying.
 
 ## Quality gate
 
-Start with the changed inputs. The shared selector prints the checks and reasons; it
-does not execute them:
+Start with the changed inputs. The local selector prints a plan. Run the checks it identifies.
 
 ```bash
 python3 scripts/select_checks.py
@@ -106,16 +105,15 @@ select help tests/build rather than only Markdown link checks.
 
 For a focused Rust change, run format, Clippy, tests and unused-dependency checks for the
 affected crate and affected dependents from the
-[quality-gate skill](../../.ai/skills/quality-gate/SKILL.md). For a bounded Rust change, CI checks the selected
-packages and their transitive callers from Cargo.lock on Linux, including binding drift.
-Platform code, sensitive crates, migrations, shared inputs and unknown scope retain the
-Linux, macOS and Windows workspace matrix and independent export verification on Linux. It runs every test
-binary (`--no-fail-fast`) so one run reports all failures. Windows skips doc tests, which
+[quality-gate skill](../../.ai/skills/quality-gate/SKILL.md). The local selector includes
+transitive callers from Cargo.lock. Include binding drift when interfaces change.
+Release CI runs the full workspace on Linux, macOS and Windows, with independent
+export verification on Linux. It runs every test binary (`--no-fail-fast`) so one
+run reports all failures. Windows skips doc tests, which
 rustdoc links against a stub `msvcrt.lib` from the Tauri build output; Linux and macOS run
 them. `.gitattributes` checks text out with LF on every OS, so templates compiled into the
 application keep their pinned bytes on Windows. Its UI build is needed
-by the Tauri build script. The Linux Rust job also runs `cargo machete`, plus duplication
-and file-length checks unless the full UI check already covers them.
+by the Tauri build script. The Linux Rust job also runs `cargo machete`.
 
 The selected commands are:
 
@@ -146,37 +144,24 @@ checks when the full UI check runs.
 Checks of license metadata and links do not establish license compliance, prose accuracy or
 clinical validity. Report what ran on the final change and what remains unverified.
 
-### CI selection and the required check
+### GitHub checks
 
-The [`ci` workflow](../../.github/workflows/ci.yml) selects checks on ready development PRs
-when opened, updated, reopened, retargeted or marked ready. Drafts and description edits
-defer the gate. Separate changelog and security checks still run on drafts. PRs into
-`main`, manual dispatches and the existing nightly and release package gates run the
-full suite. Pushes do not repeat PR tests. Selection publishes its reasons in the run
-summary. Development PRs compare the base commit with GitHub's checked-out merge commit.
-Missing baselines select full verification. Checkout fetches history
-to make these comparisons available. These choices follow GitHub's
-[pull-request event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
-and [checkout history controls](https://github.com/actions/checkout) (ENG-275, ENG-277).
+On `develop`, run the affected checks locally and report results on the PR. GitHub scans
+incoming commits for secrets on PRs and pushes. Changes to dependency inputs also get
+the [advisory checks](#advisory-dependency-checks) below.
 
-The stable `quality-gate` job uses `always()` and waits for selection and every optional job.
-It fails when selection fails, a flag is invalid, a selected job fails or is skipped, or any
-job is cancelled. It accepts intentionally unselected jobs being skipped. This avoids
-depending on a skipped job's success status or a path-filtered workflow that leaves a required
-check pending, as described in GitHub's
-[required-check guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks#handling-skipped-but-required-checks)
-and [`needs` semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds)
-(ENG-276). Repository administrators can require `quality-gate`; editing this workflow does
-not itself change branch protection. CI does not deploy. The
-[package workflow](releases.md#package-workflow) calls it as the full gate before
-publishing nightly and versioned builds, and the separate
+The [CI workflow](../../.github/workflows/ci.yml) runs the full suite on ready PRs
+targeting `main`, on manual dispatch and as the [package workflow](releases.md#package-workflow)
+gate for nightly and versioned builds. Draft release PRs and description edits defer
+the suite. The `quality-gate` job requires successful repository, Rust, dependency policy
+and UI checks. Verify it on the reviewed release revision. The separate
 [Pages workflow](public-website.md#publication) publishes only `website/`.
 
 ### Advisory dependency checks
 
-The separate [`security` workflow](../../.github/workflows/security.yml) runs on pull requests
-and is advisory. Both jobs finish successfully even when they find something; a finding shows as
-a warning annotation on the run. They are not part of `quality-gate`, so they never block a merge.
+The [`security` workflow](../../.github/workflows/security.yml) runs on PRs to `develop`
+and `main` that change Cargo or npm manifests, lockfiles or GitHub Actions workflows.
+Both jobs annotate findings as warnings. They run separately from `quality-gate`.
 
 | Job | What it checks | Scope |
 | --- | --- | --- |

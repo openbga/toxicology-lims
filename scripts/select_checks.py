@@ -16,6 +16,7 @@ TOOLING = {
     "scripts/release_version.py", "scripts/test_release_version.py",
     "scripts/update_feed.py", "scripts/test_update_feed.py",
     "scripts/changelog.py", "scripts/test_changelog.py", ".github/workflows/changelog.yml",
+    ".github/workflows/pages.yml", ".github/workflows/secrets.yml",
     ".github/workflows/ci.yml", ".github/workflows/package.yml", ".github/workflows/security.yml",
     ".gitignore",
 }
@@ -227,25 +228,10 @@ def main():
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--head", help="Compare committed endpoints; omit for the current worktree")
     parser.add_argument("--full", action="store_true")
-    parser.add_argument("--github-output", type=Path)
-    parser.add_argument("--github-summary", type=Path)
     args = parser.parse_args()
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
     plan = select(root, args.base, args.head, args.full)
     print(json.dumps(plan, indent=2))
-    if args.github_output:
-        with args.github_output.open("a") as output:
-            for name, enabled in {**plan["checks"], "full": plan["full"]}.items():
-                output.write(f"{name}={str(enabled).lower()}\n")
-            packages = plan["rust_packages"]
-            rust_args = " ".join(f"-p {p}" for p in packages) or "--workspace"
-            output.write(f"rust_args={rust_args}\n")
-            for name in ("base", "head"):
-                output.write(f"{name}={plan[name] or ''}\n")
-    if args.github_summary:
-        with args.github_summary.open("a") as summary:
-            summary.write("## Selected verification\n\n")
-            summary.write("```json\n" + json.dumps(plan, indent=2) + "\n```\n")
 
 
 if __name__ == "__main__":

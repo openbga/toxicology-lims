@@ -132,8 +132,9 @@ Every code change follows these, whoever writes it:
    - Run the relevant documentation checks and, when help changes, its coverage/metadata tests and UI build. Report which documents were updated or why the existing guidance remains accurate, plus any verification limits. Documentation updates are part of completion, not deferred follow-up work.
 7. **Verify according to the change.** Use `python3 scripts/select_checks.py` and the
    [quality-gate matrix](.ai/skills/quality-gate/SKILL.md#verification-matrix) locally
-   and in CI. Prose, license-only and static website copy changes do not trigger
-   application tests or builds. Bundled help and other runtime inputs still need
+   before submitting a PR to `develop`. GitHub runs security checks there. Reserve
+   full CI for `main` PRs, package gates or deliberate dispatch. Prose, license-only
+   and static website copy changes do not require local application tests or builds. Bundled help and other runtime inputs still need
    their applicable tests/build. Include affected dependents; use full checks for
    cross-cutting changes, unknown impact and release gates. After a fix, repeat
    only checks whose inputs or conclusions changed. Preserve valid earlier results.
