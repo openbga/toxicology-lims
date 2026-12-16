@@ -1,8 +1,10 @@
-/* Same box for every weight, so grid rows keep their height. */
+/* Every tone is a tint with a pale border: the icon and the word carry the state. The same
+   box for every tone, so grid rows keep their height. */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  height: var(--badge-height);
   padding: 0 var(--space-2);
   border: 1px solid var(--tone-border);
   border-radius: var(--radius-full);
@@ -10,7 +12,6 @@
   color: var(--tone-text);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  line-height: 20px;
   white-space: nowrap;
 }
 
@@ -23,12 +24,4 @@
 /* A quiet gray tint and border, with a muted icon. */
 .badge[data-tone="neutral"] .icon {
   color: var(--color-text-muted);
-}
-
-/* Solid: white text on the tone's fill, unless the tint variant asks for the tint. */
-.badge[data-tone="hold"]:not([data-variant="tint"]),
-.badge[data-tone="danger"]:not([data-variant="tint"]) {
-  border-color: var(--tone-solid);
-  background: var(--tone-solid);
-  color: var(--color-text-inverse);
 }

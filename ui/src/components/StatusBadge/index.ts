@@ -1,1 +1,1 @@
-export { type BadgeVariant, StatusBadge } from "./StatusBadge";
+export { StatusBadge } from "./StatusBadge";

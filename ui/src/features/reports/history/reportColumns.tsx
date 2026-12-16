@@ -69,9 +69,7 @@ function AvailabilityCell({ report }: { report: ReportSummary }) {
   const availability = AVAILABILITY[report.availability];
   return (
     <span className={styles.stack}>
-      <StatusBadge tone={availability.tone} variant={availability.variant}>
-        {availability.label}
-      </StatusBadge>
+      <StatusBadge tone={availability.tone}>{availability.label}</StatusBadge>
       {report.impactOpen && <StatusBadge tone="warning">Impact to assess</StatusBadge>}
     </span>
   );

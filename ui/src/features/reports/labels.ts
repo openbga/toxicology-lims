@@ -1,4 +1,3 @@
-import type { BadgeVariant } from "@/components/StatusBadge";
 import type { Tone } from "@/components/tones";
 import type { ToxOtherTestStatus } from "@/generated/ToxOtherTestStatus";
 import type { Choice } from "@/lib/choices";
@@ -24,15 +23,11 @@ import type {
 // Engine codes in laboratory terms: the one place the reports feature labels them. Delivery
 // status labels are never built here; they come from the engine (REQ-RPT-011).
 
-// Current is the revision to rely on; Withdrawn must no longer be relied on, but needs no
-// action, so it is a danger tint rather than solid (#4837).
-export const AVAILABILITY: Record<
-  RevisionAvailability,
-  { label: string; tone: Tone; variant?: BadgeVariant }
-> = {
+// Current is the revision to rely on; Withdrawn must no longer be relied on.
+export const AVAILABILITY: Record<RevisionAvailability, { label: string; tone: Tone }> = {
   current: { label: "Current", tone: "success" },
   superseded: { label: "Superseded", tone: "neutral" },
-  withdrawn: { label: "Withdrawn", tone: "danger", variant: "tint" },
+  withdrawn: { label: "Withdrawn", tone: "danger" },
 };
 
 export const COMPLETENESS: Record<ReportCompleteness, { label: string; tone: Tone }> = {

@@ -15,10 +15,7 @@ export function statusColumns<Row extends WithStatus>(): DataGridColumn<Row>[] {
       id: "availability",
       header: "Availability",
       cell: (row) => (
-        <StatusBadge
-          tone={AVAILABILITY[row.availability].tone}
-          variant={AVAILABILITY[row.availability].variant}
-        >
+        <StatusBadge tone={AVAILABILITY[row.availability].tone}>
           {AVAILABILITY[row.availability].label}
         </StatusBadge>
       ),

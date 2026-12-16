@@ -4,7 +4,7 @@
  * the white of paper, for QR codes and report thumbnails.
  * Contrast (NFR-09, WCAG 2.2 AA), computed by tokens.test.ts for both themes: text 4.5:1 and
  * the border of a control 3:1 on the surfaces they sit on; each tone's text 4.5:1 on its fill;
- * white on the primary fill and on the danger and hold solids 4.5:1; the focus ring 3:1.
+ * white on the primary fill 4.5:1; the focus ring 3:1.
  * Light ratios: text 15.7:1 or more; muted text 5.1:1 or more on every surface; control border
  * 3.0:1 or more; accent 6.0:1 or more; white on primary 5.1:1. The redesign's own values are
  * used wherever they pass; three were darkened only as far as needed (control border, subtle
@@ -62,12 +62,9 @@
   --tone-danger-bg: #fdecec;
   --tone-danger-border: #f3c3c3;
   --tone-danger-text: #c42b2b;
-  /* hold and danger also have a solid badge fill, with white text */
-  --tone-danger-solid: #c42b2b;
   --tone-hold-bg: #f3ecfd;
   --tone-hold-border: #dccaf6;
   --tone-hold-text: #7a3fc2;
-  --tone-hold-solid: #7a3fc2;
   --tone-neutral-bg: var(--color-neutral-100);
   --tone-neutral-border: #dde1e7;
   --tone-neutral-text: #566273;
@@ -98,11 +95,13 @@
   --line-height: 1.45;
 
   /* Sizes */
-  --control-height: 32px;
+  --control-height: 35px;
+  --badge-height: 24px;
   --icon-size: 16px;
 
   /* Radii */
   --radius-sm: 2px;
+  --radius-control: 8px;
   --radius-md: 4px;
   --radius-lg: 8px;
   --radius-full: 999px;
@@ -113,6 +112,7 @@
 
   /* Elevation and layering */
   --shadow-overlay: 0 8px 24px rgb(26 31 38 / 20%);
+  --shadow-primary: 0 1px 6px rgb(59 91 253 / 35%);
   --z-sticky: 10;
   --z-overlay: 100;
   --z-toast: 200;
@@ -161,15 +161,14 @@
     --tone-danger-bg: #2f2128;
     --tone-danger-border: #813e42;
     --tone-danger-text: #ff6b6b;
-    --tone-danger-solid: #ff6b6b;
     --tone-hold-bg: #27253b;
     --tone-hold-border: #614b85;
     --tone-hold-text: #c08cff;
-    --tone-hold-solid: #c08cff;
     --tone-neutral-bg: #20252d;
     --tone-neutral-border: #444b54;
     --tone-neutral-text: #a3acb9;
 
     --shadow-overlay: 0 8px 24px rgb(0 0 0 / 50%);
+    --shadow-primary: 0 1px 6px rgb(44 107 255 / 35%);
   }
 }
