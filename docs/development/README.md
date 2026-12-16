@@ -106,9 +106,10 @@ select help tests/build rather than only Markdown link checks.
 
 For a focused Rust change, run format, Clippy, tests and unused-dependency checks for the
 affected crate and affected dependents from the
-[quality-gate skill](../../.ai/skills/quality-gate/SKILL.md). CI deliberately uses a broader
-Rust workspace matrix on Linux, macOS and Windows when the `rust` flag is selected, including
-the independent export verifier and generated-binding check on Linux. It runs every test
+[quality-gate skill](../../.ai/skills/quality-gate/SKILL.md). For a bounded Rust change, CI checks the selected
+packages and their transitive callers from Cargo.lock on Linux, including binding drift.
+Platform code, sensitive crates, migrations, shared inputs and unknown scope retain the
+Linux, macOS and Windows workspace matrix and independent export verification on Linux. It runs every test
 binary (`--no-fail-fast`) so one run reports all failures. Windows skips doc tests, which
 rustdoc links against a stub `msvcrt.lib` from the Tauri build output; Linux and macOS run
 them. `.gitattributes` checks text out with LF on every OS, so templates compiled into the
@@ -147,12 +148,13 @@ clinical validity. Report what ran on the final change and what remains unverifi
 
 ### CI selection and the required check
 
-The [`ci` workflow](../../.github/workflows/ci.yml) always starts selection on pushes to
-`develop` and `main` and on pull requests, without workflow-level path filters. A manual `workflow_dispatch`
-run selects the full gate. Selection publishes its reasons in the run summary. Pull-request
-runs compare the base commit with GitHub's checked-out merge commit, so classification and
-tests use the same proposed merged tree; pushes compare the event's previous and current
-commits. New-branch or missing baselines select full verification. Checkout fetches history
+The [`ci` workflow](../../.github/workflows/ci.yml) selects checks on ready development PRs
+when opened, updated, reopened, retargeted or marked ready. Drafts and description edits
+defer the gate. Separate changelog and security checks still run on drafts. PRs into
+`main`, manual dispatches and the existing nightly and release package gates run the
+full suite. Pushes do not repeat PR tests. Selection publishes its reasons in the run
+summary. Development PRs compare the base commit with GitHub's checked-out merge commit.
+Missing baselines select full verification. Checkout fetches history
 to make these comparisons available. These choices follow GitHub's
 [pull-request event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
 and [checkout history controls](https://github.com/actions/checkout) (ENG-275, ENG-277).

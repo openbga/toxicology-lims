@@ -157,6 +157,51 @@ class GitSelectionTests(unittest.TestCase):
         self.assertEqual(self.selected(base="0" * 40, head="HEAD"), set(CHECKS))
         self.assertEqual(self.selected(full=True), set(CHECKS))
 
+    def test_scoped_rust_includes_transitive_callers_and_uses_the_tested_revision(self):
+        self.write("Cargo.lock", """
+[[package]]
+name = "lis-desktop"
+dependencies = ["lis-engine"]
+[[package]]
+name = "lis-engine"
+dependencies = ["lis-billing 0.1.0"]
+[[package]]
+name = "lis-billing"
+[[package]]
+name = "lis-ops"
+""")
+        path = "crates/lis-billing/src/example.rs"
+        self.write(path, "fn example() {}")
+        self.commit()
+        start = self.git("rev-parse", "HEAD").strip()
+        self.write(path, "fn changed() {}")
+        self.write("docs/example.md", "No Rust impact")
+        self.commit()
+        expected = ["lis-billing", "lis-desktop", "lis-engine"]
+        self.write(path, "#[cfg(windows)] fn changed() {}")
+        self.assertEqual(select(self.root, start, "HEAD")["rust_packages"], expected)
+        self.assertEqual(select(self.root, start)["rust_packages"], [])
+        self.commit()
+        self.write(path, "fn example() {}")
+        self.assertEqual(select(self.root)["rust_packages"], [])
+
+    def test_broad_rust_scope_for_unknown_sensitive_or_release_inputs(self):
+        self.write("Cargo.lock", '[[package]]\nname="lis-billing"\n[[package]]\nname="lis-auth"')
+        self.commit()
+        self.write("crates/lis-billing/src/lib.rs", "fn example() {}")
+        self.assertEqual(select(self.root)["rust_packages"], ["lis-billing"])
+        self.assertEqual(select(self.root, full=True)["rust_packages"], [])
+        self.assertEqual(select(self.root, "missing-base")["rust_packages"], [])
+        for path in ("crates/lis-auth/src/lib.rs", "crates/lis-other/tests/test.rs",
+                     "crates/lis-billing/migrations/0001.sql", "src-tauri/src/lib.rs",
+                     "fixtures/static.csv", "ui/src/generated/Case.ts", "unknown.bin"):
+            with self.subTest(path=path):
+                self.write(path, "test")
+                plan = select(self.root)
+                self.assertTrue(plan["checks"]["rust"])
+                self.assertEqual(plan["rust_packages"], [])
+                (self.root / path).unlink()
+
     def test_cli_outputs_explicit_flags_for_ci(self):
         self.write("README.md", "# Changed\n")
         with tempfile.TemporaryDirectory() as output_dir:

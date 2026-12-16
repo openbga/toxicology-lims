@@ -24,11 +24,11 @@ python3 scripts/select_checks.py --full
 The default compares the working tree with `HEAD`, including tracked and untracked
 changes. `--base` chooses another baseline; explicit `--head` compares committed
 revisions. The JSON output is a plan with reasons, not evidence that checks ran.
-CI uses the same selector for its comparison and selects subsystems
-conservatively: Rust impact runs the existing workspace/platform
-coverage, UI implementation impact runs the UI suite, and help-content impact
-runs the focused article test and UI build. It does not automate local crate or
-individual-test dependency discovery. See the
+For a selected Rust change, `rust_packages` lists affected crates and their
+transitive callers on Linux. An empty package list with `rust` selected means
+the full workspace on all platforms. Include impacted scenarios and journeys
+locally, record results with the tested SHA and start independent review during
+CI. Leave full dispatches for integration or release. See the
 [developer guide](../../../docs/development/README.md#quality-gate) for execution.
 
 Inspect the diff as well as the selected paths. For mixed changes, take the union

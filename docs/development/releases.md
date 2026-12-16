@@ -17,7 +17,8 @@ Minisign-signed update packages are accepted in
 | `develop` | Default branch and integration line. Its newest commit becomes the `nightly` prerelease. | Day-to-day pushes and pull requests |
 | `main` | Release line. Every new version on `main` becomes a `vX.Y.Z` release. | `develop` when a version is ready, and hotfixes |
 
-CI runs on pushes to both branches and on pull requests. The
+Ready pull requests run [CI](README.md#ci-selection-and-the-required-check).
+A pull request into `main` requires the full suite before merging. The
 [Pages workflow](public-website.md#publication) publishes `website/` from `main`, so
 presentation changes go live with the next merge to `main`.
 
