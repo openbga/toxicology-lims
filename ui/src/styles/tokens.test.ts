@@ -72,8 +72,6 @@ const pairs: [string, string, number, number | null][] = [
   ["--color-focus", rowTint, 3, 6.0],
   ["--tone-danger-text", surface, 4.5, null],
   ["--tone-danger-text", "--color-surface-hover", 4.5, null],
-  ["--color-text-inverse", "--tone-hold-solid", 4.5, null],
-  ["--color-text-inverse", "--tone-danger-solid", 4.5, null],
   ...tones.map((t): [string, string, number, number | null] => [
     `--tone-${t}-text`,
     `--tone-${t}-bg`,
@@ -98,13 +96,6 @@ describe("design tokens", () => {
         expect(Math.abs(ratio - documented)).toBeLessThanOrEqual(0.1);
       }
     });
-
-    it.each(["danger", "hold"] as const)(
-      "the %s solid fill is at least 3:1 on the surface",
-      (t) => {
-        expect(contrast(theme, `--tone-${t}-solid`, surface)).toBeGreaterThanOrEqual(3);
-      },
-    );
 
     it("uses the accent for the focus ring", () => {
       expect(resolve(theme, "--color-focus")).toBe(resolve(theme, "--color-accent"));

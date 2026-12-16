@@ -49,9 +49,7 @@ export function ChangeCard({
   const releaseText = release === UNRELEASED ? "Unreleased" : `Version ${release}`;
   const badges = (
     <>
-      <StatusBadge tone={impact.tone} variant="tint">
-        {impact.label}
-      </StatusBadge>
+      <StatusBadge tone={impact.tone}>{impact.label}</StatusBadge>
       {isNew && <StatusBadge tone="info">New</StatusBadge>}
     </>
   );

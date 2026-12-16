@@ -75,14 +75,12 @@ select {
   --tone-bg: var(--tone-danger-bg);
   --tone-border: var(--tone-danger-border);
   --tone-text: var(--tone-danger-text);
-  --tone-solid: var(--tone-danger-solid);
 }
 
 [data-tone="hold"] {
   --tone-bg: var(--tone-hold-bg);
   --tone-border: var(--tone-hold-border);
   --tone-text: var(--tone-hold-text);
-  --tone-solid: var(--tone-hold-solid);
 }
 
 [data-tone="neutral"] {

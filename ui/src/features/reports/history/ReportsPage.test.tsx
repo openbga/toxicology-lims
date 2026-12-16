@@ -146,7 +146,6 @@ describe("ReportsPage (REQ-RPT-002)", () => {
     expect((await badge("Superseded"))?.getAttribute("data-tone")).toBe("neutral");
     const withdrawn = await badge("Withdrawn");
     expect(withdrawn?.getAttribute("data-tone")).toBe("danger");
-    expect(withdrawn?.getAttribute("data-variant")).toBe("tint");
   });
 
   it("opens a report with a single click, passing the list for its breadcrumb", async () => {

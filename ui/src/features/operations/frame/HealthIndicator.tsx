@@ -118,7 +118,7 @@ function CountBadge({
   tone: Tone;
 }) {
   return (
-    <StatusBadge tone={count === 0 ? "neutral" : tone} variant="tint">
+    <StatusBadge tone={count === 0 ? "neutral" : tone}>
       {`${count} ${count === 1 ? one : many}`}
     </StatusBadge>
   );
