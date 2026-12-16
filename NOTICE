@@ -16,4 +16,8 @@ origin of the software.
 Third-party components keep their own licenses and notices, recorded with those components
 and in the project documentation.
 
+The Inter font is bundled in ui/src/styles/fonts/ under the SIL Open Font License, Version 1.1.
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). The license text is in
+ui/src/styles/fonts/LICENSE-Inter.txt.
+
 Source code: https://github.com/openbga/toxicology-lims

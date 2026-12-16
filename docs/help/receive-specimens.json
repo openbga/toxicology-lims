@@ -298,7 +298,7 @@
           "name": "Specimen / Acceptance",
           "meaning": "The configured specimen type and receipt decision state.",
           "values": "Waiting for a receipt decision (the card badge); Accepted; Accepted conditionally; Held; Rejected.",
-          "rules": "Read-only current state; badge colors follow the one rule: Accepted green, Waiting for a receipt decision and Accepted conditionally yellow, Held raspberry, Rejected red; completion of a receipt decision is not proof that all testing gates are clear."
+          "rules": "Read-only current state; badge colors follow the one rule: Accepted green, Waiting for a receipt decision and Accepted conditionally yellow, Held violet, Rejected red; completion of a receipt decision is not proof that all testing gates are clear."
         },
         {
           "name": "Kind",

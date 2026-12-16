@@ -242,7 +242,7 @@ It must stay smooth at 10,000 rows in WebView2, WKWebView and WebKitGTK (NFR-33)
 ## Visual design
 
 - **Conservative, dense and high-contrast**, suited to bench work:
-  - the system font stack at a 14px base;
+  - Inter, bundled with the application so it looks the same offline and on every operating system (`styles/fonts.css`), at a 14px base; the system font stack is the fallback while the font loads or when a character is outside its Latin ranges;
   - a 4px spacing scale;
   - a light gray page with white panels, grids and dialogs, because a tinted page reduces glare over a long shift (ENG-176, ENG-187).
 - **Accessibility tokens.** A visible 2px focus ring. Controls at least 32px high; never below the WCAG 2.2 minimum target size of 24×24.
@@ -260,42 +260,48 @@ The palette supports clinical bench work: routine states are neutral, and distin
 **Principles:**
 
 1. **Color marks what needs attention.** Everything routine, finished or inactive is neutral. Bright color is kept for conditions a person must act on, so it still stands out on a busy screen (ENG-176 to ENG-178, ENG-184).
-2. **Each color has one meaning and no other use.** Blue means "you can act here". Status colors never decorate. Red never marks a routine or finished state (ENG-176, ENG-178).
+2. **Each color has one meaning and no other use.** Blue has three roles: the fill of the main action (`--color-primary`), text, links and the active item that you can act on (`--color-accent`), and the info tone for a state that is working or waiting. Status colors never decorate. Red never marks a routine or finished state (ENG-176, ENG-178).
 3. **Never color alone.** Every status shows its text and its icon (ENG-09, ENG-178, ENG-180).
 4. **Weight carries urgency as well as hue.** About 1 in 12 men has a red-green color-vision deficiency, which leaves mostly a blue-yellow axis and lightness to tell colors apart (ENG-186). So the steps are plain text, then a tinted badge, then a solid badge. Each step is distinguishable without seeing hue.
-5. **At most four status colors:** red, amber, raspberry and green, with green only for passing outcomes (ENG-184).
+5. **At most four status colors:** red, amber, violet and green, with green only for passing outcomes (ENG-184). Blue (info) and gray (neutral) are the quiet tones.
 
-**Base and interactive tokens.** The neutral scale is a cool gray.
+**Base and interactive tokens.** The neutral scale is a cool gray. The values are the redesign's (mockups v3), darkened only where a pair did not reach the contrast minimum (control border, subtle text, success text).
 
 | Role | Token | Value | Use | Contrast |
 | --- | --- | --- | --- | --- |
-| Text | `--color-text` | `#1a1f26` | Body text | 16.6:1 on white |
-| Muted text | `--color-text-muted` | `#525c6b` | Secondary text and identifiers | 6.3:1 on the page, 5.8:1 on the open-row tint |
-| Page | `--color-surface-sunken` | `#f6f7f9` | Page background | Not applicable |
+| Text | `--color-text` | `#141b26` | Body text | 17.3:1 on white |
+| Muted text | `--color-text-muted` | `#5d697a` | Secondary text and identifiers | 5.1:1 on the page and on the open-row tint |
+| Page | `--color-page` | `#f3f5f9` | Page background | Not applicable |
+| Sunken | `--color-surface-sunken` | `#f6f8fb` | Inset areas and table headers | Not applicable |
 | Surface | `--color-surface` | `#ffffff` | Panels, grids, dialogs | Not applicable |
-| Control border | `--color-border-control` | `#6a7484` | Inputs and other controls | 4.7:1 on white |
-| Accent | `--color-accent` | `#0b5cad` | Primary buttons, links, the open-row bar | 6.7:1 on white; white text on it 6.7:1 |
-| Accent hover | `--color-accent-hover` | `#094b8e` | Hovered primary button | White text 8.7:1 |
-| Selected | `--color-selected`, `--color-on-selected` | Same as the accent; white text | Solid fill of the current step pill and a chosen segmented option | White text 6.7:1 |
-| Accent subtle | `--color-accent-subtle` | `#e7eff9` | Open-row and selected-row tint | Text 14.3:1 on it |
-| Focus | `--color-focus` | Same as the accent | Focus ring | 6.7:1 on white, 5.8:1 on the row tint |
+| Control border | `--color-border-control` | `#7d8fab` | Inputs and other controls | 3.3:1 on white, 3.0:1 on the page |
+| Primary | `--color-primary`, `--color-primary-hover`, `--color-on-primary` | `#3b5bfd`, `#2f4be0`, white | Fill of the main action button | White text 5.1:1, hovered 6.6:1 |
+| Accent | `--color-accent` | `#2f4be0` | Links, the focus ring, the active item, the open-row bar | 6.6:1 on white, 6.0:1 on the page |
+| Accent hover | `--color-accent-hover` | `#2339c4` | Hovered link | White text 8.6:1 |
+| Selected | `--color-selected`, `--color-on-selected` | Same as primary; white text | Solid fill of the current step pill and a chosen segmented option | White text 5.1:1 |
+| Accent subtle | `--color-accent-subtle` | `#f0f4ff` | Open-row and selected-row tint | Text 15.7:1 on it |
+| Focus | `--color-focus` | Same as the accent | Focus ring | 6.6:1 on white, 6.0:1 on the row tint |
 
-The accent is blue because blue carries no hazard meaning in medical alarm and safety-sign color schemes (ENG-185). Clinical and public-sector design systems use one blue for interactive elements (ENG-187, ENG-188). Teal and cyan are not used, because cyan is the low-priority alarm color for medical equipment (ENG-185).
+The accent is blue because blue carries no hazard meaning in medical alarm and safety-sign color schemes (ENG-185). Clinical and public-sector design systems use one blue for interactive elements (ENG-187, ENG-188). The redesign's blue is an indigo (`#3b5bfd` fill, `#2f4be0` text). Teal and cyan are not used, because cyan is the low-priority alarm color for medical equipment (ENG-185).
 
 **Status tones:**
 
 | Tone | Means | Badge | Values | Examples |
 | --- | --- | --- | --- | --- |
-| `neutral` | Neutral, finished or no longer in use | Quiet gray tint and border with a muted icon | Fill `#eceef2`, border `#6a7484`, text `#3c4550` | Not assessed, Final, Superseded, Replaced, Withdrawn, Retired, Expired, Resolved, Declined, Cancelled, Closed, Stopped; an analyzer Disabled, Out of service or Manual loading only |
-| `info` | The system is working or waiting; informational notices | Blue tint | Fill `#e3eefb`, border `#2f6fb7`, text `#154a85` | Queued, Rendering; an analyzer Listening |
-| `warning` | A person needs to act, but nothing is blocked yet | Tint | Fill `#fff1c7`, border `#b07800`, text `#6b4500` | Draft awaiting approval, Needs a decision, Review out of date, Partial, Not connected |
-| `hold` | A hold stops release until someone resolves it | Solid | Fill `#9c1f6e` with white text; alert tint `#f8e8f3` with text `#7d1858` | Identity hold, QC hold, Clarification hold |
-| `danger` | Clinical work is stopped or has failed, the laboratory's rules flag a result as critical, or a report must no longer be relied on | Solid; a tint with a border (`variant="tint"`) for a state that needs no action | Fill `#b3221b` with white text; tint `#fdeceb`, border `#b3221b`, text `#a3170f` | Rejected, Failed, Alert, Key missing, Label print failed, Quarantined, Release blocked; an analyzer listener Error; a Withdrawn report (tint) |
-| `success` | A check, decision or action succeeded and is in effect | Tint with a ✓ icon, in toasts, outcome columns (where it pairs with a red Failed) and every positive status | Fill `#e5f3e9`, border `#2f7d4a`, text `#165c31` | Accepted, Approved, Verified, Passed, OK, Reviewed, Released, Current, a version in effect, Written, Uploaded, Sent, Received, Handed off (also "Handed off to printer"), Attested, Acknowledged, Installed, Key available, Available, Completed, Active, In service, Set up; an analyzer Connected, Receiving or Enabled; Saved, audit Succeeded, import Processed |
+| `neutral` | Neutral, finished or no longer in use | Quiet gray tint and border with a muted icon | Fill `#eff1f4`, border `#dde1e7`, text `#566273` | Not assessed, Final, Superseded, Replaced, Withdrawn, Retired, Expired, Resolved, Declined, Cancelled, Closed, Stopped; an analyzer Disabled, Out of service or Manual loading only |
+| `info` | The system is working or waiting; informational notices | Blue tint | Fill `#e9f1ff`, border `#c3d6fb`, text `#1f5fcf` | Queued, Rendering; an analyzer Listening |
+| `warning` | A person needs to act, but nothing is blocked yet | Tint | Fill `#fff4dd`, border `#f1d39a`, text `#a45f00` | Draft awaiting approval, Needs a decision, Review out of date, Partial, Not connected |
+| `hold` | A hold stops release until someone resolves it | Solid | Fill `#7a3fc2` with white text; tint `#f3ecfd`, border `#dccaf6`, text `#7a3fc2` | Identity hold, QC hold, Clarification hold |
+| `danger` | Clinical work is stopped or has failed, the laboratory's rules flag a result as critical, or a report must no longer be relied on | Solid; a tint with a border (`variant="tint"`) for a state that needs no action | Fill `#c42b2b` with white text; tint `#fdecec`, border `#f3c3c3`, text `#c42b2b` | Rejected, Failed, Alert, Key missing, Label print failed, Quarantined, Release blocked; an analyzer listener Error; a Withdrawn report (tint) |
+| `success` | A check, decision or action succeeded and is in effect | Tint with a ✓ icon, in toasts, outcome columns (where it pairs with a red Failed) and every positive status | Fill `#e7f6ee`, border `#b6e2cb`, text `#107e55` | Accepted, Approved, Verified, Passed, OK, Reviewed, Released, Current, a version in effect, Written, Uploaded, Sent, Received, Handed off (also "Handed off to printer"), Attested, Acknowledged, Installed, Key available, Available, Completed, Active, In service, Set up; an analyzer Connected, Receiving or Enabled; Saved, audit Succeeded, import Processed |
 
-**Dark theme values.** The same roles and minimums. Surfaces get lighter as they rise: page `#15191e`, panels `#1e232a`, hover `#2a3039`. Text `#e6e9ee` (13.0:1 on panels), muted text `#a9b2bf` (8.2:1 on the page), control border `#7d8797` (4.4:1), accent `#6aa8ec` (6.3:1 on panels), row tint `#1c3250`, selected fill `#2f6fb7` with white text (5.2:1). Text on the accent and on solid badges is dark (`--color-text-inverse` `#11151a`, 7.4:1 on the accent). Tones keep their meaning with dark tints and light text: info `#172b42`/`#b9d6f7`, warning `#362a0a`/`#f2d081`, success `#143021`/`#a3dbb4`, danger `#3d1715`/`#ffb3ad` with solid `#f08a84`, hold `#371830`/`#f7bde1` with solid `#e48ac2`, neutral `#2a3039`/`#c8ced8`. Checked on 2026-11-02 under the Machado 2009 model: hold, danger and the accent stay apart under protanopia and deuteranopia (smallest CIELAB difference 17, hold against accent under protanopia).
+The redesign mockups draw every status as a tinted badge, including hold and danger, which this standard draws solid so that weight carries urgency (principle 4). The Badge component decides whether those two stay solid; until then the solid and tint values above are both defined.
 
-Every text value is at least 6.6:1 on its fill, above the 4.5:1 that WCAG AA requires. Fills and borders are at least 3:1 against white, except tints, which always carry text and an icon. All values were checked on 2026-10-13 for WCAG contrast. They were also checked for separation under simulated protanopia and deuteranopia (the Machado 2009 model, ENG-190). Hold, danger and the accent stay apart under both.
+**Dark theme values.** The same roles and minimums. Surfaces get lighter as they rise: page `#0a0d12`, sunken strips `#0d1118`, panels `#11161e`, hover `#191e25`. Text `#eef1f6` (16.0:1 on panels), muted text `#8c96a6` (6.5:1 on the page), control border `#5c6372` (3.0:1 on panels), accent `#93b4ff` (8.8:1 on panels), row tint `#182134`, primary fill `#2c6bff` and selected fill with white text (4.5:1; the mockup's `#5b8cff` reaches only 3.2:1 with white). Text on the accent and on solid badges is dark (`--color-text-inverse` `#0a0d12`, 9.5:1 on the accent). Tones keep their meaning with dark tints and light text: info `#1c293b`/`#6aa8ff`, warning `#2c2922`/`#f5b941`, success `#152c2b`/`#3ccf8e`, danger `#2f2128`/`#ff6b6b` with solid `#ff6b6b`, hold `#27253b`/`#c08cff` with solid `#c08cff`, neutral `#20252d`/`#a3acb9`.
+
+Every text value is at least 4.5:1 on its fill, the WCAG 2.2 AA minimum (NFR-09), and each control border and the focus ring at least 3:1. Tone borders are pale tints and are decoration: the text and the icon carry the state, so a tone's border has no contrast minimum. The token test checks every pair in both themes.
+
+**Color-vision check (redesign values, 2026-12-16).** Simulated protanopia and deuteranopia (Machado 2009, severity 1.0, CIELAB ΔE76): in the light theme the smallest difference between hold, danger and the accent is 14 (hold against the accent, protanopia); in the dark theme it is 16 (protanopia) and 8 (hold against the accent, deuteranopia). Hold and the info tone are close under both: 6 (light, protanopia) and 3.5 (dark, deuteranopia). The earlier palette's smallest difference among hold, danger and the accent was 17. So, for these states, hue alone no longer separates them for people with red-green color-vision deficiency, and principle 3 carries it: every status keeps its text and its own icon (a pause for hold, a clock for info). Open question for the design owner: keep the violet, or move the dark hold toward the raspberry it replaced.
 
 **Rules for using color:**
 

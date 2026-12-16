@@ -102,7 +102,7 @@
         {
           "name": "State / Since",
           "meaning": "Current financial-work state and the time since the work has been in that state.",
-          "values": "State: Needs derivation (yellow); Held (raspberry); Ready for approval (yellow); Approved (green); Handed off (green); Awaiting outcome (blue); Rejected (red); Acknowledged (green) or Superseded (gray) as applicable. When every listed row is in the same state, as under a Show choice, the column shows it as plain text instead of badges. Since is a short time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and no seconds. The zone is named in the column header, as Since (GMT+2) for example, and the full date, time and zone show on hover.",
+          "values": "State: Needs derivation (yellow); Held (violet); Ready for approval (yellow); Approved (green); Handed off (green); Awaiting outcome (blue); Rejected (red); Acknowledged (green) or Superseded (gray) as applicable. When every listed row is in the same state, as under a Show choice, the column shows it as plain text instead of badges. Since is a short time in the laboratory time zone: today 12:22, yesterday 09:05 or 20 Nov 14:31, with the year when it is not this year’s and no seconds. The zone is named in the column header, as Since (GMT+2) for example, and the full date, time and zone show on hover.",
           "rules": "Read-only, oldest first; use Refresh to retrieve current work."
         },
         {
