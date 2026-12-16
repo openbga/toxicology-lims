@@ -35,6 +35,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A refresh control takes the free space, so the count follows it. */
+.toolbar:has([data-refresh]) .count {
+  margin-inline-start: 0;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

@@ -40,7 +40,7 @@ export function RefreshControl({ query }: { query: RefreshableQuery }) {
       ? `Updated ${formatTime(read, { today: new Date(), seconds: true })}`
       : "";
   return (
-    <div className={styles.control}>
+    <div className={styles.control} data-refresh>
       <span role="status" className={styles.updated}>
         {running && query.dataUpdatedAt > 0 ? "Refreshing…" : updated}
       </span>
