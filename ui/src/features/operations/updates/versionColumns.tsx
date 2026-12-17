@@ -61,7 +61,7 @@ export function versionColumns(zone: string): readonly DataGridColumn<InstalledV
       identifier: true,
       cell: (row) => (
         <span className={styles.versionName}>
-          <span className={styles.versionText}>{row.version}</span>
+          {row.version}
           {row.running && <StatusBadge tone="success">Running</StatusBadge>}
         </span>
       ),

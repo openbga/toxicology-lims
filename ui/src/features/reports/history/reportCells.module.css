@@ -2,7 +2,6 @@
 .name {
   display: block;
   color: var(--color-accent);
-  text-decoration: underline;
 }
 
 .line {

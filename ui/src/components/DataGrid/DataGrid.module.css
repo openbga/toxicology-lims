@@ -115,10 +115,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Styled as a link, so it is visible that rows open; the row itself opens on a click. */
+/* Coloured as a link, so it is visible that rows open; the row itself opens on a click. */
 .cell[data-identifier] {
   color: var(--color-accent);
-  text-decoration: underline;
 }
 
 .cell[data-zero] {

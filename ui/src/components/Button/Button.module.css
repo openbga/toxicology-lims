@@ -62,7 +62,7 @@
   background: var(--color-surface-hover);
 }
 
-/* Looks like the links beside it: no box, accent text, underlined. */
+/* Looks like the links beside it: no box, accent text. */
 .button[data-variant="link"] {
   min-height: 0;
   padding: 0;
@@ -71,7 +71,6 @@
   background: transparent;
   color: var(--color-accent);
   font-weight: var(--font-weight-regular);
-  text-decoration: underline;
 }
 
 .button[data-variant="link"][data-hovered] {
