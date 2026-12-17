@@ -35,3 +35,21 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* A tile with an icon in a tone (`data-tone`): a panel's mark and a row's state mark. */
+.toneMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-tile);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.toneMark svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

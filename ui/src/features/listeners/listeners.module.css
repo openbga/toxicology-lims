@@ -188,20 +188,7 @@
 
 /* A tile with an icon in a tone: the window's heading and, per row, the analyzer's state. */
 .mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: var(--radius-tile);
-  background: var(--tone-bg);
-  color: var(--tone-text);
-}
-
-.mark svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
+  composes: toneMark from "../../styles/layout.module.css";
 }
 
 /* Below the last row's rule, with room above the buttons. */

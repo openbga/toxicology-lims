@@ -23,20 +23,7 @@
 
 /* The panel's mark, in the tone of the overall state. */
 .healthMark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: var(--radius-tile);
-  background: var(--tone-bg);
-  color: var(--tone-text);
-}
-
-.healthMark svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
+  composes: toneMark from "../../../styles/layout.module.css";
 }
 
 .healthHeading {
