@@ -2,7 +2,7 @@
   "id": "users",
   "title": "Users and access",
   "summary": "Manage individual accounts and roles, and maintain your own security keys, optional unlock PIN and appearance from the signed-in menu.",
-  "reviewedOn": "2026-12-08",
+  "reviewedOn": "2026-12-26",
   "routes": ["/users"],
   "sections": [
     {
@@ -72,7 +72,7 @@
       "steps": [
         "Enter your username and password and choose Sign in, or choose Use a security key and then Find my keys.",
         "To check the analyzers before signing in, select the Analyzers header and read each analyzer's state and last activity.",
-        "On the lock screen, unlock with your PIN, password or security key, or choose Sign in as a different user; the Analyzers card works the same way there."
+        "On the lock screen, unlock with your PIN, password or security key, or choose Sign in as a different user; both buttons span the card. The eye at the end of the Password field shows or hides what you typed. The laboratory's name is the small label at the top right of the card, and the Analyzers card works the same way there: its badge counts the analyzers, the counts by state sit beside it, and the note under it says that results are received while nobody is signed in."
       ]
     }
   ],

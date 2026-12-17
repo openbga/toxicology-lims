@@ -24,16 +24,17 @@ export function ListenerStatus({ initiallyOpen = false }: { initiallyOpen?: bool
   const listId = useId();
   const { tone, text } = summarize(listeners);
   const all = listeners.isSuccess ? listeners.data : [];
-  const summary = <StatusBadge tone={tone}>{text}</StatusBadge>;
   const toggle = () => setOpen(!isOpen);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
   return (
-    <section aria-label="Analyzers" className={styles.card}>
-      <RestartSummary />
-      {all.length === 0 ? (
-        <span className={styles.summary}>{summary}</span>
-      ) : (
-        <>
+    <>
+      <section aria-label="Analyzers" className={styles.card}>
+        <RestartSummary />
+        {all.length === 0 ? (
+          <span className={styles.summary}>
+            <StatusBadge tone={tone}>{text}</StatusBadge>
+          </span>
+        ) : (
           <Button
             variant="quiet"
             aria-expanded={isOpen}
@@ -41,18 +42,24 @@ export function ListenerStatus({ initiallyOpen = false }: { initiallyOpen?: bool
             onPress={toggle}
           >
             <span className={styles.summary}>
-              <span className={styles.title}>
+              <span className={styles.title} data-tone={tone}>
+                <Activity aria-hidden="true" className={styles.titleIcon} />
                 <span className={styles.heading}>Analyzers</span>
-                {summary}
+                <StatusBadge tone={tone}>
+                  {`${all.length} ${all.length === 1 ? "analyzer" : "analyzers"}`}
+                </StatusBadge>
               </span>
+              <span className={styles.counts}>{listenerCounts(all).join(" · ")}</span>
               <Chevron aria-hidden="true" className={styles.chevron} />
             </span>
           </Button>
-          <p className={styles.note}>Results are received while nobody is signed in.</p>
-        </>
+        )}
+        {isOpen && all.length > 0 && <ListenerTable id={listId} listeners={all} />}
+      </section>
+      {all.length > 0 && (
+        <p className={styles.note}>Results are received while nobody is signed in.</p>
       )}
-      {isOpen && all.length > 0 && <ListenerTable id={listId} listeners={all} />}
-    </section>
+    </>
   );
 }
 

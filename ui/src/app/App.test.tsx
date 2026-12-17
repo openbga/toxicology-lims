@@ -110,7 +110,7 @@ describe("App frame", () => {
     // Without manage_configuration the window stays read-only (ticket #4746).
     expect(within(dialog).queryByRole("button", { name: /able/ })).toBeNull();
     await expectNoA11yViolations(dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -149,7 +149,7 @@ describe("App frame", () => {
     renderWithProviders(<SessionRoot initialPath="/orders" />);
     expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeTruthy();
     const analyzers = await screen.findByRole("region", { name: "Analyzers" });
-    expect(await within(analyzers).findByText("1 analyzer: 1 receiving")).toBeTruthy();
+    expect(await within(analyzers).findByText("1 receiving")).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 

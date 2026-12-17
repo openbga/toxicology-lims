@@ -34,28 +34,34 @@ export function LockScreen({ session }: { session: SessionInfo }) {
         This session of <PersonName displayName={session.displayName} username={session.username} />{" "}
         is locked.
       </p>
-      {authentication.isPending || pin.isPending ? (
-        <LoadingState label="Checking unlock options…" />
-      ) : usePin ? (
-        <PinUnlockForm attemptsRemaining={pin.data.attemptsRemaining} />
-      ) : (
-        <NormalUnlockForm username={session.username} authentication={authentication} />
-      )}
-      {pin.isError && (
-        <ErrorState
-          title="The unlock PIN status could not be checked"
-          error={pin.error}
-          onRetry={() => void pin.refetch()}
-        />
-      )}
-      {pin.isSuccess && pin.data.enabled && (
-        <Button isDisabled={pending} onPress={() => setUseNormalMethod(!useNormalMethod)}>
-          {usePin ? normalLabel : "Use unlock PIN"}
+      <div className={styles.methods}>
+        {authentication.isPending || pin.isPending ? (
+          <LoadingState label="Checking unlock options…" />
+        ) : usePin ? (
+          <PinUnlockForm attemptsRemaining={pin.data.attemptsRemaining} />
+        ) : (
+          <NormalUnlockForm username={session.username} authentication={authentication} />
+        )}
+        {pin.isError && (
+          <ErrorState
+            title="The unlock PIN status could not be checked"
+            error={pin.error}
+            onRetry={() => void pin.refetch()}
+          />
+        )}
+        {pin.isSuccess && pin.data.enabled && (
+          <Button isDisabled={pending} onPress={() => setUseNormalMethod(!useNormalMethod)}>
+            {usePin ? normalLabel : "Use unlock PIN"}
+          </Button>
+        )}
+        <Button
+          isDisabled={pending}
+          isPending={signOut.isPending}
+          onPress={() => signOut.mutate({})}
+        >
+          Sign in as a different user
         </Button>
-      )}
-      <Button isDisabled={pending} isPending={signOut.isPending} onPress={() => signOut.mutate({})}>
-        Sign in as a different user
-      </Button>
+      </div>
       {signOut.error && <ErrorState title="The session did not change" error={signOut.error} />}
     </div>
   );
