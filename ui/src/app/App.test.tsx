@@ -110,7 +110,7 @@ describe("App frame", () => {
     // Without manage_configuration the window stays read-only (ticket #4746).
     expect(within(dialog).queryByRole("button", { name: /able/ })).toBeNull();
     await expectNoA11yViolations(dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
