@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 import { Link } from "react-router";
@@ -18,6 +19,7 @@ import {
 import { instrumentConnectionPath } from "@/lib/instrumentPages";
 import {
   ListenerList,
+  ListenersHeader,
   type ListenersQuery,
   RestartSummary,
   type RowControls,
@@ -64,14 +66,13 @@ export function ListenersPopover({
         {children}
         <Popover placement="bottom end" className={styles.popover}>
           <Dialog aria-label="Analyzer listeners" className={styles.panel}>
-            <h2 className={styles.panelTitle}>Analyzer listeners</h2>
+            <ListenersHeader listeners={listeners} />
             <RestartSummary />
             {controls.notice}
             <ListenerList listeners={listeners} controls={controls.row} />
-            <div className={styles.panelActions}>
-              {controls.bulkActions}
-              <Button onPress={close}>Close</Button>
-            </div>
+            {controls.bulkActions && (
+              <div className={styles.panelActions}>{controls.bulkActions}</div>
+            )}
           </Dialog>
         </Popover>
       </DialogTrigger>
@@ -141,8 +142,13 @@ function useListenerControls(
   return {
     bulkActions: (
       <>
-        {allButton(true)}
-        {allButton(false)}
+        <span className={styles.bulk}>
+          {allButton(true)}
+          {allButton(false)}
+        </span>
+        <Link className={styles.benchLink} to="/bench/setup/instruments" onClick={onNavigate}>
+          Open Bench setup <ArrowRight aria-hidden="true" /> Instruments
+        </Link>
       </>
     ),
     notice: outcome && <BulkOutcomeAlert outcome={outcome} onDismiss={() => setOutcome(null)} />,

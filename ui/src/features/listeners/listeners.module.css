@@ -98,10 +98,10 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "title action"
-    "meta action";
+    "mark title state action"
+    "mark meta state action";
   align-items: center;
   column-gap: var(--space-4);
   row-gap: var(--space-1);
@@ -111,6 +111,10 @@
 
 .row:first-child {
   padding-block-start: 0;
+}
+
+.state {
+  grid-area: state;
 }
 
 .row .name {
@@ -123,9 +127,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+/* The reason and the time read as one line, a dot between them; for an error, in red. */
+.meta > span + span::before {
+  content: "\00a0·\00a0";
+}
+
+.meta[data-error] {
+  color: var(--tone-danger-text);
 }
 
 .action {
@@ -137,7 +149,7 @@
   min-width: 26rem;
   max-width: 36rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-overlay);
 }
@@ -157,11 +169,74 @@
   font-size: var(--font-size-lg);
 }
 
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.panelHeading {
+  flex: 1;
+  min-width: 0;
+}
+
+.counts {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A tile with an icon in a tone: the window's heading and, per row, the analyzer's state. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-tile);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.mark svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 /* Below the last row's rule, with room above the buttons. */
 .panelActions {
   margin-top: var(--space-1);
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.benchLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent);
+}
+
+.benchLink svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* The panel's buttons have the soft edge of the design, not the stronger one forms use. */
+.panel button[data-variant="secondary"] {
+  border-color: var(--color-border-soft);
+}
+
+.row .mark {
+  grid-area: mark;
 }

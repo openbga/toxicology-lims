@@ -6,21 +6,11 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { StatusDot } from "@/components/StatusDot";
 import type { Tone } from "@/components/tones";
 import type { ListenerState } from "@/generated/ListenerState";
-import { LISTENER_STATES } from "@/lib/listenerDetail";
+import { LISTENER_STATES, listenerCounts, SUMMARY_ORDER } from "@/lib/listenerDetail";
 import { type ListenersQuery, RestartSummary, useListeners } from "./ListenerList";
 import { ListenersPopover } from "./ListenersDialog";
 import { ListenerTable } from "./ListenerTable";
 import styles from "./listeners.module.css";
-
-/** The order states are counted in the summaries: the ones needing attention first. */
-const SUMMARY_ORDER: readonly ListenerState[] = [
-  "error",
-  "receiving",
-  "connected",
-  "listening",
-  "manual_only",
-  "disabled",
-];
 
 /**
  * The analyzers on the sign-in and lock screens, as a card under the form (REQ-OPS-013,
@@ -82,7 +72,7 @@ export function ListenerSummary() {
   return (
     <NameTip text={text}>
       <ListenersPopover listeners={listeners}>
-        <Button variant="quiet">
+        <Button>
           <Activity aria-hidden="true" />
           {label}
           {dot && <StatusDot tone={dot} />}
@@ -109,10 +99,7 @@ function summarize(listeners: ListenersQuery): { tone: Tone; text: string } {
   if (listeners.isError) return { tone: "neutral", text: "Analyzers: status unavailable" };
   const all = listeners.data;
   if (all.length === 0) return { tone: "neutral", text: "No instruments configured" };
-  const counts = SUMMARY_ORDER.flatMap((state) => {
-    const count = all.filter((listener) => listener.state === state).length;
-    return count === 0 ? [] : [`${count} ${LISTENER_STATES[state].label.toLowerCase()}`];
-  });
+  const counts = listenerCounts(all);
   return {
     tone: summaryTone(new Set(all.map((listener) => listener.state))),
     text: `${all.length} ${all.length === 1 ? "analyzer" : "analyzers"}: ${counts.join(", ")}`,

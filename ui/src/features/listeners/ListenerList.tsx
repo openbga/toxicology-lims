@@ -1,12 +1,23 @@
+import {
+  Activity,
+  ArrowDownToLine,
+  FileInput,
+  type LucideIcon,
+  Plug,
+  PowerOff,
+  Radio,
+  TriangleAlert,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/Alert";
 import { RecentTime } from "@/components/RecentTime";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { ChangeStamp } from "@/generated/ChangeStamp";
 import type { ListenerRestartView } from "@/generated/ListenerRestartView";
+import type { ListenerState } from "@/generated/ListenerState";
 import type { ListenerStatusView } from "@/generated/ListenerStatusView";
 import { useCommandQuery } from "@/lib/commands";
-import { LISTENER_STATES, listenerDetailText } from "@/lib/listenerDetail";
+import { LISTENER_STATES, listenerCounts, listenerDetailText } from "@/lib/listenerDetail";
 import { usePersonText } from "@/lib/person";
 import styles from "./listeners.module.css";
 
@@ -29,6 +40,31 @@ export interface RowControls {
   actionOf: (listener: ListenerStatusView) => ReactNode;
   /** Who disabled it and when, when recorded. */
   disabledOf: (listener: ListenerStatusView) => ChangeStamp | undefined;
+}
+
+/**
+ * The window's heading: a mark and the title, the analyzers counted by state, and the overall
+ * state in words, as the Health panel's heading does. Nothing is counted while the state is not
+ * known; a failed read never shows the last counts.
+ */
+export function ListenersHeader({ listeners }: { listeners: ListenersQuery }) {
+  const all = listeners.isSuccess ? listeners.data : [];
+  const failed = all.filter((listener) => listener.state === "error").length;
+  const tone = failed > 0 ? "danger" : all.length > 0 ? "success" : "neutral";
+  return (
+    <div className={styles.panelHead}>
+      <span className={styles.mark} data-tone={tone}>
+        <Activity aria-hidden="true" />
+      </span>
+      <div className={styles.panelHeading}>
+        <h2 className={styles.panelTitle}>Analyzer listeners</h2>
+        {all.length > 0 && <p className={styles.counts}>{listenerCounts(all).join(" · ")}</p>}
+      </div>
+      {all.length > 0 && (
+        <StatusBadge tone={tone}>{failed > 0 ? `${failed} in error` : "All working"}</StatusBadge>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -82,9 +118,20 @@ export function ListenerList({
   );
 }
 
+/** The mark of each state: what the analyzer is doing, in the tone of its badge. */
+const STATE_ICONS: Record<ListenerState, LucideIcon> = {
+  connected: Plug,
+  receiving: ArrowDownToLine,
+  listening: Radio,
+  manual_only: FileInput,
+  disabled: PowerOff,
+  error: TriangleAlert,
+};
+
 /**
- * One analyzer in the window: its name on the first line; its state, why and when below it, in
- * the muted small text; and its Enable or Disable button at the right of both (ticket #4746).
+ * One analyzer in the window: the mark of its state; its name on the first line and, below it,
+ * why and when in the muted small text; then its state as a badge and its Enable or Disable
+ * button at the right (ticket #4746).
  */
 function ListenerRow({
   listener,
@@ -95,15 +142,21 @@ function ListenerRow({
 }) {
   const state = LISTENER_STATES[listener.state];
   const detail = listenerDetailText(listener);
+  const Icon = STATE_ICONS[listener.state];
   return (
     <li className={styles.row}>
+      <span className={styles.mark} data-tone={state.tone}>
+        <Icon aria-hidden="true" />
+      </span>
       <span className={styles.name}>
         {controls ? controls.nameOf(listener) : listener.instrumentName}
       </span>
-      <span className={styles.meta}>
-        <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      <span className={styles.meta} data-error={listener.state === "error" || undefined}>
         {detail && <span>{detail}</span>}
         <WhenText listener={listener} disabled={controls?.disabledOf(listener)} />
+      </span>
+      <span className={styles.state}>
+        <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
       </span>
       {controls && <span className={styles.action}>{controls.actionOf(listener)}</span>}
     </li>
