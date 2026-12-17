@@ -96,8 +96,10 @@ select {
   }
 }
 
+/* Links are blue and never underlined; keyboard focus shows as the focus ring. */
 a {
   color: var(--color-accent);
+  text-decoration: none;
 }
 
 /* The card being worked in (`lib/activeCards.ts`) has the accent border. */
