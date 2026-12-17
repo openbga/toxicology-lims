@@ -37,7 +37,7 @@
 /* Destructive actions are red text; red fill is for status only. */
 .signOut {
   composes: item;
-  composes: danger from "../../components/RowActions/RowActions.module.css";
+  color: var(--tone-danger-text);
 }
 
 /* The running version, the menu's last row: the copy icon and "Copied" are part of the version
