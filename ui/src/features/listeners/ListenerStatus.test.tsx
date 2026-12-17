@@ -36,7 +36,7 @@ describe("ListenerStatus (REQ-OPS-013, #4885)", () => {
     });
     const { user, container } = renderWithProviders(<ListenerStatus />);
     const summary = await screen.findByRole("button", {
-      name: /^Analyzers\s*2 analyzers: 1 error, 1 receiving/,
+      name: /^Analyzers\s*2 analyzers\s*1 error · 1 receiving/,
     });
     expect(screen.getByText("Results are received while nobody is signed in.")).toBeTruthy();
     expect(summary.getAttribute("aria-expanded")).toBe("false");
@@ -136,9 +136,9 @@ describe("ListenerStatus (REQ-OPS-013, #4885)", () => {
       .mockReturnValue([ANALYZER]);
     mockCommands({ list_listener_status: list });
     renderWithProviders(<ListenerStatus />);
-    expect(await screen.findByText("1 analyzer: 1 listening")).toBeTruthy();
+    expect(await screen.findByText("1 listening")).toBeTruthy();
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(await screen.findByText("1 analyzer: 1 receiving")).toBeTruthy();
+    expect(await screen.findByText("1 receiving")).toBeTruthy();
     expect(list).toHaveBeenCalledTimes(2);
   });
 });

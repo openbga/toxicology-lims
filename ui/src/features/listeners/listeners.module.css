@@ -11,16 +11,16 @@
 /* The one summary line: the counts, then that results arrive without anyone signed in. */
 .summary {
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
   width: 100%;
   text-align: start;
 }
 
-/* The heading and the counts wrap together; the arrow stays on the first row. */
+/* The icon, heading and count badge, then the counts by state and the arrow. */
 .title {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -31,10 +31,22 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The arrow ends the header line. */
+.titleIcon {
+  flex: none;
+  color: var(--tone-text);
+}
+
+/* The counts by state, quiet, between the badge and the arrow. */
+.counts {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
 .chevron {
   flex: none;
-  margin-inline-start: auto;
 }
 
 .note {

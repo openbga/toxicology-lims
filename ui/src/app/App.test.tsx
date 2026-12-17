@@ -149,7 +149,7 @@ describe("App frame", () => {
     renderWithProviders(<SessionRoot initialPath="/orders" />);
     expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeTruthy();
     const analyzers = await screen.findByRole("region", { name: "Analyzers" });
-    expect(await within(analyzers).findByText("1 analyzer: 1 receiving")).toBeTruthy();
+    expect(await within(analyzers).findByText("1 receiving")).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
