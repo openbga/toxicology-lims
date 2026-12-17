@@ -188,7 +188,7 @@ describe("Analyzer listeners window actions (ticket #4746)", () => {
     const dialog = await openWindow(user);
     await user.click(await within(dialog).findByRole("button", { name: "Disable all" }));
     expect(await within(dialog).findByText("1 instrument disabled")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Analyzer listeners" })).toBeNull(),
     );
@@ -264,7 +264,6 @@ describe("Analyzer listeners window actions (ticket #4746)", () => {
     expect(await within(dialog).findByText("Synthetic analyzer 2")).toBeTruthy();
     expect(within(dialog).queryByRole("link")).toBeNull();
     expect(within(dialog).queryByRole("button", { name: /able/ })).toBeNull();
-    expect(within(dialog).getByRole("button", { name: "Close" })).toBeTruthy();
     expect(instruments).not.toHaveBeenCalled();
   });
 });

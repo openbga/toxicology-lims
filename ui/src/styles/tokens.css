@@ -34,6 +34,7 @@
   --color-surface-hover: var(--color-neutral-100);
   --color-border: var(--color-neutral-200);
   --color-border-control: var(--color-neutral-500);
+  --color-border-soft: var(--color-neutral-300);
   /* Blue has three roles: --color-primary is the fill of the main action, --color-accent is
      text, links, the focus ring and the active item, and the info tone marks a state. */
   --color-primary: #3b5bfd;
@@ -150,6 +151,7 @@
     --color-surface-hover: #191e25;
     --color-border: #21262d;
     --color-border-control: #5c6372;
+    --color-border-soft: #323740;
     --color-primary: #2c6bff;
     --color-primary-hover: #2159e8;
     --color-on-primary: #ffffff;

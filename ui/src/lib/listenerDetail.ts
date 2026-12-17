@@ -30,6 +30,24 @@ export const LISTENER_STATES: Record<ListenerState, { tone: Tone; label: string 
   manual_only: { tone: ANALYZER_TONES.off, label: "Manual loading only" },
 };
 
+/** The order states are counted in the summaries: the ones needing attention first. */
+export const SUMMARY_ORDER: readonly ListenerState[] = [
+  "error",
+  "receiving",
+  "connected",
+  "listening",
+  "manual_only",
+  "disabled",
+];
+
+/** How many analyzers are in each state, as "2 connected", in the summaries' order; none for zero. */
+export function listenerCounts(all: readonly Pick<ListenerStatusView, "state">[]): string[] {
+  return SUMMARY_ORDER.flatMap((state) => {
+    const count = all.filter((listener) => listener.state === state).length;
+    return count === 0 ? [] : [`${count} ${LISTENER_STATES[state].label.toLowerCase()}`];
+  });
+}
+
 /** Whether listening, or folder pickup, is on for an analyzer, as its badge. */
 export function enabledState(enabled: boolean): { tone: Tone; label: string } {
   return enabled
