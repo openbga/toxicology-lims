@@ -96,12 +96,8 @@
 }
 
 .healthSection {
+  composes: sectionLabel from "../../../styles/layout.module.css";
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /* Each alert by name, with its summary under it, in the alert's color. */
