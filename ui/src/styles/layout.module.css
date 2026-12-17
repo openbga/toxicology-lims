@@ -26,3 +26,12 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
 }
+
+/* The small uppercase label over a group in a menu or a panel. */
+.sectionLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
