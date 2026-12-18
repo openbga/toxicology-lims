@@ -1,0 +1,123 @@
+/* Four numbers across the top, each with a dot and a quarter circle in its tone. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}
+
+.kpi {
+  composes: section from "../../components/Section/Section.module.css";
+  position: relative;
+  gap: var(--space-1);
+  overflow: hidden;
+}
+
+/* The quarter circle in the card's corner, in the tone's tint. */
+.kpi::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--space-6));
+  right: calc(-1 * var(--space-6));
+  width: calc(var(--space-10) * 2);
+  height: calc(var(--space-10) * 2);
+  border-radius: var(--radius-full);
+  background: var(--tone-bg);
+}
+
+.kpiLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--tone-text);
+}
+
+.kpiValue {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.kpiCaption {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The analyzers and today's runs, side by side. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.titleLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.rows,
+.runs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.rows > li + li,
+.runs > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+
+.runTitle {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* How far a run has got: the fill is in the run's tone. */
+.bar {
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--tone-text);
+}

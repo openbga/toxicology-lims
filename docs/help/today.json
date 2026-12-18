@@ -1,0 +1,140 @@
+{
+  "id": "today",
+  "title": "Today",
+  "summary": "The laboratory's day at a glance: what waits to be received, reviewed, released and reconciled, the analyzers and today's runs.",
+  "reviewedOn": "2026-12-28",
+  "routes": ["/today"],
+  "sections": [
+    {
+      "title": "How to use this page",
+      "paragraphs": [
+        "Today is the first entry in the navigation. It reads the work queues, orders, analyzers and runs the other screens already use, so each number matches the screen that owns it.",
+        "The four cards across the top are To receive, Results to review, Ready to release and Deliveries to reconcile. Under them, Analyzers lists each analyzer's state and Today's runs shows the runs open now or started today with a progress bar.",
+        "Receive specimens does not open a page: receiving starts from the Scan or search field in the top bar, which the button focuses."
+      ]
+    },
+    {
+      "title": "What the numbers mean",
+      "paragraphs": [
+        "A number is a count of waiting items, not a count of patients, specimens or results. A card whose data your role may not read shows a dash. The Needs you now list and the turnaround chart are not on this page yet."
+      ]
+    }
+  ],
+  "reviewSources": [
+    "ui/src/features/today/TodayPage.tsx",
+    "ui/src/features/today/KpiCards.tsx",
+    "ui/src/features/today/AnalyzersCard.tsx",
+    "ui/src/features/today/RunsCard.tsx",
+    "ui/src/features/today/todayData.ts",
+    "ui/src/app/navigation.ts",
+    "ui/src/features/workqueues/ageText.ts",
+    "crates/lis-engine/src/commands/work_queues/catalog.rs"
+  ],
+  "pages": [
+    {
+      "title": "Today",
+      "routes": ["/today"],
+      "purpose": "See the laboratory's day at a glance: what waits to be received, reviewed, released and reconciled, whether the analyzers work, and how today's runs are going.",
+      "access": "Any signed-in user can open Today. Each card reads the same data as the screen that owns it, so a card whose data your role may not read shows a dash and says Not available to your role. The engine checks every read.",
+      "fields": [
+        {
+          "name": "Heading line",
+          "meaning": "The greeting by the hour in the laboratory's time zone, your first name, the weekday and day, the laboratory's name and its time zone.",
+          "values": "Good morning before 12:00, Good afternoon before 18:00, otherwise Good evening.",
+          "rules": "Read-only. The name comes from the laboratory profile; before one exists the line shows only the greeting and day."
+        },
+        {
+          "name": "To receive",
+          "meaning": "How many accepted orders have no specimen received yet, with how many of them have waited over 4 hours since the order arrived.",
+          "values": "A whole number, or a dash when your role may not list orders.",
+          "rules": "Read-only. Counts orders whose status is Accepted, that are not in testing or reported, and that have no accession. At most the 200 most recent accepted orders are counted."
+        },
+        {
+          "name": "Results to review",
+          "meaning": "The Results ready for review queue: how many items wait and the age of the oldest.",
+          "values": "A number (a number with + means at least that many), or a dash.",
+          "rules": "Read-only; the same count as that queue in Work queues."
+        },
+        {
+          "name": "Ready to release",
+          "meaning": "The Reports ready for release queue: how many wait, with the oldest item's number and since when.",
+          "values": "A number, or a dash.",
+          "rules": "Read-only; the same count as that queue in Work queues."
+        },
+        {
+          "name": "Deliveries to reconcile",
+          "meaning": "The Report delivery work queue: reports whose delivery still has to be reconciled, with the age of the oldest.",
+          "values": "A number, or a dash.",
+          "rules": "Read-only. This counts the queue whose next action is Reconcile delivery; it is not a count of failed deliveries only."
+        },
+        {
+          "name": "Analyzers",
+          "meaning": "Every analyzer with its listener state, and a badge: All working, or how many are in error.",
+          "values": "Connected, Receiving, Listening, Manual loading only, Disabled or Error.",
+          "rules": "Read-only; the same states as the analyzers panel in the top bar, refreshed every few seconds."
+        },
+        {
+          "name": "Today's runs",
+          "meaning": "Runs that are open now or were created today in the laboratory's time zone, with the method and version, the instrument, a status, a line saying how far the run has got and a progress bar.",
+          "values": "Status: Open, Results in or Closed. Progress: results reviewed out of results imported, else QC accepted out of QC analytes, else empty.",
+          "rules": "Read-only. At most four runs are listed, from the 50 most recent runs."
+        }
+      ],
+      "actions": [
+        {
+          "name": "New order",
+          "does": "Opens the New order page.",
+          "availableWhen": "Always shown.",
+          "result": "The page opens in the current tab."
+        },
+        {
+          "name": "Receive specimens",
+          "does": "Moves the cursor to the Scan or search field in the top bar, where a scanned container or accession starts receiving.",
+          "availableWhen": "Always shown.",
+          "result": "The field is focused and ready for a scan. Nothing is saved."
+        },
+        {
+          "name": "Listeners",
+          "does": "Opens Bench setup › Instruments, where each analyzer's connection and status are managed.",
+          "availableWhen": "Always shown on the Analyzers card.",
+          "result": "The page opens in the current tab."
+        },
+        {
+          "name": "All runs",
+          "does": "Opens the Runs list.",
+          "availableWhen": "Always shown on the Today's runs card.",
+          "result": "The page opens in the current tab."
+        },
+        {
+          "name": "A run's name",
+          "does": "Opens that run.",
+          "availableWhen": "A run is listed.",
+          "result": "The run page opens in the current tab."
+        }
+      ],
+      "restrictions": [
+        "Today only reads. Every number can be acted on in the screen that owns it; viewing a card does not resolve anything.",
+        "The Needs you now list and the turnaround chart of the design are not on this page yet."
+      ],
+      "workflow": [
+        "Open Today at the start of the day and read the four numbers.",
+        "Open Work queues, Orders or Runs to act on a number that is not zero.",
+        "Check the Analyzers card for any in error before relying on results arriving."
+      ],
+      "troubleshooting": [
+        {
+          "problem": "A card shows a dash and Not available to your role.",
+          "recovery": "Your role does not hold the capability that owns that data. Ask an administrator for the role, or use a colleague who has it."
+        },
+        {
+          "problem": "A number differs from the same queue in Work queues.",
+          "recovery": "Today reads the same counts a moment apart. Refresh Work queues and reopen Today; a number with + means at least that many."
+        },
+        {
+          "problem": "Today's runs says no runs are open or started today.",
+          "recovery": "Open Runs for earlier runs. A run created before today that is already closed is not listed here."
+        }
+      ]
+    }
+  ]
+}
