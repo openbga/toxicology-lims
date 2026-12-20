@@ -52,8 +52,9 @@ Each change that users, deployers or integrators can observe has one entry file 
 shows under **What's new**. Only the entries are edited in a pull request. The list is not
 tracked: `npm run changelog` writes it before dev, build, typecheck, test and knip.
 CHANGELOG.md is tracked but regenerated only when a release is cut, so two pull requests
-never change the same generated file; CI checks the entries, and a pull request into `main`
-also checks that CHANGELOG.md is current.
+never change the same generated file; full CI (a pull request into `main` and the package
+gate) checks the entries, and a pull request into `main` also checks that CHANGELOG.md is
+current.
 
 An entry learns its release when the release is cut: `python3 scripts/changelog.py --release
 X.Y.Z` adds `release: X.Y.Z` to every entry that has no release yet, then regenerates
@@ -162,7 +163,7 @@ index and deletes those releases after publishing.
 
 ### Configure the signing key
 
-Until both values below exist, the workflow publishes as before, without manifests. A build
+Until both values below exist, the workflow publishes without manifests, and a build
 from that time cannot update itself. Only the project owner or a person they name handles
 the private key:
 

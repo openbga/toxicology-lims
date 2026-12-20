@@ -16,7 +16,7 @@
         "Open Page help from the application header to read guidance for the current page.",
         "Choose Browse all topics to search the guides without leaving your task. Current page returns to the guide for the screen you are using.",
         "Use Close page help when finished. Your entered information stays on the working page.",
-        "Choose What's new, beside Page help, to see what changed in this app. A number beside it counts the changes you have not seen yet."
+        "Choose What's new, under Page help in the ? Help menu, to see what changed in this app. A number on the icon and beside What's new counts the changes you have not seen yet."
       ]
     },
     {
@@ -175,7 +175,7 @@
           "name": "Escape",
           "does": "Closes help while keyboard focus is inside the help content.",
           "availableWhen": "An inner menu or selector has not already consumed Escape.",
-          "result": "Focus returns to the Page help button. A menu closes first, allowing you to keep reading."
+          "result": "Focus returns to the Help icon. A menu closes first, allowing you to keep reading."
         }
       ],
       "restrictions": [

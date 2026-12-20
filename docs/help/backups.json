@@ -91,7 +91,7 @@
           "name": "State / Last verified copy / Last failure",
           "meaning": "Availability and most recent success/failure for the target.",
           "values": "Available; Not connected (a removable drive that cannot be reached) or Folder not found (any other target whose folder is missing at its path or no longer holds the target’s marker); Retired (gray badge; Available is green, the other two amber), plus last copy time and failure code/time where present. In the list the Last verified copy time uses the short list format (today 12:22, yesterday 09:05, 20 Nov 14:31), with the zone in the column header and the full time on hover; the target panel shows it in the long format.",
-          "rules": "Read-only. Available means the marked target is reachable, not that its latest backup succeeded. For a target that cannot be reached the list and the panel say what to do: move the folder back to the path shown, or retire the target and add the folder again."
+          "rules": "Read-only. Available means the marked target is reachable, not that its latest backup succeeded. For a target that cannot be reached the list and the panel say what to do: connect a removable drive again and refresh; for any other target, move the folder back to the path shown, or retire the target and add the folder again."
         },
         {
           "name": "Show retired",
@@ -152,7 +152,7 @@
         {
           "name": "Back up now",
           "does": "Queue a manual encrypted backup.",
-          "availableWhen": "Backup and restore authority and at least one active target that takes backups and can be reached. Otherwise the button is disabled and a notice above the page says why: no target was added, or which targets’ folders were not found and the two ways forward.",
+          "availableWhen": "Backup and restore authority and at least one active target that takes backups and can be reached. Otherwise the button is disabled and a notice above the page says why: no target was added, or which targets cannot be reached and what to do about each.",
           "result": "A request appears in Runs; protection advances only after a copy is verified."
         },
         {

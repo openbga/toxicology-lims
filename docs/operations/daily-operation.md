@@ -34,10 +34,10 @@ birth date (YYYY-MM-DD), in the find field. Names ignore case; identifier values
 case-sensitive. Full names can be entered as “Given Family” or “Family, Given”. Earlier names
 can match, but the table shows current details.
 
-**Detailed search** offers an exact identifier with its assigning authority and type, or a
+**More filters** offers an exact identifier with its assigning authority and type, or a
 family name with optional given names and birth date. **Show all patients** clears the search.
 Check the name, birth date and identifier before opening a record. Clicking a row or pressing
-Enter opens it. Browsing, matching candidates and reading patient identity are audited and
+Enter opens its summary in the side panel. Browsing, matching candidates and reading patient identity are audited and
 allow order-entry or quality-management authority. **Register patient**, **Orders**, **New order**,
 identifier addition and standing-order workflows still require order-entry authority. A quality-only
 account can review and correct identity or resolve holds without gaining order-entry access. Patient

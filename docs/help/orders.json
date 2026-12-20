@@ -101,7 +101,7 @@
           "name": "Show orders",
           "meaning": "Restricts the list to a request state or work category.",
           "values": "All orders; Needs a decision; On hold; Accepted.",
-          "rules": "Defaults to All orders. The list shows the newest 200 matches, with a limit notice if more exist."
+          "rules": "Defaults to All orders. The list shows the newest 200 matches first; when more exist the count says more available and Load older orders reads the next 200."
         },
         {
           "name": "Patient filter",

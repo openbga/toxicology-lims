@@ -62,7 +62,7 @@ backups are proposed in [ADR 0014](../architecture/decisions/0014-incremental-ba
 | Offline-copy warning | 7 days | [host-health and lifecycle contract](../architecture/operations-contract.md#host-health-and-application-lifecycle), laboratory question M4-L3 |
 | Restore-test warning | 90 days, and alert if never run | [host-health and lifecycle contract](../architecture/operations-contract.md#host-health-and-application-lifecycle), laboratory question M4-L4 |
 | Recovery-kit storage confirmation | Every 90 days | [M4-L5](../quality/laboratory-policy-inputs.md#operations) |
-| Audit seals and anchors | Every 15 minutes while the app is open, and after every backup, whatever the backup interval. This is fixed, not a setting. The anchor-lag warning stays at 30 minutes | [audit seals and anchors](../architecture/operations-contract.md#audit-seals-and-anchors), laboratory question M4-L6 |
+| Audit seals and anchors | Every 15 minutes while the app is open, and after every backup, whatever the backup interval. The schedule is fixed, not a setting. The anchor-lag warning defaults to 30 minutes | [audit seals and anchors](../architecture/operations-contract.md#audit-seals-and-anchors), laboratory question M4-L6 |
 
 With these defaults a target holds at most 15 automatic sets, plus every manual and pre-update
 set. The newest set counts as recent, daily and weekly at once, so the maximum is 6 recent, 6 more

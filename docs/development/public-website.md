@@ -72,8 +72,8 @@ Search Console verification and sitemap submission would be project-owner action
 the repository. The repository's GitHub description and topics carry the same terms and are
 edited in the repository settings.
 
-The website inherits the application's blue/neutral palette and system typography
-from `ui/src/styles/tokens.css`, with larger type and spacing for reading. It uses
+The website has its own blue/neutral palette and system font stack in
+`website/styles.css`, with larger type and spacing for reading. It uses
 native tables and a video player, clear focus indicators, and responsive layouts.
 The hero's workflow illustration describes real stages; it is not an application
 screenshot. The workflow section shows six stills cropped from the edited recording
