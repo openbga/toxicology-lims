@@ -53,12 +53,24 @@
   font-size: var(--font-size-sm);
 }
 
-/* The analyzers and today's runs, side by side. */
+/* Needs you now at the left, the analyzers and today's runs stacked at the right. */
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
   gap: var(--space-4);
   align-items: start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (max-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .titleLine {
@@ -120,4 +132,27 @@
   height: 100%;
   border-radius: var(--radius-full);
   background: var(--tone-text);
+}
+
+/* One queue needing attention: its mark in the urgency's tone, the name, the action. */
+.need {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.needMark {
+  composes: toneMark from "../../styles/layout.module.css";
+}
+
+.needText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.needAction {
+  font-weight: var(--font-weight-semibold);
 }
