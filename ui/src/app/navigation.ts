@@ -11,6 +11,7 @@ import {
   Files,
   FileText,
   Inbox,
+  LayoutDashboard,
   LayoutTemplate,
   ListChecks,
   type LucideIcon,
@@ -72,6 +73,12 @@ export interface NavSection {
 export const navigation: readonly NavSection[] = [
   {
     screens: [
+      {
+        path: "/today",
+        label: "Today",
+        icon: LayoutDashboard,
+        page: () => import("@/features/today/TodayPage").then((m) => m.TodayPage),
+      },
       {
         path: "/work-queues",
         label: "Work queues",
