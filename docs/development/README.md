@@ -18,7 +18,7 @@ desktop application.
 | Tauri system dependencies | Install the current desktop prerequisites for your OS from the [official Tauri 2 guide](https://v2.tauri.app/start/prerequisites/) (checked 2026-10-13). CI installs WebKitGTK 4.1, Ayatana AppIndicator, librsvg and patchelf on Ubuntu. |
 | Native authentication build tools | The pinned OpenSSL dependency enables `vendored`: a C compiler, Perl with core modules and make are required. Windows MSVC builds need native Windows Perl, such as Strawberry Perl, and Visual Studio's nmake; macOS uses the Xcode tools and system Perl; Linux CI installs `build-essential` and `perl`. |
 | Policy tools | Install `cargo-deny` and `cargo-machete` for the full gate |
-| Workflow validator | `actionlint` 1.7.12 checks GitHub Actions syntax and expressions; CI uses its versioned Docker image only when tooling checks are selected |
+| Workflow validator | `actionlint` 1.7.12 checks GitHub Actions syntax and expressions; CI uses its versioned Docker image |
 
 Windows development needs the Microsoft C++ Build Tools and WebView2. macOS desktop development
 needs Xcode Command Line Tools. Linux package names vary by distribution; use the Tauri guide and
@@ -140,7 +140,7 @@ cargo machete
 The full gate also includes the UI, help, website, tooling and documentation checks above.
 `npm run check` runs Biome, TypeScript, Vitest, unused-code, duplication and file-length checks;
 it already includes the help tests and website Biome check, so CI does not repeat those
-checks when the full UI check runs.
+checks.
 Checks of license metadata and links do not establish license compliance, prose accuracy or
 clinical validity. Report what ran on the final change and what remains unverified.
 

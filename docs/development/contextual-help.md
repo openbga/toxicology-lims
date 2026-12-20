@@ -22,7 +22,7 @@ and its instructions travel together and work offline.
 | Size persistence | Save width and height independently in local UI preferences after a drag ends. Invalid or unavailable storage falls back safely; pointer cancellation restores the starting size. Bounds temporarily constrain the saved preference when a window shrinks. |
 | Navigation | Reset the selected topic to the current route's guide. Details and tabbed pages have explicit route coverage. |
 | Find another topic | Search the local topic library without changing the working page or sending the search to a service. |
-| Close help | Hide the aside and return focus sensibly to Page help when closing from within it. Escape respects an inner open menu or dialog. |
+| Close help | Hide the aside and return focus to the Help button when closing from within it. Escape respects an inner open menu or dialog. |
 | Reopen on the same page | Preserve the selected help topic. |
 
 Use a real button with an accurate `aria-expanded` state and a programmatic relationship to

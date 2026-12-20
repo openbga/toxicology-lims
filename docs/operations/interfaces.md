@@ -188,7 +188,7 @@ A message that matched no connection waits in **Interfaces › Unrouted messages
 | An HL7 message is **held** for a code mapping | Map the rows marked Not mapped – held on the connection's Code mappings tab, with the result's unit as the UCUM unit, and have a second person approve them |
 | A report revision shows **Replaced by a newer revision** | Nothing to do: the newer revision went to the connection instead |
 | The app was closed | Nothing is written, read or received while it is closed. Waiting messages are written after it starts again; an MLLP partner sends again what was not acknowledged |
-| A restore was applied | Writing is held until the recovery reconciliation closes |
+| A restore was applied | Writing, reading and listening are held until the recovery reconciliation closes |
 | Messages wait with **Held: interface contract not approved**, or **Held: acceptance tests** not run yet, failed or out of date after a change to the connection | Select **Open interface contract** on the Logs row, or open **Interface contract** on Overview. Approve a version if none is in force, then **Run acceptance tests**; a failed case names what to fix, such as an analyte mapping without a UCUM unit. After a mapping or contract change the tests are out of date until they run again |
 
 ## Limits

@@ -47,7 +47,7 @@ ui/src/
    | Pick one record in a form | `Select` for up to 15 fixed options; above that, `RecordPicker`, built on react-aria `ComboBox` |
    | Who and which specimen a screen is about | `IdentityBanner` in `lib/`: it reads the subject from the engine and renders a generic sticky `Banner` from `components/` |
 
-   Each part has a test and a gallery entry. The [shared components](../architecture/ui-information-architecture.md#shared-components) list what each does. They are built on react-aria-components 1.22 primitives, with no other dependency.
+   Each part has a test and a gallery entry. The [shared components](../architecture/ui-information-architecture.md#shared-components) list what each does. They are built on react-aria-components 1.22 primitives.
 5. **Styling.** Variants come from props (`variant`, `size`, `tone`), never from feature CSS overriding component internals. Feature CSS is limited to layout (grid, flex, gap) and uses tokens only. Never hard-code colors, spacing or font sizes.
 
 ## Screens and navigation
@@ -278,8 +278,8 @@ The palette supports clinical bench work: routine states are neutral, and distin
 | Sunken | `--color-surface-sunken` | `#f6f8fb` | Inset areas and table headers | Not applicable |
 | Surface | `--color-surface` | `#ffffff` | Panels, grids, dialogs | Not applicable |
 | Control border | `--color-border-control` | `#7d8fab` | Inputs and other controls | 3.3:1 on white, 3.0:1 on the page |
-| Primary | `--color-primary`, `--color-primary-hover`, `--color-on-primary` | `#3b5bfd`, `#2f4be0`, white | Fill of the main action button | White text 5.1:1, hovered 6.6:1 |
-| Accent | `--color-accent` | `#2f4be0` | Links, the focus ring, the active item, the open-row bar | 6.6:1 on white, 6.0:1 on the page |
+| Primary | `--color-primary`, `--color-primary-hover`, `--color-on-primary` | `#3b5bfd`, `#2f4be0`, white | Fill of the main action button; the 3px bar of the open or selected row and of the current navigation item | White text 5.1:1, hovered 6.6:1 |
+| Accent | `--color-accent` | `#2f4be0` | Links, the focus ring, the active item | 6.6:1 on white, 6.0:1 on the page |
 | Accent hover | `--color-accent-hover` | `#2339c4` | Hovered link | White text 8.6:1 |
 | Selected | `--color-selected`, `--color-on-selected` | Same as primary; white text | Solid fill of the current step pill and a chosen segmented option | White text 5.1:1 |
 | Accent subtle | `--color-accent-subtle` | `#f0f4ff` | Open-row and selected-row tint | Text 15.7:1 on it |
@@ -298,7 +298,7 @@ The accent is blue because blue carries no hazard meaning in medical alarm and s
 | `danger` | Clinical work is stopped or has failed, the laboratory's rules flag a result as critical, or a report must no longer be relied on | Tint with an x-circle icon | Fill `#fdecec`, border `#f3c3c3`, text `#c42b2b` | Rejected, Failed, Alert, Key missing, Label print failed, Quarantined, Release blocked; an analyzer listener Error; a Withdrawn report |
 | `success` | A check, decision or action succeeded and is in effect | Tint with a ✓ icon, in toasts, outcome columns (where it pairs with a red Failed) and every positive status | Fill `#e7f6ee`, border `#b6e2cb`, text `#107e55` | Accepted, Approved, Verified, Passed, OK, Reviewed, Released, Current, a version in effect, Written, Uploaded, Sent, Received, Handed off (also "Handed off to printer"), Attested, Acknowledged, Installed, Key available, Available, Completed, Active, In service, Set up; an analyzer Connected, Receiving or Enabled; Saved, audit Succeeded, import Processed |
 
-Every status is a tinted badge, as in the redesign mockups; hold and danger are no longer drawn solid. The info tone's badge icon is a clock and the danger tone's an x-circle; banners and toasts keep their own glyphs (`components/tones.ts`).
+Every status is a tinted badge. The info tone's badge icon is a clock and the danger tone's an x-circle; banners and toasts keep their own glyphs (`components/tones.ts`).
 
 **Dark theme values.** The same roles and minimums. Surfaces get lighter as they rise: page `#0a0d12`, sunken strips `#0d1118`, panels `#11161e`, hover `#191e25`. Text `#eef1f6` (16.0:1 on panels), muted text `#8c96a6` (6.5:1 on the page), control border `#5c6372` (3.0:1 on panels), accent `#93b4ff` (8.8:1 on panels), row tint `#182134`, primary fill `#2c6bff` and selected fill with white text (4.5:1; the mockup's `#5b8cff` reaches only 3.2:1 with white). Text on the accent is dark (`--color-text-inverse` `#0a0d12`, 9.5:1 on the accent). Tones keep their meaning with dark tints and light text: info `#1c293b`/`#6aa8ff`, warning `#2c2922`/`#f5b941`, success `#152c2b`/`#3ccf8e`, danger `#2f2128`/`#ff6b6b`, hold `#27253b`/`#c08cff`, neutral `#20252d`/`#a3acb9`.
 
@@ -314,7 +314,7 @@ Every text value is at least 4.5:1 on its fill, the WCAG 2.2 AA minimum (NFR-09)
 - **Alerts** (banners) use the tone's tint, a solid left edge in the tone's color, its icon and a title. Critical alerts never close on their own. Notes that explain a form, such as what a correction keeps or why a field is locked, sit at the top of the dialog in one compact `info` alert (`<Alert tone="info" compact>`) without a title, as a short list when there are several. Use `warning` only when the person must act.
 - **A link-styled button opens something in place.** Where a card shows links, an action that opens a dialog rather than a page, such as Collection history on Finish receiving, uses the `link` button variant, so it reads like the links beside it. Navigation stays a real link.
 - **Red fill is only for status.** Destructive buttons, such as Withdraw report or Reject order, use the `danger` text style on a neutral button. Their `ConfirmDialog` states the consequence.
-- **Rows.** Hover uses `--color-surface-hover`. The open or selected row uses the accent-subtle tint plus a 3px accent bar on its left edge, so the shape marks it without relying on color. There is no zebra striping.
+- **Rows.** Hover uses `--color-surface-hover`. The open or selected row uses the accent-subtle tint plus a 3px primary bar on its left edge, so the shape marks it without relying on color. There is no zebra striping.
 - **Result flags.** Flags come only from the engine, which applies the laboratory's rules. The flag's text and icon sit next to the value. A critical flag uses `danger`, and any other flag uses `warning`. A result with no flag gets no color and no "Normal" label, because a missing flag does not mean normal (ENG-180). Never color a value merely because it is positive or high; this is a project display rule.
 - **Charts** use a categorical palette that stays distinct for color-vision deficiencies (Okabe-Ito, ENG-186), never the status colors. No chart exists yet; choose the palette with the first one.
 - **Checking changes.** Any change to a color token re-runs the contrast and color-vision checks. The token test (`ui/src/styles/tokens.test.ts`) holds the pairs above and checks them in both themes.
