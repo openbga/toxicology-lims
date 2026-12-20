@@ -77,7 +77,7 @@ the recovery reconciliation closes:
 | Delivery attempts and delivery PDF exports | A recipient may already hold a newer revision; an older report must not be sent as current |
 | Billing handoff | A handoff may already have occurred or later performed work may be absent |
 | Label printing | Physical labels issued in the lost interval may carry numbers the restored database no longer knows |
-| Partner interface connections: writing messages, reading HL7 order folders and listening for HL7 orders | The same gate holds partner traffic ([interfaces](interfaces.md#recovery)) |
+| Partner interface connections: writing messages, reading HL7 order folders and SFTP servers, and listening for HL7 orders | The same gate holds partner traffic ([interfaces](interfaces.md#recovery)) |
 
 Accessioning, analyzer intake and review can continue, but the laboratory must control that work
 under its recovery procedure. This gate is the current conservative default in

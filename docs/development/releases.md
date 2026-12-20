@@ -52,8 +52,8 @@ Each change that users, deployers or integrators can observe has one entry file 
 shows under **What's new**. Only the entries are edited in a pull request. The list is not
 tracked: `npm run changelog` writes it before dev, build, typecheck, test and knip.
 CHANGELOG.md is tracked but regenerated only when a release is cut, so two pull requests
-never change the same generated file; full CI (a pull request into `main` and the package
-gate) checks the entries, and a pull request into `main` also checks that CHANGELOG.md is
+never change the same generated file; full CI (a pull request into `main`, the package gate
+or a manual run) checks the entries, and a pull request into `main` also checks that CHANGELOG.md is
 current.
 
 An entry learns its release when the release is cut: `python3 scripts/changelog.py --release

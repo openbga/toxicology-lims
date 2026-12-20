@@ -278,7 +278,7 @@ The palette supports clinical bench work: routine states are neutral, and distin
 | Sunken | `--color-surface-sunken` | `#f6f8fb` | Inset areas and table headers | Not applicable |
 | Surface | `--color-surface` | `#ffffff` | Panels, grids, dialogs | Not applicable |
 | Control border | `--color-border-control` | `#7d8fab` | Inputs and other controls | 3.3:1 on white, 3.0:1 on the page |
-| Primary | `--color-primary`, `--color-primary-hover`, `--color-on-primary` | `#3b5bfd`, `#2f4be0`, white | Fill of the main action button | White text 5.1:1, hovered 6.6:1 |
+| Primary | `--color-primary`, `--color-primary-hover`, `--color-on-primary` | `#3b5bfd`, `#2f4be0`, white | Fill of the main action button; the 3px bar of the open or selected row and of the current navigation item | White text 5.1:1, hovered 6.6:1 |
 | Accent | `--color-accent` | `#2f4be0` | Links, the focus ring, the active item | 6.6:1 on white, 6.0:1 on the page |
 | Accent hover | `--color-accent-hover` | `#2339c4` | Hovered link | White text 8.6:1 |
 | Selected | `--color-selected`, `--color-on-selected` | Same as primary; white text | Solid fill of the current step pill and a chosen segmented option | White text 5.1:1 |
