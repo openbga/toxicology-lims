@@ -9,6 +9,7 @@ import { CURRENT_SESSION, GET_LABORATORY_PROFILE, useCommandQuery } from "@/lib/
 import { LabTimeZoneContext } from "@/lib/format";
 import { AnalyzersCard } from "./AnalyzersCard";
 import { KpiCards } from "./KpiCards";
+import { NeedsCard } from "./NeedsCard";
 import { RunsCard } from "./RunsCard";
 import styles from "./today.module.css";
 
@@ -32,7 +33,7 @@ function focusScan() {
 
 /**
  * The laboratory's day at a glance (redesign v3): four numbers from the work queues and orders,
- * the analyzers and today's runs. Everything is read from commands the other screens already
+ * what needs someone now, the analyzers and today's runs. Everything is read from commands the other screens already
  * use; each card shows a dash or says so when the person's role may not read it.
  */
 export function TodayPage() {
@@ -72,8 +73,11 @@ export function TodayPage() {
       />
       <KpiCards />
       <div className={styles.columns}>
-        <AnalyzersCard />
-        <RunsCard />
+        <NeedsCard />
+        <div className={styles.stack}>
+          <AnalyzersCard />
+          <RunsCard />
+        </div>
       </div>
     </Page>
   );
