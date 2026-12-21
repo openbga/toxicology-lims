@@ -11,6 +11,7 @@ import { AnalyzersCard } from "./AnalyzersCard";
 import { KpiCards } from "./KpiCards";
 import { NeedsCard } from "./NeedsCard";
 import { RunsCard } from "./RunsCard";
+import { TurnaroundCard } from "./TurnaroundCard";
 import styles from "./today.module.css";
 
 /** "Good morning", "Good afternoon" or "Good evening", by the hour in the laboratory's zone. */
@@ -73,7 +74,10 @@ export function TodayPage() {
       />
       <KpiCards />
       <div className={styles.columns}>
-        <NeedsCard />
+        <div className={styles.stack}>
+          <NeedsCard />
+          <TurnaroundCard />
+        </div>
         <div className={styles.stack}>
           <AnalyzersCard />
           <RunsCard />

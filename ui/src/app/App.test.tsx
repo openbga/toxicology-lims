@@ -21,17 +21,15 @@ const LOOKUP = {
 };
 
 describe("App frame", () => {
-  it("lands on the work queues after sign-in, with the top bar and the navigation", async () => {
+  it("lands on Today after sign-in, with the top bar and the navigation", async () => {
     const { container } = renderApp("/", ["perform_analysis"]);
-    expect(await screen.findByRole("heading", { level: 1, name: "Work queues" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Work queues" }).getAttribute("aria-current")).toBe(
-      "page",
-    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Today" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
     expect(await screen.findByRole("button", { name: "No analyzers" })).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Health: OK" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Signed in as Test Analyst" })).toBeTruthy();
-    await waitFor(() => expect(document.title).toBe("Work queues · OpenBGA Toxicology LIMS"));
+    await waitFor(() => expect(document.title).toBe("Today · OpenBGA Toxicology LIMS"));
     await expectNoA11yViolations(container, { wholePage: true });
   });
 
@@ -49,7 +47,7 @@ describe("App frame", () => {
   });
 
   it("skips from the top of the page to the main content", async () => {
-    const { user } = renderApp("/", ["perform_analysis"]);
+    const { user } = renderApp("/work-queues", ["perform_analysis"]);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     await user.tab();
     const skip = screen.getByRole("button", { name: "Skip to main content" });
@@ -60,7 +58,7 @@ describe("App frame", () => {
 
   // REQ-SPC-001, ui-standards §Forms: a scanner types the barcode and presses Enter.
   it("sends a scanned barcode from the top bar to the container lookup", async () => {
-    const { user, router } = renderApp("/", ["accession"], {
+    const { user, router } = renderApp("/work-queues", ["accession"], {
       find_container: () => ({ ...LOOKUP, container: container({ labelCode: "C00001234" }) }),
     });
     const field = await screen.findByRole("searchbox", { name: "Scan or search" });
@@ -75,18 +73,18 @@ describe("App frame", () => {
   });
 
   it("ignores an empty scan, and shows no scan field without the accession capability", async () => {
-    const { user, router } = renderApp("/", ["accession"]);
+    const { user, router } = renderApp("/work-queues", ["accession"]);
     const field = await screen.findByRole("searchbox", { name: "Scan or search" });
     await user.type(field, "   {Enter}");
     expect(router.state.location.pathname).toBe("/work-queues");
-    renderApp("/", ["perform_analysis"]);
+    renderApp("/work-queues", ["perform_analysis"]);
     await screen.findAllByRole("heading", { level: 1, name: "Work queues" });
     expect(screen.getAllByRole("searchbox", { name: "Scan or search" })).toHaveLength(1);
   });
 
   // REQ-OPS-013: one summary in the top bar; every listener behind it.
   it("summarizes the analyzer listeners and shows each one on request", async () => {
-    const { user } = renderApp("/", ["perform_analysis"], {
+    const { user } = renderApp("/work-queues", ["perform_analysis"], {
       list_listener_status: () => [
         LISTENER,
         {
@@ -116,7 +114,7 @@ describe("App frame", () => {
 
   // REQ-RPT-001: local times follow the laboratory profile's time zone, named.
   it("shows times in the laboratory time zone once a profile exists", async () => {
-    const { user } = renderApp("/", ["perform_analysis"], {
+    const { user } = renderApp("/work-queues", ["perform_analysis"], {
       get_laboratory_profile: () => ({ ...LAB_PROFILE, timeZone: "America/Chicago" }),
       list_listener_status: () => [LISTENER],
     });
@@ -126,7 +124,7 @@ describe("App frame", () => {
   });
 
   it("shows times in UTC, and says so, until the laboratory profile is set", async () => {
-    const { user } = renderApp("/", ["perform_analysis"], {
+    const { user } = renderApp("/work-queues", ["perform_analysis"], {
       get_laboratory_profile: () => null,
       list_listener_status: () => [LISTENER],
     });
@@ -156,7 +154,7 @@ describe("App frame", () => {
   // What's new: reachable from the top bar for everyone, and opening it clears the count.
   it("shows no What's new count to someone signing in here for the first time", async () => {
     localStorage.clear();
-    renderApp("/", []);
+    renderApp("/work-queues", []);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     expect(screen.getByRole("button", { name: "Help" }).textContent).toBe("");
     await waitFor(() => expect(readSeen(TEST_SESSION.userId)).not.toBeNull());
@@ -170,7 +168,7 @@ describe("App frame", () => {
     // Seen earlier, before the two newest changes arrived.
     const mark = byAge.map(entryKey).at(-3) ?? "";
     localStorage.setItem(`vibe-tox.whats-new-seen-v1.${TEST_SESSION.userId}`, mark);
-    const { user } = renderApp("/", []);
+    const { user } = renderApp("/work-queues", []);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     const unread = screen.getByRole("button", { name: "Help: 2 new changes" });
     expect(unread.textContent).toBe("2");

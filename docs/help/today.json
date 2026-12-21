@@ -2,21 +2,21 @@
   "id": "today",
   "title": "Today",
   "summary": "The laboratory's day at a glance: what waits to be received, reviewed, released and reconciled, the analyzers and today's runs.",
-  "reviewedOn": "2026-12-29",
+  "reviewedOn": "2026-12-30",
   "routes": ["/today"],
   "sections": [
     {
       "title": "How to use this page",
       "paragraphs": [
-        "Today is the first entry in the navigation. It reads the work queues, orders, analyzers and runs the other screens already use, so each number matches the screen that owns it.",
-        "The four cards across the top are To receive, Results to review, Ready to release and Deliveries to reconcile. Under them, Needs you now lists the work queues that need someone, Analyzers lists each analyzer's state and Today's runs shows the runs open now or started today with a progress bar.",
+        "Today is the first entry in the navigation and the page the application opens on after sign-in and in a new tab. It reads the work queues, orders, analyzers and runs the other screens already use, so each number matches the screen that owns it.",
+        "The four cards across the top are To receive, Results to review, Ready to release and Deliveries to reconcile. Under them, Needs you now lists the work queues that need someone, Turnaround charts how long reports take, Analyzers lists each analyzer's state and Today's runs shows the runs open now or started today with a progress bar.",
         "Receive specimens does not open a page: receiving starts from the Scan or search field in the top bar, which the button focuses."
       ]
     },
     {
       "title": "What the numbers mean",
       "paragraphs": [
-        "A number is a count of waiting items, not a count of patients, specimens or results. A card whose data your role may not read shows a dash. The turnaround chart is not on this page yet."
+        "A number is a count of waiting items, not a count of patients, specimens or results. A card whose data your role may not read shows a dash."
       ]
     }
   ],
@@ -27,6 +27,10 @@
     "ui/src/features/today/RunsCard.tsx",
     "ui/src/features/today/NeedsCard.tsx",
     "ui/src/features/today/needsYouNow.ts",
+    "ui/src/features/today/TurnaroundCard.tsx",
+    "ui/src/features/today/TurnaroundChart.tsx",
+    "ui/src/features/today/turnaround.ts",
+    "crates/lis-reporting/src/queries/turnaround.rs",
     "ui/src/features/workqueues/queueRows.ts",
     "ui/src/features/today/todayData.ts",
     "ui/src/app/navigation.ts",
@@ -77,6 +81,12 @@
           "rules": "Read-only; the counts and ages are those of Work queues. A queue not counted yet, an empty queue and the queues Billing work, Lots expiring soon and Listening gaps are left out; they stay in Work queues. Only queues your role may read appear."
         },
         {
+          "name": "Turnaround",
+          "meaning": "How long reports took from the receipt of their specimen to their first release, as one point per laboratory day: the median of the reports first released that day. Above the chart: the median over the whole period, how many reports were released, and a badge saying how much faster or slower the period was than the same number of days before it.",
+          "values": "Times read as days, hours or minutes, such as 1.8 days. The period is 14, 30 or 90 days, today included.",
+          "rules": "Read-only; any signed-in user can read it. A report counts once, on the day its first revision was released; later supplements and corrections are not counted. Days with no release have no point. At most 20,000 releases are read. Hover a day to see its median and how many reports it released. There is no target line: the laboratory's turnaround target is not recorded in the application."
+        },
+        {
           "name": "Analyzers",
           "meaning": "Every analyzer with its listener state, and a badge: All working, or how many are in error.",
           "values": "Connected, Receiving, Listening, Manual loading only, Disabled or Error.",
@@ -115,6 +125,12 @@
           "result": "The page opens in the current tab."
         },
         {
+          "name": "14 days, 30 days, 90 days",
+          "does": "Changes the period the Turnaround card shows.",
+          "availableWhen": "The card can be read.",
+          "result": "The figures and chart are read again for the chosen period. Nothing is saved."
+        },
+        {
           "name": "A queue's next action",
           "does": "Opens that queue in Work queues, or the page that does its work, as the same queue does there.",
           "availableWhen": "A queue is listed under Needs you now.",
@@ -135,7 +151,7 @@
       ],
       "restrictions": [
         "Today only reads. Every number can be acted on in the screen that owns it; viewing a card does not resolve anything.",
-        "The turnaround chart of the design is not on this page yet."
+        "Turnaround has no target line and no over-target days: the laboratory's turnaround target is not recorded anywhere in the application yet."
       ],
       "workflow": [
         "Open Today at the start of the day and read the four numbers.",

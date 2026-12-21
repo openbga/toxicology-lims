@@ -282,6 +282,7 @@ pub(crate) fn handler<R: Runtime>() -> impl Fn(Invoke<R>) -> bool + Send + Sync 
         reporting::list_delivery_destinations,
         reporting::list_client_activity,
         reporting::list_practitioner_activity,
+        reporting::list_report_turnarounds,
         reporting::create_delivery_destination,
         reporting::verify_delivery_destination,
         reporting::replace_delivery_destination,

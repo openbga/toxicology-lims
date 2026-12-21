@@ -335,7 +335,7 @@ export const navigation: readonly NavSection[] = [
 ];
 
 /** The landing page after sign-in, for every role. */
-export const HOME_PATH = "/work-queues";
+export const HOME_PATH = "/today";
 
 /** The component gallery, in development builds only. */
 export const GALLERY_PATH = "/dev/components";

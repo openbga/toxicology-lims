@@ -6,8 +6,9 @@ use lis_audit::{AuditDetail, AuditEvent};
 use lis_core::{Capability, CommandError};
 use lis_reporting::{
     ClientActivityView, CountReportsInput, DeliveryQueuePage, DestinationView,
-    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportsInput,
-    PractitionerActivityView, ReportCounts, ReportId, ReportSummary, ReportingError,
+    ListDeliveryDestinationsInput, ListDeliveryObligationsInput, ListReportTurnaroundsInput,
+    ListReportsInput, PractitionerActivityView, ReportCounts, ReportId, ReportSummary,
+    ReportTurnaroundView, ReportingError,
 };
 use rusqlite::Connection;
 
@@ -30,6 +31,13 @@ pub(crate) const LIST_PRACTITIONER_ACTIVITY: CommandSpec = spec(
     "list_practitioner_activity",
     "report.list_practitioner_activity",
     Access::Capability(Capability::ManageConfiguration),
+);
+
+/// The Today page's turnaround chart reads release times for any signed-in user: no identifiers are returned.
+pub(crate) const LIST_REPORT_TURNAROUNDS: CommandSpec = spec(
+    "list_report_turnarounds",
+    "report.list_report_turnarounds",
+    Access::Session,
 );
 
 impl Engine {
@@ -172,6 +180,29 @@ impl Engine {
                 move |conn| lis_reporting::practitioner_activity(conn, now),
                 move |rows| {
                     access(LIST_PRACTITIONER_ACTIVITY.action)
+                        .detail("returned", AuditDetail::count(rows.len()))
+                },
+            )
+            .await
+        })
+        .await
+    }
+
+    /// `list_report_turnarounds`: when each report of the last days was first released and how
+    /// long after receipt of its specimen. Times only; one audited access.
+    pub async fn list_report_turnarounds(
+        &self,
+        input: ListReportTurnaroundsInput,
+    ) -> Result<Vec<ReportTurnaroundView>, CommandError> {
+        self.run(&LIST_REPORT_TURNAROUNDS, |call| async move {
+            let now = self.clock.now();
+            let days = input.days;
+            self.audited_read(
+                &call,
+                move |conn| lis_reporting::report_turnarounds(conn, now, &input),
+                move |rows| {
+                    access(LIST_REPORT_TURNAROUNDS.action)
+                        .detail("days", AuditDetail::count(days as usize))
                         .detail("returned", AuditDetail::count(rows.len()))
                 },
             )

@@ -47,7 +47,7 @@ describe("Side navigation", () => {
   beforeEach(() => localStorage.clear());
 
   it("makes financial follow-up available to billing staff without clinical front desk access", async () => {
-    const { user } = renderApp("/", ["billing"]);
+    const { user } = renderApp("/work-queues", ["billing"]);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     await open(user, "Billing");
     expect(linksIn("Billing")).toEqual([
@@ -60,7 +60,7 @@ describe("Side navigation", () => {
   });
 
   it("lets quality staff reach identity and material without order-entry navigation", async () => {
-    const { user } = renderApp("/", ["manage_quality"]);
+    const { user } = renderApp("/work-queues", ["manage_quality"]);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     await open(user, "Front desk");
     expect(linksIn("Front desk")).toEqual(["Patients", "Storage excursions", "Container lookup"]);
@@ -70,7 +70,7 @@ describe("Side navigation", () => {
 
   // Presentation only: the engine refuses the commands of screens a session cannot open.
   it("shows each work area only to sessions holding one of its capabilities", async () => {
-    const { user } = renderApp("/", ["view_audit"]);
+    const { user } = renderApp("/work-queues", ["view_audit"]);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     await open(user, "Quality and audit");
     const nav = screen.getByRole("navigation", { name: "Main" });
@@ -85,7 +85,7 @@ describe("Side navigation", () => {
   });
 
   it("orders an administrator's work areas by the laboratory's flow, all closed at first", async () => {
-    const { user, container } = renderApp("/", ADMINISTRATOR);
+    const { user, container } = renderApp("/work-queues", ADMINISTRATOR);
     await screen.findByRole("heading", { level: 1, name: "Work queues" });
     const groups = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("button");
     expect(groups.map((group) => [group.textContent, group.getAttribute("aria-expanded")])).toEqual(
@@ -131,7 +131,7 @@ describe("Side navigation", () => {
   });
 
   it("gives configuration managers the test catalog, setup and system areas", async () => {
-    const { user } = renderApp("/", ["manage_configuration"]);
+    const { user } = renderApp("/work-queues", ["manage_configuration"]);
     const catalog = await screen.findByRole("button", { name: "Test catalog" });
     expect(catalog.getAttribute("aria-expanded")).toBe("false");
     await user.click(catalog);
@@ -165,7 +165,7 @@ describe("Side navigation", () => {
   });
 
   it("gives approvers the test catalog, Catalog review and Starter data", async () => {
-    const { user } = renderApp("/", ["approve_configuration"]);
+    const { user } = renderApp("/work-queues", ["approve_configuration"]);
     await user.click(await screen.findByRole("button", { name: "Test catalog" }));
     expect(linksIn("Test catalog")).toEqual([
       "Tests and panels",
@@ -200,7 +200,7 @@ describe("Side navigation", () => {
   it("keeps opened work areas for the sign-in and closes them all at the next", async () => {
     const signedIn = { ...TEST_SESSION, capabilities: ["perform_analysis", "backup_restore"] };
     let session: SessionInfo | null = signedIn;
-    const { user, router } = renderApp("/", signedIn.capabilities, {
+    const { user, router } = renderApp("/work-queues", signedIn.capabilities, {
       current_session: () => session,
       setup_status: () => ({ needsAdministrator: false }),
       sign_out: () => {
@@ -293,25 +293,29 @@ describe("Side navigation", () => {
 
   // REQ-OPS-004: counts come only from list_work_queues, capped counts say so.
   it("shows the engine's queue counts beside their entries", async () => {
-    const { user } = renderApp("/", ["enter_orders", "review_results", "release_reports"], {
-      list_work_queues: () => [
-        queue({ queue: "orders_needing_decision", ownerCapability: "enter_orders", count: 3 }),
-        // #4773: incomplete intake awaiting verified identity counts beside its entry.
-        queue({
-          queue: "incomplete_intake",
-          area: "front_desk",
-          ownerCapability: "enter_orders",
-          count: 2,
-        }),
-        queue({ queue: "review_ready", count: 0 }),
-        queue({
-          queue: "release_ready",
-          ownerCapability: "release_reports",
-          count: 500,
-          countCapped: true,
-        }),
-      ],
-    });
+    const { user } = renderApp(
+      "/work-queues",
+      ["enter_orders", "review_results", "release_reports"],
+      {
+        list_work_queues: () => [
+          queue({ queue: "orders_needing_decision", ownerCapability: "enter_orders", count: 3 }),
+          // #4773: incomplete intake awaiting verified identity counts beside its entry.
+          queue({
+            queue: "incomplete_intake",
+            area: "front_desk",
+            ownerCapability: "enter_orders",
+            count: 2,
+          }),
+          queue({ queue: "review_ready", count: 0 }),
+          queue({
+            queue: "release_ready",
+            ownerCapability: "release_reports",
+            count: 500,
+            countCapped: true,
+          }),
+        ],
+      },
+    );
     await open(user, "Front desk, 5 waiting");
     await open(user, "Review");
     await open(user, "Reports, 500 or more waiting");
@@ -342,7 +346,7 @@ describe("Side navigation", () => {
       oldestReceivedAt: "2026-10-12T09:30:00Z",
       lastUsed: false,
     };
-    const { user } = renderApp("/", ["perform_analysis"], {
+    const { user } = renderApp("/work-queues", ["perform_analysis"], {
       // One container waits for both methods, so three method counts make two containers.
       get_worklist_overview: () => ({
         methods: [method, { ...method, methodId: "m2", waiting: 1 }],
@@ -358,7 +362,7 @@ describe("Side navigation", () => {
 
   // Ticket #4462: a closed area totals its entries' counts; open, each entry shows its own.
   it("shows a closed work area's total, and each entry's count once opened", async () => {
-    const { user } = renderApp("/", ["enter_orders", "review_results"], {
+    const { user } = renderApp("/work-queues", ["enter_orders", "review_results"], {
       list_work_queues: () => [
         queue({ queue: "review_ready", count: 2 }),
         queue({ queue: "import_quarantine", count: 2 }),
@@ -378,7 +382,7 @@ describe("Side navigation", () => {
   });
 
   it("announces unknown historical review counts without presenting zero", async () => {
-    renderApp("/", ["review_results"], {
+    renderApp("/work-queues", ["review_results"], {
       list_work_queues: () => [queue({ queue: "review_stale", count: null })],
     });
     const nav = await screen.findByRole("navigation", { name: "Main" });
