@@ -37,7 +37,7 @@ const notFound = () => {
 };
 
 async function search(text: string, commands: Record<string, (args: unknown) => unknown> = {}) {
-  const view = renderApp("/", ALL, {
+  const view = renderApp("/work-queues", ALL, {
     list_orders: () => [ORDER],
     search_subjects: () => [],
     find_container: notFound,
@@ -134,7 +134,7 @@ describe("Scan or search (#5117)", () => {
 
   it("searches only the kinds the session may read", async () => {
     const called: string[] = [];
-    const view = renderApp("/", ["accession"], {
+    const view = renderApp("/work-queues", ["accession"], {
       find_container: () => {
         called.push("find_container");
         return FOUND;

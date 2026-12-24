@@ -27,17 +27,17 @@ describe("Tabs in the application window (#4958)", () => {
   it("shows every tab's page when effects run twice, as in the development build", async () => {
     const { user } = await startOnAbout(true);
     await user.click(screen.getByRole("button", { name: "New tab" }));
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
     await user.click(tabs()[0] as HTMLElement);
     await shown("About this app");
   });
 
-  it("opens a new tab on the work queues and keeps the first tab's page", async () => {
+  it("opens a new tab on Today and keeps the first tab's page", async () => {
     const { user } = await startOnAbout();
     await user.click(screen.getByRole("button", { name: "New tab" }));
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
     expect(screen.queryByRole("heading", { level: 1, name: "About this app" })).toBeNull();
     expect(screen.getByText("2 of 10 tabs")).toBeTruthy();
     await user.click(tabs()[0] as HTMLElement);
@@ -47,27 +47,27 @@ describe("Tabs in the application window (#4958)", () => {
   it("opens a link in a new tab on Ctrl+click, and in the same tab on a normal click", async () => {
     const { user } = await startOnAbout();
     await user.keyboard("{Control>}");
-    await user.click(screen.getByRole("link", { name: "Work queues" }));
+    await user.click(screen.getByRole("link", { name: "Today" }));
     await user.keyboard("{/Control}");
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
     await user.click(tabs()[0] as HTMLElement);
     await shown("About this app");
-    await user.click(screen.getByRole("link", { name: "Work queues" }));
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues", "Work queues"]));
+    await user.click(screen.getByRole("link", { name: "Today" }));
+    await waitFor(() => expect(tabNames()).toEqual(["Today", "Today"]));
   });
 
   it("offers Open in new tab on a right click on a link, in place of the browser menu", async () => {
     const { user } = await startOnAbout();
     await user.pointer({
       keys: "[MouseRight]",
-      target: screen.getByRole("link", { name: "Work queues" }),
+      target: screen.getByRole("link", { name: "Today" }),
     });
     const menu = await screen.findByRole("menu", { name: "Link actions" });
     expect(within(menu).getAllByRole("menuitem")).toHaveLength(1);
     await user.click(within(menu).getByRole("menuitem", { name: "Open in new tab" }));
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
   });
 
   it("shows the tab menu on a right click on a tab and duplicates a tab", async () => {
@@ -104,29 +104,29 @@ describe("Tabs in the application window (#4958)", () => {
     await waitFor(() => expect(tabs()).toHaveLength(2));
     await user.pointer({ keys: "[MouseRight]", target: tabs()[1] as HTMLElement });
     await user.click(await screen.findByRole("menuitem", { name: "Close other tabs" }));
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues"]));
+    await waitFor(() => expect(tabNames()).toEqual(["Today"]));
   });
 
   it("works from the keyboard: Ctrl+T, Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+W", async () => {
     const { user } = await startOnAbout();
     await user.keyboard("{Control>}t{/Control}");
-    await shown("Work queues");
+    await shown("Today");
     expect(tabs()[1]?.getAttribute("aria-selected")).toBe("true");
     await user.keyboard("{Control>}{Tab}{/Control}");
     await shown("About this app");
     expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
     await user.keyboard("{Control>}{Shift>}{Tab}{/Shift}{/Control}");
-    await shown("Work queues");
+    await shown("Today");
     await user.keyboard("{Control>}w{/Control}");
     await waitFor(() => expect(tabNames()).toEqual(["About this app"]));
     await shown("About this app");
   });
 
-  it("opens a new tab on the work queues when the last tab is closed", async () => {
+  it("opens a new tab on Today when the last tab is closed", async () => {
     const { user } = await startOnAbout();
     await user.keyboard("{Control>}w{/Control}");
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["Today"]));
   });
 
   it(
@@ -157,7 +157,7 @@ describe("Tabs in the application window (#4958)", () => {
     expect(tabNames()).toEqual(["Register patient"]);
     await user.keyboard("{Control>}w{/Control}");
     await user.click(await screen.findByRole("button", { name: "Close without saving" }));
-    await shown("Work queues");
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues"]));
+    await shown("Today");
+    await waitFor(() => expect(tabNames()).toEqual(["Today"]));
   });
 });

@@ -27,12 +27,13 @@ use lis_engine::{
     CreateDeliveryDestinationInput, DeliveryQueueFilter, Engine, EvidenceInput,
     ExportReportPdfInput, GetOrderInput, GetReportCandidateInput, GetReportInput,
     GetReportRevisionInput, GetReportWorkspaceInput, ListDeliveryDestinationsInput,
-    ListDeliveryObligationsInput, ListReportsInput, ListWorkQueueItemsInput,
-    PointOfCareResultInput, PrepareReportCandidateInput, RecordDeliveryAttemptInput,
-    RecordImpactAssessmentInput, RecordTriggerNotMetInput, RedirectDeliveryObligationInput,
-    ReleaseReportInput, ReplaceDeliveryDestinationInput, ReportDetail, ReportListFilter,
-    RetireDeliveryDestinationInput, RevisionSummary, SetLaboratoryProfile, TriggerSource,
-    VerifyDeliveryDestinationInput, WithdrawReportInput, WorkQueueItem,
+    ListDeliveryObligationsInput, ListReportTurnaroundsInput, ListReportsInput,
+    ListWorkQueueItemsInput, PointOfCareResultInput, PrepareReportCandidateInput,
+    RecordDeliveryAttemptInput, RecordImpactAssessmentInput, RecordTriggerNotMetInput,
+    RedirectDeliveryObligationInput, ReleaseReportInput, ReplaceDeliveryDestinationInput,
+    ReportDetail, ReportListFilter, RetireDeliveryDestinationInput, RevisionSummary,
+    SetLaboratoryProfile, TriggerSource, VerifyDeliveryDestinationInput, WithdrawReportInput,
+    WorkQueueItem,
 };
 use lis_identity::ClientId;
 use lis_reporting::{
@@ -203,6 +204,10 @@ async fn delivery_call(engine: &Engine, name: &str) -> Option<Result<(), Command
             .map(drop),
         "list_client_activity" => engine.list_client_activity().await.map(drop),
         "list_practitioner_activity" => engine.list_practitioner_activity().await.map(drop),
+        "list_report_turnarounds" => engine
+            .list_report_turnarounds(ListReportTurnaroundsInput { days: 7 })
+            .await
+            .map(drop),
         "create_delivery_destination" => engine
             .create_delivery_destination(fax(ClientId::generate(), "555-0100"))
             .await
@@ -638,10 +643,12 @@ async fn assert_listed_and_audited(desk: &Desk) {
     assert_client_activity(desk).await;
     assert_practitioner_activity(desk).await;
     desk.lab.sign_in(Role::Quality).await;
+    assert_turnarounds(desk).await;
     let access = desk.lab.t().events("access");
     for action in [
         "report.list_client_activity",
         "report.list_practitioner_activity",
+        "report.list_report_turnarounds",
         "report.list_reports",
         "report.list_obligations",
         "report.list_destinations",
@@ -682,6 +689,26 @@ async fn assert_practitioner_activity(desk: &Desk) {
             .iter()
             .any(|row| row.last_order_at.is_some() && row.orders_last_30_days >= 1)
     );
+}
+
+/// The Today page's turnaround: the one released report appears once, with a time that is not
+/// negative; a window outside 1 to 180 days is refused.
+async fn assert_turnarounds(desk: &Desk) {
+    let rows = desk
+        .engine()
+        .list_report_turnarounds(ListReportTurnaroundsInput { days: 7 })
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].seconds >= 0);
+    for days in [0, 181] {
+        assert!(
+            desk.engine()
+                .list_report_turnarounds(ListReportTurnaroundsInput { days })
+                .await
+                .is_err()
+        );
+    }
 }
 
 /// The report page summary is what the released revision printed.

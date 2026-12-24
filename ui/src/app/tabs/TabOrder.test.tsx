@@ -16,8 +16,8 @@ async function startWithTwoTabs() {
   const view = renderApp("/about", CAPABILITIES);
   await shown("About this app");
   await view.user.click(screen.getByRole("button", { name: "New tab" }));
-  await shown("Work queues");
-  await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+  await shown("Today");
+  await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
   return view;
 }
 
@@ -65,7 +65,7 @@ describe("Moving tabs (#5085)", () => {
       pointer(first, "pointermove", 190);
       pointer(first, "pointerup", 190);
     });
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
+    await waitFor(() => expect(tabNames()).toEqual(["Today", "About this app"]));
   });
 
   it("does not select the tab when Escape cancels a drag and the button is released", async () => {
@@ -77,7 +77,7 @@ describe("Moving tabs (#5085)", () => {
     pointer(first, "pointerup", 190);
     fireEvent.click(first);
     expect(tabs()[1]?.getAttribute("aria-selected")).toBe("true");
-    expect(tabNames()).toEqual(["About this app", "Work queues"]);
+    expect(tabNames()).toEqual(["About this app", "Today"]);
     // The next plain click selects again.
     pointer(first, "pointerdown", 50);
     pointer(first, "pointerup", 50);
@@ -94,7 +94,7 @@ describe("Moving tabs (#5085)", () => {
       "true",
     );
     await user.click(within(menu).getByRole("menuitem", { name: /Move tab right/ }));
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
+    await waitFor(() => expect(tabNames()).toEqual(["Today", "About this app"]));
     expect((await screen.findByText(/^Moved /)).textContent).toBe(
       "Moved About this app to position 2 of 2",
     );
@@ -113,12 +113,12 @@ describe("Moving tabs (#5085)", () => {
   it("moves the shown tab with Ctrl+Shift+Page Up and Page Down", async () => {
     const { user } = await startWithTwoTabs();
     await user.keyboard("{Control>}{Shift>}{PageUp}{/Shift}{/Control}");
-    await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
-    await shown("Work queues");
+    await waitFor(() => expect(tabNames()).toEqual(["Today", "About this app"]));
+    await shown("Today");
     await user.keyboard("{Control>}{Shift>}{PageUp}{/Shift}{/Control}");
-    expect(tabNames()).toEqual(["Work queues", "About this app"]);
+    expect(tabNames()).toEqual(["Today", "About this app"]);
     await user.keyboard("{Control>}{Shift>}{PageDown}{/Shift}{/Control}");
-    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Work queues"]));
+    await waitFor(() => expect(tabNames()).toEqual(["About this app", "Today"]));
   });
 
   it(
@@ -143,14 +143,14 @@ describe("Moving tabs (#5085)", () => {
       expect(first.style.transform).toBe("translateX(100px)");
       fireEvent.keyDown(document, { key: "Escape" });
       expect(second.style.transform).toBe("");
-      expect(tabNames()).toEqual(["About this app", "Work queues"]);
+      expect(tabNames()).toEqual(["About this app", "Today"]);
 
       pointer(first, "pointerdown", 50);
       pointer(first, "pointermove", 190);
       pointer(first, "pointerup", 190);
       // The drag's click comes straight after the release and does not change the shown tab.
       fireEvent.click(first);
-      await waitFor(() => expect(tabNames()).toEqual(["Work queues", "About this app"]));
+      await waitFor(() => expect(tabNames()).toEqual(["Today", "About this app"]));
       expect(second.style.transform).toBe("");
       expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
     },

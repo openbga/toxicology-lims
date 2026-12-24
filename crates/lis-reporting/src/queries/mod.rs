@@ -18,6 +18,7 @@ pub(crate) mod report;
 mod report_filters;
 pub(crate) mod report_list;
 pub(crate) mod reported_specimens;
+pub(crate) mod turnaround;
 pub(crate) mod workspace;
 
 pub(crate) mod obligation;
