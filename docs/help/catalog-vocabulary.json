@@ -35,7 +35,7 @@
       "title": "Analytes",
       "routes": ["/configuration/analytes"],
       "purpose": "Register the drugs and specimen-validity markers referenced by analytical methods.",
-      "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
+      "access": "View with the configuration access offered to your account. Adding, correcting and retiring analytes require Manage configuration. The engine checks authority again when saving.",
       "fields": [
         {
           "name": "Find analytes",
@@ -145,7 +145,7 @@
       "title": "Specimen types",
       "routes": ["/configuration/specimen-types"],
       "purpose": "Find registered specimen types and open their version history, start a draft, correct or retire one, or add a new record.",
-      "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
+      "access": "View with the configuration access offered to your account. Adding, drafting, correcting and retiring a specimen type require Manage configuration; approving and retiring a policy version require Approve configuration. The engine checks authority again when saving.",
       "fields": [
         {
           "name": "Find specimen types",
@@ -239,7 +239,7 @@
       "title": "Specimen type validity policy",
       "routes": ["/configuration/specimen-types/:specimenTypeId"],
       "purpose": "Define the laboratory-approved categories and required consequences of specimen-validity assessment.",
-      "access": "View with the configuration access offered to your account. Adding and drafting require Manage configuration; approval and retirement require Approve configuration. The engine checks authority again when saving.",
+      "access": "View with the configuration access offered to your account. Adding, drafting, correcting and retiring a specimen type require Manage configuration; approving and retiring a policy version require Approve configuration. The engine checks authority again when saving.",
       "fields": [
         {
           "name": "Version, Status and Versions list",

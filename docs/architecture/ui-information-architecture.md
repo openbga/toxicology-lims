@@ -18,7 +18,7 @@ The navigation and route definitions are maintained in [`navigation.ts`](../../u
 
 | Area | Screens in navigation order |
 | --- | --- |
-| No heading | Work queues |
+| No heading | Today, Work queues |
 | Front desk | Patients, Orders, Incomplete identity intake, Storage excursions, Container lookup |
 | Bench | Worklist, Runs, Bench setup |
 | Review | Result review, Result imports |

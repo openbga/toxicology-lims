@@ -28,7 +28,7 @@ laboratory and technical maintainer must confirm the actual hardware under [Q-29
 
 ## The data folder
 
-The application chooses its per-machine local application-data folder. The exact path appears on
+The application uses the local application-data folder of the OS account that runs it. The exact path appears on
 the **Host health** page and on the startup-failure screen when startup fails.
 
 The live data folder must be on a disk attached to this computer. Do not place it on a NAS, network

@@ -355,13 +355,13 @@
         {
           "name": "Sample label column / Sample type column / Flags column / Operator column / Acquisition time column / Dilution factor column",
           "meaning": "Shows the saved metadata roles.",
-          "values": "Header positions/names or None for an optional role.",
+          "values": "Header names or positions, or Not in the file for an optional role.",
           "rules": "Read-only; supplied by the current record."
         },
         {
           "name": "Units column / Declared unit",
           "meaning": "Explains the source of units.",
-          "values": "A header role, a single declared unit, or None.",
+          "values": "Units column: a header, or Not in the file. Declared unit: the single declared unit, or None.",
           "rules": "Read-only; supplied by the current record."
         },
         {

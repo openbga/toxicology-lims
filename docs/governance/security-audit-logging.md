@@ -6,7 +6,7 @@ Status: **in force**. This document says how code implements the controls design
 
 | Record | Purpose | Storage | PHI | Read by |
 | --- | --- | --- | --- | --- |
-| **Audit trail** | Who did what, when, why, under which authority (REQ-OPS-001) | `audit_events` table; hash-chained per stream; written in the same transaction as the change | Record identifiers only; never copies clinical content | Auditors and quality staff, in the app, with the `ViewAudit` capability |
+| **Audit trail** | Who did what, when, why, under which authority (REQ-OPS-001) | `audit_events` table; hash-chained per stream; written in the same transaction as the change | Record identifiers only; never copies clinical content | Users with the `ViewAudit` capability (the Auditor role), in the app |
 | **Diagnostic log** | Troubleshooting the software | Rotating JSON-lines files in the app's log directory, written through `tracing` | **Never** | Maintainers and support; bundles stay PHI-free (NFR-32) |
 | **Clinical records** | The facts themselves, including custody and revisions | Domain tables of the owning module | Yes | Through engine commands and queries only |
 
@@ -17,7 +17,7 @@ Never use one for another: logs are not an audit trail, and audit events are not
 **When to write.**
 
 - **State changes.** Every command that changes state appends at least one audit event through `ctx.audit(…)`, inside its `BEGIN IMMEDIATE` transaction. If the append fails, the whole command fails and nothing commits.
-- **Sensitive reads.** Opening a patient or report record, exporting, printing a report, viewing or searching the audit trail and delivering a report each append an `access` event before data leaves the engine. If that event cannot be written, the read fails. A search's event records what was searched (record type, stream) and how many records were found, never the typed text, which may be a patient name. The audit trail shows patient names, and finds patients by name, only for users who may read patients (`enter_orders` or `manage_quality`).
+- **Sensitive reads.** Opening a patient or report record, printing a report, viewing or searching the audit trail and delivering a report each append an `access` event, and an export a `security` event, before data leaves the engine. If that event cannot be written, the read fails. A search's event records what was searched (record type, stream) and how many records were found, never the typed text, which may be a patient name. The audit trail shows patient names, and finds patients by name, only for users who may read patients (`enter_orders` or `manage_quality`).
 - **Security events** use the `security` stream: sign-in success and failure, MFA failure, lockout, lock and unlock, user switch, enrolment, role or grant change, break-glass use, update approval, backup, restore and export. An authorization denial is recorded in its own transaction after the denied command rolls back.
 - **Clinical configuration** (catalog, methods, rules, mappings, templates) is recorded on the `clinical` stream, including drafts, approvals and retirements, because it determines results.
 - **Listener and worker actions** are attributed to the instrument, partner or worker principal, never to whoever is signed in.
@@ -84,7 +84,7 @@ Never use one for another: logs are not an audit trail, and audit events are not
 - **Engine-side and deny-by-default.** Every command calls `ctx.require(Capability::…)`, plus a scope check where records are client- or site-scoped, before reading gates or changing state. Queries call `principal.require(…)`. A command without an explicit check fails review. A table-driven engine test asserts that every registered command refuses a principal who lacks its capability.
 - **Separate authorities.** OS administration confers nothing in the app. App administration (`ManageUsers`, `ManageConfiguration`) never grants clinical authority (`ReviewResults`, `ReleaseReports`).
 - **Fresh authentication for release.** Release requires re-authentication bound to the specific candidate revision (REQ-IDN-004, NFR-19). Self-approval is prevented wherever lab policy requires separation: the laboratory's separation-of-duties policy decides it per duty, each permitted self-approval needs the person's confirmation, and its audit event carries `self_approval: true` ([ADR 0015](../architecture/decisions/0015-separation-of-duties-policy.md)).
-- **Intake principals.** Analyzer listeners act as `Principal::Instrument`, holding only intake capabilities.
+- **Intake principals.** Analyzer listeners act as `Principal::instrument`, holding only intake capabilities.
 
 ## Input handling
 
