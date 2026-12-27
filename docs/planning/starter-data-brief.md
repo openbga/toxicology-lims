@@ -22,7 +22,7 @@ Operator steps and current authentication choices are in [installation and first
    - **Load Standard Catalog** brings *definitions* into the laboratory's database as drafts: specimen types, analytes, methods, tests and panels.
    - **Load Demo Data** brings *fictitious parties and patients*.
    - **Catalog Preview** prints everything for checking. **Approve reviewed catalog** then approves exactly the printed drafts, under the laboratory's approval policy. This workflow applies to manually entered drafts as well as loaded ones.
-2. **Nothing loaded can be removed.** The schema makes catalog codes, patients and orders permanent: triggers refuse updates and deletes, and no command discards a draft. The manual catalog loader shows a selection, summary and disclaimer before writing. First-run demo setup instead offers the complete bundled dataset with an explicit option and draft/synthetic-data explanation. Demo data stays in a separate demo laboratory, which can be reset as a whole.
+2. **Nothing loaded can be removed.** No command deletes a catalog item, patient or order, or discards a draft, and the database refuses to delete catalog items. The manual catalog loader shows a selection, summary and disclaimer before writing. First-run demo setup instead offers the complete bundled dataset with an explicit option and draft/synthetic-data explanation. Demo data stays in a separate demo laboratory, which can be reset as a whole.
 3. **Every value has a source comparison.** The report labels matches to published or demo values in the current shipped file, missing values, and values that differ from the current starter. Matching by code and value does not reconstruct historical provenance: an unchanged older catalog value can differ after an app update. Saved previews remain unchanged.
 4. **Instruments are not catalog content.** Analyzer connections, result sources and test-code maps are specific to each site, and vendor interface specifications are often licensed manuals. Analyzer interfaces are configured for each laboratory during setup.
 5. **No CPT content.** LOINC codes ship with Regenstrief's notice; CPT content is excluded ([licensing and terminology](#licensing-and-terminology)).
@@ -33,7 +33,7 @@ This inventory describes the configuration needed before a first order. "Catalog
 
 | Data | Where it lives | Catalog | Demo | Lab | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Specimen types | `cat_specimen_types` (code, name) | Urine, oral fluid | — | Confirms | Codes are permanent |
+| Specimen types | `cat_specimen_types` (code, name) | Urine, oral fluid | — | Confirms | A code is permanent once a record uses it |
 | Analytes | `cat_analytes` (code, name, LOINC code, drug class code) | Yes | — | Adds local ones | Class-level screening analytes stay distinct from molecules ([laboratory practices](../research/laboratory-practices.md)) |
 | Methods | `cat_methods`, `cat_method_versions`: specimen type, presumptive or definitive, qualitative or quantitative, threshold rule and rounding, and analytes with unit, cutoff, LOD, LOQ, reportable range and display scale | Drafts, with published cutoffs where they exist | Demo values for the blanks | Fills and confirms every limit | Approval follows the separation-of-duties policy; permitted self-approval requires confirmation |
 | Tests and panels | `cat_orderables`, versions, components with purpose (analytical or validity), component analytes | Drafts | — | Approves; adds its own | See [content rules](#content-of-version-1) |
@@ -77,11 +77,11 @@ The [domain model](../architecture/domain-model.md) also proposes records that a
 
   The menu sources are the ADLM pain-management guideline and the ASAM materials (DOM-024, DOM-026). Neither is a cutoff or panel source.
 - **Cutoffs.** Supply researched clinical starting values, including values published by clinical laboratories, for the matching analyte, specimen and analytical technique. Compare independent laboratories where possible, record disagreements, and retain free/total-drug and collection-device qualifications. A published laboratory value is evidence of that laboratory's practice, not proof of the nationally most common cutoff. Federal workplace values are not the clinical default. Leave a value blank only when suitable evidence is missing or the field cannot express the needed rule (for example a specimen-validity range). Each populated cutoff cites its source and still requires laboratory review. See the [content notes](../../crates/lis-catalog/standard/content-notes.md).
-- **Analytes are specific to one specimen type.** A LOINC code names an observation in one specimen by one method, and analyte rows cannot be edited once created. The catalog therefore carries `UR-MORPH` and `OF-MORPH` as separate analytes, each with its own LOINC code.
+- **Analytes are specific to one specimen type.** A LOINC code names an observation in one specimen by one method. The catalog therefore carries `UR-MORPH` and `OF-MORPH` as separate analytes, each with its own LOINC code.
 - **Other limits** stay blank: limit of detection, limit of quantitation, reportable range and display scale. They belong to each laboratory's validated assay.
 - **Required fields with a starter value.** The schema requires a threshold rule and a threshold rounding. Drafts get `at_or_above` and `before_rounding`, and the report marks both as "Starter value: confirm".
 - **No panels sized to billing tiers**, and no default bundling of presumptive and definitive testing. Panels follow clinical drug classes. This follows INV-13 and the OIG and DOJ findings on comprehensive panels (DOM-038, DOM-039, SR-049).
-- **Disclaimer.** The load dialog, the Catalog Preview header and every catalog screen show this while loaded starter drafts remain unapproved: "Starter content: check every value before use. It is not validated for your laboratory and not ready for patient testing." The app-wide starter catalog notice has a close button. Dismissal lasts across navigation until the signed-in shell unmounts (lock, sign-out or app restart); it does not approve drafts or change catalog review status.
+- **Disclaimer.** The load screen and, while loaded starter drafts remain unapproved, the Catalog Preview header show: "Starter content: check every value before use. It is not validated for your laboratory and not ready for patient testing." During that time an app-wide notice says the starter catalog content is not yet reviewed; it has a close button. Dismissal lasts across navigation until the signed-in shell unmounts (lock, sign-out or app restart); it does not approve drafts or change catalog review status.
 
 ### Selection and implied selection
 
@@ -96,7 +96,7 @@ Selection rules:
 - **Removing an analyte** from a chosen method is allowed. The method is loaded without it, and panels that used it lose it too.
 - **Codes already in use:**
   - an item whose code already exists with the same name shows "Already in your catalog" and is not loaded again;
-  - an item whose code exists with a different name shows "Code in use" and cannot be loaded, because codes are permanent.
+  - an item whose code exists with a different name (for an analyte, also a different LOINC code or drug class) cannot be loaded, and the screen names the difference.
 - **Before writing**, a summary lists the counts per kind and shows the disclaimer, which the user must acknowledge.
 - **After loading**, the screen links to Laboratory setup › Catalog review, where the laboratory generates a Catalog Preview and approves the reviewed drafts.
 
@@ -170,7 +170,7 @@ The shipped demo dataset contains no staff, analyzers, lots, orders or results.
 
 | Data | Rule | Source |
 | --- | --- | --- |
-| Phone and fax | Real area code with a line number from 555-0100 to 555-0199, reserved for fictitious use. Other 555 numbers are not safe. | DOM-108 |
+| Phone and fax | A line number from 555-0100 to 555-0199, reserved for fictitious use. Other 555 numbers are not safe. | DOM-108 |
 | Email and web addresses | Under `example.com`, `.example` or `.test` | DOM-109 |
 | NPI | Valid check digit with the `80840` prefix (`lis-identity` refuses others). No reserved test range was found. Each one was checked as absent from the NPPES registry when the file was written, and the check is recorded in the demo README. | DOM-103, DOM-132 |
 | CLIA ID | Format: two digits, `D`, seven digits. Use `00D0000000`. State code 00 is assumed unassigned; that assumption remains unverified in the [demo README](../../crates/lis-engine/demo/README.md). | DOM-114 |
@@ -189,8 +189,9 @@ Tests check that:
 
 - every reference resolves;
 - every entry and value names a source;
-- every LOINC code and display name match the pinned release;
 - every demo identifier follows the [rules](#fictitious-identifier-rules).
+
+The build cannot compare LOINC codes and display names with the pinned release; that check is made [when the content is written](../../crates/lis-catalog/standard/README.md#rules-checked-when-the-content-is-written).
 
 **Commands and queries:**
 

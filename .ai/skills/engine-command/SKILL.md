@@ -79,4 +79,4 @@ The engine pipeline handles the parts below centrally. A command must never do t
 
 ## Queries
 
-Queries run on read connections, call `principal.require(…)` and return DTOs. Sensitive reads (patient or report content, exports, audit) go through the engine's audited-read path, which records an `access` event before returning data. Cross-module reads use the owner's published query functions or `<prefix>_v_*` views.
+Queries run on read connections, call `principal.require(…)` and return DTOs. Sensitive reads (patient or report content, audit) go through the engine's audited-read path, which records an `access` event before returning data; exports record a `security` event. Cross-module reads use the owner's published query functions or `<prefix>_v_*` views.

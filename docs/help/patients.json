@@ -356,7 +356,7 @@
         {
           "name": "Patient portal: Email / Recorded",
           "meaning": "The patient's email for the LIMSiq Patient Portal, which is the patient's consent to portal delivery, and when it was recorded.",
-          "values": "Read-only. Email shows the current address, or None. Nothing is sent to the patient portal. Recorded shows when the current address was saved, in the laboratory time zone, and who recorded it (for example 2 Dec 15:05 by robertdanila); it is hidden when there is no email.",
+          "values": "Read-only. Email shows the current address, or None. Nothing is sent to the patient portal. Recorded shows when the current address was saved, in the laboratory time zone, and who recorded it (for example 2 Dec 15:05 by Test User); it is hidden when there is no email.",
           "rules": "Every change, including removal, is kept in the patient's history and the audit trail with who made it and when; the earlier address is not shown here."
         },
         {

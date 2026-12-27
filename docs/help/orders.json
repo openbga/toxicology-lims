@@ -693,7 +693,7 @@
       ],
       "restrictions": [
         "Missing authority cannot be bypassed by resolving a hold without obtaining the required source evidence.",
-        "The current record page has no general evidence-amendment, demographic correction or cancellation form. Follow the laboratory’s authorized workflow for those needs.",
+        "The order record page has no demographic correction form; correct demographics on the patient record, which needs Manage quality. Evidence amendments and test cancellations are under Order changes.",
         "Financial follow-up and order billing do not permit changing requested tests or clinical release gates.",
         "In editable dialogs, Escape and an outside click close only an unchanged form with no command running. Cancel deliberately discards unsaved dialog entries and is disabled while saving."
       ],

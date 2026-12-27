@@ -39,7 +39,7 @@ The project's own workspace packages use AGPL-3.0-only ([ADR 0021](../architectu
 | `subtle` | 2.6.1 | Constant-time comparison for the first-setup recovery-code acknowledgment, using the existing library rather than custom comparison. | engine |
 | `openssl` (`vendored`) | =0.10.81 | Select static vendoring of the verifier/native client's existing transitive OpenSSL dependency, avoiding an unmanaged runtime DLL/dylib. No custom cryptography; lockfile pins `openssl-src` 300.6.1+3.6.3 and security patches require rebuilding the app | auth feature anchor; verifier/native client |
 | `secrecy`, `zeroize` | 0.10 / 1.9 | Secret wrappers and memory wiping | auth, engine, ops, reporting, security-key, shell |
-| `rand` | 0.10 | OS-backed randomness for secrets and salts | auth, ops |
+| `rand` | 0.10 | OS-backed randomness for secrets and salts | auth, engine, ops |
 | `keyring` | 4.2 | OS key stores (Credential Manager, Keychain, Secret Service) | engine |
 | `tokio` | 1.53.3 | Async runtime for listeners and workers (already required by Tauri) | store, engine, security-key, shell |
 | `serialport` | 4.10 | Serial analyzer connections | interfaces |
