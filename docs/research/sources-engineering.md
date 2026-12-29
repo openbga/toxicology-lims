@@ -491,3 +491,10 @@ Checked 2026-11-16. These describe packaging mechanics, not real-host or clinica
 | ID | Publisher and direct source | Version / publication information | Supported fact and limits |
 | --- | --- | --- | --- |
 | ENG-313 | SIL International, [Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/) | 2026 edition, as named by the project owner on 2026-12-13 | The ten most widely spoken languages by total speakers, used for the planned language list in the [capability map](../project-scope.md#capability-map): English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu. The page returned HTTP 403 to an automated fetch on 2026-12-13, so the ranking is the owner's reading, not independently rechecked. Speaker counts do not establish where the application is used. |
+
+## Linux desktop dependencies, 2026-12-29
+
+| ID | Publisher and direct source | Version / publication information | Supported fact and limits |
+| --- | --- | --- | --- |
+| ENG-314 | RustSec, [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) | Issued 2026-12-27, revised 2026-12-28, checked 2026-12-29 | An unknown D-Bus header field or flag can stop affected clients from receiving messages. Exposure depends on the bus implementation and peer permissions. The patched 5.x range starts at `zbus` 5.19.1. |
+| ENG-315 | crates.io index for [zbus](https://index.crates.io/zb/us/zbus), [zbus_macros](https://index.crates.io/zb/us/zbus_macros) and [field-offset](https://index.crates.io/fi/el/field-offset) | Both 5.19.1 packages published 2026-12-28, `field-offset` 0.3.8 published 2026-12-27, checked 2026-12-29 | `zbus` 5.19.1 requires `zbus_macros` ^5.19.1. The registry marks `field-offset` 0.3.6 and 0.3.7 as yanked. The three selected versions require Rust 1.87 and were available when checked. |
